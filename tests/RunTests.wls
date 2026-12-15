@@ -10,6 +10,10 @@
    list of quantities outside tolerance with value, reference and tolerance.
 *)
 
+(* the runner's own symbols live in RICHTestRunner`, not in Global`: a Global`args made the packages
+   raise args::shdw while loading; the test files are evaluated in Global`, as LoadProject.wl expects *)
+Begin["RICHTestRunner`"];
+
 testsDirectory = DirectoryName[$InputFileName];
 args = DeleteDuplicates @ Join[If[ListQ[$ScriptCommandLine], $ScriptCommandLine, {}], $CommandLine];
 quick = MemberQ[args, "-quick"];
@@ -20,7 +24,7 @@ start = AbsoluteTime[];
 reports = AssociationMap[
   Function[name, Module[{t = AbsoluteTime[], report},
     Print["== ", name];
-    report = TestReport[FileNameJoin[{testsDirectory, name}], ProgressReporting -> False];
+    report = Block[{$Context = "Global`"}, TestReport[FileNameJoin[{testsDirectory, name}], ProgressReporting -> False]];
     Print["   ", report["TestsSucceededCount"], " passed, ", report["TestsFailedCount"], " failed  (",
       Round[AbsoluteTime[] - t], " s)"];
     Scan[
@@ -36,4 +40,5 @@ reports = AssociationMap[
 failed = Total[#["TestsFailedCount"] & /@ Values[reports]];
 Print["== total: ", Total[#["TestsSucceededCount"] & /@ Values[reports]], " passed, ", failed, " failed  (",
   Round[AbsoluteTime[] - start], " s)", If[quick, "  [quick: YieldRegression.wlt skipped]", ""]];
-Exit[If[failed == 0, 0, 1]];
+End[];
+Exit[If[RICHTestRunner`failed == 0, 0, 1]];

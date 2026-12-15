@@ -48,14 +48,14 @@ $YieldConfigurations = {
   {"C4F10-980-293", 1, "MPPCHPK"}
 };
 
-(* "energyMedian @detection fully weighted (eV)" is left out: calcRICHYield computes it only with
-   its debug flag on (calcDetectedPhotons), so with debug off it is the undefined symbol medianDetEnergy *)
+(* "energyMedian @detection fully weighted (eV)" is checked since 2026-12-15: before, calcRICHYield computed it
+   only with its debug flag on (calcDetectedPhotons), so with debug off it was the undefined symbol medianDetEnergy *)
 $YieldKeys = {
   "refrIndex[\[Lambda]1] - 1", "refrIndex[\[Lambda]2] - 1",
   "wavLenMean0 @emission in WR (nm)",
   "thetaCherenkovSatAtWavLenMean (mrad)", "deltaThetaCherenkovSatAtWavLenExtremes (mrad)",
   "emissionYieldLamMeter (#/m)", "overall mean PDE", "total real yield in RICH (#)",
-  "nZero", "chrUncertainty (mrad)"
+  "nZero", "energyMedian @detection fully weighted (eV)", "chrUncertainty (mrad)"
 };
 
 LoadProjectForTests[] := Module[{},
