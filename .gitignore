@@ -38,3 +38,9 @@ _save/
 # Python bytecode caches
 __pycache__/
 *.pyc
+
+# Holding folder for files to review before deleting
+_to_delete/
+
+# Windows Explorer duplicates ("name - Copy.ext", "_- Copy.ext")
+*- Copy*
