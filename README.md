@@ -84,6 +84,29 @@ their Wolfram Save As baselines. Rebuild or check a source with:
 .\validation\BuildTopLevelSourceFromNative.ps1 -Case geometricalOptics -Check
 ```
 
+## Tests
+
+`tests/` holds the smoke tests and the physics regression tests (2026-12-15):
+
+- `PhysicsRegression.wlt` (about 20 s): the `physicsGeneral` package against closed forms; the
+  calculator results of a reference run (`tests/reference/calculator-run.wl`) reproduced by
+  `tools/calculator-formulas/CalculatorFormulas.wl`, and the newest `allOutputShrt-*.xlsx`
+  in the output folder compared with that reference run.
+- `YieldRegression.wlt` (about 2 minutes): `calcRICHYield` for RICH1 C4F10 + MaPMT,
+  RICH2 CF4 + MaPMT and RICH1 C4F10 + MPPC, seeded, against `tests/reference/yield.wl`.
+
+```powershell
+wolframscript -file tests\RunTests.wls          # all tests, exit code 1 on failure
+wolframscript -file tests\RunTests.wls -quick   # without YieldRegression.wlt
+```
+
+Re-run `calculator.nb` after a change in `src/` before running the tests, so that the newest
+calculator run reflects the change. A failing regression test lists each quantity that moved
+with its value, the reference and the tolerance. When a change of the physics is intended,
+rewrite the reference values with `wolframscript -file tests\MakeReference.wls` (options
+`-yield`, `-calculator [file.xlsx]`), check the diff of `tests/reference/` and commit it with
+the change.
+
 ## Portable project paths
 
 `src/LoadProject.wl` initializes portable defaults using the project root:
