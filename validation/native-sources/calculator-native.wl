@@ -33,11 +33,11 @@ $trackedPath=$ContextPath;
 
 $Post=Function[expr,
 If[$Context=!=$trackedContext,
-Print["Changed Context to: ",$Context];
+debugPrint["Changed Context to: ",$Context];(*2026-12-01: printed only with debugPrintEnabledFlag*)
 $trackedContext=$Context
 ];
 If[$ContextPath=!=$trackedPath,
-Print["Changed ContextPath to: ",$ContextPath];
+debugPrint["Changed ContextPath to: ",$ContextPath];
 $trackedPath=$ContextPath];
 expr];
 
@@ -168,14 +168,7 @@ loadMyFile["myDockedCells.wl"]
 
 
 (* ::Input::Initialization:: *)
-nb[]:=EvaluationNotebook[];
-nbFileName:=NotebookFileName[EvaluationNotebook[]];
-nbFileDirectory:=NotebookDirectory[EvaluationNotebook[]];
-nbFileBaseName:=FileBaseName[EvaluationNotebook[]FileName];
-printD[nb[]];
-printD[nbFileName];
-printD[nbFileDirectory];
-printD[nbFileBaseName ];
+(*2026-12-01: nb[], nbFileName, nbFileDirectory and nbFileBaseName are those of myNotebookInit.wl (their copies here are removed)*)
 
 
 (* ::Input::Initialization:: *)
@@ -193,30 +186,8 @@ SetOptions[EvaluationNotebook[],StyleDefinitions->If[StringQ[Global`$RICHProject
 
 
 (* ::Input::Initialization:: *)
-(* output/print cells *)
-If[Length@Cells[CellStyle->"Output"]>0,Echo@Cells[CellStyle->"Output"];Print[      "Length@Cells[CellStyle->Output]  ",       Length@Cells[CellStyle->"Output"]      ]];
-If[Length@Cells[CellStyle->"Print"]>0,Echo@Cells[CellStyle->"Print"];Print[     "Length@Cells[CellStyle->Print]  ",           Length@Cells[CellStyle->"Print"]               ]];
-(**)
-
-
-(* ::Input::Initialization:: *)
-(* Cells type inventory for this notebook *)
-(**)
-Print["Length@Cells[CellStyle -> Title                ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Title"]];
-Print["Length@Cells[CellStyle -> Subtitle             ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Subtitle"]];
-Print["Length@Cells[CellStyle -> Subsubtitle          ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Subsubtitle"]];
-Print["Length@Cells[CellStyle -> Section              ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Section"]];
-Print["Length@Cells[CellStyle -> Subsection           ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Subsection"]];
-Print["Length@Cells[CellStyle -> Subsubsection        ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Subsubsection"]];
-Print["Length@Cells[CellStyle -> Input                ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Input"]];
-Print["Length@Cells[CellStyle -> Text                 ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Text"]];
-Print["Length@Cells[CellStyle -> ExampleText          ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"ExampleText"]];
-Print["Length@Cells[CellStyle -> Code                 ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Code"]];
-Print["Length@Cells[CellStyle -> Output                           ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Output"]];
-Print["Length@Cells[CellStyle -> Print                            ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Print"]];
-Print["Length@Cells[CellStyle -> Message                          ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Message"]];
-Print["Length@Cells[CellStyle -> MSG                              ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"MSG"]];
-Print["                       Total Number of Cells ->                                    ",PaddedForm[#,{3,4}]&@Length@Cells[]];
+(*2026-12-01: the inventory of the cell styles of this notebook is myNotebookInit`prettyPrintedCellStyleNumber, printed here only with $RICHVerboseLoad = True*)
+If[TrueQ[Global`$RICHVerboseLoad],myNotebookInit`prettyPrintedCellStyleNumber];
 
 
 (* ::Subsubtitle::Closed:: *)
@@ -224,11 +195,6 @@ Print["                       Total Number of Cells ->                          
 
 
 (* ::Input::Initialization:: *)
-Print["*==================================================================================================*"];
-Print["*||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||*"];
-Print["***--- calculator ---***"];
-Print["*VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV*"];
-Print["*==================================================================================================*"];
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -240,10 +206,8 @@ Print["*========================================================================
 
 
 (* ::Input::Initialization:: *)
-Print[" ************************************************************************************************* "];
-Print[" Start running  ",theTimeStamp=timeStamp];
-Print[" t0=AbsoluteTime[]   ",t0=AbsoluteTime[]];
-Print[" ************************************************************************************************* "];
+theTimeStamp=timeStamp;
+t0=AbsoluteTime[];(*2026-12-01: the "Start running" lines printed while loading are removed*)
 thisTimeStamp:=theTimeStamp<>"--"<>ToString[Round[1000000*(1000000+(AbsoluteTime[]-t0))]]
 
 
@@ -312,7 +276,6 @@ SetOptions[TableForm,TableAlignments->Center](*works?????*);
 (*NotebookDelete[Cells[nb,GeneratedCell\[Rule]True]];*)
 (*FrontEndExecute[FrontEndToken["DeleteGeneratedCells"]]*)
 (**)
-bigBanner[" FINISHING INITIALIZATION "]
 (**)
 (*FrontEndExecute[FrontEndToken[nb,"SelectAll"]];*)
 (*FrontEndTokenExecute["SelectionCloseAllGroups"];*)
@@ -340,7 +303,6 @@ Cells[CellStyle->{"MSG","Message"}]
 (* ::Input::Initialization:: *)
 BeginPackage["calculator`",{"myNotebookInit`","base`","statDataAnal`","rich`"}]
 (**)
-Print[" loading calculator "]
 (**)
 Begin["`Private`"] (* Begin Private Context *) 
 (**)
@@ -352,7 +314,6 @@ End[] (* End Private Context *)
 (**)
 showContextInfo[]
 (**)
-Print@Cells[CellStyle->{"MSG","Message"}]
 (**)
 EndPackage[]
 
@@ -415,18 +376,7 @@ FullForm[Subscript[\[ScriptCapitalF], \[Lambda]]]
 FullForm[Subscript[\[ScriptCapitalD], \[Lambda]]]
 FullForm[Subscript[\[ScriptCapitalF], \[Theta]]]
 FullForm[Subscript[\[ScriptCapitalD], \[Theta]]]
-(*=============================================================================*)
-(* some checks on new symbols *)
-(*=============================================================================*)
-Print[Subscript[\[Delta]\[Theta], R]/.R->1];(*/.X->...: X becomes a new symbol*)
-Print[Subscript[\[Delta]\[Theta], R]/.\[Theta]->1];(*/.X->...: X becomes a new symbol*)
-Print[Subscript[n, s]/.s->1];(*/.X->...: X becomes a new symbol*)
-Print[Subscript[n, \[Sigma]]/.\[Sigma]->11];(*/.X->...: X becomes a new symbol*)
-Print[Subscript[\[Lambda], 1]/.\[Lambda]->x1];(*/.X->...: X becomes a new symbol*)
-Print[Subscript[\[Lambda], 2]/.\[Lambda]->x2];(*/.X->...: X becomes a new symbol*)
-Print[Subscript[\[Lambda], 1]/.Subscript[\[Lambda], 1]->x1];(*/.X->...: X becomes a new symbol*)
-Print[Subscript[\[Lambda], 2]/.Subscript[\[Lambda], 2]->x2];(*/.X->...: X becomes a new symbol*)
-Print[Subscript[\[ScriptCapitalD], \[Lambda]]/.\[Lambda]->1];(*/.X->...: X becomes a new symbol*)
+(*2026-12-01: the test prints of the symbolized subscripts are removed*)
 (**)
 On[Symbolize::bsymbexs];
 checkNewCreatedSymbols[]
@@ -437,7 +387,7 @@ checkNewCreatedSymbols[]
 
 
 (* ::Input::Initialization::"Tags"-><|"NoVariables" -> <|"Module" -> <||>|>|>:: *)
-debugPrintD[input__]:=Module[{},If[debugPrintEnabledFlag,printD[input]]];
+(*2026-12-01: debugPrintD is the one of base.wl (its copy here is removed)*)
 
 
 (* ::Input::Initialization:: *)
@@ -446,8 +396,6 @@ fullRationalize=Rationalize[#,0]&;
 
 (* ::Input::Initialization:: *)
 (*ClearAll[thisDataPlotInset];*)
-printD@tagDataPlot;
-printD@thisDataPlotInset;
 (**)
 
 
@@ -464,15 +412,7 @@ printD@thisDataPlotInset;
 
 
 (* ::Input::Initialization:: *)
-(* \[Lambda]MinRef and \[Lambda]MaxRef can only be changed HERE *)
-Unprotect[\[Lambda]MinRef,\[Lambda]MaxRef];
-\[Lambda]MinRef=200;(*OK FOR MAPMT22*)
-(*\[Lambda]MinRef:=270; FOR SIPMFBK/MPPCHPK // but are zero below 270-280 so you can use 200 anyway *)
-\[Lambda]MaxRef=700;
-Protect[\[Lambda]MinRef,\[Lambda]MaxRef];
-bigBanner[" SETTING WAVELENGTH RANGE (\[Lambda]MinRef,\[Lambda]MaxRef) : ","(",\[Lambda]MinRef,"-",\[Lambda]MaxRef,")"," nm"];
-(**)
-Print[Column[Sort[searchForGivenNames["*pde*"]]]];
+(*2026-12-01: \[Lambda]MinRef and \[Lambda]MaxRef are set (and protected) in RICH.wl only; their copy here is removed*)
 (**)
 
 
@@ -508,20 +448,25 @@ legend=SwatchLegend[{Orange,Blue,Yellow,Green},{"LAPPDTMEnergyData","MAPMT22Ener
 
 
 (* ::Input::Initialization:: *)
+(*2026-12-01: printed (and exported) only with $RICHVerboseLoad = True*)
+If[TrueQ[Global`$RICHVerboseLoad],
 plot=Print[ListLinePlot[{Style[LAPPDTMEnergyData,Orange],Style[MAPMT22EnergyData,Blue],Style[MPPCHPKEnergyData,Yellow],Style[SIPMFBKEnergyData,Green]},
 PlotRange->{{eneMin,eneMax},{0,0.7}},
 PlotLegends->legend,
 GridLines->Automatic,Epilog->{},AxesLabel->labelEffVsEv]];
 exportGraphicsToPDF[plot,"allSensorsPDEEnergyData","","",False];
+];
 (**)
 
 
 (* ::Input::Initialization:: *)
+If[TrueQ[Global`$RICHVerboseLoad],
 plot=Print[ListLinePlot[{Style[allSensorsPDEWavLenData[[1]],Orange],Style[allSensorsPDEWavLenData[[2]],Blue],Style[allSensorsPDEWavLenData[[3]],Yellow],Style[allSensorsPDEWavLenData[[4]],Green]},
 PlotRange->{{\[Lambda][eneMin],\[Lambda][eneMax]},{0,0.7}},
 PlotLegends->legend,
 GridLines->Automatic,Epilog->{},AxesLabel->labelEffVsNm]];
 exportGraphicsToPDF[plot,"allSensorsPDEWavLenData","","",False];
+];
 
 
 (* ::Section::Initialization::Closed:: *)
@@ -543,14 +488,14 @@ nRefrAtTheWavLen2={1.0013682,1.0004729,1.0004373,1.4552925,1.0302885};
 (*===================================================================================*)
 (*DETECTOR SETUP // TO BE CHECKED LATER FOR SPECIFIC APPLICATIONS*)
 (*===================================================================================*)
-printD@theWavLen1;
-printD@theWavLen2;
-printD@theWavLenMean;
-printD@theWavLenMedian;
-printD@nRefrAtTheWavLen1;
-printD@nRefrAtTheWavLen2;
-printD@nRefrAtTheWavLenMean;
-printD@nRefrAtTheWavLenMedian;
+debugPrintD@theWavLen1;
+debugPrintD@theWavLen2;
+debugPrintD@theWavLenMean;
+debugPrintD@theWavLenMedian;
+debugPrintD@nRefrAtTheWavLen1;
+debugPrintD@nRefrAtTheWavLen2;
+debugPrintD@nRefrAtTheWavLenMean;
+debugPrintD@nRefrAtTheWavLenMedian;
 (**)
 
 
@@ -560,7 +505,7 @@ printD@nRefrAtTheWavLenMedian;
 
 (* ::Input::Initialization:: *)
 (* momentum thr and asymptotic number of photons *)
-printD@momentumCherenkovThreshold[m,n];
+debugPrintD@momentumCherenkovThreshold[m,n];
 Plot[{Sin[thetaChrTheMax[n]]^2},{n,1.0001,1.0027},PlotRange->All,PlotLegends->"Expressions",GridLines->Automatic]
 Plot[{momentumCherenkovThreshold[m,n]/m},{n,1.0001,1.0027},PlotRange->All,PlotLegends->"Expressions",GridLines->Automatic]
 

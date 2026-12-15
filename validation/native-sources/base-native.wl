@@ -67,8 +67,9 @@ ceilingTrim::usage="ceilingTrim";
 checkEqualRealNumbers::usage="checkEqualRealNumbers";
 cleanNum::usage="cleanNum";
 cleanText::usage="cleanText";
-debugPrint::usage="debugPrint";
-debugPrintEnabledFlag::usage="debugPrintEnabledFlag";
+debugPrint::usage="debugPrint[expr, ...] prints its arguments when debugPrintEnabledFlag is True; when it is False the arguments are not evaluated.";
+debugPrintD::usage="debugPrintD[expr] evaluates expr and returns its value; when debugPrintEnabledFlag is True it also prints expr = value (as printD).";
+debugPrintEnabledFlag::usage="debugPrintEnabledFlag: True prints the diagnostics of debugPrint and debugPrintD (switch \"print diagnostics\" in the control panel of calculator.nb).";
 decimals::usage="decimals"
 digits::usage="digits"
 dropFirst::usage="dropFirst";
@@ -218,10 +219,7 @@ massive memory usage([1], [2]), peculiar evaluation leaks ([1], [2]), broken ass
 
 
 (* ::Input::Initialization:: *)
-Print[" ************************************************************************************************* "];
-Print[" Start running  ",myNotebookInit`timeStamp];
-Print[" t0=AbsoluteTime[]   ",AbsoluteTime[]];
-Print[" ************************************************************************************************* "];
+(*2026-12-01: the "Start running" lines printed while loading are removed*)
 
 
 (* ::Input::Initialization:: *)
@@ -379,9 +377,15 @@ Column[{Row[{Grid[{{"Variables",varlist},{"Uncertainties",uncert},{"Function",fu
 
 
 (* ::Input::Initialization:: *)
+(*2026-12-01: one definition of the debug prints for the whole project (before: also in RICH.wl and calculator.wl).
+  debugPrintEnabledFlag is set by the switch "print diagnostics" of the control panel of calculator.nb.
+  debugPrint does not evaluate its arguments when the flag is off; debugPrintD always evaluates its argument and
+  returns its value (as printD), and prints it only when the flag is on.*)
 debugPrintEnabledFlag=False;
-debugPrint[input__,debug$debugPrint_:debugPrintEnabledFlag]:=Module[{},If[debug$debugPrint==True,Print[input]]];
-debugPrint[32,True]
+ClearAll[debugPrint,debugPrintD];
+SetAttributes[{debugPrint,debugPrintD},HoldAll];
+debugPrint[input___]:=If[TrueQ[debugPrintEnabledFlag],Print[input]];
+debugPrintD[x_]:=If[TrueQ[debugPrintEnabledFlag],myNotebookInit`printD[x],x];
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)

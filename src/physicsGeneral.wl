@@ -20,15 +20,6 @@ physicsGeneral`Private`versionTAG = "v.08-08-2026";
 
 (* ::Input::Initialization:: *)
 packageBanner["LOADING physicsGeneral"];
-bigBanner["--->>> might need some specific symbols defined elsewhere!"];
-
-
-(* ::Input::Initialization:: *)
-(*If[$Notebooks,
-Get["C:\\Users\\Ale\\My Drive\\allRICHWMMA\\myNotebookInit.wl"];
-Get["C:\\Users\\Ale\\My Drive\\allRICHWMMA\\myStyle.m"];
-myNotebookInit`installDockedCells[];
-];*)
 
 
 (* ::Input::Initialization:: *)
@@ -129,12 +120,7 @@ betaPart[m_,p_]:=SetPrecision[p/(\[Sqrt](m^2+p^2)),numPrecision];
 momentumPart[m_,\[Beta]_]:=SetPrecision[m*\[Beta]*gammaPart[\[Beta]],numPrecision];
 (**)
 betaInfinity=Round[betaPart[1,1000],epsilonQuantum];
-(* CHECK *)
-Print[beta==FullSimplify[beta[gamma[beta]],0<beta<1]];
-Print[gamma==FullSimplify[gamma[beta[gamma]],gamma>0]];
-Print@betaParticleFromMassAndMomentum[m,p];
-Print[N@betaInfinity];
-Print[Precision[betaInfinity]];
+(*2026-12-01: the identity checks printed while loading are removed*)
 (**)
 
 
@@ -230,12 +216,8 @@ QuantityMagnitude[ParticleData[Entity["Particle","Proton"],"Mass"]/1000]
 };
 theParts={"Ele","Muo","Pio","Kao","Pro"};
 toMass=AssociationThread[theParts,thePartMasses];
-Print[thePartMasses=Map[SetPrecision[#,7]&,thePartMasses]];
+thePartMasses=Map[SetPrecision[#,7]&,thePartMasses];(*2026-12-01: the mass tables printed while loading are removed*)
 deltaMassSquare=Differences[thePartMasses^2];
-Print[nf[toMass]];
-Print[Precision/@thePartMasses];
-Print[nf[thePartMasses]];
-Print[nf[thePartMasses^2]];
 masses={m1,m2,m3,m4,m5}=thePartMasses;
 
 

@@ -1,0 +1,1911 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     81111,       1901]
+NotebookOptionsPosition[     80322,       1881]
+NotebookOutlinePosition[     80723,       1897]
+CellTagsIndexPosition[     80680,       1894]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+    "===", "===", "===", "===", "===", "===", "===", "===", "===", "===", "===",
+      "===", "===", "===", "===", "===", "===", "===", "===", "===", "===", "===",
+      "===", "==="}], "="}], " ", "*)"}], "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"MULTILAYER", " ", "THIN"}], "-", 
+    RowBox[{"FILM", " ", "INTERFERENCE", " ", "NOTEBOOK", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"200", " ", "nm"}], " ", "-", " ", 
+       RowBox[{"1000", " ", "nm"}]}], ")"}]}]}], "             ", "*)"}], 
+  "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"Media", ":", " ", 
+     RowBox[{"0", " ", 
+      RowBox[{"(", "Incident", ")"}]}]}], " ", "->", " ", 
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{"Layers", " ", "1"}], ".."}], "N", " ", 
+      RowBox[{"(", 
+       RowBox[{"Dispersive", "/", "Absorbing"}], ")"}]}], " ", "->", " ", 
+     RowBox[{"N", "+", 
+      RowBox[{"1", " ", 
+       RowBox[{"(", "Sub", ")"}]}]}]}]}], "    ", "*)"}], "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"Materials", ":", " ", "Air"}], ",", " ", 
+    RowBox[{"Fused", " ", "Silica", " ", 
+     RowBox[{"(", "SiO2", ")"}]}], ",", " ", 
+    RowBox[{"Crystalline", " ", "Silicon", " ", 
+     RowBox[{"(", 
+      RowBox[{"c", "-", "Si"}], ")"}]}]}], "           ", "*)"}], "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+    "===", "===", "===", "===", "===", "===", "===", "===", "===", "===", "===",
+      "===", "===", "===", "===", "===", "===", "===", "===", "===", "===", "===",
+      "===", "==="}], "="}], " ", "*)"}], "\n", "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{">>>", " ", 
+     RowBox[{"INITIAL", " ", 
+      RowBox[{"PARAMETER", ":", " ", 
+       RowBox[{
+        RowBox[{
+        "Set", " ", "the", " ", "number", " ", "of", " ", "internal", " ", 
+         "layers", " ", 
+         RowBox[{"(", 
+          RowBox[{"N", " ", ">=", " ", "1"}], ")"}], " ", "<<"}], "<"}]}]}]}],
+     " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"numLayers", " ", "=", " ", "2"}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+    "1.", " ", "EMBEDDED", " ", "OPTICAL", " ", "CONSTANTS", " ", "DATA", " ", 
+     RowBox[{"TABLES", ":", " ", 
+      RowBox[{"{", 
+       RowBox[{"wavelength_nm", ",", " ", "n", ",", " ", "kappa"}], "}"}]}]}],
+     " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"airData", " ", "=", " ", 
+     RowBox[{"{", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"200.", ",", " ", "1.0003", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"400.", ",", " ", "1.0003", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"700.", ",", " ", "1.0003", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"1000.", ",", " ", "1.0003", ",", " ", "0.0"}], "}"}]}], "\n",
+       "}"}]}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{"silicaData", " ", "=", " ", 
+     RowBox[{"{", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"200.", ",", " ", "1.5505", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"220.", ",", " ", "1.5285", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"250.", ",", " ", "1.5074", ",", " ", "0.0"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"300.", ",", " ", "1.4878", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"350.", ",", " ", "1.4769", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"400.", ",", " ", "1.4701", ",", " ", "0.0"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"450.", ",", " ", "1.4656", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"500.", ",", " ", "1.4623", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"550.", ",", " ", "1.4599", ",", " ", "0.0"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"600.", ",", " ", "1.4580", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"650.", ",", " ", "1.4565", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"700.", ",", " ", "1.4553", ",", " ", "0.0"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"800.", ",", " ", "1.4533", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"900.", ",", " ", "1.4518", ",", " ", "0.0"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"1000.", ",", " ", "1.4504", ",", " ", "0.0"}], "}"}]}], "\n",
+       "}"}]}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{"siliconData", " ", "=", " ", 
+     RowBox[{"{", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"200.", ",", " ", "1.010", ",", " ", "2.910"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"220.", ",", " ", "1.290", ",", " ", "3.160"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"240.", ",", " ", "1.620", ",", " ", "3.550"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"260.", ",", " ", "1.850", ",", " ", "4.350"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"275.", ",", " ", "2.450", ",", " ", "5.050"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"290.", ",", " ", "3.850", ",", " ", "5.100"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"310.", ",", " ", "5.010", ",", " ", "3.580"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"340.", ",", " ", "5.160", ",", " ", "3.010"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"365.", ",", " ", "6.520", ",", " ", "2.700"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"380.", ",", " ", "6.320", ",", " ", "0.850"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"400.", ",", " ", "5.570", ",", " ", "0.387"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"450.", ",", " ", "4.676", ",", " ", "0.149"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"500.", ",", " ", "4.293", ",", " ", "0.073"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"550.", ",", " ", "4.084", ",", " ", "0.041"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"600.", ",", " ", "3.947", ",", " ", "0.025"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"650.", ",", " ", "3.851", ",", " ", "0.016"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"700.", ",", " ", "3.782", ",", " ", "0.011"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"800.", ",", " ", "3.692", ",", " ", "0.006"}], "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"900.", ",", " ", "3.635", ",", " ", "0.003"}], "}"}], ",", 
+       " ", 
+       RowBox[{"{", 
+        RowBox[{"1000.", ",", " ", "3.597", ",", " ", "0.001"}], "}"}]}], 
+      "\n", "}"}]}], ";"}]}]}]], "Code",
+ CellLabel->
+  "12/4/26 16:41:55 \
+In[19]:=",ExpressionUUID->"2af268f3-46d9-fc42-b775-4ecf714d44b9"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"makeNFunc", "[", "data_List", "]"}], " ", ":=", " ", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", "\n", "    ", 
+       RowBox[{
+        RowBox[{"nInt", " ", "=", " ", 
+         RowBox[{"Interpolation", "[", 
+          RowBox[{
+           RowBox[{"data", "[", 
+            RowBox[{"[", 
+             RowBox[{"All", ",", " ", 
+              RowBox[{"{", 
+               RowBox[{"1", ",", " ", "2"}], "}"}]}], "]"}], "]"}], ",", " ", 
+           RowBox[{"InterpolationOrder", " ", "->", " ", "1"}]}], "]"}]}], ",",
+         "\n", "    ", 
+        RowBox[{"kInt", " ", "=", " ", 
+         RowBox[{"Interpolation", "[", 
+          RowBox[{
+           RowBox[{"data", "[", 
+            RowBox[{"[", 
+             RowBox[{"All", ",", " ", 
+              RowBox[{"{", 
+               RowBox[{"1", ",", " ", "3"}], "}"}]}], "]"}], "]"}], ",", " ", 
+           RowBox[{"InterpolationOrder", " ", "->", " ", "1"}]}], "]"}]}]}], 
+       "\n", "  ", "}"}], ",", "\n", "  ", 
+      RowBox[{"Function", "[", 
+       RowBox[{"lam", ",", " ", 
+        RowBox[{
+         RowBox[{"nInt", "[", "lam", "]"}], " ", "+", " ", 
+         RowBox[{"I", " ", "*", " ", 
+          RowBox[{"kInt", "[", "lam", "]"}]}]}]}], "]"}]}], "\n", "]"}]}], 
+   ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"materialDB", " ", "=", " ", 
+    RowBox[{"<|", "\n", "  ", 
+     RowBox[{
+      RowBox[{"\"\<Air\>\"", " ", "->", " ", 
+       RowBox[{"makeNFunc", "[", "airData", "]"}]}], ",", "\n", "  ", 
+      RowBox[{"\"\<Fused Silica\>\"", " ", "->", " ", 
+       RowBox[{"makeNFunc", "[", "silicaData", "]"}]}], ",", "\n", "  ", 
+      RowBox[{"\"\<Silicon\>\"", " ", "->", " ", 
+       RowBox[{"makeNFunc", "[", "siliconData", "]"}]}]}], "\n", "|>"}]}], 
+   ";"}], "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{"2.", " ", "TRANSFER"}], "-", "MATRIX"}], " ", "&"}], " ", 
+     "LAYER"}], "-", "BY", "-", 
+    RowBox[{"LAYER", " ", "SOLVER"}]}], " ", "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"propMatrix", "[", 
+     RowBox[{"nComplex_", ",", " ", "d_", ",", " ", "lam_"}], "]"}], " ", ":=",
+     " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"phi", " ", "=", " ", 
+        RowBox[{"2", " ", "Pi", " ", "nComplex", " ", 
+         RowBox[{"d", " ", "/", " ", "lam"}]}]}], "}"}], ",", "\n", "  ", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Exp", "[", 
+           RowBox[{
+            RowBox[{"-", "I"}], " ", "phi"}], "]"}], ",", " ", "0"}], "}"}], ",",
+         " ", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", " ", 
+          RowBox[{"Exp", "[", 
+           RowBox[{"I", " ", "phi"}], "]"}]}], "}"}]}], "}"}]}], "\n", 
+     "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"ifaceMatrix", "[", 
+     RowBox[{"n1_", ",", " ", "n2_"}], "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", "\n", "    ", 
+       RowBox[{
+        RowBox[{"r", " ", "=", " ", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"n1", " ", "-", " ", "n2"}], ")"}], "/", 
+          RowBox[{"(", 
+           RowBox[{"n1", " ", "+", " ", "n2"}], ")"}]}]}], ",", "\n", "    ", 
+        RowBox[{"t", " ", "=", " ", 
+         RowBox[{"2", " ", 
+          RowBox[{"n1", "/", 
+           RowBox[{"(", 
+            RowBox[{"n1", " ", "+", " ", "n2"}], ")"}]}]}]}]}], "\n", "  ", 
+       "}"}], ",", "\n", "  ", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"1", "/", "t"}], ")"}], " ", "*", " ", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"1", ",", " ", "r"}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"r", ",", " ", "1"}], "}"}]}], "}"}]}]}], "\n", "]"}]}], 
+   ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"poyntingFlux", "[", 
+     RowBox[{"nMed_", ",", " ", 
+      RowBox[{"{", 
+       RowBox[{"ePlus_", ",", " ", "eMinus_"}], "}"}], ",", " ", "n0Real_"}], 
+     "]"}], " ", ":=", "\n", "  ", 
+    RowBox[{
+     RowBox[{"Re", "[", 
+      RowBox[{"nMed", " ", "*", " ", 
+       RowBox[{"(", 
+        RowBox[{"ePlus", " ", "+", " ", "eMinus"}], ")"}], " ", "*", " ", 
+       RowBox[{"Conjugate", "[", 
+        RowBox[{"ePlus", " ", "-", " ", "eMinus"}], "]"}]}], "]"}], " ", "/", 
+     " ", "n0Real"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"solveMultilayer", "[", 
+    RowBox[{
+    "mat0_String", ",", " ", "layerSpecs_List", ",", " ", "matNplus1_String", 
+     ",", " ", 
+     RowBox[{"lam_", "?", "NumericQ"}]}], "]"}], " ", ":=", " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", "\n", "    ", 
+      RowBox[{
+       RowBox[{"nCount", " ", "=", " ", 
+        RowBox[{"Length", "[", "layerSpecs", "]"}]}], ",", "\n", "    ", 
+       RowBox[{"n0", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"materialDB", "[", "mat0", "]"}], "[", "lam", "]"}]}], ",", 
+       "\n", "    ", 
+       RowBox[{"nSub", " ", "=", " ", 
+        RowBox[{
+         RowBox[{"materialDB", "[", "matNplus1", "]"}], "[", "lam", "]"}]}], ",",
+        "\n", "    ", "n0Re", ",", " ", "media", ",", " ", "thick", ",", " ", 
+       "pMats", ",", " ", "iMats", ",", " ", "mTotal", ",", " ", "rTot", ",", 
+       " ", "tTot", ",", " ", "rVal", ",", " ", "tVal", ",", "\n", "    ", 
+       "vFields", ",", " ", "sInterfaces", ",", " ", "absLayers", ",", " ", 
+       "tInStack", ",", " ", "rInStack", ",", " ", "tSingle", ",", " ", 
+       "rSingle"}], "\n", "  ", "}"}], ",", "\n", "  ", 
+     RowBox[{
+      RowBox[{"n0Re", " ", "=", " ", 
+       RowBox[{"Re", "[", "n0", "]"}]}], ";", "\n", "  ", 
+      RowBox[{"media", " ", "=", " ", 
+       RowBox[{"Join", "[", 
+        RowBox[{
+         RowBox[{"{", "n0", "}"}], ",", " ", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"materialDB", "[", 
+             RowBox[{"layerSpecs", "[", 
+              RowBox[{"[", 
+               RowBox[{"j", ",", " ", "1"}], "]"}], "]"}], "]"}], "[", "lam", 
+            "]"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"j", ",", " ", "nCount"}], "}"}]}], "]"}], ",", " ", 
+         RowBox[{"{", "nSub", "}"}]}], "]"}]}], ";", "\n", "  ", 
+      RowBox[{"thick", " ", "=", " ", 
+       RowBox[{"layerSpecs", "[", 
+        RowBox[{"[", 
+         RowBox[{"All", ",", " ", "2"}], "]"}], "]"}]}], ";", "\n", "\n", 
+      "  ", 
+      RowBox[{"iMats", " ", "=", " ", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"ifaceMatrix", "[", 
+          RowBox[{
+           RowBox[{"media", "[", 
+            RowBox[{"[", "j", "]"}], "]"}], ",", " ", 
+           RowBox[{"media", "[", 
+            RowBox[{"[", 
+             RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}]}], "]"}], ",", 
+         " ", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", " ", "1", ",", " ", 
+           RowBox[{"nCount", " ", "+", " ", "1"}]}], "}"}]}], "]"}]}], ";", 
+      "\n", "  ", 
+      RowBox[{"pMats", " ", "=", " ", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"propMatrix", "[", 
+          RowBox[{
+           RowBox[{"media", "[", 
+            RowBox[{"[", 
+             RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}], ",", " ", 
+           RowBox[{"thick", "[", 
+            RowBox[{"[", "j", "]"}], "]"}], ",", " ", "lam"}], "]"}], ",", 
+         " ", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "]"}]}], 
+      ";", "\n", "\n", "  ", 
+      RowBox[{"mTotal", " ", "=", " ", 
+       RowBox[{"IdentityMatrix", "[", "2", "]"}]}], ";", "\n", "  ", 
+      RowBox[{"Do", "[", 
+       RowBox[{
+        RowBox[{"mTotal", " ", "=", " ", 
+         RowBox[{"mTotal", " ", ".", " ", 
+          RowBox[{"iMats", "[", 
+           RowBox[{"[", "j", "]"}], "]"}], " ", ".", " ", 
+          RowBox[{"pMats", "[", 
+           RowBox[{"[", "j", "]"}], "]"}]}]}], ",", " ", 
+        RowBox[{"{", 
+         RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "]"}], ";",
+       "\n", "  ", 
+      RowBox[{"mTotal", " ", "=", " ", 
+       RowBox[{"mTotal", " ", ".", " ", 
+        RowBox[{"iMats", "[", 
+         RowBox[{"[", 
+          RowBox[{"nCount", " ", "+", " ", "1"}], "]"}], "]"}]}]}], ";", "\n",
+       "\n", "  ", 
+      RowBox[{"rTot", " ", "=", " ", 
+       RowBox[{
+        RowBox[{"mTotal", "[", 
+         RowBox[{"[", 
+          RowBox[{"2", ",", " ", "1"}], "]"}], "]"}], " ", "/", " ", 
+        RowBox[{"mTotal", "[", 
+         RowBox[{"[", 
+          RowBox[{"1", ",", " ", "1"}], "]"}], "]"}]}]}], ";", "\n", "  ", 
+      RowBox[{"tTot", " ", "=", " ", 
+       RowBox[{"1", " ", "/", " ", 
+        RowBox[{"mTotal", "[", 
+         RowBox[{"[", 
+          RowBox[{"1", ",", " ", "1"}], "]"}], "]"}]}]}], ";", "\n", "  ", 
+      RowBox[{"rVal", " ", "=", " ", 
+       RowBox[{
+        RowBox[{"Abs", "[", "rTot", "]"}], "^", "2"}]}], ";", "\n", "  ", 
+      RowBox[{"tVal", " ", "=", " ", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"Re", "[", "nSub", "]"}], " ", "/", " ", "n0Re"}], ")"}], 
+        " ", "*", " ", 
+        RowBox[{
+         RowBox[{"Abs", "[", "tTot", "]"}], "^", "2"}]}]}], ";", "\n", "\n", 
+      "  ", 
+      RowBox[{"vFields", " ", "=", " ", 
+       RowBox[{"ConstantArray", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"0.", ",", " ", "0."}], "}"}], ",", " ", 
+         RowBox[{"nCount", " ", "+", " ", "1"}]}], "]"}]}], ";", "\n", "  ", 
+      RowBox[{
+       RowBox[{"vFields", "[", 
+        RowBox[{"[", 
+         RowBox[{"nCount", " ", "+", " ", "1"}], "]"}], "]"}], " ", "=", " ", 
+       RowBox[{"{", 
+        RowBox[{"tTot", ",", " ", "0."}], "}"}]}], ";", "\n", "  ", 
+      RowBox[{"Do", "[", "\n", "    ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"vFields", "[", 
+          RowBox[{"[", "j", "]"}], "]"}], " ", "=", " ", 
+         RowBox[{
+          RowBox[{"pMats", "[", 
+           RowBox[{"[", "j", "]"}], "]"}], " ", ".", " ", 
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"iMats", "[", 
+             RowBox[{"[", 
+              RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}], " ", ".", " ", 
+            RowBox[{"vFields", "[", 
+             RowBox[{"[", 
+              RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}]}], ")"}]}]}], ",",
+         "\n", "    ", 
+        RowBox[{"{", 
+         RowBox[{"j", ",", " ", "nCount", ",", " ", "1", ",", " ", 
+          RowBox[{"-", "1"}]}], "}"}]}], "\n", "  ", "]"}], ";", "\n", "\n", 
+      "  ", 
+      RowBox[{"sInterfaces", " ", "=", " ", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"poyntingFlux", "[", 
+          RowBox[{
+           RowBox[{"media", "[", 
+            RowBox[{"[", 
+             RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}], ",", " ", 
+           RowBox[{"vFields", "[", 
+            RowBox[{"[", "j", "]"}], "]"}], ",", " ", "n0Re"}], "]"}], ",", 
+         " ", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", " ", "1", ",", " ", 
+           RowBox[{"nCount", " ", "+", " ", "1"}]}], "}"}]}], "]"}]}], ";", 
+      "\n", "  ", 
+      RowBox[{"absLayers", " ", "=", " ", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"sInterfaces", "[", 
+           RowBox[{"[", "j", "]"}], "]"}], " ", "-", " ", 
+          RowBox[{"sInterfaces", "[", 
+           RowBox[{"[", 
+            RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}]}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "]"}]}], 
+      ";", "\n", "\n", "  ", 
+      RowBox[{"tInStack", " ", "=", " ", 
+       RowBox[{"Rest", "[", "sInterfaces", "]"}]}], ";", "\n", "  ", 
+      RowBox[{"rInStack", " ", "=", " ", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"Re", "[", 
+             RowBox[{"media", "[", 
+              RowBox[{"[", 
+               RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}], "]"}], " ", "/",
+             " ", "n0Re"}], ")"}], " ", "*", " ", 
+          RowBox[{
+           RowBox[{"Abs", "[", 
+            RowBox[{"vFields", "[", 
+             RowBox[{"[", 
+              RowBox[{"j", ",", " ", "2"}], "]"}], "]"}], "]"}], "^", "2"}]}],
+          ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "]"}]}], 
+      ";", "\n", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"rSingle", ",", " ", "tSingle"}], "}"}], " ", "=", " ", 
+       RowBox[{"Transpose", " ", "@", " ", 
+        RowBox[{"Table", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{"Module", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"m1", " ", "=", " ", 
+               RowBox[{
+                RowBox[{"iMats", "[", 
+                 RowBox[{"[", "j", "]"}], "]"}], " ", ".", " ", 
+                RowBox[{"pMats", "[", 
+                 RowBox[{"[", "j", "]"}], "]"}], " ", ".", " ", 
+                RowBox[{"iMats", "[", 
+                 RowBox[{"[", 
+                  RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}]}]}], ",", 
+              " ", "r1", ",", " ", "t1"}], "}"}], ",", "\n", "      ", 
+            RowBox[{
+             RowBox[{"r1", " ", "=", " ", 
+              RowBox[{
+               RowBox[{"m1", "[", 
+                RowBox[{"[", 
+                 RowBox[{"2", ",", " ", "1"}], "]"}], "]"}], " ", "/", " ", 
+               RowBox[{"m1", "[", 
+                RowBox[{"[", 
+                 RowBox[{"1", ",", " ", "1"}], "]"}], "]"}]}]}], ";", "\n", 
+             "      ", 
+             RowBox[{"t1", " ", "=", " ", 
+              RowBox[{"1", " ", "/", " ", 
+               RowBox[{"m1", "[", 
+                RowBox[{"[", 
+                 RowBox[{"1", ",", " ", "1"}], "]"}], "]"}]}]}], ";", "\n", 
+             "      ", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"Abs", "[", "r1", "]"}], "^", "2"}], ",", " ", 
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{
+                  RowBox[{"Re", "[", 
+                   RowBox[{"media", "[", 
+                    RowBox[{"[", 
+                    RowBox[{"j", " ", "+", " ", "2"}], "]"}], "]"}], "]"}], 
+                  " ", "/", " ", 
+                  RowBox[{"Re", "[", 
+                   RowBox[{"media", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}], "]"}]}], ")"}], " ", "*", 
+                " ", 
+                RowBox[{
+                 RowBox[{"Abs", "[", "t1", "]"}], "^", "2"}]}]}], "}"}]}]}], 
+           "\n", "    ", "]"}], ",", "\n", "    ", 
+          RowBox[{"{", 
+           RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "\n", 
+         "  ", "]"}]}]}], ";", "\n", "\n", "  ", 
+      RowBox[{"<|", "\n", "    ", 
+       RowBox[{
+        RowBox[{"\"\<TotalRTA\>\"", " ", "->", " ", 
+         RowBox[{"{", 
+          RowBox[{"rVal", ",", " ", "tVal", ",", " ", 
+           RowBox[{"1.0", " ", "-", " ", "rVal", " ", "-", " ", "tVal"}]}], 
+          "}"}]}], ",", "\n", "    ", 
+        RowBox[{"\"\<LayerA\>\"", " ", "->", " ", "absLayers"}], ",", "\n", 
+        "    ", 
+        RowBox[{"\"\<InStackT\>\"", " ", "->", " ", "tInStack"}], ",", "\n", 
+        "    ", 
+        RowBox[{"\"\<InStackR\>\"", " ", "->", " ", "rInStack"}], ",", "\n", 
+        "    ", 
+        RowBox[{"\"\<SingleT\>\"", " ", "->", " ", "tSingle"}], ",", "\n", 
+        "    ", 
+        RowBox[{"\"\<SingleR\>\"", " ", "->", " ", "rSingle"}]}], "\n", "  ", 
+       "|>"}]}]}], "\n", "]"}]}], ";"}]}], "Code",
+ CellLabel->
+  "12/4/26 16:41:55 \
+In[24]:=",ExpressionUUID->"7c2958ef-4fb5-9d45-bedd-1dabd17ed62f"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{"3.", " ", "SCHEMATIC", " ", "DRAWING", " ", "FUNCTION"}], " ", 
+   "*)"}], "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"drawStackSchematic", "[", 
+     RowBox[{
+     "mat0_String", ",", " ", "layerSpecs_List", ",", " ", "matNplus1_String",
+       ",", " ", "lamRef_"}], "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", "\n", "    ", 
+       RowBox[{
+        RowBox[{"nCount", " ", "=", " ", 
+         RowBox[{"Length", "[", "layerSpecs", "]"}]}], ",", "\n", "    ", 
+        RowBox[{"n0", " ", "=", " ", 
+         RowBox[{
+          RowBox[{"materialDB", "[", "mat0", "]"}], "[", "lamRef", "]"}]}], ",",
+         "\n", "    ", 
+        RowBox[{"nSub", " ", "=", " ", 
+         RowBox[{
+          RowBox[{"materialDB", "[", "matNplus1", "]"}], "[", "lamRef", 
+          "]"}]}], ",", "\n", "    ", "evalLayers", ",", " ", "maxD", ",", 
+        " ", "widths", ",", " ", "xPositions", ",", " ", "colors", ",", " ", 
+        "layerBoxes", ",", " ", "labels", ",", " ", "waveArrows"}], "\n", 
+       "  ", "}"}], ",", "\n", "  ", 
+      RowBox[{
+       RowBox[{"evalLayers", " ", "=", " ", 
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"materialDB", "[", 
+              RowBox[{"layerSpecs", "[", 
+               RowBox[{"[", 
+                RowBox[{"j", ",", " ", "1"}], "]"}], "]"}], "]"}], "[", 
+             "lamRef", "]"}], ",", " ", 
+            RowBox[{"layerSpecs", "[", 
+             RowBox[{"[", 
+              RowBox[{"j", ",", " ", "2"}], "]"}], "]"}]}], "}"}], ",", " ", 
+          RowBox[{"{", 
+           RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "]"}]}],
+        ";", "\n", "  ", 
+       RowBox[{"maxD", " ", "=", " ", 
+        RowBox[{"Max", "[", 
+         RowBox[{"Join", "[", 
+          RowBox[{
+           RowBox[{"evalLayers", "[", 
+            RowBox[{"[", 
+             RowBox[{"All", ",", " ", "2"}], "]"}], "]"}], ",", " ", 
+           RowBox[{"{", "1.", "}"}]}], "]"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"widths", " ", "=", " ", 
+        RowBox[{"Clip", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{"evalLayers", "[", 
+             RowBox[{"[", 
+              RowBox[{"All", ",", " ", "2"}], "]"}], "]"}], " ", "/", " ", 
+            "maxD"}], " ", "*", " ", "2.4"}], ",", " ", 
+          RowBox[{"{", 
+           RowBox[{"1.4", ",", " ", "2.4"}], "}"}]}], "]"}]}], ";", "\n", 
+       "  ", 
+       RowBox[{"xPositions", " ", "=", " ", 
+        RowBox[{"FoldList", "[", 
+         RowBox[{"Plus", ",", " ", "0.", ",", " ", "widths"}], "]"}]}], ";", 
+       "\n", "\n", "  ", 
+       RowBox[{"colors", " ", "=", " ", 
+        RowBox[{"Table", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Im", "[", 
+              RowBox[{"evalLayers", "[", 
+               RowBox[{"[", 
+                RowBox[{"j", ",", " ", "1"}], "]"}], "]"}], "]"}], " ", ">", 
+             " ", 
+             RowBox[{"10", "^", 
+              RowBox[{"-", "4"}]}]}], ",", "\n", "      ", 
+            RowBox[{"Blend", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"RGBColor", "[", 
+                 RowBox[{"1.0", ",", " ", "0.88", ",", " ", "0.72"}], "]"}], ",",
+                 " ", 
+                RowBox[{"RGBColor", "[", 
+                 RowBox[{"0.92", ",", " ", "0.45", ",", " ", "0.35"}], 
+                 "]"}]}], "}"}], ",", " ", 
+              RowBox[{"Min", "[", 
+               RowBox[{"1", ",", " ", 
+                RowBox[{
+                 RowBox[{"Im", "[", 
+                  RowBox[{"evalLayers", "[", 
+                   RowBox[{"[", 
+                    RowBox[{"j", ",", " ", "1"}], "]"}], "]"}], "]"}], "/", 
+                 "3.5"}]}], "]"}]}], "]"}], ",", "\n", "      ", 
+            RowBox[{"RGBColor", "[", 
+             RowBox[{"0.82", ",", " ", "0.90", ",", " ", "0.98"}], "]"}]}], 
+           "\n", "    ", "]"}], ",", "\n", "    ", 
+          RowBox[{"{", 
+           RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "\n", 
+         "  ", "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"layerBoxes", " ", "=", " ", 
+        RowBox[{"Join", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{"{", "\n", "      ", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"RGBColor", "[", 
+               RowBox[{"0.96", ",", " ", "0.97", ",", " ", "0.98"}], "]"}], ",",
+               " ", 
+              RowBox[{"EdgeForm", "[", 
+               RowBox[{"{", 
+                RowBox[{"Dashed", ",", " ", "Gray"}], "}"}], "]"}], ",", " ", 
+              RowBox[{"Rectangle", "[", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"-", "2.5"}], ",", " ", "0"}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", " ", "4.6"}], "}"}]}], "]"}]}], "}"}], ",",
+             "\n", "      ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"RGBColor", "[", 
+               RowBox[{"0.90", ",", " ", "0.92", ",", " ", "0.94"}], "]"}], ",",
+               " ", 
+              RowBox[{"EdgeForm", "[", 
+               RowBox[{"{", 
+                RowBox[{"Dashed", ",", " ", "Gray"}], "}"}], "]"}], ",", " ", 
+              RowBox[{"Rectangle", "[", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"Last", "[", "xPositions", "]"}], ",", " ", "0"}], 
+                 "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"Last", "[", "xPositions", "]"}], " ", "+", " ", 
+                   "2.5"}], ",", " ", "4.6"}], "}"}]}], "]"}]}], "}"}]}], 
+           "\n", "    ", "}"}], ",", "\n", "    ", 
+          RowBox[{"Table", "[", "\n", "      ", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"colors", "[", 
+               RowBox[{"[", "j", "]"}], "]"}], ",", " ", 
+              RowBox[{"EdgeForm", "[", 
+               RowBox[{"{", 
+                RowBox[{"Thick", ",", " ", 
+                 RowBox[{"GrayLevel", "[", "0.3", "]"}]}], "}"}], "]"}], ",", 
+              " ", 
+              RowBox[{"Rectangle", "[", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"xPositions", "[", 
+                   RowBox[{"[", "j", "]"}], "]"}], ",", " ", "0"}], "}"}], ",",
+                 " ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"xPositions", "[", 
+                   RowBox[{"[", 
+                    RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}], ",", " ",
+                   "4.6"}], "}"}]}], "]"}]}], "}"}], ",", "\n", "      ", 
+            RowBox[{"{", 
+             RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "\n", 
+           "    ", "]"}]}], "\n", "  ", "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"labels", " ", "=", " ", 
+        RowBox[{"Join", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{"{", "\n", "      ", 
+           RowBox[{
+            RowBox[{"Text", "[", 
+             RowBox[{
+              RowBox[{"Style", "[", 
+               RowBox[{
+                RowBox[{"Column", "[", 
+                 RowBox[{
+                  RowBox[{"{", "\n", "        ", 
+                   
+                   RowBox[{"\"\<Medium 0\>\"", ",", "\n", "        ", "mat0", 
+                    ",", "\n", "        ", 
+                    RowBox[{"\"\<n0 = \>\"", " ", "<>", " ", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{"Round", "[", 
+                    RowBox[{
+                    RowBox[{"Re", "[", "n0", "]"}], ",", " ", "0.001"}], 
+                    "]"}], "]"}]}]}], "\n", "      ", "}"}], ",", " ", 
+                  "Center", ",", " ", 
+                  RowBox[{"Spacings", " ", "->", " ", "0.4"}]}], "]"}], ",", 
+                " ", "Bold", ",", " ", "10"}], "]"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"-", "1.25"}], ",", " ", "3.6"}], "}"}]}], "]"}], ",",
+             "\n", "      ", 
+            RowBox[{"Text", "[", 
+             RowBox[{
+              RowBox[{"Style", "[", 
+               RowBox[{
+                RowBox[{"Column", "[", 
+                 RowBox[{
+                  RowBox[{"{", "\n", "        ", 
+                   RowBox[{
+                    RowBox[{"\"\<Medium \>\"", " ", "<>", " ", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{"nCount", " ", "+", " ", "1"}], "]"}]}], ",", 
+                    "\n", "        ", "matNplus1", ",", "\n", "        ", 
+                    RowBox[{"\"\<n = \>\"", " ", "<>", " ", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{"Round", "[", 
+                    RowBox[{
+                    RowBox[{"Re", "[", "nSub", "]"}], ",", " ", "0.01"}], 
+                    "]"}], "]"}], " ", "<>", "\n", "          ", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"Im", "[", "nSub", "]"}], " ", ">", " ", 
+                    RowBox[{"10", "^", 
+                    RowBox[{"-", "4"}]}]}], ",", " ", 
+                    RowBox[{"\"\< + \>\"", " ", "<>", " ", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{"Round", "[", 
+                    RowBox[{
+                    RowBox[{"Im", "[", "nSub", "]"}], ",", " ", "0.01"}], 
+                    "]"}], "]"}], " ", "<>", " ", "\"\<i\>\""}], ",", 
+                    " ", "\"\<\>\""}], "]"}]}]}], "\n", "      ", "}"}], ",", 
+                  " ", "Center", ",", " ", 
+                  RowBox[{"Spacings", " ", "->", " ", "0.4"}]}], "]"}], ",", 
+                " ", "Bold", ",", " ", "10"}], "]"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"Last", "[", "xPositions", "]"}], " ", "+", " ", 
+                 "1.25"}], ",", " ", "3.6"}], "}"}]}], "]"}]}], "\n", "    ", 
+           "}"}], ",", "\n", "    ", 
+          RowBox[{"Table", "[", "\n", "      ", 
+           RowBox[{
+            RowBox[{"Module", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"xm", " ", "=", " ", 
+                 RowBox[{"Mean", "[", 
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"xPositions", "[", 
+                    RowBox[{"[", "j", "]"}], "]"}], ",", " ", 
+                    RowBox[{"xPositions", "[", 
+                    RowBox[{"[", 
+                    RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}]}], "}"}], 
+                  "]"}]}], ",", " ", 
+                RowBox[{"nj", " ", "=", " ", 
+                 RowBox[{"evalLayers", "[", 
+                  RowBox[{"[", 
+                   RowBox[{"j", ",", " ", "1"}], "]"}], "]"}]}], ",", " ", 
+                RowBox[{"dj", " ", "=", " ", 
+                 RowBox[{"evalLayers", "[", 
+                  RowBox[{"[", 
+                   RowBox[{"j", ",", " ", "2"}], "]"}], "]"}]}]}], "}"}], ",",
+               "\n", "        ", 
+              RowBox[{"{", "\n", "          ", 
+               RowBox[{
+                RowBox[{"Text", "[", 
+                 RowBox[{
+                  RowBox[{"Style", "[", 
+                   RowBox[{
+                    RowBox[{"Column", "[", 
+                    RowBox[{
+                    RowBox[{"{", "\n", "            ", 
+                    RowBox[{
+                    RowBox[{"\"\<Layer \>\"", " ", "<>", " ", 
+                    RowBox[{"ToString", "[", "j", "]"}], " ", "<>", 
+                    " ", "\"\< (\>\"", " ", "<>", " ", 
+                    RowBox[{"layerSpecs", "[", 
+                    RowBox[{"[", 
+                    RowBox[{"j", ",", " ", "1"}], "]"}], "]"}], " ", "<>", 
+                    " ", "\"\<)\>\""}], ",", "\n", "            ", 
+                    RowBox[{"\"\<n = \>\"", " ", "<>", " ", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{"Round", "[", 
+                    RowBox[{
+                    RowBox[{"Re", "[", "nj", "]"}], ",", " ", "0.01"}], "]"}],
+                     "]"}], " ", "<>", "\n", "              ", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"Im", "[", "nj", "]"}], " ", ">", " ", 
+                    RowBox[{"10", "^", 
+                    RowBox[{"-", "4"}]}]}], ",", " ", 
+                    RowBox[{"\"\< + \>\"", " ", "<>", " ", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{"Round", "[", 
+                    RowBox[{
+                    RowBox[{"Im", "[", "nj", "]"}], ",", " ", "0.01"}], "]"}],
+                     "]"}], " ", "<>", " ", "\"\<i\>\""}], ",", 
+                    " ", "\"\<\>\""}], "]"}]}], ",", "\n", "            ", 
+                    RowBox[{"\"\<d = \>\"", " ", "<>", " ", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{"Round", "[", 
+                    RowBox[{"dj", ",", " ", "0.1"}], "]"}], "]"}], " ", "<>", 
+                    " ", "\"\< nm\>\""}]}], "\n", "          ", "}"}], ",", 
+                    " ", "Center", ",", " ", 
+                    RowBox[{"Spacings", " ", "->", " ", "0.35"}]}], "]"}], ",",
+                     " ", "9.5"}], "]"}], ",", " ", 
+                  RowBox[{"{", 
+                   RowBox[{"xm", ",", " ", "3.55"}], "}"}]}], "]"}], ",", 
+                "\n", "          ", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"Im", "[", "nj", "]"}], " ", ">", " ", 
+                   RowBox[{"10", "^", 
+                    RowBox[{"-", "4"}]}]}], ",", "\n", "            ", 
+                  RowBox[{"Text", "[", 
+                   RowBox[{
+                    RowBox[{"Style", "[", 
+                    
+                    RowBox[{"\"\<Absorbing\>\"", ",", " ", "Italic", ",", " ",
+                     "9", ",", " ", 
+                    RowBox[{"Darker", "[", "Red", "]"}]}], "]"}], ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"xm", ",", " ", "0.35"}], "}"}]}], "]"}], ",", 
+                  "\n", "            ", 
+                  RowBox[{"Text", "[", 
+                   RowBox[{
+                    RowBox[{"Style", "[", 
+                    
+                    RowBox[{"\"\<Lossless\>\"", ",", " ", "Italic", ",", " ", 
+                    "9", ",", " ", 
+                    RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"xm", ",", " ", "0.35"}], "}"}]}], "]"}]}], "\n", 
+                 "          ", "]"}]}], "\n", "        ", "}"}]}], "\n", 
+             "      ", "]"}], ",", "\n", "      ", 
+            RowBox[{"{", 
+             RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "\n", 
+           "    ", "]"}]}], "\n", "  ", "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"waveArrows", " ", "=", " ", 
+        RowBox[{"Join", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{"{", "\n", "      ", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"Thick", ",", " ", 
+              RowBox[{"Darker", "[", "Blue", "]"}], ",", " ", 
+              RowBox[{"Arrowheads", "[", "0.02", "]"}], ",", " ", 
+              RowBox[{"Arrow", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "2.2"}], ",", " ", "2.0"}], "}"}], ",", " ", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "0.15"}], ",", " ", "2.0"}], "}"}]}], "}"}], 
+               "]"}]}], "}"}], ",", "\n", "      ", 
+            RowBox[{"Text", "[", 
+             RowBox[{
+              RowBox[{"Style", "[", 
+               RowBox[{"\"\<Incident\>\"", ",", " ", "Bold", ",", " ", "9", ",",
+                 " ", 
+                RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"-", "1.2"}], ",", " ", "2.3"}], "}"}]}], "]"}], ",", 
+            "\n", "      ", 
+            RowBox[{"{", 
+             RowBox[{"Thick", ",", " ", 
+              RowBox[{"Darker", "[", "Red", "]"}], ",", " ", 
+              RowBox[{"Arrowheads", "[", "0.02", "]"}], ",", " ", 
+              RowBox[{"Arrow", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "0.15"}], ",", " ", "1.15"}], "}"}], ",", " ", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "2.2"}], ",", " ", "1.15"}], "}"}]}], "}"}], 
+               "]"}]}], "}"}], ",", "\n", "      ", 
+            RowBox[{"Text", "[", 
+             RowBox[{
+              RowBox[{"Style", "[", 
+               
+               RowBox[{"\"\<Reflected (R)\>\"", ",", " ", "Bold", ",", " ", 
+                "9", ",", " ", 
+                RowBox[{"Darker", "[", "Red", "]"}]}], "]"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"-", "1.2"}], ",", " ", "0.85"}], "}"}]}], "]"}], ",",
+             "\n", "      ", 
+            RowBox[{"{", 
+             RowBox[{"Thick", ",", " ", 
+              RowBox[{"Darker", "[", "Green", "]"}], ",", " ", 
+              RowBox[{"Arrowheads", "[", "0.02", "]"}], ",", " ", 
+              RowBox[{"Arrow", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"Last", "[", "xPositions", "]"}], " ", "+", " ", 
+                    "0.15"}], ",", " ", "1.6"}], "}"}], ",", " ", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"Last", "[", "xPositions", "]"}], " ", "+", " ", 
+                    "2.2"}], ",", " ", "1.6"}], "}"}]}], "}"}], "]"}]}], 
+             "}"}], ",", "\n", "      ", 
+            RowBox[{"Text", "[", 
+             RowBox[{
+              RowBox[{"Style", "[", 
+               
+               RowBox[{"\"\<Transmitted (T)\>\"", ",", " ", "Bold", ",", " ", 
+                "9", ",", " ", 
+                RowBox[{"Darker", "[", "Green", "]"}]}], "]"}], ",", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"Last", "[", "xPositions", "]"}], " ", "+", " ", 
+                 "1.2"}], ",", " ", "1.9"}], "}"}]}], "]"}]}], "\n", "    ", 
+           "}"}], ",", "\n", "    ", 
+          RowBox[{"Table", "[", "\n", "      ", 
+           RowBox[{
+            RowBox[{"Module", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"x1", " ", "=", " ", 
+                 RowBox[{
+                  RowBox[{"xPositions", "[", 
+                   RowBox[{"[", "j", "]"}], "]"}], " ", "+", " ", "0.12"}]}], 
+                ",", " ", 
+                RowBox[{"x2", " ", "=", " ", 
+                 RowBox[{
+                  RowBox[{"xPositions", "[", 
+                   RowBox[{"[", 
+                    RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}], " ", "-",
+                   " ", "0.12"}]}]}], "}"}], ",", "\n", "        ", 
+              RowBox[{"{", "\n", "          ", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"Darker", "[", "Blue", "]"}], ",", " ", 
+                  RowBox[{"Arrowheads", "[", "0.018", "]"}], ",", " ", 
+                  RowBox[{"Arrow", "[", 
+                   RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"x1", ",", " ", "1.85"}], "}"}], ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"x2", ",", " ", "1.85"}], "}"}]}], "}"}], "]"}]}],
+                  "}"}], ",", "\n", "          ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"Darker", "[", "Red", "]"}], ",", " ", "Dashed", ",",
+                   " ", 
+                  RowBox[{"Arrowheads", "[", "0.018", "]"}], ",", " ", 
+                  RowBox[{"Arrow", "[", 
+                   RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"x2", ",", " ", "1.3"}], "}"}], ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"x1", ",", " ", "1.3"}], "}"}]}], "}"}], "]"}]}], 
+                 "}"}]}], "\n", "        ", "}"}]}], "\n", "      ", "]"}], ",",
+             "\n", "      ", 
+            RowBox[{"{", 
+             RowBox[{"j", ",", " ", "1", ",", " ", "nCount"}], "}"}]}], "\n", 
+           "    ", "]"}]}], "\n", "  ", "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"Graphics", "[", "\n", "    ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"layerBoxes", ",", " ", "labels", ",", " ", "waveArrows"}], 
+          "}"}], ",", "\n", "    ", 
+         RowBox[{"ImageSize", " ", "->", " ", "780"}], ",", "\n", "    ", 
+         RowBox[{"PlotRange", " ", "->", " ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"-", "2.6"}], ",", " ", 
+              RowBox[{
+               RowBox[{"Last", "[", "xPositions", "]"}], " ", "+", " ", 
+               "2.6"}]}], "}"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"-", "0.1"}], ",", " ", "4.75"}], "}"}]}], "}"}]}]}], 
+        "\n", "  ", "]"}]}]}], "\n", "]"}]}], ";"}]}]], "Code",
+ CellLabel->
+  "12/4/26 16:41:55 \
+In[30]:=",ExpressionUUID->"a5710238-2f0c-e34c-9fe0-8539f1987df3"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+   "4.", " ", "DYNAMICALLY", " ", "GENERATED", " ", "MANIPULATE", " ", 
+    "PANEL", " ", "FOR", " ", "ANY", " ", "numLayers"}], " ", "*)"}], "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"matSyms", " ", "=", " ", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"Symbol", "[", 
+        RowBox[{"\"\<mat\>\"", " ", "<>", " ", 
+         RowBox[{"ToString", "[", "j", "]"}]}], "]"}], ",", " ", 
+       RowBox[{"{", 
+        RowBox[{"j", ",", " ", "1", ",", " ", "numLayers"}], "}"}]}], "]"}]}],
+     ";"}], "\n", 
+   RowBox[{
+    RowBox[{"thickSyms", " ", "=", " ", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"Symbol", "[", 
+        RowBox[{"\"\<d\>\"", " ", "<>", " ", 
+         RowBox[{"ToString", "[", "j", "]"}]}], "]"}], ",", " ", 
+       RowBox[{"{", 
+        RowBox[{"j", ",", " ", "1", ",", " ", "numLayers"}], "}"}]}], "]"}]}],
+     ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{"matControls", " ", "=", " ", 
+     RowBox[{"Table", "[", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"matSyms", "[", 
+            RowBox[{"[", "j", "]"}], "]"}], ",", " ", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{"OddQ", "[", "j", "]"}], ",", " ", "\"\<Fused Silica\>\"",
+              ",", " ", "\"\<Silicon\>\""}], "]"}], ",", " ", 
+           RowBox[{"\"\<Layer \>\"", " ", "<>", " ", 
+            RowBox[{"ToString", "[", "j", "]"}], " ", "<>", 
+            " ", "\"\< Material\>\""}]}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          
+          RowBox[{"\"\<Fused Silica\>\"", ",", " ", "\"\<Silicon\>\"", ",", 
+           " ", "\"\<Air\>\""}], "}"}]}], "}"}], ",", "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"j", ",", " ", "1", ",", " ", "numLayers"}], "}"}]}], "\n", 
+      "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{"thickControls", " ", "=", " ", 
+     RowBox[{"Table", "[", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"thickSyms", "[", 
+            RowBox[{"[", "j", "]"}], "]"}], ",", " ", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{"OddQ", "[", "j", "]"}], ",", " ", "80.", ",", " ", 
+             "25."}], "]"}], ",", " ", 
+           RowBox[{"\"\<Layer \>\"", " ", "<>", " ", 
+            RowBox[{"ToString", "[", "j", "]"}], " ", "<>", 
+            " ", "\"\< d (nm)\>\""}]}], "}"}], ",", " ", "0.", ",", " ", 
+         "400.", ",", " ", "1.", ",", " ", 
+         RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",",
+        "\n", "  ", 
+       RowBox[{"{", 
+        RowBox[{"j", ",", " ", "1", ",", " ", "numLayers"}], "}"}]}], "\n", 
+      "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{"allControls", " ", "=", " ", 
+     RowBox[{"Join", "[", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", "\n", "    ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+            "mat0", ",", " ", "\"\<Air\>\"", ",", 
+             " ", "\"\<Medium 0 (Incident)\>\""}], "}"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"\"\<Air\>\"", ",", " ", "\"\<Fused Silica\>\""}], 
+            "}"}]}], "}"}], ",", "\n", "    ", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"matSub", ",", " ", "\"\<Fused Silica\>\"", ",", " ", 
+             RowBox[{"\"\<Medium \>\"", " ", "<>", " ", 
+              RowBox[{"ToString", "[", 
+               RowBox[{"numLayers", " ", "+", " ", "1"}], "]"}], " ", "<>", 
+              " ", "\"\< (Sub)\>\""}]}], "}"}], ",", " ", 
+           RowBox[{"{", 
+            
+            RowBox[{"\"\<Fused Silica\>\"", ",", " ", "\"\<Silicon\>\"", ",", 
+             " ", "\"\<Air\>\""}], "}"}]}], "}"}]}], "\n", "  ", "}"}], ",", 
+       "\n", "  ", 
+       RowBox[{"Riffle", "[", 
+        RowBox[{"matControls", ",", " ", "thickControls"}], "]"}], ",", "\n", 
+       "  ", 
+       RowBox[{"{", "\n", "    ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+            "layerMode", ",", " ", "\"\<InStack\>\"", ",", 
+             " ", "\"\<Layer T_j / R_j Mode\>\""}], "}"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{
+             
+             RowBox[{"\"\<InStack\>\"", " ", "->", 
+              " ", "\"\<In-Stack Flux\>\""}], ",", " ", 
+             
+             RowBox[{"\"\<Isolated\>\"", " ", "->", 
+              " ", "\"\<Isolated Layer\>\""}]}], "}"}]}], "}"}], ",", "\n", 
+         "    ", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+            "lamMarker", ",", " ", "500.", ",", 
+             " ", "\"\<Inspection Wavelength (nm)\>\""}], "}"}], ",", " ", 
+           "200.", ",", " ", "1000.", ",", " ", "5.", ",", " ", 
+           RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], 
+          "}"}]}], "\n", "  ", "}"}]}], "\n", "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"With", "[", 
+    RowBox[{
+     RowBox[{"{", "\n", "    ", 
+      RowBox[{
+       RowBox[{"mList", " ", "=", " ", "matSyms"}], ",", "\n", "    ", 
+       RowBox[{"dList", " ", "=", " ", "thickSyms"}], ",", "\n", "    ", 
+       RowBox[{"ctrlList", " ", "=", " ", "allControls"}], ",", "\n", "    ", 
+       RowBox[{"nL", " ", "=", " ", "numLayers"}]}], "\n", "  ", "}"}], ",", 
+     "\n", "  ", 
+     RowBox[{"Manipulate", "[", "\n", "    ", 
+      RowBox[{
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", "\n", "        ", 
+          RowBox[{
+          "specs", ",", " ", "wlGrid", ",", " ", "solvedList", ",", " ", 
+           "totRTA", ",", " ", "layerA", ",", " ", "layerT", ",", " ", 
+           "layerR", ",", "\n", "        ", "layerLegends", ",", " ", 
+           "markerData", ",", " ", "absReadout", ",", " ", "pTotal", ",", " ",
+            "pAbs", ",", " ", "pLayerT", ",", " ", "pLayerR"}], "\n", 
+          "      ", "}"}], ",", "\n", "      ", 
+         RowBox[{
+          RowBox[{"specs", " ", "=", " ", 
+           RowBox[{"Transpose", "[", 
+            RowBox[{"{", 
+             RowBox[{"mList", ",", " ", "dList"}], "}"}], "]"}]}], ";", "\n", 
+          "      ", 
+          RowBox[{"wlGrid", " ", "=", " ", 
+           RowBox[{"Range", "[", 
+            RowBox[{"200.", ",", " ", "1000.", ",", " ", "5."}], "]"}]}], ";",
+           "\n", "      ", 
+          RowBox[{"solvedList", " ", "=", " ", 
+           RowBox[{"Table", "[", 
+            RowBox[{
+             RowBox[{"solveMultilayer", "[", 
+              RowBox[{
+              "mat0", ",", " ", "specs", ",", " ", "matSub", ",", " ", 
+               "lam"}], "]"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"lam", ",", " ", "wlGrid"}], "}"}]}], "]"}]}], ";", 
+          "\n", "\n", "      ", 
+          RowBox[{"totRTA", " ", "=", " ", 
+           RowBox[{"solvedList", "[", 
+            RowBox[{"[", 
+             RowBox[{"All", ",", " ", "\"\<TotalRTA\>\""}], "]"}], "]"}]}], ";",
+           "\n", "      ", 
+          RowBox[{"layerA", " ", "=", " ", 
+           RowBox[{"solvedList", "[", 
+            RowBox[{"[", 
+             RowBox[{"All", ",", " ", "\"\<LayerA\>\""}], "]"}], "]"}]}], ";",
+           "\n", "      ", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"layerMode", " ", "===", " ", "\"\<InStack\>\""}], ",", 
+            "\n", "        ", 
+            RowBox[{
+             RowBox[{"layerT", " ", "=", " ", 
+              RowBox[{"solvedList", "[", 
+               RowBox[{"[", 
+                RowBox[{"All", ",", " ", "\"\<InStackT\>\""}], "]"}], "]"}]}],
+              ";", "\n", "        ", 
+             RowBox[{"layerR", " ", "=", " ", 
+              RowBox[{"solvedList", "[", 
+               RowBox[{"[", 
+                RowBox[{"All", ",", " ", "\"\<InStackR\>\""}], "]"}], "]"}]}],
+              ";"}], "\n", "        ", ",", "\n", "        ", 
+            RowBox[{
+             RowBox[{"layerT", " ", "=", " ", 
+              RowBox[{"solvedList", "[", 
+               RowBox[{"[", 
+                RowBox[{"All", ",", " ", "\"\<SingleT\>\""}], "]"}], "]"}]}], 
+             ";", "\n", "        ", 
+             RowBox[{"layerR", " ", "=", " ", 
+              RowBox[{"solvedList", "[", 
+               RowBox[{"[", 
+                RowBox[{"All", ",", " ", "\"\<SingleR\>\""}], "]"}], "]"}]}], 
+             ";"}]}], "\n", "      ", "]"}], ";", "\n", "\n", "      ", 
+          RowBox[{"layerLegends", " ", "=", " ", 
+           RowBox[{"Table", "[", 
+            RowBox[{
+             RowBox[{"\"\<Layer \>\"", " ", "<>", " ", 
+              RowBox[{"ToString", "[", "j", "]"}], " ", "<>", 
+              " ", "\"\< (\>\"", " ", "<>", " ", 
+              RowBox[{"mList", "[", 
+               RowBox[{"[", "j", "]"}], "]"}], " ", "<>", " ", "\"\<)\>\""}], 
+             ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"j", ",", " ", "1", ",", " ", "nL"}], "}"}]}], "]"}]}], 
+          ";", "\n", "      ", 
+          RowBox[{"markerData", " ", "=", " ", 
+           RowBox[{"solveMultilayer", "[", 
+            RowBox[{
+            "mat0", ",", " ", "specs", ",", " ", "matSub", ",", " ", 
+             "lamMarker"}], "]"}]}], ";", "\n", "\n", "      ", 
+          RowBox[{"absReadout", " ", "=", " ", 
+           RowBox[{"StringRiffle", "[", "\n", "        ", 
+            RowBox[{
+             RowBox[{"Table", "[", 
+              RowBox[{
+               RowBox[{"\"\<A\>\"", " ", "<>", " ", 
+                RowBox[{"ToString", "[", "j", "]"}], " ", "<>", 
+                " ", "\"\<=\>\"", " ", "<>", " ", 
+                RowBox[{"ToString", "[", 
+                 RowBox[{"Round", "[", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"markerData", "[", "\"\<LayerA\>\"", "]"}], "[", 
+                    RowBox[{"[", "j", "]"}], "]"}], ",", " ", "0.001"}], 
+                  "]"}], "]"}]}], ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"j", ",", " ", "1", ",", " ", "nL"}], "}"}]}], "]"}], 
+             ",", "\n", "        ", "\"\<  \>\""}], "\n", "      ", "]"}]}], ";",
+           "\n", "\n", "      ", 
+          RowBox[{"pTotal", " ", "=", " ", 
+           RowBox[{"ListLinePlot", "[", "\n", "        ", 
+            RowBox[{
+             RowBox[{"Table", "[", 
+              RowBox[{
+               RowBox[{"Transpose", "[", 
+                RowBox[{"{", 
+                 RowBox[{"wlGrid", ",", " ", 
+                  RowBox[{"totRTA", "[", 
+                   RowBox[{"[", 
+                    RowBox[{"All", ",", " ", "k"}], "]"}], "]"}]}], "}"}], 
+                "]"}], ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"k", ",", " ", "1", ",", " ", "3"}], "}"}]}], "]"}], ",",
+              "\n", "        ", 
+             RowBox[{"PlotStyle", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"Thick", ",", " ", 
+                  RowBox[{"Darker", "[", "Red", "]"}]}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{"Thick", ",", " ", 
+                  RowBox[{"Darker", "[", "Green", "]"}]}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{"Thick", ",", " ", "Orange"}], "}"}]}], "}"}]}], ",",
+              "\n", "        ", 
+             RowBox[{"PlotLegends", " ", "->", " ", 
+              RowBox[{"Placed", "[", 
+               RowBox[{
+                RowBox[{"{", 
+                 
+                 RowBox[{"\"\<Total R\>\"", ",", " ", "\"\<Total T\>\"", ",", 
+                  " ", "\"\<Total A\>\""}], "}"}], ",", " ", "Top"}], "]"}]}],
+              ",", "\n", "        ", 
+             RowBox[{"Frame", " ", "->", " ", "True"}], ",", "\n", "        ", 
+             RowBox[{"FrameLabel", " ", "->", " ", 
+              RowBox[{"{", 
+               
+               RowBox[{"\"\<Wavelength (nm)\>\"", ",", 
+                " ", "\"\<Fraction\>\""}], "}"}]}], ",", "\n", "        ", 
+             RowBox[{"PlotRange", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"200", ",", " ", "1000"}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"-", "0.02"}], ",", " ", "1.04"}], "}"}]}], "}"}]}],
+              ",", "\n", "        ", 
+             RowBox[{"GridLines", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"{", 
+                  RowBox[{"lamMarker", ",", " ", 
+                   RowBox[{"{", 
+                    RowBox[{"Dashed", ",", " ", "Gray"}], "}"}]}], "}"}], 
+                 "}"}], ",", " ", "Automatic"}], "}"}]}], ",", "\n", 
+             "        ", 
+             RowBox[{"ImageSize", " ", "->", " ", "380"}], ",", "\n", 
+             "        ", 
+             RowBox[{"PlotLabel", " ", "->", " ", 
+              RowBox[{"Style", "[", "\n", "          ", 
+               RowBox[{
+                RowBox[{"\"\<At \>\"", " ", "<>", " ", 
+                 RowBox[{"ToString", "[", 
+                  RowBox[{"Round", "[", "lamMarker", "]"}], "]"}], " ", "<>", 
+                 " ", "\"\< nm:  R=\>\"", " ", "<>", "\n", "          ", 
+                 RowBox[{"ToString", "[", 
+                  RowBox[{"Round", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"markerData", "[", "\"\<TotalRTA\>\"", "]"}], "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], ",", " ", "0.001"}], 
+                   "]"}], "]"}], " ", "<>", " ", "\"\<  T=\>\"", " ", "<>", 
+                 "\n", "          ", 
+                 RowBox[{"ToString", "[", 
+                  RowBox[{"Round", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"markerData", "[", "\"\<TotalRTA\>\"", "]"}], "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], ",", " ", "0.001"}], 
+                   "]"}], "]"}], " ", "<>", " ", "\"\<  A=\>\"", " ", "<>", 
+                 "\n", "          ", 
+                 RowBox[{"ToString", "[", 
+                  RowBox[{"Round", "[", 
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"markerData", "[", "\"\<TotalRTA\>\"", "]"}], "[", 
+                    RowBox[{"[", "3", "]"}], "]"}], ",", " ", "0.001"}], 
+                   "]"}], "]"}]}], ",", "\n", "          ", "Bold", ",", " ", 
+                "10"}], "\n", "        ", "]"}]}]}], "\n", "      ", "]"}]}], 
+          ";", "\n", "\n", "      ", 
+          RowBox[{"pAbs", " ", "=", " ", 
+           RowBox[{"ListLinePlot", "[", "\n", "        ", 
+            RowBox[{
+             RowBox[{"Table", "[", 
+              RowBox[{
+               RowBox[{"Transpose", "[", 
+                RowBox[{"{", 
+                 RowBox[{"wlGrid", ",", " ", 
+                  RowBox[{"layerA", "[", 
+                   RowBox[{"[", 
+                    RowBox[{"All", ",", " ", "j"}], "]"}], "]"}]}], "}"}], 
+                "]"}], ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"j", ",", " ", "1", ",", " ", "nL"}], "}"}]}], "]"}], 
+             ",", "\n", "        ", 
+             RowBox[{"PlotStyle", " ", "->", " ", "Thick"}], ",", "\n", 
+             "        ", 
+             RowBox[{"PlotLegends", " ", "->", " ", 
+              RowBox[{"Placed", "[", 
+               RowBox[{"layerLegends", ",", " ", "Top"}], "]"}]}], ",", "\n", 
+             "        ", 
+             RowBox[{"Frame", " ", "->", " ", "True"}], ",", "\n", "        ", 
+             RowBox[{"FrameLabel", " ", "->", " ", 
+              RowBox[{"{", 
+               
+               RowBox[{"\"\<Wavelength (nm)\>\"", ",", 
+                " ", "\"\<Layer Absorbance A_j\>\""}], "}"}]}], ",", "\n", 
+             "        ", 
+             RowBox[{"PlotRange", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"200", ",", " ", "1000"}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"-", "0.02"}], ",", " ", "1.04"}], "}"}]}], "}"}]}],
+              ",", "\n", "        ", 
+             RowBox[{"GridLines", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"{", 
+                  RowBox[{"lamMarker", ",", " ", 
+                   RowBox[{"{", 
+                    RowBox[{"Dashed", ",", " ", "Gray"}], "}"}]}], "}"}], 
+                 "}"}], ",", " ", "Automatic"}], "}"}]}], ",", "\n", 
+             "        ", 
+             RowBox[{"ImageSize", " ", "->", " ", "380"}], ",", "\n", 
+             "        ", 
+             RowBox[{"PlotLabel", " ", "->", " ", 
+              RowBox[{"Style", "[", 
+               RowBox[{"absReadout", ",", " ", "Bold", ",", " ", "10"}], 
+               "]"}]}]}], "\n", "      ", "]"}]}], ";", "\n", "\n", "      ", 
+          RowBox[{"pLayerT", " ", "=", " ", 
+           RowBox[{"ListLinePlot", "[", "\n", "        ", 
+            RowBox[{
+             RowBox[{"Table", "[", 
+              RowBox[{
+               RowBox[{"Transpose", "[", 
+                RowBox[{"{", 
+                 RowBox[{"wlGrid", ",", " ", 
+                  RowBox[{"layerT", "[", 
+                   RowBox[{"[", 
+                    RowBox[{"All", ",", " ", "j"}], "]"}], "]"}]}], "}"}], 
+                "]"}], ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"j", ",", " ", "1", ",", " ", "nL"}], "}"}]}], "]"}], 
+             ",", "\n", "        ", 
+             RowBox[{"PlotStyle", " ", "->", " ", "Thick"}], ",", "\n", 
+             "        ", 
+             RowBox[{"PlotLegends", " ", "->", " ", 
+              RowBox[{"Placed", "[", 
+               RowBox[{"layerLegends", ",", " ", "Top"}], "]"}]}], ",", "\n", 
+             "        ", 
+             RowBox[{"Frame", " ", "->", " ", "True"}], ",", "\n", "        ", 
+             RowBox[{"FrameLabel", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{"\"\<Wavelength (nm)\>\"", ",", " ", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"layerMode", " ", "===", " ", "\"\<InStack\>\""}], ",",
+                   " ", "\"\<Exiting Flux T_j\>\"", ",", 
+                  " ", "\"\<Isolated Layer T_j\>\""}], "]"}]}], "}"}]}], ",", 
+             "\n", "        ", 
+             RowBox[{"PlotRange", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"200", ",", " ", "1000"}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"-", "0.02"}], ",", " ", "1.04"}], "}"}]}], "}"}]}],
+              ",", "\n", "        ", 
+             RowBox[{"GridLines", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"{", 
+                  RowBox[{"lamMarker", ",", " ", 
+                   RowBox[{"{", 
+                    RowBox[{"Dashed", ",", " ", "Gray"}], "}"}]}], "}"}], 
+                 "}"}], ",", " ", "Automatic"}], "}"}]}], ",", "\n", 
+             "        ", 
+             RowBox[{"ImageSize", " ", "->", " ", "380"}], ",", "\n", 
+             "        ", 
+             RowBox[{"PlotLabel", " ", "->", " ", 
+              RowBox[{"Style", "[", "\n", "          ", 
+               RowBox[{
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"layerMode", " ", "===", " ", "\"\<InStack\>\""}], ",",
+                   " ", "\"\<In-Stack Transmitted Flux Exiting Layer j\>\"", ",",
+                   " ", "\"\<Isolated Single-Layer Transmittance T_j\>\""}], 
+                 "]"}], ",", "\n", "          ", "Bold", ",", " ", "10"}], 
+               "\n", "        ", "]"}]}]}], "\n", "      ", "]"}]}], ";", 
+          "\n", "\n", "      ", 
+          RowBox[{"pLayerR", " ", "=", " ", 
+           RowBox[{"ListLinePlot", "[", "\n", "        ", 
+            RowBox[{
+             RowBox[{"Table", "[", 
+              RowBox[{
+               RowBox[{"Transpose", "[", 
+                RowBox[{"{", 
+                 RowBox[{"wlGrid", ",", " ", 
+                  RowBox[{"layerR", "[", 
+                   RowBox[{"[", 
+                    RowBox[{"All", ",", " ", "j"}], "]"}], "]"}]}], "}"}], 
+                "]"}], ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"j", ",", " ", "1", ",", " ", "nL"}], "}"}]}], "]"}], 
+             ",", "\n", "        ", 
+             RowBox[{"PlotStyle", " ", "->", " ", "Thick"}], ",", "\n", 
+             "        ", 
+             RowBox[{"PlotLegends", " ", "->", " ", 
+              RowBox[{"Placed", "[", 
+               RowBox[{"layerLegends", ",", " ", "Top"}], "]"}]}], ",", "\n", 
+             "        ", 
+             RowBox[{"Frame", " ", "->", " ", "True"}], ",", "\n", "        ", 
+             RowBox[{"FrameLabel", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{"\"\<Wavelength (nm)\>\"", ",", " ", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"layerMode", " ", "===", " ", "\"\<InStack\>\""}], ",",
+                   " ", "\"\<Backward Flux R_j\>\"", ",", 
+                  " ", "\"\<Isolated Layer R_j\>\""}], "]"}]}], "}"}]}], ",", 
+             "\n", "        ", 
+             RowBox[{"PlotRange", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"200", ",", " ", "1000"}], "}"}], ",", " ", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"-", "0.02"}], ",", " ", "1.04"}], "}"}]}], "}"}]}],
+              ",", "\n", "        ", 
+             RowBox[{"GridLines", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{"{", 
+                  RowBox[{"lamMarker", ",", " ", 
+                   RowBox[{"{", 
+                    RowBox[{"Dashed", ",", " ", "Gray"}], "}"}]}], "}"}], 
+                 "}"}], ",", " ", "Automatic"}], "}"}]}], ",", "\n", 
+             "        ", 
+             RowBox[{"ImageSize", " ", "->", " ", "380"}], ",", "\n", 
+             "        ", 
+             RowBox[{"PlotLabel", " ", "->", " ", 
+              RowBox[{"Style", "[", "\n", "          ", 
+               RowBox[{
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"layerMode", " ", "===", " ", "\"\<InStack\>\""}], ",",
+                   " ", "\"\<In-Stack Backward Wave Flux in Layer j\>\"", ",",
+                   " ", "\"\<Isolated Single-Layer Reflectance R_j\>\""}], 
+                 "]"}], ",", "\n", "          ", "Bold", ",", " ", "10"}], 
+               "\n", "        ", "]"}]}]}], "\n", "      ", "]"}]}], ";", 
+          "\n", "\n", "      ", 
+          RowBox[{"Column", "[", 
+           RowBox[{
+            RowBox[{"{", "\n", "        ", 
+             RowBox[{
+              RowBox[{"drawStackSchematic", "[", 
+               RowBox[{
+               "mat0", ",", " ", "specs", ",", " ", "matSub", ",", " ", 
+                "lamMarker"}], "]"}], ",", "\n", "        ", 
+              RowBox[{"Grid", "[", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{"pTotal", ",", " ", "pAbs"}], "}"}], ",", " ", 
+                  RowBox[{"{", 
+                   RowBox[{"pLayerT", ",", " ", "pLayerR"}], "}"}]}], "}"}], ",",
+                 " ", 
+                RowBox[{"Spacings", " ", "->", " ", 
+                 RowBox[{"{", 
+                  RowBox[{"1.5", ",", " ", "1.5"}], "}"}]}]}], "]"}]}], "\n", 
+             "      ", "}"}], ",", " ", "Center"}], "]"}]}]}], "\n", "    ", 
+        "]"}], ",", "\n", "    ", 
+       RowBox[{"Evaluate", "[", 
+        RowBox[{"Sequence", " ", "@@", " ", "ctrlList"}], "]"}], ",", "\n", 
+       "    ", 
+       RowBox[{"ControlPlacement", " ", "->", " ", "Left"}]}], "\n", "  ", 
+      "]"}]}], "\n", "]"}]}]}]], "Code",
+ CellLabel->
+  "12/4/26 16:41:55 \
+In[31]:=",ExpressionUUID->"a91a9d7f-d5b4-6941-bc6f-18c62f8ad3d7"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`d1$$ = 80., $CellContext`d2$$ = 
+    25., $CellContext`lamMarker$$ = 500., $CellContext`layerMode$$ = 
+    "InStack", $CellContext`mat0$$ = "Air", $CellContext`mat1$$ = 
+    "Fused Silica", $CellContext`mat2$$ = "Silicon", $CellContext`matSub$$ = 
+    "Air", Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`mat0$$], "Air", "Medium 0 (Incident)"}, {
+      "Air", "Fused Silica"}, ControlType -> SetterBar}, {{
+       Hold[$CellContext`matSub$$], "Fused Silica", "Medium 3 (Sub)"}, {
+      "Fused Silica", "Silicon", "Air"}, ControlType -> SetterBar}, {{
+       Hold[$CellContext`mat1$$], "Fused Silica", "Layer 1 Material"}, {
+      "Fused Silica", "Silicon", "Air"}, ControlType -> SetterBar}, {{
+       Hold[$CellContext`d1$$], 80., "Layer 1 d (nm)"}, 0., 400., 1., 
+      ControlType -> Manipulator}, {{
+       Hold[$CellContext`mat2$$], "Silicon", "Layer 2 Material"}, {
+      "Fused Silica", "Silicon", "Air"}, ControlType -> SetterBar}, {{
+       Hold[$CellContext`d2$$], 25., "Layer 2 d (nm)"}, 0., 400., 1., 
+      ControlType -> Manipulator}, {{
+       Hold[$CellContext`layerMode$$], "InStack", "Layer T_j / R_j Mode"}, {
+      "InStack" -> "In-Stack Flux", "Isolated" -> "Isolated Layer"}, 
+      ControlType -> SetterBar}, {{
+       Hold[$CellContext`lamMarker$$], 500., "Inspection Wavelength (nm)"}, 
+      200., 1000., 5., ControlType -> Manipulator}}, Typeset`size$$ = {
+    585., {375.4359122011026, 379.7348623964151}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = True, 
+    Typeset`keyframeActionsQ$$ = False, Typeset`keyframeList$$ = {}}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`d1$$ = 80., $CellContext`d2$$ = 
+        25., $CellContext`lamMarker$$ = 500., $CellContext`layerMode$$ = 
+        "InStack", $CellContext`mat0$$ = "Air", $CellContext`mat1$$ = 
+        "Fused Silica", $CellContext`mat2$$ = 
+        "Silicon", $CellContext`matSub$$ = "Fused Silica"}, 
+      "ControllerVariables" :> {}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$, Typeset`keyframeActionsQ$$, 
+        Typeset`keyframeList$$}, "Body" :> 
+      Module[{$CellContext`specs$, $CellContext`wlGrid$, \
+$CellContext`solvedList$, $CellContext`totRTA$, $CellContext`layerA$, \
+$CellContext`layerT$, $CellContext`layerR$, $CellContext`layerLegends$, \
+$CellContext`markerData$, $CellContext`absReadout$, $CellContext`pTotal$, \
+$CellContext`pAbs$, $CellContext`pLayerT$, $CellContext`pLayerR$}, \
+$CellContext`specs$ = 
+         Transpose[{{$CellContext`mat1$$, $CellContext`mat2$$}, \
+{$CellContext`d1$$, $CellContext`d2$$}}]; $CellContext`wlGrid$ = 
+         Range[200., 1000., 5.]; $CellContext`solvedList$ = Table[
+           $CellContext`solveMultilayer[$CellContext`mat0$$, \
+$CellContext`specs$, $CellContext`matSub$$, $CellContext`lam], \
+{$CellContext`lam, $CellContext`wlGrid$}]; $CellContext`totRTA$ = 
+         Part[$CellContext`solvedList$, All, 
+           "TotalRTA"]; $CellContext`layerA$ = 
+         Part[$CellContext`solvedList$, All, "LayerA"]; 
+        If[$CellContext`layerMode$$ === 
+          "InStack", $CellContext`layerT$ = 
+           Part[$CellContext`solvedList$, All, 
+             "InStackT"]; $CellContext`layerR$ = 
+           Part[$CellContext`solvedList$, All, "InStackR"]; 
+          Null, $CellContext`layerT$ = 
+           Part[$CellContext`solvedList$, All, 
+             "SingleT"]; $CellContext`layerR$ = 
+           Part[$CellContext`solvedList$, All, "SingleR"]; 
+          Null]; $CellContext`layerLegends$ = 
+         Table["Layer " <> ToString[$CellContext`j] <> " (" <> 
+           Part[{$CellContext`mat1$$, $CellContext`mat2$$}, $CellContext`j] <> 
+           ")", {$CellContext`j, 1, 
+            2}]; $CellContext`markerData$ = \
+$CellContext`solveMultilayer[$CellContext`mat0$$, $CellContext`specs$, \
+$CellContext`matSub$$, $CellContext`lamMarker$$]; $CellContext`absReadout$ = 
+         StringRiffle[
+           Table["A" <> ToString[$CellContext`j] <> "=" <> ToString[
+              Round[
+               Part[
+                $CellContext`markerData$["LayerA"], $CellContext`j], 
+               0.001]], {$CellContext`j, 1, 2}], "  "]; $CellContext`pTotal$ = 
+         ListLinePlot[
+           Table[
+            Transpose[{$CellContext`wlGrid$, 
+              
+              Part[$CellContext`totRTA$, 
+               All, $CellContext`k]}], {$CellContext`k, 1, 3}], 
+           PlotStyle -> {{Thick, 
+              Darker[Red]}, {Thick, 
+              Darker[Green]}, {Thick, Orange}}, PlotLegends -> 
+           Placed[{"Total R", "Total T", "Total A"}, Top], Frame -> True, 
+           FrameLabel -> {"Wavelength (nm)", "Fraction"}, 
+           PlotRange -> {{200, 1000}, {-0.02, 1.04}}, 
+           GridLines -> {{{$CellContext`lamMarker$$, {Dashed, Gray}}}, 
+             Automatic}, ImageSize -> 380, PlotLabel -> 
+           Style["At " <> ToString[
+               Round[$CellContext`lamMarker$$]] <> " nm:  R=" <> ToString[
+               Round[
+                Part[
+                 $CellContext`markerData$["TotalRTA"], 1], 0.001]] <> "  T=" <> 
+             ToString[
+               Round[
+                Part[
+                 $CellContext`markerData$["TotalRTA"], 2], 0.001]] <> "  A=" <> 
+             ToString[
+               Round[
+                Part[
+                 $CellContext`markerData$["TotalRTA"], 3], 0.001]], Bold, 
+             10]]; $CellContext`pAbs$ = ListLinePlot[
+           Table[
+            Transpose[{$CellContext`wlGrid$, 
+              
+              Part[$CellContext`layerA$, 
+               All, $CellContext`j]}], {$CellContext`j, 1, 2}], PlotStyle -> 
+           Thick, PlotLegends -> Placed[$CellContext`layerLegends$, Top], 
+           Frame -> True, 
+           FrameLabel -> {"Wavelength (nm)", "Layer Absorbance A_j"}, 
+           PlotRange -> {{200, 1000}, {-0.02, 1.04}}, 
+           GridLines -> {{{$CellContext`lamMarker$$, {Dashed, Gray}}}, 
+             Automatic}, ImageSize -> 380, PlotLabel -> 
+           Style[$CellContext`absReadout$, Bold, 10]]; $CellContext`pLayerT$ = 
+         ListLinePlot[
+           Table[
+            Transpose[{$CellContext`wlGrid$, 
+              
+              Part[$CellContext`layerT$, 
+               All, $CellContext`j]}], {$CellContext`j, 1, 2}], PlotStyle -> 
+           Thick, PlotLegends -> Placed[$CellContext`layerLegends$, Top], 
+           Frame -> True, FrameLabel -> {"Wavelength (nm)", 
+             
+             If[$CellContext`layerMode$$ === "InStack", "Exiting Flux T_j", 
+              "Isolated Layer T_j"]}, 
+           PlotRange -> {{200, 1000}, {-0.02, 1.04}}, 
+           GridLines -> {{{$CellContext`lamMarker$$, {Dashed, Gray}}}, 
+             Automatic}, ImageSize -> 380, PlotLabel -> Style[
+             
+             If[$CellContext`layerMode$$ === "InStack", 
+              "In-Stack Transmitted Flux Exiting Layer j", 
+              "Isolated Single-Layer Transmittance T_j"], Bold, 
+             10]]; $CellContext`pLayerR$ = ListLinePlot[
+           Table[
+            Transpose[{$CellContext`wlGrid$, 
+              
+              Part[$CellContext`layerR$, 
+               All, $CellContext`j]}], {$CellContext`j, 1, 2}], PlotStyle -> 
+           Thick, PlotLegends -> Placed[$CellContext`layerLegends$, Top], 
+           Frame -> True, FrameLabel -> {"Wavelength (nm)", 
+             
+             If[$CellContext`layerMode$$ === "InStack", "Backward Flux R_j", 
+              "Isolated Layer R_j"]}, 
+           PlotRange -> {{200, 1000}, {-0.02, 1.04}}, 
+           GridLines -> {{{$CellContext`lamMarker$$, {Dashed, Gray}}}, 
+             Automatic}, ImageSize -> 380, PlotLabel -> Style[
+             
+             If[$CellContext`layerMode$$ === "InStack", 
+              "In-Stack Backward Wave Flux in Layer j", 
+              "Isolated Single-Layer Reflectance R_j"], Bold, 10]]; Column[{
+           $CellContext`drawStackSchematic[$CellContext`mat0$$, \
+$CellContext`specs$, $CellContext`matSub$$, $CellContext`lamMarker$$], 
+           
+           Grid[{{$CellContext`pTotal$, $CellContext`pAbs$}, \
+{$CellContext`pLayerT$, $CellContext`pLayerR$}}, Spacings -> {1.5, 1.5}]}, 
+          Center]], 
+      "Specifications" :> {{{$CellContext`mat0$$, "Air", 
+          "Medium 0 (Incident)"}, {
+         "Air", "Fused Silica"}}, {{$CellContext`matSub$$, "Fused Silica", 
+          "Medium 3 (Sub)"}, {
+         "Fused Silica", "Silicon", "Air"}}, {{$CellContext`mat1$$, 
+          "Fused Silica", "Layer 1 Material"}, {
+         "Fused Silica", "Silicon", "Air"}}, {{$CellContext`d1$$, 80., 
+          "Layer 1 d (nm)"}, 0., 400., 1., Appearance -> 
+         "Labeled"}, {{$CellContext`mat2$$, "Silicon", "Layer 2 Material"}, {
+         "Fused Silica", "Silicon", "Air"}}, {{$CellContext`d2$$, 25., 
+          "Layer 2 d (nm)"}, 0., 400., 1., Appearance -> 
+         "Labeled"}, {{$CellContext`layerMode$$, "InStack", 
+          "Layer T_j / R_j Mode"}, {
+         "InStack" -> "In-Stack Flux", "Isolated" -> 
+          "Isolated Layer"}}, {{$CellContext`lamMarker$$, 500., 
+          "Inspection Wavelength (nm)"}, 200., 1000., 5., Appearance -> 
+         "Labeled"}}, "Options" :> {ControlPlacement -> Left}, 
+      "DefaultOptions" :> {}],
+     ImageSizeCache->{
+      892.4280468750001, {395.84404208391516`, 400.14299227922766`}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellLabel->
+  "12/4/26 16:41:55 \
+Out[36]=",ExpressionUUID->"432fae9b-a558-8a40-99af-8c340d0c9195"]
+}, Open  ]]
+},
+WindowSize->{960, 508},
+WindowMargins->{{-5.5, Automatic}, {Automatic, -5.5}},
+FrontEndVersion->"15.0 for Microsoft Windows (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"87750374-d015-9b40-9c04-2f57fcb5a46a"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 7323, 199, 459, "Code",ExpressionUUID->"2af268f3-46d9-fc42-b775-4ecf714d44b9"],
+Cell[7880, 221, 15821, 409, 1104, "Code",ExpressionUUID->"7c2958ef-4fb5-9d45-bedd-1dabd17ed62f"],
+Cell[23704, 632, 21990, 499, 1209, "Code",ExpressionUUID->"a5710238-2f0c-e34c-9fe0-8539f1987df3"],
+Cell[CellGroupData[{
+Cell[45719, 1135, 24316, 546, 1710, "Code",ExpressionUUID->"a91a9d7f-d5b4-6941-bc6f-18c62f8ad3d7"],
+Cell[70038, 1683, 10268, 195, 808, "Output",ExpressionUUID->"432fae9b-a558-8a40-99af-8c340d0c9195"]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

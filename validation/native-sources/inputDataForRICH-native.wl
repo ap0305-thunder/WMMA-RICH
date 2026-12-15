@@ -23,7 +23,6 @@ Print["*||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
 Print["***--- inputDataForRICH ---***"];
 Print["*VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV*"];
 Print["*==================================================================================================*"];
-Print["--->>> might need some specific symbols defined elsewhere!"];
 
 
 (* ::Input::Initialization::Closed:: *)
@@ -83,15 +82,13 @@ Module[{depOK = False, nbDir, depFile, getOK, depSource = "unknown"},
     ];
   ];
   If[TrueQ[depOK],
-    Print["Dependency myNotebookInit`loadMyFile is available. Source: ",
-       depSource]
+    If[TrueQ[Global`$RICHVerboseLoad],Print["Dependency myNotebookInit`loadMyFile is available. Source: ",
+       depSource]]
     ,
     Abort[]
   ];
 ];
 
-Print["MemberQ[$Packages, myNotebookInit`] = ", MemberQ[$Packages, "myNotebookInit`"
-  ]];
 
 
 (* ::Input::Initialization:: *)
@@ -103,6 +100,9 @@ If[!ValueQ[inputDataForRICH$MakePlots],inputDataForRICH$MakePlots=False];
 If[!ValueQ[inputDataForRICH$DoExports],inputDataForRICH$DoExports=False];
 debugDoVerbose[args___]:=If[TrueQ[inputDataForRICH$DoVerbose],Print[args],""];
 debugMakePlots[expr1_]:=If[TrueQ[inputDataForRICH$MakePlots],expr1,""];
+(*2026-12-01: debugMakePlotsPrint@... printed an empty line for each plot when inputDataForRICH$MakePlots is off;
+  debugMakePlotsPrint evaluates its argument as before (some plots carry assignments) and prints it only when it is on*)
+debugMakePlotsPrint[expr1_]:=If[TrueQ[inputDataForRICH$MakePlots],Print[expr1]];
 debugDoExports[expr2_]:=If[TrueQ[inputDataForRICH$DoExports],expr2,""];
 
 
@@ -115,7 +115,6 @@ Unprotect[LAPPDTMEnergyData,MAPMT22EnergyData,MPPCHPKEnergyData,SIPMFBKEnergyDat
 
 (**)
 If[$Notebooks,
-bigBanner["$Notebooks == True"];
 (*(*Once[*)myNotebookInit`loadMyFile["myDockedCells.wl"(*,$dirSWRoot*)](*,"Notebook"]*);*)
 (*Once[*)myNotebookInit`loadMyFile["cellStyleDataRules.m"(*,$dirSWRoot*)](*,"Notebook"]*);
 (**)
@@ -131,7 +130,7 @@ SetOptions[EvaluationNotebook[],WindowTitle->StringJoin[" ------- ",myNotebookIn
 SetOptions[EvaluationNotebook[],"DynamicUpdating"->True];(* It looks ok, even if it does not affect the tick in the Evaluation Menu ??? *)
 (**)
 ,
-bigBanner["$Notebooks = False"];
+Null
 ];
 
 (**)
@@ -189,11 +188,11 @@ debugDoVerbose@OwnValues@thisGraphicsInset;
 
 
 (* ::Input::Initialization:: *)
-Print@debugMakePlots@Plot[Sin[x],{x,0,99},AxesLabel->labelNmVsEv];
+debugMakePlotsPrint@Plot[Sin[x],{x,0,99},AxesLabel->labelNmVsEv];
 
 
 (* ::Input::Initialization:: *)
-Print@debugMakePlots@ListPlot[{2,33,2,3,27},AxesLabel->labelNmVsEv];
+debugMakePlotsPrint@ListPlot[{2,33,2,3,27},AxesLabel->labelNmVsEv];
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)
@@ -289,8 +288,8 @@ Unprotect[\[Epsilon]Min,\[Epsilon]Max];
 Protect[\[Epsilon]Min,\[Epsilon]Max];
 debugDoVerbose[\[Epsilon]Min];
 debugDoVerbose[\[Epsilon]Max];
-Print@debugMakePlots@Plot[\[Epsilon][x],{x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},AxesLabel->labelEvVsNm];
-Print@debugMakePlots@Plot[\[Lambda][x],{x,\[Epsilon]Min,\[Epsilon]Max},AxesLabel->labelNmVsEv];
+debugMakePlotsPrint@Plot[\[Epsilon][x],{x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},AxesLabel->labelEvVsNm];
+debugMakePlotsPrint@Plot[\[Lambda][x],{x,\[Epsilon]Min,\[Epsilon]Max},AxesLabel->labelNmVsEv];
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)
@@ -336,8 +335,8 @@ allDataRaw=DeleteDuplicates[Join[additionalFakeData,allDataRaw]];
 allDataRaw=Sort[allDataRaw,#1[[1]]<#2[[1]]&];
 allDataExport=allData=Round[MovingAverage[allDataRaw,movAverage],0.001];
 func=Interpolation[allData];
-Print@debugMakePlots@Plot[func[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},AxesLabel->labelEffVsNm];
-Print@debugMakePlots@ListPlot[{Style[allDataRaw,Red],Style[allData,Green]},PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},All}];
+debugMakePlotsPrint@Plot[func[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},AxesLabel->labelEffVsNm];
+debugMakePlotsPrint@ListPlot[{Style[allDataRaw,Red],Style[allData,Green]},PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},All}];
 debugDoVerbose["False"]
 ,
 (*additionalFakeData=Join[Table[{\[Lambda],func[\[Lambda]]},{\[Lambda],xDataMax+1,xDataMaxPlot,+5}],Table[{\[Lambda],0},{\[Lambda],xDataMin-1,xDataMinPlot,-5}]];*)
@@ -346,8 +345,8 @@ allDataRaw=DeleteDuplicates[Join[additionalFakeData,allDataRaw]];
 allDataRaw=Sort[allDataRaw,#1[[1]]<#2[[1]]&];
 allDataExport=allData=Round[MovingAverage[allDataRaw,movAverage],0.001];
 func=Interpolation[allData];
-Print@debugMakePlots@Plot[func[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},AxesLabel->labelEffVsNm,PlotRange->{0,1}];
-Print@debugMakePlots@ListPlot[{Style[allDataRaw,Red],Style[allData,Green],Style[additionalFakeData,Blue]},PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,1}},AxesLabel->labelEffVsNm];
+debugMakePlotsPrint@Plot[func[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},AxesLabel->labelEffVsNm,PlotRange->{0,1}];
+debugMakePlotsPrint@ListPlot[{Style[allDataRaw,Red],Style[allData,Green],Style[additionalFakeData,Blue]},PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,1}},AxesLabel->labelEffVsNm];
 debugDoVerbose["True"]
 ];
 (*debugDoVerbose[" RAW   DATA \n",TableForm@allDataRaw];
@@ -4035,7 +4034,7 @@ debugDoVerbose[lambdaMin=Min[Map[#[[1]]&,rawDatMAPMT22WavLenRaw]]];
 debugDoVerbose[lambdaMax=Max[Map[#[[1]]&,rawDatMAPMT22WavLenRaw]]];
 rawDatMAPMT22WavLen=Round[MovingAverage[rawDatMAPMT22WavLenRaw,4],0.01];
 func=Interpolation[rawDatMAPMT22WavLen];
-Print@debugMakePlots@Plot[func[x],{x,lambdaMin+1,lambdaMax-1},AxesLabel->labelEffVsNm];
+debugMakePlotsPrint@Plot[func[x],{x,lambdaMin+1,lambdaMax-1},AxesLabel->labelEffVsNm];
 additionalFakeData=Join[Table[{\[Lambda],0},{\[Lambda],lambdaMax+1,lambdaMaxPlot,+5}],Table[{\[Lambda],0},{\[Lambda],lambdaMin-1,lambdaMinPlot,-5}]];
 debugDoVerbose@additionalFakeData;
 (*additionalFakeData={};*)
@@ -4043,9 +4042,9 @@ rawDatMAPMT22WavLenRaw=Transpose[{lambdaData,rawDatMAPMT22Data}];
 rawDatMAPMT22WavLenRaw=DeleteDuplicates[Join[additionalFakeData,rawDatMAPMT22WavLenRaw]];
 rawDatMAPMT22WavLenRaw=Sort[rawDatMAPMT22WavLenRaw,#1[[1]]<#2[[1]]&];
 rawDatMAPMT22WavLen=Round[MovingAverage[rawDatMAPMT22WavLenRaw,4],0.01];
-Print@debugMakePlots@ListPlot[{Style[rawDatMAPMT22WavLenRaw,Red],Style[rawDatMAPMT22WavLen,Green],Style[additionalFakeData,Blue]},PlotRange->{{lambdaMinPlot,lambdaMaxPlot},All},AxesLabel->labelEffVsNm];
+debugMakePlotsPrint@ListPlot[{Style[rawDatMAPMT22WavLenRaw,Red],Style[rawDatMAPMT22WavLen,Green],Style[additionalFakeData,Blue]},PlotRange->{{lambdaMinPlot,lambdaMaxPlot},All},AxesLabel->labelEffVsNm];
 MAPMT22EnergyData=Map[{\[Epsilon][#[[1]]],#[[2]]/100}&,rawDatMAPMT22WavLen];
-Print@debugMakePlots@ListPlot[MAPMT22EnergyData,PlotRange->{{\[Epsilon][lambdaMaxPlot],\[Epsilon][lambdaMinPlot]},All},AxesLabel->labelEffVsEv];
+debugMakePlotsPrint@ListPlot[MAPMT22EnergyData,PlotRange->{{\[Epsilon][lambdaMaxPlot],\[Epsilon][lambdaMinPlot]},All},AxesLabel->labelEffVsEv];
 debugDoVerbose[" RAW DATA \n",TableForm@nf@rawDatMAPMT22WavLenRaw];
 debugDoVerbose[" CLEAN DATA \n",TableForm@nf@rawDatMAPMT22WavLen];
 ,
@@ -6612,7 +6611,7 @@ debugDoVerbose[lambdaMin=Min[Map[#[[1]]&,rawDatSIPMFBKWavLenRaw]]];
 debugDoVerbose[lambdaMax=Max[Map[#[[1]]&,rawDatSIPMFBKWavLenRaw]]];
 pdeSIPMFBKWavLen=Round[MovingAverage[rawDatSIPMFBKWavLenRaw,4],0.01];
 func=Interpolation[pdeSIPMFBKWavLen];
-Print@debugMakePlots@Plot[func[x],{x,lambdaMin+1,lambdaMax-1}];
+debugMakePlotsPrint@Plot[func[x],{x,lambdaMin+1,lambdaMax-1}];
 (**)
 additionalFakeData=Join[Table[{\[Lambda],func[\[Lambda]]},{\[Lambda],lambdaMax+1,lambdaMaxPlot,+5}],Table[{\[Lambda],0},{\[Lambda],lambdaMin-1,lambdaMinPlot,-5}]];
 debugDoVerbose@additionalFakeData;
@@ -6621,9 +6620,9 @@ rawDatSIPMFBKWavLenRaw=Transpose[{lambdaData,rawDatSIPMFBKData}];
 rawDatSIPMFBKWavLenRaw=DeleteDuplicates[Join[additionalFakeData,rawDatSIPMFBKWavLenRaw]];
 rawDatSIPMFBKWavLenRaw=Sort[rawDatSIPMFBKWavLenRaw,#1[[1]]<#2[[1]]&];
 pdeSIPMFBKWavLen=Round[MovingAverage[rawDatSIPMFBKWavLenRaw,5],0.01];
-Print@debugMakePlots@ListPlot[{Style[rawDatSIPMFBKWavLenRaw,Red],Style[pdeSIPMFBKWavLen,Green],Style[additionalFakeData,Blue]},PlotRange->{{lambdaMinPlot,lambdaMaxPlot},All}];
+debugMakePlotsPrint@ListPlot[{Style[rawDatSIPMFBKWavLenRaw,Red],Style[pdeSIPMFBKWavLen,Green],Style[additionalFakeData,Blue]},PlotRange->{{lambdaMinPlot,lambdaMaxPlot},All}];
 SIPMFBKEnergyData=Map[{\[Epsilon][#[[1]]],#[[2]]/100}&,pdeSIPMFBKWavLen];
-Print@debugMakePlots@ListPlot[SIPMFBKEnergyData,PlotRange->{{\[Epsilon][lambdaMaxPlot],\[Epsilon][lambdaMinPlot]},All}];
+debugMakePlotsPrint@ListPlot[SIPMFBKEnergyData,PlotRange->{{\[Epsilon][lambdaMaxPlot],\[Epsilon][lambdaMinPlot]},All}];
 debugDoVerbose[" RAW DATA \n ",TableForm@nf@rawDatSIPMFBKWavLenRaw];
 debugDoVerbose[" CLEAN DATA \n ",TableForm@nf@pdeSIPMFBKWavLen];
 ,
@@ -7507,7 +7506,7 @@ xDataPlotRangeMin=xDataMinPlot-5;
 xDataPlotRangeMax=xDataMaxPlot+5;
 typicalHPKMPPCPDE=window[x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef]*doInterpolateFromGraphicsData[200,900,0,60,69.5,375.6,109.,414.6,data,False];
 debugMakePlots@ListPlot[data,PlotLabel->"raw points",AxesLabel->{"",""}];
-Print@debugMakePlots@Plot[typicalHPKMPPCPDE[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},
+debugMakePlotsPrint@Plot[typicalHPKMPPCPDE[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},
 PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,100}},AxesLabel->labelEffVsNm];
 pdeMPPCHPKWavLen=Table[ {x,   Max[0,typicalHPKMPPCPDE[x]]},{x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef,5}];
 debugMakePlots@ListPlot[pdeMPPCHPKWavLen];
@@ -46715,7 +46714,7 @@ xDataPlotRangeMin=xDataMinPlot-5;
 xDataPlotRangeMax=xDataMaxPlot+5;
 typicalLAPPDTMPDE=window[x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef]*doInterpolateFromGraphicsData[100,700,0,0.4,618,3539,452,2749,data,False];
 debugMakePlots@ListPlot[data,PlotLabel->"raw points",AxesLabel->{"",""}];
-Print@debugMakePlots@Plot[typicalLAPPDTMPDE[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},
+debugMakePlotsPrint@Plot[typicalLAPPDTMPDE[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},
 PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,1}},AxesLabel->labelEffVsNm];
 (*MUST INSERT LAPPDTMCE: IN DEFINITION OF typicalLAPPDTMPDE DOES NOT WORK*)
 pdeLAPPDTMWavLen=Table[ {x,   Max[0,LAPPDTMCE*typicalLAPPDTMPDE[x]]},{x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef,5}];
@@ -107150,7 +107149,7 @@ debugDoVerbose[plotRefl=debugMakePlots@Plot[averageMirrorReflectivityFunctionWav
 
 
 
-exportGraphicsToPDF[plotRefl,"mirror-reflectivity","",""]
+If[TrueQ[inputDataForRICH$MakePlots],exportGraphicsToPDF[plotRefl,"mirror-reflectivity","",""]](*2026-12-01: only with the plots on (inputDataForRICH$MakePlots): it printed an export button at each SETUP*)
 
 
 
@@ -107159,7 +107158,7 @@ exportGraphicsToPDF[plotRefl,"mirror-reflectivity","",""]
 
 (* ::Input::Initialization:: *)
 averageMirrorReflectivityFunctionEnergy[\[Epsilon]_]=averageMirrorReflectivityFunctionWavLen[x]/.x->\[Lambda][\[Epsilon]];
-Print@debugMakePlots@Plot[averageMirrorReflectivityFunctionEnergy[x],{x,\[Epsilon][xDataMinPlot],\[Epsilon][xDataMaxPlot]},AxesLabel->{"\[Lambda] (nm)","reflectivity"},PlotRange->{0,1}];
+debugMakePlotsPrint@Plot[averageMirrorReflectivityFunctionEnergy[x],{x,\[Epsilon][xDataMinPlot],\[Epsilon][xDataMaxPlot]},AxesLabel->{"\[Lambda] (nm)","reflectivity"},PlotRange->{0,1}];
 
 
 (* ::Input::Initialization:: *)
@@ -107299,11 +107298,11 @@ theRealGasTempKelv=referenceCavernTemp;
 theRealCf:=gasRefrIndexCorrectionFactorFunction[theRealGasPresMbar,theRealGasTempKelv];(*here default to cavern*)
 theFullCf:=cfFromSTPToReferenceCavern*theRealCf;
 (**)
-printD@referenceCavernPres;
-printD@referenceCavernTemp;
-printD@theRealGasPresMbar;
-printD@theRealGasTempKelv;
-printD@theFullCf;
+debugPrintD@referenceCavernPres;
+debugPrintD@referenceCavernTemp;
+debugPrintD@theRealGasPresMbar;
+debugPrintD@theRealGasTempKelv;
+debugPrintD@theFullCf;
 debugDoVerbose[" gasCorrFactFromSTPToReferenceCavern : ",cfFromSTPToReferenceCavern];
 debugDoVerbose[" gasCorrFactToRealFromCavern         : ",theRealCf];
 debugDoVerbose[" gasCorrFactFull                     : ",theFullCf];
@@ -107524,7 +107523,7 @@ w={0,0,0,0,0};
 w[[k]]=1;
 debugDoVerbose["   ",nf[nRefrC1O02All[\[Lambda]ThisMinRef],15,11],"   ",nf[nRefrC1O02All[450],15,11],"   ",nf[nRefrC1O02All[\[Lambda]ThisMaxRef],15,11]];
 debugDoVerbose[Simplify[FunctionDomain[nRefrC1O02All[\[Lambda]],\[Lambda]],\[Lambda]>0]];
-Print@debugMakePlots@Plot[nRefrC1O02All[\[Lambda]],{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},GridLines->Automatic,PlotRange->{0.998,1.002}];
+debugMakePlotsPrint@Plot[nRefrC1O02All[\[Lambda]],{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},GridLines->Automatic,PlotRange->{0.998,1.002}];
 ,{k,1,5}
 ];
 w={1,1,0,0,0};(* ONLY USE THE FIRST TWO TERMS.... // OTHERWISE NEED TO GO TO NUMERICAL INTEGRATIONS *)
@@ -107725,7 +107724,6 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
 
 (* ::Input::Initialization:: *)
-bigBanner["Redefining the original xyzEnergyData for cleanup and aligning among the different sensors"];
 
 
 (* ::Input::Initialization:: *)
@@ -107737,14 +107735,14 @@ SIPMFBKEnergyDataSave=SIPMFBKEnergyData;
 
 
 (* ::Input::Initialization::Closed:: *)
-Print@debugMakePlots@ListPlot[{
+debugMakePlotsPrint@ListPlot[{
 LAPPDTMEnergyData,
 MAPMT22EnergyData,
 MPPCHPKEnergyData,
 SIPMFBKEnergyData
 }];
 (**)
-Print@debugMakePlots@ListPlot[{
+debugMakePlotsPrint@ListPlot[{
 LAPPDTMEnergyDataToWavLen=Map[{\[Lambda][#[[1]]],#[[2]]}&,LAPPDTMEnergyData],
 MAPMT22EnergyDataToWavLen=Map[{\[Lambda][#[[1]]],#[[2]]}&,MAPMT22EnergyData],
 MPPCHPKEnergyDataToWavLen=Map[{\[Lambda][#[[1]]],#[[2]]}&,MPPCHPKEnergyData],
@@ -107764,7 +107762,7 @@ MAPMT22EnergyDataToWavLenInterpolFix[\[FormalX]_]:=Max[0,MAPMT22EnergyDataToWavL
 MPPCHPKEnergyDataToWavLenInterpolFix[\[FormalX]_]:=Max[0,MPPCHPKEnergyDataToWavLenInterpol[\[FormalX]]];
 SIPMFBKEnergyDataToWavLenInterpolFix[\[FormalX]_]:=Max[0,SIPMFBKEnergyDataToWavLenInterpol[\[FormalX]]];
 (**)
-Print@debugMakePlots@Plot[{
+debugMakePlotsPrint@Plot[{
 LAPPDTMEnergyDataToWavLenInterpol[\[FormalX]],
 MAPMT22EnergyDataToWavLenInterpol[\[FormalX]],
 MPPCHPKEnergyDataToWavLenInterpol[\[FormalX]],
@@ -107798,10 +107796,10 @@ MAPMT22EnergyDataNew=MAPMT22EnergyDataToWavNewTable;
 MPPCHPKEnergyDataNew=MPPCHPKEnergyDataToWavNewTable;
 SIPMFBKEnergyDataNew=SIPMFBKEnergyDataToWavNewTable;
 (**)
-Print@debugMakePlots@ListPlot[{LAPPDTMEnergyData,LAPPDTMEnergyDataNew=Map[{\[Epsilon][#[[1]]],#[[2]]}&,Transpose@{theLambda,LAPPDTMEnergyDataToWavNewTable}]}];
-Print@debugMakePlots@ListPlot[{MAPMT22EnergyData,MAPMT22EnergyDataNew=Map[{\[Epsilon][#[[1]]],#[[2]]}&,Transpose@{theLambda,MAPMT22EnergyDataToWavNewTable}]}];
-Print@debugMakePlots@ListPlot[{MPPCHPKEnergyData,MPPCHPKEnergyDataNew=Map[{\[Epsilon][#[[1]]],#[[2]]}&,Transpose@{theLambda,MPPCHPKEnergyDataToWavNewTable}]}];
-Print@debugMakePlots@ListPlot[{SIPMFBKEnergyData,SIPMFBKEnergyDataNew=Map[{\[Epsilon][#[[1]]],#[[2]]}&,Transpose@{theLambda,SIPMFBKEnergyDataToWavNewTable}]}];
+debugMakePlotsPrint@ListPlot[{LAPPDTMEnergyData,LAPPDTMEnergyDataNew=Map[{\[Epsilon][#[[1]]],#[[2]]}&,Transpose@{theLambda,LAPPDTMEnergyDataToWavNewTable}]}];
+debugMakePlotsPrint@ListPlot[{MAPMT22EnergyData,MAPMT22EnergyDataNew=Map[{\[Epsilon][#[[1]]],#[[2]]}&,Transpose@{theLambda,MAPMT22EnergyDataToWavNewTable}]}];
+debugMakePlotsPrint@ListPlot[{MPPCHPKEnergyData,MPPCHPKEnergyDataNew=Map[{\[Epsilon][#[[1]]],#[[2]]}&,Transpose@{theLambda,MPPCHPKEnergyDataToWavNewTable}]}];
+debugMakePlotsPrint@ListPlot[{SIPMFBKEnergyData,SIPMFBKEnergyDataNew=Map[{\[Epsilon][#[[1]]],#[[2]]}&,Transpose@{theLambda,SIPMFBKEnergyDataToWavNewTable}]}];
 (**)
 
 LAPPDTMEnergyData=LAPPDTMEnergyDataNew;

@@ -11,6 +11,7 @@ ClearAll[
   RICHFrontEndAvailableQ, RICHPathSettingsPanel, configureRICHPaths,
   $RICHNotebookDefaultSettings,
   RICHBootstrap, RICHNotebookBootstrap,
+  RICHComponentContexts, RICHResetComponentContexts, RICHComponentChangedQ,
   LoadRICHFiles, LoadRICHCase, LoadRICHProject
 ];
 $RICHProjectRoot = ParentDirectory[DirectoryName[$InputFileName]];
@@ -27,8 +28,10 @@ $RICHProjectStyleDefinitions = With[
    change when another user saves the notebook. Notebooks saved elsewhere
    fall back to $RICHProjectStyleDefinitions (absolute path or name only). *)
 RICHNotebookStyleDefinitions[] := RICHNotebookStyleDefinitions[EvaluationNotebook[]];
-RICHNotebookStyleDefinitions[nb_NotebookObject] := Module[{dir},
-  dir = Quiet @ Check[NotebookDirectory[nb], $Failed];
+(* FIX 2026-11-28: the pattern variable was nb_; this file is read in Global`, so it created Global`nb,
+   which shadowed myNotebookInit`nb (message nb::shdw when myNotebookInit.wl is loaded). *)
+RICHNotebookStyleDefinitions[notebookObject_NotebookObject] := Module[{dir},
+  dir = Quiet @ Check[NotebookDirectory[notebookObject], $Failed];
   If[
     StringQ[dir] && FileExistsQ[FileNameJoin[{Quiet @ ParentDirectory[dir], "myStyle.nb"}]],
     FrontEnd`FileName[{ParentDirectory}, "myStyle.nb"],
@@ -256,7 +259,10 @@ $RICHProjectComponents = <|
   "calculator" -> {
     "myNotebookInit.wl", "cellStyleDataRules.wl",
     "base.wl", "statDataAnal.wl", "physicsGeneral.wl",
-    "inputDataForRICH.wl", "RICH.wl", "calculator.wl"
+    "inputDataForRICH.wl", "RICH.wl",
+    (* 2026-11-28: control panel (RICHCalculatorControlPanel, RICHCalculatorOption);
+       calculator.wl stays last (validation/CheckUniversalBootstrap.wls) *)
+    "calculatorPanel.wl", "calculator.wl"
   },
   "optics" -> {
     "cellStyleDataRules.wl",
@@ -292,17 +298,52 @@ $RICHNotebookDefaultSettings = {
   "outputSizeLimit", "dynamicUpdatingNotebook"
 };
 
+(* 2026-12-01: SETUP again in a kernel that already has the project loaded, without Quit Kernel.
+   Notebook cells write into the package contexts: a short name that a package already uses
+   resolves to the package symbol, because the package contexts come before Global` on
+   $ContextPath (for example "aaa = {...}" in the CALCULATOR BODY wrote inputDataForRICH`aaa,
+   which inputDataForRICH.wl then used as an unknown of Solve, and the second SETUP failed).
+   Before a component is read again, the symbols of its package contexts (the BeginPackage
+   context and its subcontexts, e.g. rich` and rich`Private`) are unprotected and cleared, so
+   the component is read as in a new kernel. Global` is never cleared; myNotebookInit` only when
+   myNotebookInit.wl is read again because it changed (see LoadRICHFiles); the first SETUP of a
+   kernel clears nothing. *)
+RICHComponentContexts[path_String] := Module[{text},
+  text = Quiet @ Check[ReadString[path], $Failed];
+  If[! StringQ[text], Return[{}]];
+  DeleteCases[
+    DeleteDuplicates @ StringCases[text,
+      RegularExpression["(?m)^[ \\t]*BeginPackage\\[\\s*\"([A-Za-z][A-Za-z0-9]*`)\""] -> "$1"],
+    "Global`"
+  ]
+];
+(* 2026-12-01: True unless the file has the checksum recorded when it was last read in this kernel *)
+RICHComponentChangedQ[path_String] := ! (
+  AssociationQ[Global`$RICHComponentFileHashes] &&
+  Lookup[Global`$RICHComponentFileHashes, path, None] === Quiet[FileHash[path, "MD5"]]
+);
+RICHResetComponentContexts[path_String] := Module[{packages, contexts},
+  packages = RICHComponentContexts[path];
+  contexts = Select[Contexts[], Function[c, AnyTrue[packages, StringStartsQ[c, #] &]]];
+  (* Unprotect and ClearAll hold their arguments: the string pattern is inserted with With *)
+  Scan[Function[c, With[{pattern = c <> "*"}, Quiet[Unprotect[pattern]; ClearAll[pattern]]]], contexts];
+  contexts
+];
+
 LoadRICHFiles::load = "Project component failed while loading: `1`.";
 LoadRICHFiles[files_List] := Module[
   {oldDirectory = Directory[], src, requested, missing, loadResult,
-   frontEndAvailable, componentPath, trackerReady, componentResult},
+   frontEndAvailable, componentPath, trackerReady, componentResult, clearedContexts = {}},
   src = RICHProjectPath["src"];
   frontEndAvailable = RICHFrontEndAvailableQ[];
   (* RICHBootstrap loads myNotebookInit first. Avoid evaluating that package a
      second time when a case also lists it as a direct dependency: reloading it
-     resets its explicit load log and other session bookkeeping. *)
+     resets its explicit load log and other session bookkeeping.
+     2026-12-01: unless myNotebookInit.wl changed since this kernel read it (file checksum):
+     then it is read again, so that its fixes reach a kernel that is already running. *)
   requested = If[
-    MemberQ[$Packages, "myNotebookInit`"],
+    MemberQ[$Packages, "myNotebookInit`"] &&
+      ! RICHComponentChangedQ[FileNameJoin[{src, "myNotebookInit.wl"}]],
     DeleteCases[files, "myNotebookInit.wl"],
     files
   ];
@@ -327,6 +368,8 @@ LoadRICHFiles[files_List] := Module[
           Function[file,
             SetDirectory[src];
             componentPath = FileNameJoin[{src, file}];
+            (* 2026-12-01: already loaded in this kernel: start from clean package contexts *)
+            clearedContexts = Join[clearedContexts, RICHResetComponentContexts[componentPath]];
             trackerReady = NameQ["myNotebookInit`recordExternalLoad"];
             If[trackerReady,
               myNotebookInit`recordExternalLoad["Get", componentPath]
@@ -342,7 +385,10 @@ LoadRICHFiles[files_List] := Module[
               MemberQ[{$Failed, $Aborted}, componentResult],
               Message[LoadRICHFiles::load, file];
               Throw[$Failed]
-            ]
+            ];
+            (* 2026-12-01: checksum of the file read, for RICHComponentChangedQ *)
+            If[! AssociationQ[Global`$RICHComponentFileHashes], Global`$RICHComponentFileHashes = <||>];
+            Global`$RICHComponentFileHashes[componentPath] = Quiet[FileHash[componentPath, "MD5"]]
           ],
           requested
         ];
@@ -350,6 +396,11 @@ LoadRICHFiles[files_List] := Module[
       ]
     ],
     SetDirectory[oldDirectory]
+  ];
+  If[clearedContexts =!= {},
+    Print[Style["SETUP again in this kernel: the package contexts " <>
+      StringRiffle[DeleteDuplicates[Select[clearedContexts, StringCount[#, "`"] == 1 &]], ", "] <>
+      " (and their private contexts) were cleared and read again.", Gray]]
   ];
   loadResult
 ];
@@ -374,6 +425,17 @@ RICHNotebookBootstrap[case_] /; ! (StringQ[case] && StringLength[StringTrim[case
 
 RICHNotebookBootstrap[case_String] := Module[{loaded},
   Global`$RICHProjectCase = case;
+
+  (* 2026-12-01: plain Graphics back to the built-in values. Until 2026-11-30 RICH.wl also set
+     its house style (axes, grid lines, the framed "N/A" Epilog, ...) on Graphics; a kernel that
+     loaded that version kept it until it quit, and every legend (made of small Graphics) was
+     garbled. Plot, ListPlot, LogPlot and Histogram get the house style again from RICH.wl;
+     Ticks and AxesOrigin of Graphics are set again below. *)
+  SetOptions[Graphics,
+    AspectRatio -> Automatic, Axes -> False, AxesLabel -> None, AxesOrigin -> Automatic,
+    AxesStyle -> {}, Background -> None, Epilog -> {}, GridLines -> None,
+    ImageSize -> Automatic, LabelStyle -> {}, PlotRange -> All, Ticks -> Automatic
+  ];
 
   loaded = RICHBootstrap[];
   If[loaded =!= True, Return[$Failed]];
@@ -419,7 +481,27 @@ RICHNotebookBootstrap[case_String] := Module[{loaded},
       ToString[Round[1000000 (1000000 + (AbsoluteTime[] - Global`t0))]];
 
   If[RICHFrontEndAvailableQ[],
-    myNotebookInit`timeBanner["RICH notebook ready: " <> case]
+    myNotebookInit`timeBanner["RICH notebook ready: " <> case];
+    (* 2026-11-30: quiet loading. While LoadRICHFiles loads the packages
+       (Global`$RICHProjectManagedLoad = True), myNotebookInit`showContextInfo[] and
+       myNotebookInit`endEvalPrintOut[] print nothing unless Global`$RICHVerboseLoad is True. *)
+    If[! TrueQ[Global`$RICHVerboseLoad],
+      Print[Style[
+        "Load diagnostics not printed: showContextInfo[] and summarizeLoads[] print them now; " <>
+        "evaluate $RICHVerboseLoad = True before SETUP to print them while loading.", Gray]]
+    ]
+  ];
+
+  (* 2026-11-29: calculator.nb opens its control panel in a floating window after
+     SETUP (src/calculatorPanel.wl); the cell under the Title CONTROL PANEL then
+     stops Evaluate Notebook there. *)
+  If[
+    RICHFrontEndAvailableQ[] && case === "calculator" &&
+      NameQ["RICHCalculatorPanel`RICHCalculatorOpenPanel"],
+    Quiet @ Check[
+      Symbol["RICHCalculatorPanel`RICHCalculatorOpenPanel"][EvaluationNotebook[], True],
+      Null
+    ]
   ];
   True
 ];

@@ -1,0 +1,883 @@
+% calculator-formulas.tex -- 2026-11-27
+% Formulas of the main results of notebooks/calculator.nb (WolframMMAProjectRICH),
+% their global parametrized form, Wolfram code and comments.
+% Compile: latexmk -pdf calculator-formulas.tex   (biblatex + biber)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{siunitx}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{xurl}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,maxbibnames=6]{biblatex}
+\addbibresource{calculator-formulas.bib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\numberwithin{equation}{section}
+\sisetup{range-phrase=--,range-units=single}
+
+\definecolor{wlback}{RGB}{240,244,250}
+\definecolor{nbback}{RGB}{252,248,232}
+\definecolor{wlframe}{RGB}{90,120,170}
+\definecolor{nbframe}{RGB}{170,140,60}
+\lstdefinestyle{wl}{language=Mathematica,basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{wlback},frame=leftline,framerule=2pt,rulecolor=\color{wlframe},
+  columns=fullflexible,keepspaces=true,breaklines=true,breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  commentstyle=\color{gray}\itshape,keywordstyle=\color{black},showstringspaces=false,
+  xleftmargin=6pt,aboveskip=6pt,belowskip=6pt,upquote=true}
+\lstdefinestyle{nb}{style=wl,backgroundcolor=\color{nbback},rulecolor=\color{nbframe}}
+\lstnewenvironment{wl}[1][]{\lstset{style=wl,#1}}{}
+\lstnewenvironment{nb}[1][]{\lstset{style=nb,#1}}{}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\Nrel}{N_{\mathrm{rel}}}
+\newcommand{\tB}{t_{\mathrm{BCO}}}
+\newcommand{\pthr}{p_{\mathrm{thr}}}
+\newcommand{\pmin}{p_{\min}}
+\newcommand{\pmax}{p_{\max}}
+\newcommand{\Zt}{Z^{\star}}
+\newcommand{\us}{u^{\star}}
+
+\title{RICH calculator: formulas of the main results\\[2pt]
+  \large global parametrized form, Wolfram code and comments}
+\author{WolframMMAProjectRICH --- \texttt{notebooks/calculator.nb}}
+\date{27 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The calculator notebook estimates, for each RICH configuration (``experiment tag''), the photon signal and the background in the ring search band, the significance of the ring above background as a function of momentum, the momenta at which pions, kaons and protons reach a significance of~5, and the 5$\sigma$ $\pi$/K and K/p separation limits. The calculation is spread over five functions and many input cells. This report collects the formulas actually coded, stage by stage, and rewrites the chain in a global, parametrized form that depends on a handful of parameters. In that form the significance is a single closed formula in $u=\sin\theta/\sin\theta_\infty$ and the threshold momenta are proportional to the particle masses. Each formula is implemented in the Wolfram package \file{tools/calculator-formulas/CalculatorFormulas.wl}, with the equation numbers of this report. The closed forms reproduce every saved result of the five active configurations to the printed precision. The inputs and closed-form results of all 43 experiment tags defined in the notebook, the 38 that it does not compute included, are tabulated as well. \Cref{sec:comments} discusses the findings: inconsistencies in the chromatic option (now fixed in the notebook, where the option is now on), inputs that were typed in rather than computed (now linked to stored \code{calcRICHYield} results), the missing low-momentum terms (track curvature in the magnetic field and multiple scattering) and the modelling assumptions that dominate the results.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Scope and sources}\label{sec:scope}
+%======================================================================
+
+The formulas are extracted from the current \code{notebooks/calculator.nb} and from the packages it loads (\code{src/physicsGeneral.wl}, \code{src/RICH.wl}, \code{src/inputDataForRICH.wl}). Cell numbers are positions in the list of heading, text and input cells, as in \code{docs/CALCULATOR\_MAP.md}; they change when the notebook is edited. They refer to the notebook of 2026-11-27: the model cell added on 2026-11-28 before the \code{useChromaticRatioOne} switch (\cref{sec:chrom}) moves every later cell up by one, and the CONTROL PANEL cells added on 2026-11-29 (a title and its cell before the CALCULATOR BODY, a cell at its start) move every cell of the body up by three. Since then most switches and typed inputs named in this report can also be set in that panel (file \code{src/calculatorPanel.wl}): the cells read them with \code{RICHCalculatorOption[key, value]} and \code{RICHCalculatorInput[name, value]}, which return the panel value when ``use panel values'' is ticked and the value written in the cell otherwise; the values used are written next to the exported results. The chain for one experiment tag (function \code{doCalcAllExperiment}, cell~216) is:
+
+\begin{enumerate}[nosep,label=\arabic*.]
+  \item \code{experimentSwitchCasesHeld} (cell 212): the 21 inputs of the tag (43 tags are defined, and the five listed in \code{experimentTags} are computed; \cref{sec:alltags});
+  \item \code{doSetExperiment} (cell 167): Cherenkov angle, resolutions, background and dark-count rates;
+  \item \code{doCalcExperiment} (cell 169): the ring at $\beta=1$ --- signal in the band, ring radius, band width and area, background and dark counts, occupancies, separation limits;
+  \item \code{doCalcSignificance} (cell 172): the same at a given $\gamma$, and six significance definitions;
+  \item \code{sbnScan}, \code{loop} (cells 175, 183): 37 values of $\gamma$ per particle;
+  \item \code{momentumThresholdFromScan} (cell 215): the momentum at which the Asimov significance reaches~5.
+\end{enumerate}
+
+The photon numbers and chromatic errors come from the yield calculation \code{calcRICHYield} of \code{src/RICH.wl} (\cref{sec:yield}). They were computed once and typed in; since 2026-11-28 the typed values are replaced by stored \code{calcRICHYield} results (comment~\ref{c:yieldinputs}).
+
+\paragraph{Wolfram code.}
+Each formula is implemented as a function of \code{CalculatorFormulas.wl}. Every function uses plain numbers (lengths in mm, times in ns, rates in \si{mm^{-2}.ns^{-1}}, angles in rad, masses and momenta in GeV with $c=1$) and its usage message gives the equation number of this report. Function, argument and key names are descriptive camel case (\code{signalInsideBand}, \code{searchBandWidth}, \code{relPhotonYield}, \dots). Code excerpts in blue boxes are from that package; excerpts in yellow boxes are the corresponding lines of the notebook. The whole package is listed in \cref{app:package}.
+
+%======================================================================
+\section{Notation}\label{sec:notation}
+%======================================================================
+
+\begin{table}[ht]
+\centering\small
+\caption{Symbols, their names in the notebook, and units.}\label{tab:notation}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l@{}}
+\toprule
+Symbol & Meaning (notebook name, cell) & Unit \\
+\midrule
+$n$ & radiator refractive index, weighted by the detected spectrum (\code{theRfrInd}, \code{radRefractiveIndexRef\dots}, 141, 144) & -- \\
+$f$, $f_{\mathrm{ref}}$ & effective focal length; focal length of the reference background (\code{theFocLen}, \code{theFocLenRef}) & mm \\
+$d$, $d_{\mathrm{ref}}$ & pixel size; pixel size of the reference occupancy (\code{thePixLinSiz}, \code{pixLinSizeRef\dots}) & mm \\
+$\theta_\infty$ & Cherenkov angle at $\beta=1$ (\code{thetaChrAsympt}) & rad \\
+$\bm\sigma_1$, $\sigma_1$ & single-photon resolution $(\sigma_{\mathrm{chr}},\sigma_{\mathrm{foc}},\sigma_{\mathrm{pix}})$, chromatic, focusing/emission, pixel; $\sigma_1=\lvert\bm\sigma_1\rvert$ (\code{sigmaSnglPhAsympt\dots}, 119) & rad \\
+$N_\infty$ & photons per ring at $\beta=1$, all photons (\code{theNumPhoAsympt}, \code{numPhoUpg\dots}, 119) & -- \\
+$\sigma_{\mathrm{ring}}$ & ring-angle resolution (\code{sigmaChrRngAsympt\dots}, 119) & rad \\
+$k$ & half-width of the search band in units of $\sigma_1$, 2.5 (\code{bandRadiusChrScaleFactRef}, 146) & -- \\
+$\tB$ & bunch-crossing time, \SI{25}{ns} (\code{theTimeBinBCORef}, 138) & ns \\
+$\Delta t$ & hardware time gate (\code{theTimBin}) & ns \\
+$F_L$, $F_D$ & luminosity and dark-count scale factors (\code{theFctLum}, \code{theFctDNI}) & -- \\
+$R_t$ & background rejection from timing in the reconstruction (\code{theScaleFactorRejectBackFromTimingInReco}) & -- \\
+$o_{\mathrm{ref}}$ & reference apparent (binary) occupancy per pixel and BCO; maximum for L, average for H (141, 144) & -- \\
+$I_{D,\mathrm{ref}}$ & reference dark-count rate: \SI{100}{Hz/mm^2} (PMT, MCP) or \SI{100}{kHz/mm^2} (SiPM, MPPC) (138) & \si{mm^{-2}.ns^{-1}} \\
+$m,p,\beta,\gamma$ & particle mass, momentum, velocity, Lorentz factor; $p=m\beta\gamma$ & GeV \\
+$\Zt$ & target significance for the thresholds, 5 (\code{pMinTargetSignificance}, 174) & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All angles in the formulas are in radians; the notebook works in milliradians and converts with \code{mmToMRad} and \code{mRadToMm} (cell~111), i.e.\ $R=f\,\theta$.
+
+%======================================================================
+\section{Inputs and reference values}\label{sec:inputs}
+%======================================================================
+
+\paragraph{Resolution and photon number} (cell~119; the values are typed in and marked ``my numbers'' in the notebook; since 2026-11-28 $N_\infty$ and $\sigma_{\mathrm{chr}}$ are replaced by the stored \code{calcRICHYield} results, comment~\ref{c:yieldinputs}):
+\begin{align}
+  \sigma_1 &= \sqrt{\sigma_{\mathrm{chr}}^2+\sigma_{\mathrm{foc}}^2+\sigma_{\mathrm{pix}}^2}, \label{eq:sigma1}\\
+  \sigma_{\mathrm{pix}} &= \frac{d}{f\sqrt{12}}, \label{eq:sigmapix}\\
+  \sigma_{\mathrm{ring}} &= \frac{\sigma_1}{\sqrt{N_\infty}} . \label{eq:sigmaring}
+\end{align}
+For the Upgrade-II tags $\sigma_{\mathrm{pix}}$ is computed with \code{pixelSizeErrInMRad[d,f]}. For Upgrade~I it is typed in (0.47, 0.20, \SI{0.40}{mrad}), equal to \cref{eq:sigmapix} within 1\%. Since 2026-11-29 \code{doSetExperiment} computes \cref{eq:sigmapix} for every tag from its own $d$ and $f$, so the typed value is no longer used, and rescales the typed $\sigma_{\mathrm{ring}}$ by the same change of $\sigma_1$. The refractive indices are linked, like $N_\infty$ and $\sigma_{\mathrm{chr}}$, to the \code{calcRICHYield} index at the median wavelength of the detected spectrum, from which they were typed (equal within $10^{-8}$). The chromatic and focusing terms of Upgrade~I are labelled in the code as ``estimated performance for upg1 from detector paper''~\cite{LHCb:2023UpgradeI}.
+
+\paragraph{Physics background} (cells 141, 144, 160). The reference is the apparent occupancy measured in Run~3. A binary pixel records at most one hit, so the true mean number of hits $\mu$ and the apparent occupancy $o$ are related by Poisson statistics:
+\begin{equation}\label{eq:occupancy}
+  \mu = -\ln(1-o), \qquad o = 1-e^{-\mu},
+\end{equation}
+and the reference rate per unit area is
+\begin{equation}\label{eq:IBref}
+  I_{B,\mathrm{ref}} = \frac{\mu_{\mathrm{ref}}}{d_{\mathrm{ref}}^2\,\tB}, \qquad \mu_{\mathrm{ref}}=-\ln(1-o_{\mathrm{ref}}).
+\end{equation}
+
+\begin{wl}
+(* Eq. (3.1) *)
+singlePhotonResolution[singlePhotonSigmas_List] := Sqrt[Total[singlePhotonSigmas^2]];
+(* Eq. (3.2) *)
+pixelResolution[pixelSize_, focalLength_] := pixelSize/(focalLength Sqrt[12]);
+(* Eq. (3.3) *)
+ringResolution[singlePhotonSigma_, photonsPerRing_] :=
+  singlePhotonSigma/Sqrt[photonsPerRing];
+(* Eq. (3.4) *)
+trueOccupancy[apparentOcc_] := -Log[1 - apparentOcc];
+(* Eq. (3.4) *)
+apparentOccupancy[trueHitsPerPixel_] := 1 - Exp[-trueHitsPerPixel];
+(* Eq. (3.5) *)
+backgroundRateReference[apparentOccupancyRef_, pixelSizeRef_] :=
+  trueOccupancy[apparentOccupancyRef]/(pixelSizeRef^2 $bunchCrossingTime);
+\end{wl}
+\begin{nb}
+occupancyInPixelInTimeBinRefR1L:=rescaleBinaryOccupancyFromApparentToTrue[occupancyFakeRawInPixelInTimeBinRefR1L];
+intensityPhysBackRefR1L:=occupancyInPixelInTimeBinRefR1L/((pixLinSizeRefR1L)^2*theTimeBinRef);
+\end{nb}
+
+\paragraph{Dark counts:} a constant rate per unit area, $I_{D,\mathrm{ref}}$ (cell~138).
+
+\paragraph{The 21 inputs of a tag} (cell~212) are $f$, $f_{\mathrm{ref}}$, $d$, $F_L$, $\Delta t$, $F_D$, a factor \code{theFctOthers} (displayed, not used), $I_{D,\mathrm{ref}}$, $I_{B,\mathrm{ref}}$, $n$, $\bm\sigma_1$, $N_\infty$, $\sigma_{\mathrm{ring}}$, $R_t$, the photodetector-area geometry (zero for the active tags), $k$, the sensor, the radiator tag and the L/H tag.
+
+%======================================================================
+\section{Stage formulas}\label{sec:stages}
+%======================================================================
+
+\subsection{\texorpdfstring{\code{doSetExperiment}}{doSetExperiment} (cell 167)}
+
+The physics background is taken as constant per unit solid angle, hence the factor $(f_{\mathrm{ref}}/f)^2$ per unit area; the dark counts are constant per unit area:
+\begin{align}
+  I_B &= F_L\left(\frac{f_{\mathrm{ref}}}{f}\right)^{2} I_{B,\mathrm{ref}}, \label{eq:IB}\\
+  I_D &= F_D\,I_{D,\mathrm{ref}}, \label{eq:ID}\\
+  \theta_\infty &= \arccos\frac1n,\qquad \gamma_{\mathrm{thr}}=\frac{n}{\sqrt{n^2-1}},\qquad \theta_{\mathrm{pix}}=\frac{d}{f}. \label{eq:thetainf}
+\end{align}
+
+\begin{wl}
+(* Eq. (4.1) *)
+physicsBackgroundRate[backgroundRateRef_, luminosityFactor_, focalLengthRef_,
+   focalLength_] :=
+  luminosityFactor (focalLengthRef/focalLength)^2 backgroundRateRef;
+(* Eq. (4.2) *)
+darkCountRate[darkCountRateRef_, darkCountFactor_] := darkCountFactor darkCountRateRef;
+(* Eq. (4.3) *)
+cherenkovAngleAsymptotic[refractiveIndex_] := ArcCos[1/refractiveIndex];
+(* Eq. (4.3) *)
+cherenkovThresholdGamma[refractiveIndex_] := refractiveIndex/Sqrt[refractiveIndex^2 - 1];
+(* Eq. (4.3) *)
+pixelAngularSize[pixelSize_, focalLength_] := pixelSize/focalLength;
+\end{wl}
+\begin{nb}
+intensityPhysBackRef:=toIntensity[UnitConvert[ReleaseHold[theIntPhysBackRef*QuantityMagnitude[scaleFactLumi]*(theFocLenRef/theFocLen)^2],1/(("Millimeters")^2*"Nanoseconds")]];
+thetaChrAsympt:=UnitConvert[Quantity[1000*ArcCos[1/radRefractiveIndex],"Milliradians"],"Milliradians"];
+\end{nb}
+
+\subsection{\texorpdfstring{\code{doCalcExperiment}}{doCalcExperiment} (cell 169): the ring at \texorpdfstring{$\beta=1$}{beta = 1}}
+
+The single-photon angles are Gaussian with width $\sigma_1$. The signal is the number of photons inside the band $\pm k\sigma_1$ (\code{numChrPhoInGaussBandAsympt}):
+\begin{equation}\label{eq:Sinf}
+  S_\infty = N_\infty\,\erf\!\left(\frac{k}{\sqrt2}\right), \qquad \erf(2.5/\sqrt2)=0.9876 .
+\end{equation}
+The ring radius, the full band width and the band area (\code{fiducialAreaOfTheRing}, cell~100) are
+\begin{gather}
+  R_\infty = f\,\theta_\infty, \qquad W = 2k\,\sigma_1 , \label{eq:RW}\\
+  A(R,w)=\pi\Big[\big(R+\tfrac w2\big)^2-\big(R-\tfrac w2\big)^2\Big]=
+  \begin{cases} 2\pi R\,w & R>w/2 \ \text{(annulus)},\\ \pi\big(R+\tfrac w2\big)^2 & R<w/2\ \text{(disc)}, \end{cases} \label{eq:area}
+\end{gather}
+so that $A_\infty=A(R_\infty,fW)=4\pi k\,f^2\theta_\infty\sigma_1$.
+
+True counts per pixel, in a bunch crossing and in the time gate:
+\begin{equation}\label{eq:pixelcounts}
+  \begin{aligned}
+  \mu_B^{\mathrm{pix,BCO}}&=I_B\,d^2\,\tB, &\qquad \mu_D^{\mathrm{pix,BCO}}&=I_D\,d^2\,\tB,\\
+  \mu_B^{\mathrm{pix,gate}}&=\frac{I_B\,d^2\,\tB}{R_t}, &\qquad \mu_D^{\mathrm{pix,gate}}&=I_D\,d^2\,\Delta t .
+  \end{aligned}
+\end{equation}
+The physics background is time-correlated with the event, so the hardware gate does not reduce it; only the reconstruction does, by $R_t$. The dark counts are uniform in time and scale with $\Delta t$ (in the code $\tB/s_t$ with $s_t=\tB/\Delta t$). The apparent occupancies of the output row follow from \cref{eq:occupancy}. The counts in the band (\code{bckInRingAsymptInGatTimTruCnt}, \code{dniInRingAsymptInGatTimTruCnt}) are
+\begin{equation}\label{eq:ringcounts}
+  \begin{aligned}
+  B_\infty&=\mu_B^{\mathrm{pix,gate}}\,\frac{A_\infty}{d^2}=\frac{I_B\,A_\infty\,\tB}{R_t},\qquad
+  D_\infty=\mu_D^{\mathrm{pix,gate}}\,\frac{A_\infty}{d^2}=I_D\,A_\infty\,\Delta t,\\
+  T_\infty&=B_\infty+D_\infty .
+  \end{aligned}
+\end{equation}
+
+\paragraph{Separation limit.} For small angles, $\cos\theta=1/(n\beta)$ and $\beta\simeq1-m^2/2p^2$ give $\theta_i-\theta_j\simeq(m_j^2-m_i^2)/(2np^2\theta_\infty)$. Setting this difference equal to $N_\sigma\sigma_{\mathrm{ring}}$ ($N_\sigma=5$) gives the momentum up to which masses $m_i<m_j$ are separated. The code writes it with $n^2$:
+\begin{equation}\label{eq:pmax}
+  \pmax(i,j)=\sqrt{\frac{\lvert m_j-m_i\rvert\,\frac{m_i+m_j}{2}}{n^2\,N_\sigma\,\sigma_{\mathrm{ring}}\,\theta_\infty}}
+  =\sqrt{\frac{m_j^2-m_i^2}{2\,n^2\,N_\sigma\,\sigma_{\mathrm{ring}}\,\theta_\infty}} .
+\end{equation}
+
+\begin{wl}
+(* Eq. (4.4) *)
+signalInsideBand[photonsPerRing_, bandHalfWidthFactor_] :=
+  photonsPerRing Erf[bandHalfWidthFactor/Sqrt[2]];
+(* Eq. (4.5) *)
+ringRadius[focalLength_, cherenkovAngle_] := focalLength cherenkovAngle;
+(* Eq. (4.5) *)
+searchBandWidth[bandHalfWidthFactor_, singlePhotonSigma_] :=
+  2 bandHalfWidthFactor singlePhotonSigma;
+(* Eq. (4.6) *)
+searchBandArea[meanRadius_, fullWidth_] := If[meanRadius > fullWidth/2,
+  2 Pi meanRadius fullWidth, Pi (meanRadius + fullWidth/2)^2];
+(* Eq. (4.7) *)
+trueCountsPerPixel[backgroundRate_, darkNoiseRate_, pixelSize_, timeGate_,
+   timingRejectionFactor_] := <|
+  "backgroundPerPixelInBunchCrossing" -> backgroundRate pixelSize^2 $bunchCrossingTime,
+  "darkCountsPerPixelInBunchCrossing" -> darkNoiseRate pixelSize^2 $bunchCrossingTime,
+  "backgroundPerPixelInGate" ->
+    backgroundRate pixelSize^2 $bunchCrossingTime/timingRejectionFactor,
+  "darkCountsPerPixelInGate" -> darkNoiseRate pixelSize^2 timeGate|>;
+(* Eq. (4.8) *)
+trueCountsInBand[backgroundRate_, darkNoiseRate_, bandArea_, timeGate_,
+   timingRejectionFactor_] :=
+  {backgroundRate bandArea $bunchCrossingTime/timingRejectionFactor,
+   darkNoiseRate bandArea timeGate};
+(* Eq. (4.9) *)
+separationMomentumLimit[lighterMass_, heavierMass_, refractiveIndex_, ringSigma_,
+   cherenkovAngle_, numberOfSigmas_: 5] :=
+  Sqrt[Abs[heavierMass - lighterMass] (lighterMass + heavierMass)/2/
+    (refractiveIndex^2 numberOfSigmas ringSigma cherenkovAngle)];
+\end{wl}
+\begin{nb}
+theNumChrPhoInGaussianBandAsympt:=theNumPhoRawAsympt*N@Probability[Abs[x]<theScaleFactorBandRadius*\[Sigma],x \[Distributed] NormalDistribution[0,\[Sigma]]];
+bandHalfRadiusChrAsympt:=theScaleFactorBandRadius*createMRad[sumInQuadr[QuantityMagnitude[theSigmaSnglPhAsympt]]];
+bckTrueCntsInPixelInGateTimeEquiv:=toCounts@N[ReleaseHold[(theIntPhysBack)*((thePixLinSiz))^2*(theTimeBinBCORef/QuantityMagnitude[scaleFactRejectBackFromTimingInReco])]];
+dniTrueCntsInPixelInGateTimeUnifo:=toCounts@N[ReleaseHold[(theIntDarkNois)*((thePixLinSiz))^2*(theTimeBinBCORef/QuantityMagnitude[scaleFactTimeBin])]];
+bckTrueCntsInRingAreaAsymptInGateTimeEquiv:=bckTrueCntsInPixelInGateTimeEquiv*(theRingAreaAsympt/((thePixLinSiz))^2);
+thePMaxSmallAngleApprox:=Sqrt[(\[CapitalDelta]m*\[Mu]m)/(theExperiment["refrIndex"]^2*nSigmaSep*\[CapitalDelta]\[CapitalTheta]*\[Mu]\[CapitalTheta])];
+\end{nb}
+
+\subsection{\texorpdfstring{\code{doCalcSignificance}}{doCalcSignificance} (cell 172): the ring at a given \texorpdfstring{$\gamma$}{gamma}}
+
+With \code{thisThetaChr}, \code{thisNumRelChr} and \code{numRelPho} (\code{src/RICH.wl}, \code{src/physicsGeneral.wl}):
+\begin{equation}\label{eq:betatheta}
+  \beta=\sqrt{1-\frac1{\gamma^2}},\qquad \theta(\gamma)=\arccos\frac1{n\beta},\qquad
+  \Nrel(\gamma)=\frac{\sin^2\theta}{\sin^2\theta_\infty}=\frac{1-\frac1{n^2\beta^2}}{1-\frac1{n^2}} .
+\end{equation}
+The signal is the asymptotic one scaled by the relative yield; the band keeps its width, so its area follows the ring radius:
+\begin{gather}
+  S(\gamma)=N_\infty\,\Nrel(\gamma)\,\erf\!\left(\frac{k}{\sqrt2}\right),\qquad
+  A(\gamma)=A\big(f\theta(\gamma),\,r(\gamma)\,fW\big), \label{eq:SAgamma}\\
+  B(\gamma)=B_\infty\frac{A(\gamma)}{A_\infty},\qquad D(\gamma)=D_\infty\frac{A(\gamma)}{A_\infty},\qquad T(\gamma)=B(\gamma)+D(\gamma). \label{eq:BDgamma}
+\end{gather}
+Here $r(\gamma)$ is the growth of $\sigma_1$ with $\gamma$ given by the chromatic model of \cref{sec:chrom}. The band widens with $r$, so the fraction of signal photons inside it stays $\erf(k/\sqrt2)$; until 2026-11-28 the code had $\erf(rk/\sqrt2)$ (comment~\ref{c:erf}, now fixed); the magnetic-field and multiple-scattering terms of \cref{sec:bms} are not included. The saved run of 29 October, and the results of \cref{sec:results}, have $r=1$ (\code{useChromaticRatioOne=True} at that time). Since 2026-11-28 the switch is \code{False} and $r(\gamma)$ comes from the chromatic model of \cref{sec:chrom} for the RICH1 tags; the RICH2 tags keep $r=1$ for now (\code{useChromaticRatioOneForRICH2=True}). The six significances (\code{sbn1}\dots\code{sbn6}), with $S=S(\gamma)$ and $T=T(\gamma)$, are
+\begin{equation}\label{eq:significances}
+  \begin{gathered}
+  Z_1=\frac ST,\qquad Z_2=\frac S{\sqrt T},\qquad Z_3=Z_4=\frac S{\sqrt{S+T}},\\
+  Z_5=\sqrt{2\left[(S+T)\ln\!\left(1+\frac ST\right)-S\right]},\qquad Z_6=\frac{S^2}{(S+T)^{3/2}} .
+  \end{gathered}
+\end{equation}
+$Z_5$ is the Asimov discovery significance of a Poisson count with known background~\cite{Cowan:2010js}; it is the one used for the thresholds.
+
+\begin{wl}
+(* Eq. (4.10) *)
+betaFromGamma[lorentzGamma_] := Sqrt[1 - 1/lorentzGamma^2];
+(* Eq. (4.10) *)
+cherenkovAngleAtGamma[lorentzGamma_, refractiveIndex_] :=
+  With[{beta = betaFromGamma[lorentzGamma]},
+   If[refractiveIndex beta > 1, ArcCos[1/(refractiveIndex beta)], 0]];
+(* Eq. (4.10) *)
+relPhotonYield[lorentzGamma_, refractiveIndex_] :=
+  With[{beta = betaFromGamma[lorentzGamma]},
+   If[refractiveIndex beta > 1,
+    (1 - 1/(refractiveIndex^2 beta^2))/(1 - 1/refractiveIndex^2), 0]];
+(* Eq. (4.11) *)
+signalInsideBandAtGamma[lorentzGamma_, refractiveIndex_, photonsPerRing_,
+   bandHalfWidthFactor_] :=
+  photonsPerRing relPhotonYield[lorentzGamma, refractiveIndex] Erf[bandHalfWidthFactor/Sqrt[2]];
+(* Eq. (4.11) *)
+searchBandAreaAtGamma[lorentzGamma_, refractiveIndex_, focalLength_, bandWidth_,
+   resolutionRatio_: 1] :=
+  searchBandArea[focalLength cherenkovAngleAtGamma[lorentzGamma, refractiveIndex],
+    resolutionRatio focalLength bandWidth];
+(* Eq. (4.13) *)
+asimovSignificance[signal_, background_] :=
+  Sqrt[2 ((signal + background) Log[1 + signal/background] - signal)];
+(* Eq. (4.13) *)
+allSignificances[signal_, background_] := <|"Z1" -> signal/background,
+  "Z2" -> signal/Sqrt[background], "Z3" -> signal/Sqrt[signal + background],
+  "Z4" -> signal/Sqrt[signal + background], "Z5" -> asimovSignificance[signal, background],
+  "Z6" -> signal^2/(signal + background)^(3/2)|>;
+\end{wl}
+\begin{nb}
+sgnlVersusMomentum[\[Gamma]_]:=QuantityMagnitude[theExperiment["numChrPhoRaw"]*thisNumRelChr[\[Gamma],refrIndex]]*N@Erf[chromaRatio[\[Gamma]]*theExperiment["bandRadiusScaleFactor"]/Sqrt[2]];
+ringAreaVersusMomentum[\[Gamma]_]:=fiducialAreaOfTheRing[radiusAt[\[Gamma],refrIndex],chromaRatio[\[Gamma]]*theExperiment["bandTotalRadiusChrAsympt"]*mRadToMm];
+totalBckgInRingAreaInGateTimeVersusMomentum[\[Gamma]_]:=totalBckgInRingAreaInGateTimeAsympt*(ringAreaVersusMomentum[\[Gamma]]/ringAreaAsympt);
+\end{nb}
+
+\subsection{Scans and thresholds (cells 152, 175, 215, 216)}
+
+The scan uses 36 values of $\gamma$ at which the photon yield is a fixed fraction $\nu_j=j/37$ of its asymptotic value ($j=1,\dots,36$; \code{numSteps=37}), plus $\gamma_{\max}=10^7-1$. Solving \cref{eq:betatheta} for $\gamma$:
+\begin{equation}\label{eq:scan}
+  \gamma_j=\sqrt{\frac{n^2-\nu_j(n^2-1)}{(1-\nu_j)(n^2-1)}}\ \ \text{(rounded to 0.1)},\qquad
+  p_j=m\sqrt{\gamma_j^2-1}=\frac{\pthr}{\sqrt{1-\nu_j}} .
+\end{equation}
+The notebook obtains $\gamma_j$ from a symbolic \code{Solve} (\code{gammaVal}); \cref{eq:scan} is its explicit form. \code{momentumThresholdFromScan} interpolates the pairs $\{Z_5(p_j),p_j\}$ (cubic \code{Interpolation}) and returns
+\begin{equation}\label{eq:pminscan}
+  \pmin = p\big(Z_5=\Zt\big),\qquad \Zt=5,
+\end{equation}
+or ``N/A'' when $\Zt$ is outside the scanned range, i.e.\ when $Z_5(\gamma_{\max})<5$, or when $\pmin>\SI{1000}{GeV}/c$.
+
+\begin{wl}
+(* Eq. (4.14) *)
+gammaFromRelPhotonYield[relativeYield_, refractiveIndex_] :=
+  Sqrt[(refractiveIndex^2 - relativeYield (refractiveIndex^2 - 1))/
+    ((1 - relativeYield) (refractiveIndex^2 - 1))];
+(* Eq. (4.14) *)
+scanGammaValues[refractiveIndex_, numberOfSteps_: 37, maxLorentzGamma_: 9999999.] :=
+  Append[Table[Round[gammaFromRelPhotonYield[j/numberOfSteps, refractiveIndex], 0.1],
+    {j, 1, numberOfSteps - 1}], maxLorentzGamma];
+(* Eq. (4.14) *)
+scanMomentumValues[mass_, refractiveIndex_] :=
+  mass Sqrt[scanGammaValues[refractiveIndex]^2 - 1];
+\end{wl}
+
+%======================================================================
+\section{Photon yield (\texorpdfstring{\code{calcRICHYield}}{calcRICHYield})}\label{sec:yield}
+%======================================================================
+
+The photon numbers come from this stage of \code{src/RICH.wl}. Per unit radiator length, for $\beta=1$ and photon energy $E$ in the sensor window, the Frank--Tamm yield~\cite{PDG:2024} is folded with the detection efficiencies (\code{fE}):
+\begin{equation}\label{eq:yielddensity}
+  \frac{\mathrm dN}{\mathrm dE\,\mathrm dL}=\frac{\alpha}{\hbar c}\,\varepsilon_{\mathrm c}\left(1-\frac1{n^2(E)}\right)\eta(E)\,R_{\mathrm{mir}}^2(E),
+\end{equation}
+with $\alpha/\hbar c=\SI{370}{cm^{-1}.eV^{-1}}$ (\code{theChrYieldConstant=37000}~\si{m^{-1}.eV^{-1}}). $\varepsilon_{\mathrm c}$ is the product of the constant efficiencies (\code{totEff}: front end, photon collection, quartz-window interfaces, \dots), $R_{\mathrm{mir}}$ the mirror reflectivity (two reflections) and $\eta$ the photon detection efficiency (PDE) of the sensor. Then
+\begin{equation}\label{eq:yield}
+  N_{\mathrm{det}}=L\int_{E_{\min}}^{E_{\max}}\frac{\mathrm dN}{\mathrm dE\,\mathrm dL}\,\mathrm dE,\qquad
+  N_0=\frac{N_{\mathrm{det}}}{L\,\sin^2\theta(\bar\lambda)} .
+\end{equation}
+The chromatic error \code{chrUncertainty} is the spread of the angles of photons sampled from this spectrum.
+
+\begin{wl}
+$cherenkovYieldConstant = 37.;  (* 1/(mm eV) *)
+(* Eq. (5.1) *)
+photonYieldDensity[photonEnergy_, refractiveIndexOfEnergy_, detectionEfficiencyOfEnergy_,
+   mirrorReflectivityOfEnergy_, constantEfficiency_] :=
+  $cherenkovYieldConstant constantEfficiency*
+   Max[0, 1 - 1/refractiveIndexOfEnergy[photonEnergy]^2]*
+   detectionEfficiencyOfEnergy[photonEnergy] mirrorReflectivityOfEnergy[photonEnergy]^2;
+(* Eq. (5.2) *)
+detectedPhotonYield[refractiveIndexOfEnergy_, detectionEfficiencyOfEnergy_,
+   mirrorReflectivityOfEnergy_, constantEfficiency_, {minEnergy_, maxEnergy_},
+   radiatorLength_] :=
+  radiatorLength NIntegrate[photonYieldDensity[e, refractiveIndexOfEnergy,
+     detectionEfficiencyOfEnergy, mirrorReflectivityOfEnergy, constantEfficiency],
+    {e, minEnergy, maxEnergy}];
+\end{wl}
+\begin{nb}
+gE[sE_?NumericQ]:=SetPrecision[Max[0,pdeEffEnergyFunction[sE]*(averageMirrorReflectivityFunctionEnergy[sE])^2],wp];
+fE[sE_?NumericQ]:=SetPrecision[window[sE,minEne,maxEne]*theChrYieldConstant*thisTotEff*sinSquaredThetaSatEnergy[sE]*gE[sE],wp];
+\end{nb}
+
+In the calculator, $N_\infty$ and $\sigma_{\mathrm{chr}}$ of each tag were computed once with this function and typed in cell~119 (38.5, 26.3, 33.0 and 51.4 photons; 0.69, 0.27 and \SI{0.36}{mrad}). Since 2026-11-28 the results are stored in \file{output/richYieldCache} and linked into the configurations (comment~\ref{c:yieldinputs}). \code{doSetExperiment} also appends \code{allDetectorResults[cherenkovTag]} to the output row.
+
+%======================================================================
+\section{Global, parametrized formulas}\label{sec:global}
+%======================================================================
+
+Everything in \cref{sec:stages} depends on the momentum only through $\beta$. It is convenient to use the threshold momentum and the ratio of Cherenkov sines,
+\begin{equation}\label{eq:u}
+  \pthr=\frac{m}{\sqrt{n^2-1}},\qquad
+  u(p)=\frac{\sin\theta(p)}{\sin\theta_\infty}=\sqrt{\Nrel}=\sqrt{1-\frac{\pthr^2}{p^2}},\qquad
+  \frac{\theta(p)}{\theta_\infty}\simeq u(p),
+\end{equation}
+where the last relation holds to $\mathcal O(\theta_\infty^2)\approx10^{-3}$.
+
+\subsection{Asymptotic signal and background}
+
+Inserting \cref{eq:IBref,eq:IB,eq:ID,eq:area} into \cref{eq:Sinf,eq:ringcounts}:
+\begin{gather}
+  S_\infty=\erf\!\left(\frac{k}{\sqrt2}\right)N_\infty , \label{eq:Sinfglobal}\\[3pt]
+  \boxed{\;T_\infty=B_\infty+D_\infty=4\pi k\,\sigma_1\,\theta_\infty\left[\frac{F_L\,f_{\mathrm{ref}}^2}{d_{\mathrm{ref}}^2}\,\frac{-\ln(1-o_{\mathrm{ref}})}{R_t}\;+\;F_D\,I_{D,\mathrm{ref}}\,f^2\,\Delta t\right]\;} \label{eq:Tinfglobal}
+\end{gather}
+($\theta$ and $\sigma$ in rad, $f$ and $d$ in mm, $I$ in \si{mm^{-2}.ns^{-1}}, $\Delta t$ in ns). The physics-background term contains neither $f$ nor $d$. It is the number of reference pixels covering the search band, $A_\infty(f_{\mathrm{ref}})/d_{\mathrm{ref}}^2$, times the true reference occupancy, times $F_L/R_t$. The dark-count term grows with $f^2$ and with the gate. Both are proportional to $k\sigma_1$, the band width.
+
+\subsection{Signal, background and significance versus momentum}
+
+With $r=1$, as in the saved run (the chromatic model of \cref{sec:chrom} multiplies $T(p)$ by $r(\gamma)$), from \cref{eq:SAgamma,eq:BDgamma} and $A\propto R$ (annulus):
+\begin{equation}\label{eq:STp}
+  S(p)=S_\infty\,u^2,\qquad T(p)=T_\infty\,\frac{\theta(p)}{\theta_\infty}\simeq T_\infty\,u
+  \qquad\big(\text{annulus: } u\gtrsim k\sigma_1/\theta_\infty\big),
+\end{equation}
+and the Asimov significance becomes a closed formula in $u$:
+\begin{equation}\label{eq:Zglobal}
+  \boxed{\;Z_5(p)=\sqrt{2\left[\big(S_\infty u^2+T_\infty u\big)\ln\!\left(1+\frac{S_\infty}{T_\infty}\,u\right)-S_\infty u^2\right]},\qquad
+  u=\sqrt{1-\frac{m^2}{(n^2-1)\,p^2}}\;}
+\end{equation}
+In the background-dominated limit ($S\ll T$) $Z_5\simeq Z_2=(S_\infty/\sqrt{T_\infty})\,u^{3/2}$; in the signal-dominated limit $Z_5\simeq\sqrt{2S[\ln(S/T)-1]}$.
+
+\subsection{Threshold momenta}
+
+Let $\us$ be the root of $Z_5(\us)=\Zt$. Then
+\begin{equation}\label{eq:pminglobal}
+  \boxed{\;\pmin(m)=\frac{\pthr(m)}{\sqrt{1-u^{\star2}}}=\frac{m}{\sqrt{(n^2-1)\,(1-u^{\star2})}}\;}
+\end{equation}
+$\us$ depends only on $S_\infty$, $T_\infty$ and $\Zt$, not on the particle. Hence \emph{the three thresholds are proportional to the masses}: $\pmin^{K}/\pmin^{\pi}=m_K/m_\pi=3.54$ and $\pmin^{p}/\pmin^{\pi}=m_p/m_\pi=6.72$. This also holds for the exact expressions, since $S$ and $T$ depend on $p$ only through $\beta\gamma=p/m$ (\cref{fig:betagamma}). A threshold exists only if $Z_5(S_\infty,T_\infty)\ge\Zt$.
+
+\subsection{Separation limit}
+
+With \cref{eq:sigmaring}, \cref{eq:pmax} reads
+\begin{equation}\label{eq:pmaxglobal}
+  \pmax(i,j)=\sqrt{\frac{(m_j^2-m_i^2)\sqrt{N_\infty}}{2\,n^2\,N_\sigma\,\sigma_1\,\theta_\infty}} .
+\end{equation}
+
+\begin{wl}
+(* Eq. (6.1) *)
+cherenkovThresholdMomentum[mass_, refractiveIndex_] := mass/Sqrt[refractiveIndex^2 - 1];
+(* Eq. (6.1) *)
+sineRatioFromMomentum[momentum_, mass_, refractiveIndex_] :=
+  Sqrt[Max[0, 1 - cherenkovThresholdMomentum[mass, refractiveIndex]^2/momentum^2]];
+(* Eq. (6.3) *)
+totalBackgroundInBandAsymptotic[par_] := With[
+  {singlePhotonSigma = singlePhotonResolution[par["singlePhotonSigmas"]],
+   cherenkovAngle = cherenkovAngleAsymptotic[par["refractiveIndex"]],
+   k = par["bandHalfWidthFactor"]},
+  4 Pi k singlePhotonSigma cherenkovAngle (
+    par["luminosityFactor"] (par["focalLengthRef"]/par["pixelSizeRef"])^2*
+      trueOccupancy[par["apparentOccupancyRef"]]/par["timingRejectionFactor"]
+    + par["darkCountFactor"] par["darkCountRateRef"] par["focalLength"]^2 par["timeGate"])];
+(* Eq. (6.5) *)
+asimovSignificanceFromSineRatio[sineRatio_, signalAsymptotic_, backgroundAsymptotic_] :=
+  asimovSignificance[signalAsymptotic sineRatio^2, backgroundAsymptotic sineRatio];
+(* Eq. (6.6) *)
+sineRatioAtTargetSignificance[signalAsymptotic_, backgroundAsymptotic_,
+   targetSignificance_: 5] :=
+  Module[{u},
+   If[asimovSignificance[signalAsymptotic, backgroundAsymptotic] < targetSignificance,
+     Return[Missing["NoThreshold"]]];
+   u /. FindRoot[
+     asimovSignificanceFromSineRatio[u, signalAsymptotic, backgroundAsymptotic] ==
+      targetSignificance, {u, 10^-6, 1}, Method -> "Brent"]];
+(* Eq. (6.6) *)
+thresholdMomentumFromSineRatio[mass_, refractiveIndex_, sineRatio_] :=
+  cherenkovThresholdMomentum[mass, refractiveIndex]/Sqrt[1 - sineRatio^2];
+\end{wl}
+
+%======================================================================
+\section{Momentum dependence of the resolution at low momentum}\label{sec:chromatic}
+%======================================================================
+
+Near the Cherenkov threshold the single-photon resolution is no longer the asymptotic $\sigma_1$ of \cref{eq:sigma1}. The notebook foresees only the chromatic part of this growth, as an option that is on since 2026-11-28 (\cref{sec:chrom}). The track curvature in the magnetic field and the multiple scattering also grow at low momentum, both as $1/p$, and must be included as well (\cref{sec:bms}); the notebook has neither of them. Comments to this effect have been added in the notebook, in cells 119 (resolution inputs), 172 (\code{doCalcSignificance}) and 180 (\code{useChromaticRatioOne}).
+
+\subsection{Chromatic term (option, on since 2026-11-28)}\label{sec:chrom}
+
+Since 2026-11-28 \code{useChromaticRatioOne=False}, so \code{doCalcSignificance} uses the chromatic ratio. The model is now defined in the calculator body, in a new cell just before the switch (section \code{modelChromaEvolutionWithGamma}), so it is evaluated before \code{doCalcAllExperiment} and Evaluate Notebook works. A fit $c(\beta)=b+a/(\beta-c_0)$ describes the chromatic term as a function of velocity. It was obtained in the CHROMATICA section (UNFINISHED) for RICH1 with the MPPC HPK correction, and is stored as \code{theChromaFitParameters}: $a=2.0051\times10^{-4}$~mrad, $b=0.2458$~mrad, $c_0=0.9985$, so that $c(1)\simeq\SI{0.38}{mrad}$. Only the ratio $c(\gamma)/c(\gamma_{\max})$ enters, and it does not depend on the correction factor. The CHROMATICA cells, a long chain of integrals, are needed only to redo the fit: their model cell prints the new parameters and, when evaluated, redefines the model with them. The model is wired to the experiment being computed: $\bm\sigma_1$ below is \code{chromaSigmaVector[]}, read from \code{currentExperiment} (comment~\ref{c:erf}). The fit is the RICH1 one, and $c_0$ lies below the RICH2 threshold ($\beta=0.99955$), so it does not describe RICH2. A second, temporary flag, \code{useChromaticRatioOneForRICH2=True} (in the \code{useChromaticRatioOne} cell), therefore keeps $r=1$ for the RICH2 tags (names starting with \code{R2}) until a RICH2 fit exists. Only the chromatic term of $\bm\sigma_1$ is scaled:
+\begin{equation}\label{eq:chromatic}
+  \sigma_1(\gamma)=\sqrt{\left(\frac{c(\gamma)}{c(\gamma_{\max})}\,\sigma_{\mathrm{chr}}\right)^2+\sigma_{\mathrm{foc}}^2+\sigma_{\mathrm{pix}}^2},\qquad
+  r(\gamma)=\frac{\sigma_1(\gamma)}{\sigma_1(\gamma=9999)} .
+\end{equation}
+The band then widens with $r$ ($A\propto r$, hence $T\propto r$), while the fraction of signal photons inside it stays $\erf(k/\sqrt2)$ (\cref{eq:SAgamma}; comment~\ref{c:erf} in \cref{sec:comments}, fixed).
+
+\begin{wl}
+(* Eq. (7.1) *)
+singlePhotonResolutionAtGamma[lorentzGamma_, {chromaticSigma_, focusingSigma_, pixelSigma_},
+   chromaticTermRatio_] :=
+  Sqrt[(chromaticTermRatio[lorentzGamma] chromaticSigma)^2 + focusingSigma^2 +
+    pixelSigma^2];
+(* Eq. (7.1) *)
+chromaticResolutionRatio[lorentzGamma_, singlePhotonSigmas_List, chromaticTermRatio_] :=
+  singlePhotonResolutionAtGamma[lorentzGamma, singlePhotonSigmas, chromaticTermRatio]/
+   singlePhotonResolutionAtGamma[9999, singlePhotonSigmas, chromaticTermRatio];
+\end{wl}
+
+\subsection{Track curvature in the magnetic field and multiple scattering}\label{sec:bms}
+
+Both effects change the direction of the track while it crosses the radiator. The Cherenkov angle of each photon is measured with respect to the track direction at its emission point, but the reconstruction uses a single track direction. The photons of one ring are therefore spread around the ring expected for that single direction.
+
+\paragraph{Curvature.} A track of momentum $p$ crossing a radiator of length $L$ in a field component $B_\perp$ perpendicular to it turns by
+\begin{equation}\label{eq:bending}
+  \Delta\varphi \simeq \frac{0.3\,B_\perp[\mathrm T]\,L[\mathrm m]}{p[\mathrm{GeV}/c]}\ \ \text{rad}.
+\end{equation}
+The photons are emitted uniformly along the track, so their emission directions are spread uniformly over $\Delta\varphi$ in the bending plane, with RMS $\Delta\varphi/\sqrt{12}$ around the mean direction. A direction error $\delta$ in the bending plane changes the Cherenkov angle of a photon emitted at azimuth $\phi$ around the track by $\delta\cos\phi$. Averaged over the ring, the per-photon term is
+\begin{equation}\label{eq:sigmaB}
+  \sigma_{B,1}\simeq\frac{\Delta\varphi}{\sqrt{24}}=\frac{0.3\,B_\perp L}{\sqrt{24}\,p}.
+\end{equation}
+If the direction at the radiator entrance is used instead of the mean one, the whole ring is also shifted by $\Delta\varphi/2$ in the bending plane; such a shift averages out in the angle of a complete ring (see below).
+
+\paragraph{Multiple scattering.} After a thickness $x$ of material with radiation length $X_0$, the projected scattering angle of a singly charged particle is~\cite{PDG:2024}
+\begin{equation}\label{eq:highland}
+  \theta_0=\frac{\SI{13.6}{MeV}}{\beta c\,p}\sqrt{\frac{x}{X_0}}\left[1+0.038\ln\frac{x}{X_0\beta^2}\right].
+\end{equation}
+Inside the radiator the direction performs a random walk. For a random walk whose variance grows as $\sigma^2s$, the mean square deviation from its average over $[0,L]$ is $\sigma^2L/6$. Taking the mean direction as reference, the per-photon term is then
+\begin{equation}\label{eq:sigmaMS}
+  \sigma_{\mathrm{MS},1}\simeq\frac{\theta_0(x_{\mathrm{rad}})}{\sqrt6},
+\end{equation}
+with $x_{\mathrm{rad}}$ the radiator thickness; no azimuthal factor appears, since the scattering acts in both planes. Scattering in the material upstream of the radiator (entrance window, tracking stations) does not spread the photons of a ring; it moves the ring as a whole and enters the track-direction error $\sigma_{\mathrm{track}}(p)$, which also contains the extrapolation error of the tracking system.
+
+\paragraph{Track-direction error and ring shifts.} An error $\bm\delta=(\delta_x,\delta_y)$ on the track direction, with RMS $\sigma_{\mathrm{track}}$ per projected plane, moves the expected ring as a whole; so does the shift $\Delta\varphi/2$ above. In the small-angle approximation a photon at azimuth $\phi$ is seen at the angle
+\begin{equation*}
+  \theta'=\sqrt{\theta^2+\delta^2-2\theta\,(\delta_x\cos\phi+\delta_y\sin\phi)}\simeq\theta-(\delta_x\cos\phi+\delta_y\sin\phi)+\frac{\delta^2}{2\theta}\sin^2(\phi-\phi_\delta) .
+\end{equation*}
+On a complete, uniformly populated ring the first-order terms cancel in the mean, and the ring angle does not change. What remains:
+\begin{itemize}[nosep]
+  \item the statistical imbalance of the $N$ photons. The means $\bar C$, $\bar S$ of $\cos\phi$ and $\sin\phi$ have variance $1/(2N)$ each, so the ring variance increases by $\sigma_{\mathrm{track}}^2/N$, as for a per-photon term;
+  \item a second-order bias $\delta^2/(4\theta)$, negligible ($4\times10^{-4}$~mrad for $\delta=\SI{0.3}{mrad}$ and $\theta=\SI{51}{mrad}$);
+  \item a coherent term $\sigma_{\mathrm{track}}^2(\bar C^2+\bar S^2)$ for incomplete or non-uniformly populated rings (acceptance edges, gaps between photodetectors, mirror boundaries), where $\bar C$ and $\bar S$ are taken over the detected photons.
+\end{itemize}
+A Monte Carlo check with 40 photons, $\sigma_1=\SI{0.5}{mrad}$ and $\sigma_{\mathrm{track}}=\SI{0.3}{mrad}$ gives a ring-angle spread of \SI{0.093}{mrad} for a complete ring and \SI{0.208}{mrad} for a half ring, against 0.092 and \SI{0.212}{mrad} from \cref{eq:sigmafull}. If the ring centre is fitted from the photons instead of taken from the track, the track error drops out of the radius altogether, at the price of two fitted parameters.
+
+The search band is a different matter. It counts the photons around the ring predicted from the track, and each photon is displaced by $\delta_x\cos\phi+\delta_y\sin\phi$, with variance $\sigma_{\mathrm{track}}^2$ at every azimuth. The track error therefore widens the band even when it averages out in the ring angle.
+
+\paragraph{Resolutions with all terms.}
+\begin{equation}\label{eq:sigmafull}
+  \begin{aligned}
+  \sigma_1^2(p)&=\left(\frac{c(\gamma)}{c(\gamma_{\max})}\,\sigma_{\mathrm{chr}}\right)^2+\sigma_{\mathrm{foc}}^2+\sigma_{\mathrm{pix}}^2+\sigma_{B,1}^2(p)+\sigma_{\mathrm{MS},1}^2(p),\\
+  \sigma_{\mathrm{ring}}^2(p)&=\frac{\sigma_1^2(p)+\sigma_{\mathrm{track}}^2(p)}{N(p)}+\sigma_{\mathrm{track}}^2(p)\,\big(\bar C^2+\bar S^2\big),\\
+  \text{band half-width}&=k\sqrt{\sigma_1^2(p)+\sigma_{\mathrm{track}}^2(p)} ,
+  \end{aligned}
+\end{equation}
+with $\bar C=\bar S=0$ for a complete ring. With these terms the band, and hence $T(p)$, grows at low momentum, and the thresholds $\pmin$ increase. At high momentum, where $\pmax$ is defined, $\sigma_{B,1}$ and $\sigma_{\mathrm{MS},1}$ vanish; on complete rings $\sigma_{\mathrm{track}}$ enters $\sigma_{\mathrm{ring}}$ only as $\sigma_{\mathrm{track}}^2/N$.
+
+\paragraph{Order of magnitude (illustrative values).} At $p=\SI{5}{GeV}/c$, $B_\perp L=\SI{0.01}{T.m}$ gives $\Delta\varphi=\SI{0.6}{mrad}$ and $\sigma_{B,1}=\SI{0.12}{mrad}$. A radiator of $x/X_0=3\%$ gives $\theta_0=\SI{0.41}{mrad}$ and $\sigma_{\mathrm{MS},1}=\SI{0.17}{mrad}$. Both should be compared with $\sigma_{\mathrm{chr}}=\SI{0.36}{mrad}$ of R1L-upg2, whose $\sigma_1$ would grow from 0.516 to \SI{0.555}{mrad} at this momentum; both terms double when $p$ halves. The actual field integral in the radiator and the material budget of each configuration are needed before these terms can enter the calculation.
+
+\begin{wl}
+(* Eq. (7.2) *)
+magneticBendingAngle[fieldPerpendicularTesla_, radiatorLengthMeters_, momentum_] :=
+  0.2998 fieldPerpendicularTesla radiatorLengthMeters/momentum;
+(* Eq. (7.3) *)
+curvatureResolution[fieldPerpendicularTesla_, radiatorLengthMeters_, momentum_] :=
+  magneticBendingAngle[fieldPerpendicularTesla, radiatorLengthMeters, momentum]/Sqrt[24];
+(* Eq. (7.4) *)
+multipleScatteringAngle[momentum_, thicknessInRadiationLengths_, mass_: 0.13957039] :=
+  With[{beta = momentum/Sqrt[momentum^2 + mass^2]},
+   0.0136/(beta momentum) Sqrt[thicknessInRadiationLengths]*
+    (1 + 0.038 Log[thicknessInRadiationLengths/beta^2])];
+(* Eq. (7.5) *)
+multipleScatteringResolution[momentum_, thicknessInRadiationLengths_, mass_: 0.13957039] :=
+  multipleScatteringAngle[momentum, thicknessInRadiationLengths, mass]/Sqrt[6];
+(* Eq. (7.6) *)
+singlePhotonResolutionFull[{chromaticSigma_, focusingSigma_, pixelSigma_}, curvatureSigma_,
+   scatteringSigma_, chromaticRatio_: 1] :=
+  Sqrt[(chromaticRatio chromaticSigma)^2 + focusingSigma^2 + pixelSigma^2 +
+    curvatureSigma^2 + scatteringSigma^2];
+(* Eq. (7.6) *)
+ringResolutionFull[singlePhotonSigma_, photonsPerRing_, trackDirectionSigma_,
+   meanCosAzimuth_: 0, meanSinAzimuth_: 0] :=
+  Sqrt[(singlePhotonSigma^2 + trackDirectionSigma^2)/photonsPerRing +
+    trackDirectionSigma^2 (meanCosAzimuth^2 + meanSinAzimuth^2)];
+(* Eq. (7.6) *)
+searchBandHalfWidthFull[bandHalfWidthFactor_, singlePhotonSigma_, trackDirectionSigma_] :=
+  bandHalfWidthFactor Sqrt[singlePhotonSigma^2 + trackDirectionSigma^2];
+\end{wl}
+
+%======================================================================
+\section{Results}\label{sec:results}
+%======================================================================
+
+\subsection{Active configurations}\label{sec:active}
+
+\Cref{tab:inputs} lists the inputs of the five active tags (cell~220), \cref{tab:derived} the derived quantities. \Cref{tab:check} compares the closed forms with the values saved by the last run of the notebook (\file{notebooks/allOutputShrt--D261029T183940--1000673319391.xlsx}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Inputs of the active tags (cells 119, 138--146, 211, 212). $o_{\mathrm{ref}}$ is followed by $d_{\mathrm{ref}}$ in mm.}\label{tab:inputs}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c c c c c c c c c@{}}
+\toprule
+tag & $n$ & $f$ & $d$ & $o_{\mathrm{ref}}$ ($d_{\mathrm{ref}}$) & $F_L$ & $\Delta t$ & $R_t$ & $F_DI_{D,\mathrm{ref}}$ & $\sigma_{\mathrm{chr}},\sigma_{\mathrm{foc}},\sigma_{\mathrm{pix}}$ & $N_\infty$ \\
+ & & (mm) & (mm) & & & (ns) & & (\si{Hz/mm^2}) & (mrad) & \\
+\midrule
+R1L-upg1 & 1.0013103 & 1825 & 3 & 0.30 (3) & 1 & 25    & 1  & $10^2$ & 0.69, 0.22, 0.47 & 38.5 \\
+R1H-upg1 & 1.0013103 & 1825 & 3 & 0.06 (3) & 1 & 25    & 1  & $10^2$ & 0.69, 0.36, 0.47 & 38.5 \\
+R2L-upg1 & 1.0004468 & 4300 & 3 & 0.10 (3) & 1 & 25    & 1  & $10^2$ & 0.27, 0.18, 0.20 & 26.3 \\
+R2H-upg1 & 1.0004468 & 4300 & 6 & 0.02 (6) & 1 & 25    & 1  & $10^2$ & 0.27, 0.18, 0.40 & 33.0 \\
+R1L-upg2 & 1.0012824 & 1825 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $10^6$ & 0.36, 0.19, 0.316 & 51.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Derived quantities (\cref{eq:sigma1,eq:Sinf,eq:RW,eq:area,eq:ringcounts,eq:Zglobal,eq:pminglobal,eq:pmax}). $p$ in GeV/$c$.}\label{tab:derived}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l c c c c c c c c c c c c@{}}
+\toprule
+tag & $\sigma_1$ & $fW$ & $R_\infty$ & $A_\infty$ & $S_\infty$ & $B_\infty$ & $D_\infty$ & $Z_5(\infty)$ & $\us$ & $\pthr^\pi$ & $\pmin$ $\pi$/K/p & $\pmax$ $\pi$K/Kp \\
+ & (mrad) & (mm) & (mm) & (mm$^2$) & & & & & & & & \\
+\midrule
+R1L-upg1 & 0.863 & 7.88  & 93.4  & 4622 & 38.02 & 183.17 & 0.012 & 2.72 & --    & 2.73 & N/A               & 56.0/94.4 \\
+R1H-upg1 & 0.909 & 8.30  & 93.4  & 4867 & 38.02 & 33.46  & 0.012 & 5.70 & 0.910 & 2.73 & 6.59/23.3/44.3    & 54.6/92.0 \\
+R2L-upg1 & 0.381 & 8.20  & 128.5 & 6618 & 25.97 & 77.47  & 0.017 & 2.81 & --    & 4.67 & N/A               & 100.4/169.2 \\
+R2H-upg1 & 0.515 & 11.07 & 128.5 & 8942 & 32.59 & 5.02   & 0.022 & 9.28 & 0.616 & 4.67 & 5.93/20.97/39.85  & 91.4/154.1 \\
+R1L-upg2 & 0.516 & 4.70  & 92.4  & 2730 & 50.76 & 54.10  & 5.69  & 5.86 & 0.893 & 2.76 & 6.13/21.68/41.20  & 78.4/132.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Closed form (this report, top line of each tag) versus the values saved by the notebook (bottom line, as rounded in the output). The threshold momenta of the closed form are computed with the notebook's 37-point scan; the exact root of \cref{eq:Zglobal} differs from them by less than \SI{0.01}{GeV}/$c$.}\label{tab:check}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c c c c c c c c@{}}
+\toprule
+tag & & $B_\infty$ & $D_\infty$ & $S_\infty$ & $Z_1$ & $Z_2$ & $Z_5$ & $\pmax$ $\pi$K/Kp & $\pmin$ $\pi$/K/p \\
+\midrule
+\multirow{2}{*}{R1L-upg1} & closed form & 183.174 & 0.0116 & 38.02 & 0.208 & 2.81 & 2.72 & 56.05/94.44 & N/A \\
+                          & saved      & 183.174 & 0.0116 & 38.0  & 0.2   & 2.8  & 2.7  & 56/94       & N/A \\[2pt]
+\multirow{2}{*}{R1H-upg1} & closed form & 33.463 & 0.0122 & 38.02 & 1.136 & 6.57 & 5.70 & 54.62/92.03 & 6.59/23.29/44.27 \\
+                          & saved      & 33.463 & 0.0122 & 38.0  & 1.1   & 6.6  & 5.7  & 55/92       & 6.6/23.3/44.3 \\[2pt]
+\multirow{2}{*}{R2L-upg1} & closed form & 77.472 & 0.0165 & 25.97 & 0.335 & 2.95 & 2.81 & 100.42/169.21 & N/A \\
+                          & saved      & 77.472 & 0.0165 & 26.0  & 0.3   & 3.0  & 2.8  & 100/169     & N/A \\[2pt]
+\multirow{2}{*}{R2H-upg1} & closed form & 5.018 & 0.0224 & 32.59 & 6.466 & 14.52 & 9.28 & 91.43/154.06 & 5.93/20.97/39.85 \\
+                          & saved      & 5.018 & 0.0224 & 32.6  & 6.5   & 14.5  & 9.3  & 91/154      & 5.9/21.0/39.9 \\[2pt]
+\multirow{2}{*}{R1L-upg2} & closed form & 54.105 & 5.688 & 50.76 & 0.849 & 6.57 & 5.86 & 78.39/132.08 & 6.13/21.68/41.20 \\
+                          & saved      & 54.105 & 5.688 & 50.8  & 0.8   & 6.6  & 5.9  & 78/132      & 6.1/21.7/41.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/z5-vs-betagamma.pdf}
+\caption{Asimov significance $Z_5$ versus $\beta\gamma=p/m$ for the five tags (\cref{eq:Zglobal}). The curves are the same for every particle species: the threshold momentum of a particle is its mass times the $\beta\gamma$ at which a curve crosses $Z_5=5$ (dashed line). R1L-upg1 and R2L-upg1 never reach it.}\label{fig:betagamma}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}{0.49\textwidth}\centering
+\includegraphics[width=\textwidth]{figures/r1l-upg2-s-t-vs-p.pdf}
+\caption{signal and background (pions)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\centering
+\includegraphics[width=\textwidth]{figures/r1l-upg2-z5-vs-p.pdf}
+\caption{$Z_5$ for $\pi$, K, p; dots: $\pmin$}
+\end{subfigure}
+\caption{R1L-upg2: $S(p)=S_\infty u^2$ rises faster than $T(p)\simeq T_\infty u$ (the band follows the shrinking ring), so $Z_5$ rises from threshold and saturates at $Z_5(\infty)=5.86$.}\label{fig:r1lupg2}
+\end{figure}
+
+All values in this section have $r=1$, as in the saved run. R1L-upg1 and R2L-upg1 never reach $Z_5=5$: at the maximum reference occupancy their background in the band is 4.8 and 3.0 times the signal.
+\FloatBarrier
+
+\subsection{All experiment tags}\label{sec:alltags}
+
+\code{experimentSwitchCasesHeld} defines 43 tags. \code{experimentTags} (cell~219) computes only the five of \cref{sec:active}: the others are commented out there, and the two LAPPD tags are marked ``BROKEN''. \Cref{tab:alltagsinputs} lists the inputs of all 43 tags, as evaluated from the input cells of the notebook (cells 82--162 and 212), and \cref{tab:alltagsderived} the closed-form results of \cref{sec:global}, with $r=1$ and the exact threshold root; the active tags are in bold. For every tag $k=2.5$, $f_{\mathrm{ref}}$ is the focal length of its RICH (1825~mm for RICH1, 4300~mm for RICH2), the photodetector-area geometry is zero, \code{theFctOthers}${}=1$, and the typed $\sigma_{\mathrm{ring}}$ equals $\sigma_1/\sqrt{N_\infty}$. The reference occupancy depends only on the first three characters of the tag: 0.30, 0.06, 0.10 and 0.02 for R1L, R1H, R2L and R2H.
+
+The parts of the tag names correspond to these inputs:
+\begin{itemize}[nosep]
+  \item \code{R1}, \code{R2}: RICH1 (C$_4$F$_{10}$) or RICH2 (CF$_4$); \code{L}, \code{H}: maximum or average reference occupancy;
+  \item \code{upg1}: MaPMT, $F_L=1$, $\Delta t=\SI{25}{ns}$, $R_t=1$, \SI{100}{Hz/mm^2}; \code{upg2}: by default MPPC (HPK), $F_L=5$, $\Delta t=25/12$~ns, $R_t=10$, \SI{1}{MHz/mm^2};
+  \item \code{f141}, \code{f158}, \code{f173}, \code{f200}: $f/f_{\mathrm{ref}}=\sqrt2$, $\sqrt{2.5}$, $\sqrt3$, 2 (RICH2: \code{f122}, \code{f141}: $\sqrt{1.5}$, $\sqrt2$), with $\sigma_{\mathrm{pix}}=d/(f\sqrt{12})$;
+  \item \code{p13}, \code{p30}: pixel size 1.3 and 3.0~mm, with $\sigma_{\mathrm{pix}}$ and $N_\infty$ changed accordingly;
+  \item \code{DNI05}: dark-count rate \SI{0.5}{MHz/mm^2};
+  \item \code{mapmt}: MaPMT, $\Delta t=6.25$~ns, $R_t=5$, \SI{100}{Hz/mm^2}; \code{noTime}: $R_t=1$; \code{hLumi}: $F_L=7.5$;
+  \item \code{lappd}: LAPPD, $R_t=15$, \SI{100}{Hz/mm^2}.
+\end{itemize}
+Eleven tags never reach $Z_5=5$. For six tags the 37-point scan of the notebook would not give the exact threshold (daggers in \cref{tab:alltagsderived}; comment~\ref{c:numerics}), and nine tags have a negative $\sigma_{\mathrm{foc}}$ (comment~\ref{c:negfoc}).
+
+\begin{landscape}
+\begin{table}
+\centering
+\caption{Inputs of all experiment tags (\code{experimentSwitchCasesHeld}); active tags in bold. $o_{\mathrm{ref}}$ is followed by $d_{\mathrm{ref}}$ in mm; $F_DI_{D,\mathrm{ref}}$ in \si{Hz/mm^2}.}\label{tab:alltagsinputs}
+\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}l l c r c c c c c c c c@{}}
+\toprule
+tag & sensor & $n$ & $f$ (mm) & $d$ (mm) & $o_{\mathrm{ref}}$ ($d_{\mathrm{ref}}$) & $F_L$ & $\Delta t$ (ns) & $R_t$ & $F_DI_{D,\mathrm{ref}}$ & $\sigma_{\mathrm{chr}},\sigma_{\mathrm{foc}},\sigma_{\mathrm{pix}}$ (mrad) & $N_\infty$ \\
+\midrule
+\textbf{R1L-upg1} & MAPMT22s & 1.0013103 & 1825 & 3 & 0.30 (3) & 1 & 25 & 1 & $10^{2}$ & 0.69, 0.22, 0.47 & 38.5 \\
+\textbf{R1H-upg1} & MAPMT22s & 1.0013103 & 1825 & 3 & 0.06 (3) & 1 & 25 & 1 & $10^{2}$ & 0.69, 0.36, 0.47 & 38.5 \\
+\textbf{R2L-upg1} & MAPMT22s & 1.0004468 & 4300 & 3 & 0.10 (3) & 1 & 25 & 1 & $10^{2}$ & 0.27, 0.18, 0.20 & 26.3 \\
+\textbf{R2H-upg1} & MAPMT22l & 1.0004468 & 4300 & 6 & 0.02 (6) & 1 & 25 & 1 & $10^{2}$ & 0.27, 0.18, 0.40 & 33.0 \\
+\midrule
+\textbf{R1L-upg2} & MPPCHPK & 1.0012824 & 1825 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, 0.19, 0.316 & 51.4 \\
+R1L-upg2-f141 & MPPCHPK & 1.0012824 & 2580.9 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, 0.12, 0.224 & 51.4 \\
+R1L-upg2-f141-p13 & MPPCHPK & 1.0012824 & 2580.9 & 1.3 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, 0.12, 0.145 & 45.14 \\
+R1L-upg2-f141-DNI05 & MPPCHPK & 1.0012824 & 2580.9 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.36, 0.12, 0.224 & 51.4 \\
+R1L-upg2-f141-p13-DNI05 & MPPCHPK & 1.0012824 & 2580.9 & 1.3 & 0.30 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.36, 0.12, 0.145 & 45.14 \\
+R1L-upg2-f158 & MPPCHPK & 1.0012824 & 2885.6 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, $-$0.12, 0.200 & 51.4 \\
+R1L-upg2-f158-p13 & MPPCHPK & 1.0012824 & 2885.6 & 1.3 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, $-$0.12, 0.130 & 45.14 \\
+R1L-upg2-f158-DNI05 & MPPCHPK & 1.0012824 & 2885.6 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.36, $-$0.12, 0.200 & 51.4 \\
+R1L-upg2-f158-p13-DNI05 & MPPCHPK & 1.0012824 & 2885.6 & 1.3 & 0.30 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.36, $-$0.12, 0.130 & 45.14 \\
+R1L-upg2-f173 & MPPCHPK & 1.0012824 & 3161 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, $-$0.12, 0.183 & 51.4 \\
+R1L-upg2-f173-p13 & MPPCHPK & 1.0012824 & 3161 & 1.3 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, $-$0.12, 0.119 & 45.14 \\
+R1L-upg2-f200 & MPPCHPK & 1.0012824 & 3650 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, 0.05, 0.158 & 51.4 \\
+R1L-upg2-f200-DNI05 & MPPCHPK & 1.0012824 & 3650 & 2 & 0.30 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.36, 0.05, 0.158 & 51.4 \\
+R1L-upg2-f200-p13 & MPPCHPK & 1.0012824 & 3650 & 1.3 & 0.30 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, 0.05, 0.103 & 45.14 \\
+R1L-upg2-f200-p13-DNI05 & MPPCHPK & 1.0012824 & 3650 & 1.3 & 0.30 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.36, 0.05, 0.103 & 45.14 \\
+\midrule
+R1H-upg2 & MPPCHPK & 1.0012824 & 1825 & 2 & 0.06 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, 0.15, 0.316 & 51.4 \\
+R1H-upg2-DNI05 & MPPCHPK & 1.0012824 & 1825 & 2 & 0.06 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.36, 0.15, 0.316 & 51.4 \\
+R1H-upg2-p30 & MPPCHPK & 1.0012824 & 1825 & 3 & 0.06 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.36, 0.15, 0.475 & 56.04 \\
+R1H-upg2-mapmt & MAPMT22s & 1.0013103 & 1825 & 3 & 0.06 (3) & 5 & 6.25 & 5 & $10^{2}$ & 0.69, 0.15, 0.475 & 38.5 \\
+R1H-upg2-mapmt-noTime & MAPMT22s & 1.0013103 & 1825 & 3 & 0.06 (3) & 5 & 6.25 & 1 & $10^{2}$ & 0.69, 0.15, 0.475 & 38.5 \\
+R1H-upg2-mapmt-hLumi & MAPMT22s & 1.0013103 & 1825 & 3 & 0.06 (3) & 7.5 & 6.25 & 5 & $10^{2}$ & 0.69, 0.15, 0.475 & 38.5 \\
+\midrule
+R2L-upg2 & MPPCHPK & 1.0004402 & 4300 & 2 & 0.10 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.15, $-$0.05, 0.134 & 30 \\
+R2L-upg2-mapmt & MAPMT22s & 1.0004468 & 4300 & 3 & 0.10 (3) & 5 & 6.25 & 5 & $10^{2}$ & 0.28, 0.14, 0.201 & 26.3 \\
+R2L-upg2-mapmt-noTime & MAPMT22s & 1.0004468 & 4300 & 3 & 0.10 (3) & 5 & 6.25 & 1 & $10^{2}$ & 0.28, 0.14, 0.201 & 26.3 \\
+R2L-upg2-f122-mapmt & MAPMT22s & 1.0004468 & 5266.4 & 3 & 0.10 (3) & 5 & 6.25 & 5 & $10^{2}$ & 0.28, 0.14, 0.164 & 26.3 \\
+R2L-upg2-f122 & MPPCHPK & 1.0004402 & 5266.4 & 2 & 0.10 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.15, 0.02, 0.110 & 30 \\
+R2L-upg2-f122-DNI05 & MPPCHPK & 1.0004402 & 5266.4 & 2 & 0.10 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.15, 0.02, 0.110 & 30 \\
+R2L-upg2-f141 & MPPCHPK & 1.0004402 & 6081.1 & 2 & 0.10 (3) & 5 & 25/12 & 10 & $10^{6}$ & 0.15, $-$0.05, 0.095 & 30 \\
+R2L-upg2-f141-DNI05 & MPPCHPK & 1.0004402 & 6081.1 & 2 & 0.10 (3) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.15, $-$0.05, 0.095 & 30 \\
+R2L-upg2-f141-mapmt & MAPMT22s & 1.0004468 & 6081.1 & 3 & 0.10 (3) & 5 & 6.25 & 5 & $10^{2}$ & 0.28, 0.14, 0.142 & 26.3 \\
+\midrule
+R2H-upg2 & MPPCHPK & 1.0004402 & 4300 & 2 & 0.02 (6) & 5 & 25/12 & 10 & $10^{6}$ & 0.15, 0.10, 0.134 & 37 \\
+R2H-upg2-DNI05 & MPPCHPK & 1.0004402 & 4300 & 2 & 0.02 (6) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.15, 0.10, 0.134 & 37 \\
+R2H-upg2-p30 & MPPCHPK & 1.0004402 & 4300 & 3 & 0.02 (6) & 5 & 25/12 & 10 & $10^{6}$ & 0.15, 0.10, 0.201 & 40.34 \\
+R2H-upg2-p30-DNI05 & MPPCHPK & 1.0004402 & 4300 & 3 & 0.02 (6) & 5 & 25/12 & 10 & $0.5\cdot10^{6}$ & 0.15, 0.10, 0.201 & 40.34 \\
+R2H-upg2-mapmt & MAPMT22s & 1.0004468 & 4300 & 3 & 0.02 (6) & 5 & 6.25 & 5 & $10^{2}$ & 0.28, 0.14, 0.201 & 26.3 \\
+R2H-upg2-mapmt-noTime & MAPMT22s & 1.0004468 & 4300 & 3 & 0.02 (6) & 5 & 6.25 & 1 & $10^{2}$ & 0.28, 0.14, 0.201 & 26.3 \\
+R2H-upg2-mapmt-hLumi & MAPMT22s & 1.0004468 & 4300 & 3 & 0.02 (6) & 7.5 & 6.25 & 5 & $10^{2}$ & 0.28, 0.14, 0.201 & 26.3 \\
+\midrule
+R2H-upg2-lappd & LAPPDTM & 1.0004480 & 4300 & 3 & 0.02 (6) & 5 & 25/12 & 15 & $10^{2}$ & 0.30, 0.14, 0.201 & 20.3 \\
+R1H-upg2-lappd & LAPPDTM & 1.0013154 & 1825 & 3 & 0.06 (3) & 5 & 25/12 & 15 & $10^{2}$ & 0.78, 0.15, 0.475 & 29.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{landscape}
+
+\begin{landscape}
+\begin{table}
+\centering
+\caption{Closed-form results of all experiment tags ($r=1$; \cref{eq:sigma1,eq:Sinf,eq:area,eq:ringcounts,eq:Zglobal,eq:pminglobal,eq:pmax}); active tags in bold. $\pmin$ is the exact root of \cref{eq:Zglobal}; $\dagger$: the notebook's scan, as reproduced by \code{thresholdMomentumScan}, differs from it by more than \SI{0.01}{GeV}/$c$; $\ddagger$: the scan fails (comment~\ref{c:numerics}). $p$ in GeV/$c$.}\label{tab:alltagsderived}
+\scriptsize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}l c r c c c c c c l c@{}}
+\toprule
+tag & $\sigma_1$ (mrad) & $A_\infty$ (mm$^2$) & $S_\infty$ & $B_\infty$ & $D_\infty$ & $Z_5(\infty)$ & $\us$ & $\pthr^\pi$ & $\pmin$ $\pi$/K/p & $\pmax$ $\pi$K/Kp \\
+\midrule
+\textbf{R1L-upg1} & 0.863 & 4622 & 38.02 & 183.17 & 0.0116 & 2.72 & -- & 2.73 & N/A & 56.0/94.4 \\
+\textbf{R1H-upg1} & 0.909 & 4867 & 38.02 & 33.46 & 0.0122 & 5.70 & 0.910 & 2.73 & 6.59/23.30/44.28 & 54.6/92.0 \\
+\textbf{R2L-upg1} & 0.381 & 6618 & 25.97 & 77.47 & 0.0165 & 2.81 & -- & 4.67 & N/A & 100.4/169.2 \\
+\textbf{R2H-upg1} & 0.515 & 8942 & 32.59 & 5.02 & 0.0224 & 9.28 & 0.616 & 4.67 & 5.93/20.97/39.85 & 91.4/154.1 \\
+\midrule
+\textbf{R1L-upg2} & 0.516 & 2730 & 50.76 & 54.10 & 5.69 & 5.86 & 0.893 & 2.76 & 6.13/21.68/41.20 & 78.4/132.1 \\
+R1L-upg2-f141 & 0.441 & 4666 & 50.76 & 46.23 & 9.72 & 6.02 & 0.876 & 2.76 & 5.71/20.21/38.41 & 84.8/142.9 \\
+R1L-upg2-f141-p13 & 0.406 & 4305 & 44.58 & 42.65 & 8.97 & 5.53 & 0.931 & 2.76 & 7.52/26.62/50.59 & 85.5/144.0 \\
+R1L-upg2-f141-DNI05 & 0.441 & 4666 & 50.76 & 46.23 & 4.86 & 6.25 & 0.853 & 2.76 & 5.28/18.69/35.51 & 84.8/142.9 \\
+R1L-upg2-f141-p13-DNI05 & 0.406 & 4305 & 44.58 & 42.65 & 4.48 & 5.74 & 0.906 & 2.76 & 6.52/23.06/43.83 & 85.5/144.0 \\
+R1L-upg2-f158 & 0.429 & 5680 & 50.76 & 45.02 & 11.8 & 5.98 & 0.880 & 2.76 & 5.80/20.53/39.02 & 85.9/144.8 \\
+R1L-upg2-f158-p13 & 0.401 & 5311 & 44.58 & 42.10 & 11.1 & 5.47 & 0.939 & 2.76 & 7.99/28.25/53.69$^\dagger$ & 86.0/145.0 \\
+R1L-upg2-f158-DNI05 & 0.429 & 5680 & 50.76 & 45.02 & 5.92 & 6.25 & 0.853 & 2.76 & 5.27/18.64/35.43 & 85.9/144.8 \\
+R1L-upg2-f158-p13-DNI05 & 0.401 & 5311 & 44.58 & 42.10 & 5.53 & 5.72 & 0.909 & 2.76 & 6.61/23.39/44.46 & 86.0/145.0 \\
+R1L-upg2-f173 & 0.421 & 6691 & 50.76 & 44.20 & 13.9 & 5.93 & 0.886 & 2.76 & 5.94/21.01/39.94 & 86.7/146.1 \\
+R1L-upg2-f173-p13 & 0.398 & 6318 & 44.58 & 41.73 & 13.2 & 5.40 & 0.947 & 2.76 & 8.61/30.45/57.88$^\dagger$ & 86.4/145.6 \\
+R1L-upg2-f200 & 0.396 & 8397 & 50.76 & 41.60 & 17.5 & 5.89 & 0.890 & 2.76 & 6.05/21.39/40.65 & 89.4/150.6 \\
+R1L-upg2-f200-DNI05 & 0.396 & 8397 & 50.76 & 41.60 & 8.75 & 6.28 & 0.850 & 2.76 & 5.22/18.48/35.12 & 89.4/150.6 \\
+R1L-upg2-f200-p13 & 0.378 & 8002 & 44.58 & 39.64 & 16.7 & 5.34 & 0.955 & 2.76 & 9.24/32.69/62.14$^\dagger$ & 88.7/149.4 \\
+R1L-upg2-f200-p13-DNI05 & 0.378 & 8002 & 44.58 & 39.64 & 8.34 & 5.70 & 0.911 & 2.76 & 6.68/23.63/44.91 & 88.7/149.4 \\
+\midrule
+R1H-upg2 & 0.502 & 2660 & 50.76 & 9.14 & 5.54 & 9.70 & 0.607 & 2.76 & 3.46/12.26/23.29 & 79.4/133.8 \\
+R1H-upg2-DNI05 & 0.502 & 2660 & 50.76 & 9.14 & 2.77 & 10.32 & 0.575 & 2.76 & 3.37/11.91/22.64 & 79.4/133.8 \\
+R1H-upg2-p30 & 0.614 & 3253 & 55.35 & 11.18 & 6.78 & 9.77 & 0.605 & 2.76 & 3.46/12.24/23.26 & 73.4/123.7 \\
+R1H-upg2-mapmt & 0.851 & 4555 & 38.02 & 31.31 & 0.00285 & 5.85 & 0.893 & 2.73 & 6.07/21.46/40.78 & 56.5/95.1 \\
+R1H-upg2-mapmt-noTime & 0.851 & 4555 & 38.02 & 156.56 & 0.00285 & 2.93 & -- & 2.73 & N/A & 56.5/95.1 \\
+R1H-upg2-mapmt-hLumi & 0.851 & 4555 & 38.02 & 46.97 & 0.00285 & 4.98 & -- & 2.73 & N/A & 56.5/95.1 \\
+\midrule
+R2L-upg2 & 0.207 & 3575 & 29.63 & 20.92 & 7.45 & 4.87 & -- & 4.70 & N/A & 141.2/237.9 \\
+R2L-upg2-mapmt & 0.372 & 6462 & 25.97 & 75.65 & 0.00404 & 2.84 & -- & 4.67 & N/A & 101.6/171.2 \\
+R2L-upg2-mapmt-noTime & 0.372 & 6462 & 25.97 & 378.27 & 0.00404 & 1.32 & -- & 4.67 & N/A & 101.6/171.2 \\
+R2L-upg2-f122-mapmt & 0.354 & 9209 & 25.97 & 71.87 & 0.00576 & 2.90 & -- & 4.67 & N/A & 104.3/175.7 \\
+R2L-upg2-f122 & 0.187 & 4830 & 29.63 & 18.85 & 10.1 & 4.83 & -- & 4.70 & N/A & 148.8/250.7 \\
+R2L-upg2-f122-DNI05 & 0.187 & 4830 & 29.63 & 18.85 & 5.03 & 5.20 & 0.972 & 4.70 & 19.84/70.18/133.39$^\dagger$ & 148.8/250.7 \\
+R2L-upg2-f141 & 0.184 & 6356 & 29.63 & 18.60 & 13.2 & 4.65 & -- & 4.70 & N/A & 149.8/252.3 \\
+R2L-upg2-f141-DNI05 & 0.184 & 6356 & 29.63 & 18.60 & 6.62 & 5.10 & 0.986 & 4.70 & 28.64/101.31/192.55$^\ddagger$ & 149.8/252.3 \\
+R2L-upg2-f141-mapmt & 0.344 & 11942 & 25.97 & 69.90 & 0.00746 & 2.94 & -- & 4.67 & N/A & 105.7/178.1 \\
+\midrule
+R2H-upg2 & 0.225 & 3874 & 36.54 & 1.09 & 8.07 & 8.59 & 0.662 & 4.70 & 6.27/22.19/42.17 & 143.0/240.9 \\
+R2H-upg2-DNI05 & 0.225 & 3874 & 36.54 & 1.09 & 4.04 & 10.08 & 0.577 & 4.70 & 5.76/20.36/38.70 & 143.0/240.9 \\
+R2H-upg2-p30 & 0.270 & 4658 & 39.84 & 1.31 & 9.7 & 8.71 & 0.656 & 4.70 & 6.23/22.05/41.90 & 133.2/224.5 \\
+R2H-upg2-p30-DNI05 & 0.270 & 4658 & 39.84 & 1.31 & 4.85 & 10.26 & 0.570 & 4.70 & 5.73/20.25/38.50 & 133.2/224.5 \\
+R2H-upg2-mapmt & 0.372 & 6462 & 25.97 & 3.63 & 0.00404 & 8.50 & 0.658 & 4.67 & 6.20/21.93/41.67 & 101.6/171.2 \\
+R2H-upg2-mapmt-noTime & 0.372 & 6462 & 25.97 & 18.13 & 0.00404 & 5.14 & 0.980 & 4.67 & 23.21/82.11/156.05$^\ddagger$ & 101.6/171.2 \\
+R2H-upg2-mapmt-hLumi & 0.372 & 6462 & 25.97 & 5.44 & 0.00404 & 7.63 & 0.722 & 4.67 & 6.74/23.85/45.33 & 101.6/171.2 \\
+\midrule
+R2H-upg2-lappd & 0.388 & 6737 & 20.05 & 1.26 & 0.0014 & 8.97 & 0.619 & 4.66 & 5.94/21.00/39.92 & 93.3/157.2 \\
+R1H-upg2-lappd & 0.925 & 4963 & 29.43 & 11.37 & 0.00103 & 6.74 & 0.800 & 2.72 & 4.53/16.04/30.48 & 50.7/85.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{landscape}
+
+%======================================================================
+\section{Comments}\label{sec:comments}
+%======================================================================
+
+The notebook was changed only where stated: comment~\ref{c:erf} is fixed, the chromatic option is switched on and its model is defined before the calculation (\cref{sec:chrom}), and notes on the low-momentum terms of \cref{sec:bms} were added in cells 119 and 172 and in the \code{useChromaticRatioOne} cell. The comments are ordered by their weight on the results.
+
+\subsection{Issues in the code}
+\begin{enumerate}[label=\arabic*.,ref=\arabic*]
+\item\label{c:erf} \textbf{Chromatic option: signal fraction and undefined resolution --- fixed 2026-11-28.}
+With the chromatic model on, \code{ringAreaVersusMomentum} widens the band by the factor \code{chromaRatio} to $\pm k\,r(\gamma)\sigma_1=\pm k\,\sigma_1(\gamma)$, so the Gaussian fraction inside it stays $\erf(k/\sqrt2)$. The code used $\erf(rk/\sqrt2)$, which grows with $r>1$ and overestimated the signal at low momentum. \code{sgnlVersusMomentum} in \code{doCalcSignificance} (cell~172) now uses $\erf(k/\sqrt2)$; the band area still scales with $r$.
+Moreover, the CHROMATICA model built $\sigma_1(\gamma)$ from a global \code{sigmaSnglPhAsympt} that was never defined, so the ratio could not be evaluated and every experiment would have stopped with \code{ChromaticModelMissing}. It now uses \code{chromaSigmaVector[]}, the resolution of the experiment being computed (\code{currentExperiment}). Both fixes carry a \code{FIX 2026-11-28} comment, and they matter now that \code{useChromaticRatioOne=False}. Since the CHROMATICA cells come after the calculation in the notebook, the model is now also defined, with the stored fit parameters, in the calculator body before \code{doCalcAllExperiment} (\cref{sec:chrom}), so that Evaluate Notebook works. The chromatic fit is the RICH1 one; until a RICH2 fit exists the RICH2 tags keep $r=1$ (\code{useChromaticRatioOneForRICH2=True}, \cref{sec:chrom}).
+\item\label{c:yieldinputs} \textbf{Photon numbers and chromatic errors from \code{calcRICHYield} --- linked 2026-11-28.} $N_\infty$ and $\sigma_{\mathrm{chr}}$ were computed once with \code{calcRICHYield} and typed in (cell~119), to avoid its run time (about 4 minutes for the nine calls of a run); $\sigma_{\mathrm{foc}}$ is an estimate. Since $S_\infty\propto N_\infty$ and $T_\infty\propto\sigma_1$ (\cref{eq:Sinfglobal,eq:Tinfglobal}), these numbers drive every result. Nothing recorded which run they came from, so a change of sensor, PDE, mirror reflectivity or radiator length did not reach the significance, and two copies differ from the \code{calcRICHYield} results saved in the notebook: $N_\infty=30$ (L) and 37 (H) for the RICH2 upgrade-2 MPPC tags against 35.4, and $\sigma_{\mathrm{chr}}=\SI{0.69}{mrad}$ for RICH1 with MaPMT against 0.61--0.65.
+Since 2026-11-28 the \code{calcRICHYield} results are stored in \file{output/richYieldCache}, under a key made of the call arguments and a SHA-256 fingerprint of the package files, with a fixed random seed for each configuration. Each stored configuration also keeps the definitions that \code{calcRICHYield} sets in the kernel besides its result (\code{detectorResultsNames}, the spectra, \code{allDetectorResults}, \ldots), and they are restored in the order of the configurations, so later cells see the same state as after direct calls. Missing configurations are computed in parallel; stored ones load in a fraction of a second. A new cell after the typed inputs replaces $N_\infty$ and $\sigma_{\mathrm{chr}}$ by the stored results of the same radiator and sensor and prints the differences. The two discrepant cases are kept as overrides marked TO CHECK (\file{docs/TODO.md}); LAPPD keeps its typed values, since its configurations are not computed. $\sigma_{\mathrm{chr}}$ is a Monte Carlo estimate: with \code{numSim}${}=1000$ photons it scatters by about 2\%. The results of \cref{sec:results} predate this change.
+\item\label{c:negfoc} \textbf{Negative focusing terms typed in.} Nine tags have a negative $\sigma_{\mathrm{foc}}$ in cell~119 (\cref{tab:alltagsinputs}): $-0.12$~mrad for the R1L-upg2-f158 and R1L-upg2-f173 variants, $-0.05$~mrad for R2L-upg2, R2L-upg2-f141 and R2L-upg2-f141-DNI05. Only $\sigma_{\mathrm{foc}}^2$ enters, so the results are those of $+0.12$ and $+0.05$~mrad; the sign is probably a placeholder or a typing error and should be checked. None of these tags is active.
+\item \textbf{Binary readout for the background only.} The background is converted between apparent and true counts with \cref{eq:occupancy}; signal photons sharing a pixel with a background hit (or with each other) are not removed, as the comment in the code already notes. With a per-pixel occupancy of 8\% in the gate (R1L-upg2) the loss is of that order.
+\item \textbf{Redundant and unusual significances.} $Z_3\equiv Z_4$ because the background variance is set equal to its mean. $Z_6=S^2/(S+T)^{3/2}=Z_4\cdot S/(S+T)$ is $Z_4$ weighted by the purity; it is not a standard significance and should be documented if it is kept.
+\item \textbf{Separation limit.} \Cref{eq:pmax} has $n^2$ where the small-angle derivation gives $n$ (0.07\% on $\pmax$, negligible). It uses the raw $N_\infty$ instead of $S_\infty$, no background, and the asymptotic $\sigma_{\mathrm{ring}}$; it is an optimistic upper limit.
+\item\label{c:numerics} \textbf{Numerics.} The thresholds come from a cubic interpolation over 37 points uniform in $\Nrel$, with $\gamma$ rounded to 0.1. This is accurate to better than \SI{0.01}{GeV}/$c$ for the active tags, but not for tags whose $Z_5(\infty)$ is only slightly above 5 (\cref{tab:alltagsderived}). Their threshold falls in the last intervals of the scan, next to the point at $\gamma_{\max}$ where $p$ is of order $10^6\,m$, and the cubic interpolation of $p$ versus $Z_5$ overshoots there. For R2L-upg2-f141-DNI05 the scan gives 1023/3620/6879~GeV/$c$ instead of 28.6/101.3/192.5 (and the notebook would print N/A, since the result exceeds 1000~GeV/$c$); for R2H-upg2-mapmt-noTime it gives negative momenta instead of 23.2/82.1/156.0, which the 1000~GeV/$c$ cut does not catch. For four more tags it differs by 0.02--0.23~GeV/$c$. The exact root of \cref{eq:Zglobal} costs less and would remove the rounding, the scan and the monotonicity checks.
+\item \textbf{Unused inputs.} \code{theFctOthers}, the photodetector-area geometry (zero for all 43 tags, so \code{areaPDA} and the channel count are 0) and \code{rescalePixGeomAccept} are computed or displayed but do not enter the significance.
+\end{enumerate}
+
+\subsection{Modelling assumptions and their weight}
+\begin{enumerate}[resume*]
+\item \textbf{What the threshold measures.} $\pmin$ is the momentum at which a ring of the right radius stands out of the background in a counting experiment with exactly known background. It is a ring-\emph{detection} criterion, not a separation between hypotheses; the separation is $\pmax$. A systematic uncertainty on $T$ is not included; adding it (Asimov significance with uncertain background~\cite{Cowan:2010js}) would raise the thresholds of the background-dominated tags first.
+\item \textbf{Timing rejection $R_t$ dominates the Upgrade-II result.} The physics background is not reduced by the hardware gate, only by $R_t$ (\cref{eq:Tinfglobal}). For R1L-upg2, $R_t=5$, 10, 15, 20 gives $Z_5(\infty)=4.46$, 5.86, 6.76, 7.41 and $\pmin^\pi=$ N/A, 6.13, 4.65, \SI{4.18}{GeV}/$c$. $R_t=10$ is an assumption (\code{theFctTimeRejectRecoDef}); it deserves a dedicated justification.
+\item \textbf{Background scaling.} The physics background is assumed constant per unit solid angle and linear in luminosity ($F_L=5$ for Upgrade~II), starting from the maximum (L) or average (H) Run-3 occupancy. In \cref{eq:Tinfglobal} this term depends on neither the focal length nor the pixel size. At fixed $\sigma_1$, a longer focal length increases only the dark-count term ($\propto f^2$): for R1L-upg2, $f\to\sqrt2 f$ leaves $B_\infty=54.1$ and doubles $D_\infty$ from 5.7 to 11.4.
+\item \textbf{Pixel size acts only through the resolution.} $d$ enters the significance only via $\sigma_{\mathrm{pix}}$ in $\sigma_1$, and so via the band width ($T_\infty\propto\sigma_1$; in the background-dominated limit $Z\propto\sigma_1^{-1/2}$). The per-pixel occupancies of the output row are informative but do not enter $Z$.
+\item \textbf{Band width.} With Gaussian single-photon errors, the asymptotic significance is maximal for a band narrower than $k=2.5$ (\cref{fig:bandk}). The optimum $k$ is 1.44, 1.56, 1.46, 1.76 and 1.53 for the five tags, raising $Z_5(\infty)$ by 4--12\% (R1L-upg2: 5.86 to 6.38) and lowering $\pmin^\pi$ (R1H-upg1: 6.59 to 5.32; R1L-upg2: 6.13 to \SI{5.06}{GeV}/$c$). The notebook motivates $k$ by losing less than one photon, $1-1/N=\erf(k/\sqrt2)$ (cell~146), which gives 2.1--2.3. Real distributions have non-Gaussian tails and the ring centre has an error of its own, so the optimum should be taken from simulation; the size of the gain still suggests revisiting $k$.
+\item \textbf{Momentum dependence: magnetic field and multiple scattering.} Only the photon yield and the ring radius vary with momentum. Of the single-photon resolution only the chromatic term varies (option on since 2026-11-28), and neither the track curvature in the magnetic field nor the multiple scattering is included (\cref{sec:bms}). Both grow as $1/p$, and near threshold they can be comparable with the chromatic term. They widen the search band. The track-direction error widens the band too, but on a complete ring it enters $\sigma_{\mathrm{ring}}$ only as $\sigma_{\mathrm{track}}^2/N$, because its first-order effect averages out around the ring. The thresholds of \cref{tab:derived} are therefore optimistic, by an amount that depends on the field integral in the radiator and on the material budget.
+\end{enumerate}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/z5-vs-k.pdf}
+\caption{Asymptotic Asimov significance versus the band half-width $k$ (Gaussian single-photon errors). The dashed vertical line is the value used, $k=2.5$.}\label{fig:bandk}
+\end{figure}
+
+\subsection{Suggestions}
+\begin{enumerate}[nosep]
+\item The chromatic option is on with the stored RICH1 fit: give RICH2 its own chromatic fit and then set \code{useChromaticRatioOneForRICH2=False}, and update \code{theChromaFitParameters} whenever the CHROMATICA fit is redone (\cref{sec:chrom}).
+\item Add the magnetic-field and multiple-scattering terms of \cref{eq:sigmaB,eq:sigmaMS,eq:sigmafull} to the momentum evolution of $\sigma_1$, $\sigma_{\mathrm{ring}}$ and of the search band, with the field integral and material budget of each configuration (notes added in cells 119 and 172 and in the \code{useChromaticRatioOne} cell).
+\item Check the two yield inputs kept as overrides (comment~\ref{c:yieldinputs}), add the LAPPD configurations to \code{richYieldConfigsUpg2}, and consider \code{numSim}${}=10000$, which reduces the scatter of $\sigma_{\mathrm{chr}}$ to about 0.7\% for about 12\% more time per configuration.
+\item Document $R_t$, the background scaling and the choice of $k$; they move the thresholds more than any other input.
+\item Use \code{CalculatorFormulas.wl} as a reference implementation: \file{tools/calculator-formulas/check_formulas.wl} compares it with the newest saved run and can serve as a regression test after changes to the notebook.
+\end{enumerate}
+
+\printbibliography[heading=bibintoc]
+
+\appendix
+%======================================================================
+\section{The Wolfram package}\label{app:package}
+%======================================================================
+
+\file{tools/calculator-formulas/CalculatorFormulas.wl}. Usage:
+\begin{wl}
+Get[FileNameJoin[{"<project>", "tools", "calculator-formulas", "CalculatorFormulas.wl"}]];
+model = experimentModel[$activeExperiments["R1L-upg2"]];
+model["asimovSignificanceAtMomentum"][10., $particleMasses["Kao"]]   (* Z5 of a 10 GeV/c kaon *)
+thresholdMomentumExact[model, $particleMasses["Kao"]]              (* kaon threshold at Z5 = 5 *)
+\end{wl}
+\code{\$allExperiments} holds the inputs of all 43 tags of \cref{tab:alltagsinputs} (\code{\$activeExperiments} is the subset of the five active ones), so \code{experimentModel[\$allExperiments[tag]]} works for any tag. \file{tools/calculator-formulas/check_formulas.wl} loads the package and prints, for each active tag, the closed form next to the newest \file{allOutputShrt--*.xlsx} (in \file{output/}, or in \file{notebooks/} for the runs before 2026-11-30), then the closed form of all 43 tags (\code{closedFormAllTags[]}).
+
+{\small\lstinputlisting[style=wl,basicstyle=\ttfamily\scriptsize]{../../tools/calculator-formulas/CalculatorFormulas.wl}}
+
+\end{document}

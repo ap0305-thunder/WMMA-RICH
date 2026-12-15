@@ -230,8 +230,6 @@ checkNewCreatedSymbols[]
 (*Quiet[*)
 myNotebookInit`loadMyFile["RICH.m",NotebookDirectory[]]
 
-(*Get["C:\\Users\\Ale\\My Drive\\allRICHWMMA\\RICH.m"];*)
-
 (*,{General::newsym}];*)
 (*,"KernelSession"];*)
 checkNewCreatedSymbols[]

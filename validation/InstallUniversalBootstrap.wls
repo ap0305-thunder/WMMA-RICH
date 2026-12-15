@@ -7,12 +7,24 @@ ClearAll[
   mergeTaggingRules, removeTopLevelTitleSectionContaining,
   replaceLeadingTitleSections,
   stripPackageInitializationItem, normalizePackageNotebook,
-  installOne, installPackageOne
+  installOne, installPackageOne,
+  notebookSourceFileName, canonicalOpeningCellQ, removeCanonicalOpening
 ];
 
+(* 2026-11-30: runtime source of each notebook: src/<case>.wl, except arc.nb
+   (case "arc"), whose runtime source is ARCBarrel.wl *)
+notebookSourceFileName[projectCase_String] :=
+  Lookup[<|"arc" -> "ARCBarrel.wl"|>, projectCase, projectCase <> ".wl"];
+
+(* 2026-11-30: the header text reminds that the opening (header, SETUP title,
+   bootstrap cell) must stay first; CheckUniversalBootstrap.wls checks it. *)
 notebookHeaderCell[projectCase_String, role_String] := Cell[
   "RICH project notebook: " <> projectCase <> ". Role: " <> role <>
-    ". Runtime source: src/" <> projectCase <> ".wl.",
+    ". Runtime source: src/" <> notebookSourceFileName[projectCase] <> "." <>
+    " Keep this cell, the SETUP title and the bootstrap cell as the first three" <>
+    " cells of the notebook, in this order (checked by" <>
+    " validation/CheckUniversalBootstrap.wls); put any other text after the" <>
+    " bootstrap cell.",
   "Text",
   Background -> If[
     role === "interactive-top-level",
@@ -28,6 +40,31 @@ setupCell[] := Cell[
   InitializationCell -> False,
   Background -> RGBColor[0.88, 1, 0.88],
   CellTags -> {"RICHNotebookSetup"}
+];
+
+(* 2026-11-30: the front end groups the bootstrap cell, and the cells after it up
+   to the next title, under the SETUP title. Removing whole top-level items that
+   contain the canonical cells (as before) also deleted those other cells, e.g. the
+   text cells kept after the bootstrap cell. Only the canonical cells (header,
+   SETUP title, bootstrap cell and its outputs, recognised by their cell tags) are
+   removed now; the items that contain them are ungrouped first, the other items
+   are kept as they are. *)
+canonicalOpeningCellQ[Cell[___, CellTags -> tags_, ___]] := ! FreeQ[tags,
+  "RICHUniversalBootstrap" | "RICHNotebookHeader" | "RICHNotebookSetup"];
+canonicalOpeningCellQ[_] := False;
+removeCanonicalOpening[items_List] := DeleteCases[
+  Flatten[
+    Map[
+      If[
+        FreeQ[#, "RICHUniversalBootstrap" | "RICHNotebookHeader" | "RICHNotebookSetup"],
+        {#},
+        {# //. Cell[CellGroupData[groupCells_List, ___], ___] :> Sequence @@ groupCells}
+      ] &,
+      items
+    ],
+    1
+  ],
+  _?canonicalOpeningCellQ
 ];
 
 topLevelTitleItemQ[Cell[_, "Title", ___]] := True;
@@ -135,7 +172,7 @@ mergeTaggingRules[
   Join[association, <|
     "RICHProjectCase" -> projectCase,
     "RICHNotebookRole" -> role,
-    "RICHSourceFile" -> FileNameJoin[{"src", projectCase <> ".wl"}]
+    "RICHSourceFile" -> FileNameJoin[{"src", notebookSourceFileName[projectCase]}]
   |>]
 ];
 
@@ -143,7 +180,7 @@ replaceLeadingTitleSections[
   expression_Notebook,
   projectCase_String,
   role_String,
-  sectionCount_Integer?Positive
+  sectionCount_Integer?NonNegative
 ] := expression /. Notebook[cells_List, options___] :> Module[
   {positions, finish, retained, optionList, taggingRules},
   retained = If[! FreeQ[cells, "RICHUniversalBootstrap"],
@@ -192,13 +229,7 @@ replaceLeadingTitleSections[
       "Text",
       cellOptions
     ];
-  retained = DeleteCases[
-    retained,
-    item_ /; ! FreeQ[item, Alternatives[
-      "RICHUniversalBootstrap", "RICHNotebookHeader", "RICHNotebookSetup"
-    ]],
-    {1}
-  ];
+  retained = removeCanonicalOpening[retained];
   positions = Flatten @ Position[topLevelTitleItemQ /@ retained, True, {1}];
   If[positions =!= {},
     retained = Join[
@@ -253,13 +284,7 @@ normalizePackageNotebook[
     stripPackageInitializationItem /@ cells,
     Nothing
   ];
-  retained = DeleteCases[
-    retained,
-    item_ /; ! FreeQ[item, Alternatives[
-      "RICHUniversalBootstrap", "RICHNotebookHeader", "RICHNotebookSetup"
-    ]],
-    {1}
-  ];
+  retained = removeCanonicalOpening[retained];
   optionList = {options};
   taggingRules = mergeTaggingRules[optionList, projectCase, role];
   Notebook[
@@ -379,6 +404,14 @@ results = {
     "geometricalOptics",
     "interactive-top-level",
     2
+  ],
+  (* 2026-11-30: arc.nb; 0 = no legacy setup section to replace (it already has
+     the universal bootstrap, so its cells are all kept) *)
+  installOne[
+    FileNameJoin[{root, "notebooks", "arc.nb"}],
+    "arc",
+    "interactive-top-level",
+    0
   ],
   installPackageOne[
     FileNameJoin[{root, "notebooks", "cellStyleDataRules.nb"}],

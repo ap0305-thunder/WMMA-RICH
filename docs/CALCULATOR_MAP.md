@@ -17,14 +17,16 @@
 | 5 | `src/physicsGeneral.wl` | `physicsGeneral`` | relativistic kinematics and Cherenkov relations (β, γ, θC, thresholds, `numRelPho`) | 39 |
 | 6 | `src/inputDataForRICH.wl` | `inputDataForRICH`` | sensor and optics input data (PDE and transmission curves, constants) | 136 |
 | 7 | `src/RICH.wl` | `rich`` | radiator and yield calculation (`calcRICHYield`, efficiencies, `thisThetaChr`, `allDetectorResults`) | 83 |
-| 8 | `src/calculator.wl` | `calculator`` | notebook initialization only (stops before `CALCULATOR BODY`) | 27 |
-| 9 | notebook, `CALCULATOR BODY` | `Global`` | the calculator itself (this map) | 1184 |
+| 8 | `src/calculatorPanel.wl` | `RICHCalculatorPanel`` | control panel of the notebook (2026-11-28, floating window since 2026-11-29): `RICHCalculatorStart`, `RICHCalculatorOpenPanel`, `RICHCalculatorOption`, `RICHCalculatorInput`, `RICHCalculatorPrintSettings`, `RICHCalculatorExportSettings`, `RICHCalculatorTagInputs`, `RICHCalculatorReadDefaults` / `RICHCalculatorWriteDefaults` (defaults = values written in the cells; button "Make the panel values the defaults", 2026-12-01); the 43 tags by group and the 60 settable inputs | 17 |
+| 9 | `src/calculator.wl` | `calculator`` | notebook initialization only (stops before `CALCULATOR BODY`) | 27 |
+| 10 | notebook, `CALCULATOR BODY` | `Global`` | the calculator itself (this map) | 1184 |
 
 ## 2. Notebook map
 
 | Block (heading) | Cells | What is there | Status |
 |---|---|---|---|
 | `---... SETUP` | 1–5 | universal bootstrap cell (`RICHNotebookBootstrap`) and explanatory text | active |
+| `---... CONTROL PANEL` (Title between SETUP and CALCULATOR BODY, 2026-11-29; with the print-settings cell at the start of the body, three cells not counted in the numbers below) | — | `RICHCalculatorStart[]`: the floating panel (opened by SETUP) is brought to the front and Evaluate Notebook stops here ("stop after SETUP"); "Run CALCULATOR BODY" evaluates the body (cell tag `RICHCalculatorBody`). Values saved in the notebook (TaggingRules "RICHCalculatorOptions", "RICHCalculatorInputs"). Switch cells read `RICHCalculatorOption[key, written value]`; 60 typed inputs read `RICHCalculatorInput[name, written value]` (general, RICH1, RICH2, single photon (σ_foc), some calculations (k), gamma lists, doCalcExperiment (N_σ), detector design factors); `RICHCalculatorPrintSettings[]` at the start of the body; settings exported next to the results | active |
 | `SOME PRELIMINARY CALCULATIONS` | 6–60 | `calcRICHYield` over the radiators (`doCalcAllRadiators2022`, `doCalcAllRadiatorsUpg2`, then the RICH1 / RICH2 / ALADDIN cells) to fill `allDetectorResults`; 18 of the 37 input cells are non-evaluatable | partly active |
 | `INPUT DATA` › basic | 66–80 | pixel and geometry helpers, `fiducialAreaOfTheRing`, `mmToMRad`, `mRadToMm` | active |
 | `INPUT DATA` › single photon angular precision … | 84–102 | per-detector tuned symbols `sigmaSnglPhAsymptUpg*`, `numPhoUpg*`, `sigmaChrRngAsymptUpg*`, protected afterwards through `theTunedDetectorSymbols` | active |
@@ -32,7 +34,7 @@
 | `INPUT DATA` › general functions | 115–120 | unit helpers (`toPure`, `toMRad`, …), binary-occupancy functions, Poisson and significance checks | active |
 | `detector design` › DETECTOR FUNCTIONS | 124–138 | **`doSetExperiment`**, **`doCalcExperiment`**, **`doCalcSignificance`**, `sbnScan`, `loop`, `listOfGammasFor`, **`doAllSignificancePlots`** | active |
 | `CALC ALL EXPERIMENTS` › init | 140–151 | output-table helpers (`cleanHeadForOutput`, `showSelectedOutputEntries…`, `whichExperiment…`) | active |
-| `CALC ALL EXPERIMENTS` › NEW TO IMPLEMENT AND CHECK | 152–224 | **`experimentSwitchCasesHeld`** (one parameter list per experiment tag), **`doCalcAllExperiment`**, `checkedStageResult`, `momentumThresholdFromScan`, `experimentTags`, the driver loop, summary tables; the keyed-configuration refactor (`doSetExperimentNamed`, `allExpData`, `validateDoSetExperimentConfig`) is present but non-evaluatable | active, refactor in progress |
+| `CALC ALL EXPERIMENTS` › experiment parameters and doCalcAllExperiment (was NEW TO IMPLEMENT AND CHECK) | 152–224 | **`experimentTable`** (since 2026-12-01; one record per experiment tag: the arguments of `doSetExperiment` by name, `doSetExperimentKeys`; common values in `experimentDefaults`; `experimentArgs[tag, debug]`), **`doCalcAllExperiment`**, `checkedStageResult`, `momentumThresholdFromScan`, `experimentTags`, the driver loop, summary tables | active |
 | `miscellanea`, `END` | 225–239 | fixed-momentum difference tables and small utilities | active |
 | `UNFINISHED - WORK IN PROGRESS` | 240–908 | CalAliMon, ray tracing, error analysis, **CHROMATICA** (defines the chromatic σ model that `doCalcSignificance` uses), 2D pixels, dark counts, group velocity, RICH resolution, dispersion studies | exploratory, but see §6 |
 
@@ -42,13 +44,13 @@
 flowchart TD
   T["experimentTags (cell 171): 5 active tags"] --> DO["driver loop (cell 172)"]
   DO --> ALL["doCalcAllExperiment[tag]"]
-  SW["experimentSwitchCasesHeld (cell 164)<br/>43 tags × 21 parameters"] -->|"Switch via args"| ALL
-  ALL --> S["doSetExperiment → 24 values"]
+  SW["experimentTable (cell 164)<br/>43 tags, arguments by name"] -->|"experimentArgs[tag]"| ALL
+  ALL --> S["doSetExperiment → 24 results by name"]
   RICHW["allDetectorResults[cherenkovTag]<br/>filled by calcRICHYield"] --> S
   S --> CTX["currentExperiment (Association)"]
-  CTX --> E["doCalcExperiment → 20 values"]
+  CTX --> E["doCalcExperiment → 20 results by name"]
   E --> CTX
-  CTX --> G["doCalcSignificance at gammaMax → 17 values"]
+  CTX --> G["doCalcSignificance at gammaMax → 17 results by name"]
   CTX --> SC["sbnScan for 5 particles<br/>loop → doCalcSignificance per γ"]
   SC --> M["momentumThresholdFromScan<br/>Pion, Kaon, Proton at pMinTargetSignificance"]
   G --> ROW["result row"]
@@ -58,16 +60,24 @@ flowchart TD
   PL --> SC
 ```
 
-`doCalcAllExperiment` is the entry point and must be run first for an experiment: it creates the `currentExperiment` context that the other functions take (fix B1) and sets the legacy `this…` globals. `doAllSignificancePlots` re-runs it with `recordResults=False`, then scans and plots.
+`doCalcAllExperiment` is the entry point and must be run first for an experiment: it creates the `currentExperiment` context that the other functions take (fix B1) and sets the seven `this…` globals still read by other cells. `doAllSignificancePlots` re-runs it with `recordResults=False`, then scans and plots.
 
-Active experiment tags (cell 171): `R1L-upg1`, `R1H-upg1`, `R2L-upg1`, `R2H-upg1`, `R1L-upg2`.
-Every active tag has a case in the table, which holds 43 tags.
+Active experiment tags (cell 171): `R1L-upg1`, `R1H-upg1`, `R2L-upg1`, `R2H-upg1` (default written in the cell since 2026-12-01; any of them can be selected in the control panel).
+Every active tag has a record in `experimentTable`, which holds 43 tags. The other 39 (list added 2026-11-28) are commented out in `experimentTags`, where the two LAPPD tags are marked "BROKEN":
+
+- RICH1 L, upgrade 2: `R1L-upg2`, `R1L-upg2-f141`, `R1L-upg2-f141-p13`, `R1L-upg2-f141-DNI05`, `R1L-upg2-f141-p13-DNI05`, `R1L-upg2-f158`, `R1L-upg2-f158-p13`, `R1L-upg2-f158-DNI05`, `R1L-upg2-f158-p13-DNI05`, `R1L-upg2-f173`, `R1L-upg2-f173-p13`, `R1L-upg2-f200`, `R1L-upg2-f200-DNI05`, `R1L-upg2-f200-p13`, `R1L-upg2-f200-p13-DNI05`.
+- RICH1 H, upgrade 2: `R1H-upg2`, `R1H-upg2-DNI05`, `R1H-upg2-p30`, `R1H-upg2-mapmt`, `R1H-upg2-mapmt-noTime`, `R1H-upg2-mapmt-hLumi`.
+- RICH2 L, upgrade 2: `R2L-upg2`, `R2L-upg2-mapmt`, `R2L-upg2-mapmt-noTime`, `R2L-upg2-f122-mapmt`, `R2L-upg2-f122`, `R2L-upg2-f122-DNI05`, `R2L-upg2-f141`, `R2L-upg2-f141-DNI05`, `R2L-upg2-f141-mapmt`.
+- RICH2 H, upgrade 2: `R2H-upg2`, `R2H-upg2-DNI05`, `R2H-upg2-p30`, `R2H-upg2-p30-DNI05`, `R2H-upg2-mapmt`, `R2H-upg2-mapmt-noTime`, `R2H-upg2-mapmt-hLumi`.
+- LAPPD: `R2H-upg2-lappd`, `R1H-upg2-lappd`.
+
+Their inputs and closed-form results are tabulated in `docs/CALCULATOR_FORMULAS.md` §8.1 and in the report `docs/calculator-formulas/calculator-formulas.pdf`; `tools/calculator-formulas/CalculatorFormulas.wl` holds them in `$allExperiments`.
 
 ## 4. The five main functions
 
 ### `doCalcAllExperiment`
 
-cell 168 (init › NEW TO IMPLEMENT AND CHECK) — orchestrator for one experiment tag: select the parameters → `doSetExperiment` → `doCalcExperiment` → `doCalcSignificance` → momentum scans → one result row.
+cell 168 (CALC ALL EXPERIMENTS › experiment parameters and doCalcAllExperiment) — orchestrator for one experiment tag: the arguments of the tag from `experimentTable` (`experimentArgs`) → `doSetExperiment` → `doCalcExperiment` → `doCalcSignificance` → momentum scans → one result row.
 
 ```wl
 doCalcAllExperiment[
@@ -77,13 +87,13 @@ doCalcAllExperiment[
 ]
 ```
 
-**Output.** appends a result row to `allExperimentResultsHeader/Data` (unless `recordResults=False`) and exports PDF and TeX; sets the `this…` globals and `currentExperiment`.
+**Output.** appends a result row to `allExperimentResultsHeader/Data` (unless `recordResults=False`) and exports PDF and TeX; sets `currentExperiment` and seven `this…` globals; an unknown tag returns `Failure["UnknownExperimentTag"]`.
 
-**Helpers called** — `checkedStageResult`, `debugPrint`, `debugPrintD`, `doCalcExperiment`, `doCalcSignificance`, `doSetExperiment`, `dropFirst`, `miniBanner`, `momentumThresholdFromScan`, `sbnScan`, `toGeVc`
+**Helpers called** — `checkedStageResult`, `debugPrint`, `debugPrintD`, `doCalcExperiment`, `doCalcSignificance`, `doSetExperiment`, `dropFirst`, `experimentArgs`, `miniBanner`, `momentumThresholdFromScan`, `sbnScan`, `toGeVc`
 
-**Global values read** — `allExperimentResultsData`, `allExperimentResultsHeader`, `args`, `gammaMax`, `headerDoCalcExperiment`, `headerDoCalcSignificance`, `headerDoSetExperiment`, `idMom`, `idSBN5`, `pMinTargetSignificance`, `theListOfGammas`, `theParts`, `thisEffFocalLength`, `thisRefrIndex`, `thisTimeStamp`
+**Global values read** — `allExperimentResultsData`, `allExperimentResultsHeader`, `experimentTable`, `gammaMax`, `headerDoCalcExperiment`, `headerDoCalcSignificance`, `headerDoSetExperiment`, `idMom`, `idSBN5`, `pMinTargetSignificance`, `theListOfGammas`, `theParts`, `thisEffFocalLength`, `thisRefrIndex`, `thisTimeStamp`
 
-**Globals written** — `allExperimentResultsData`, `allExperimentResultsHeader`, `currentExperiment`, `sbnScanResults`, `theTag`, `thisBandTotalRadiusChrAsympt`, `thisBckCntInRingAreaAsymptInGateTime`, `thisDNICntInRingAreaAsymptInGateTime`, `thisEff`, `thisEffFocalLength`, `thisIntensityDarkCntsNoise`, `thisIntensityPhysicalBckgr`, `thisMRadToMm`, `thisMmToMRad`, `thisNumChrPho`, `thisNumChrPhoRaw`, `thisNumChrPhoSignal`, `thisNumPixEquivInRingArea`, `thisNumPixEquivOnRingCircumference`, `thisPDAGeoLong`, `thisPDAGeoShrt`, `thisPixAngSize`, `thisPixLinSize`, `thisRadiusChrAsympt`, `thisRadiusChrInPixelsAsympt`, `thisRefrIndex`, `thisScaleFactorBandRadius`, `thisScaleFactorRejectBackFromTimingInReco`, `thisSearchRingAreaAsympt`, `thisSigmaChrRngAsympt`, `thisSigmaSnglPhAsympt`, `thisThetaChrAsympt`, `thisTimeBin`
+**Globals written** — `allExperimentResultsData`, `allExperimentResultsHeader`, `currentExperiment`, `sbnScanResults`, `theTag`, `thisEffFocalLength`, `thisIntensityDarkCntsNoise`, `thisIntensityPhysicalBckgr`, `thisMRadToMm`, `thisRefrIndex`, `thisSigmaChrRngAsympt`, `thisSigmaSnglPhAsympt`
 
 ### `doSetExperiment`
 
@@ -115,9 +125,9 @@ doSetExperiment[
 ]
 ```
 
-**Output.** returns a 24-element list; also fills `resultsDoSetExperiment` (header `headerDoSetExperiment`).
+**Output.** returns an Association of 24 results (a list read by position until 2026-12-01); also fills `resultsDoSetExperiment` (header `headerDoSetExperiment`).
 
-**Result vector** (`doCalcAllExperiment` reads these by position)
+**Results** (an Association with these keys, in this order; `doCalcAllExperiment` reads them by name)
 
 | # | value | # | value |
 |--:|---|--:|---|
@@ -164,9 +174,9 @@ doCalcExperiment[
 ]
 ```
 
-**Output.** returns a 20-element list; also fills `resultsDoCalcExperiment` (header `headerDoCalcExperiment`).
+**Output.** returns an Association of 20 results (a list read by position until 2026-12-01); also fills `resultsDoCalcExperiment` (header `headerDoCalcExperiment`).
 
-**Result vector** (`doCalcAllExperiment` reads these by position)
+**Results** (an Association with these keys, in this order; `doCalcAllExperiment` reads them by name)
 
 | # | value | # | value |
 |--:|---|--:|---|
@@ -200,27 +210,27 @@ doCalcSignificance[
 ]
 ```
 
-**Output.** returns a 17-element list; also fills `resultsDoCalcSignificance`. Entries 15–17 (`pMin…`) are placeholders that `doCalcAllExperiment` fills afterwards.
+**Output.** returns an Association of 17 results (a list read by position until 2026-12-01; `loop` and `sbnScan` use its values, in this order); also fills `resultsDoCalcSignificance`. The `pMin…` entries are placeholders that `doCalcAllExperiment` fills afterwards.
 
-**Result vector** (`doCalcAllExperiment` reads these by position)
+**Results** (an Association with these keys, in this order; `doCalcAllExperiment` reads them by name)
 
 | # | value | # | value |
 |--:|---|--:|---|
 | 1 | `theGamma` | 10 | `sbn5` |
-| 2 | `toNumPhotons@sgnlVersusMomentum[theGamma]` | 11 | `sbn6` |
-| 3 | `ringAreaVersusMomentum[theGamma]` | 12 | `modeFlag` |
-| 4 | `totalBckgInRingAreaInGateTimeVersusMomentum[theGamma]` | 13 | `theNumPixEquivInRingArea` |
-| 5 | `totalDarkInRingAreaInGateTimeVersusMomentum[theGamma]` | 14 | `theNumPixEquivOnRingCircumference` |
+| 2 | `signal` = `toNumPhotons@sgnlVersusMomentum[theGamma]` | 11 | `sbn6` |
+| 3 | `ringArea` = `ringAreaVersusMomentum[theGamma]` | 12 | `modeFlag` |
+| 4 | `totalBckgInRingAreaInGateTime` = `totalBckgInRingAreaInGateTimeVersusMomentum[theGamma]` | 13 | `theNumPixEquivInRingArea` |
+| 5 | `totalDarkInRingAreaInGateTime` = `totalDarkInRingAreaInGateTimeVersusMomentum[theGamma]` | 14 | `theNumPixEquivOnRingCircumference` |
 | 6 | `sbn1` | 15 | `pMinPion5` |
 | 7 | `sbn2` | 16 | `pMinKaon5` |
 | 8 | `sbn3` | 17 | `pMinProt5` |
 | 9 | `sbn4` | | |
 
-**Helpers called** — `bigBanner`, `fiducialAreaOfTheRing`, `nf`, `printD`, `sigmaTotSnglPhEvolutionWithGammaRatio`, `thisNumRelChr`, `thisThetaChr`, `toCounts`, `toGeVc`, `toNumPhotons`, `toNumPixels`, `toPure`
+**Helpers called** — `bigBanner`, `fiducialAreaOfTheRing`, `isRICH2Experiment`, `nf`, `printD`, `sigmaTotSnglPhEvolutionWithGammaRatio`, `thisNumRelChr`, `thisThetaChr`, `toCounts`, `toGeVc`, `toNumPhotons`, `toNumPixels`, `toPure`
 
-**Global values read** — `headerDoCalcSignificance`
+**Global values read** — `headerDoCalcSignificance`, `useChromaticRatioOne`, `useChromaticRatioOneForRICH2`
 
-**Globals written** — `debugPrintEnabledFlag`, `resultsDoCalcSignificance`
+**Globals written** — `resultsDoCalcSignificance`
 
 ### `doAllSignificancePlots`
 
@@ -348,7 +358,7 @@ From the dependency scan, not from running the notebook.
 - `thetaChr`: cells 841, 865
 - `momentumFromMassAndBeta`: cells 865
 
-**Legacy `this…` globals set by `doCalcAllExperiment`** (kept for interactive cells; the pipeline passes `currentExperiment`): `thisBandTotalRadiusChrAsympt`, `thisBckCntInRingAreaAsymptInGateTime`, `thisDNICntInRingAreaAsymptInGateTime`, `thisEff`, `thisEffFocalLength`, `thisIntensityDarkCntsNoise`, `thisIntensityPhysicalBckgr`, `thisMRadToMm`, `thisMmToMRad`, `thisNumChrPho`, `thisNumChrPhoRaw`, `thisNumChrPhoSignal`, `thisNumPixEquivInRingArea`, `thisNumPixEquivOnRingCircumference`, `thisPDAGeoLong`, `thisPDAGeoShrt`, `thisPixAngSize`, `thisPixLinSize`, `thisRadiusChrAsympt`, `thisRadiusChrInPixelsAsympt`, `thisRefrIndex`, `thisScaleFactorBandRadius`, `thisScaleFactorRejectBackFromTimingInReco`, `thisSearchRingAreaAsympt`, `thisSigmaChrRngAsympt`, `thisSigmaSnglPhAsympt`, `thisThetaChrAsympt`, `thisTimeBin`.
+**`this…` globals set by `doCalcAllExperiment`** (kept for interactive cells; the pipeline passes `currentExperiment`; the other 21 were removed on 2026-12-01, nothing read them): `thisEffFocalLength`, `thisIntensityDarkCntsNoise`, `thisIntensityPhysicalBckgr`, `thisMRadToMm`, `thisRefrIndex`, `thisSigmaChrRngAsympt`, `thisSigmaSnglPhAsympt`.
 
 **Where `allDetectorResults[tag]` is filled** (read by `doSetExperiment`): `calcRICHYield` (RICH.wl:828).
 
@@ -359,9 +369,9 @@ Not run and not fixed: candidates to check, most useful first.
 1. **`beta` is overwritten by an exploratory cell.** Cell 340 runs `Unprotect[beta]` and assigns a number to `beta` (assignments in cells 340, 812, 834). Once that cell is evaluated, `beta[γ]` no longer evaluates as the function of `physicsGeneral.wl` (a value on the symbol replaces the head), so `thisThetaChr`, `thisNumRelChr` and therefore `doCalcSignificance`, `sbnScan` and `doAllSignificancePlots` give wrong results until `beta =.` is run or the kernel is restarted and the packages are reloaded.
 2. **Order-dependent significance.** `doCalcSignificance` uses `sigmaTotSnglPhEvolutionWithGammaRatio`, which is defined with the chromatic model in the CHROMATICA part (cell 659). Cell 136 sets the ratio to 1 (γ→∞ only) and prints a warning when it is undefined, so the results depend on whether the CHROMATICA cell was evaluated first.
 3. **Parameters redefined by other cells.** `gammaMax` in cells 114, 524; `numSteps` in cells 114, 645, 646, 648; `thisRefrIndex` in cells 80, 113; `mmToMRad` in cells 80, 716. Evaluating the later ones changes the γ list, the default scan point or the conversion functions used by the main code (`mmToMRad` is a function in one cell and a value in another).
-4. **Hard-coded export path — fixed 2026-11-12.** `doCalcAllExperiment` (when `recordResults` is true) and the two `allExperimentsResults-<timestamp>` exports now write to the project output folder through `RICHOutputPath[…]` instead of `C:\TEMP`; the `allOutputShrt-<timestamp>.xlsx` export uses `FileNameJoin` instead of a Windows `\\` separator.
-5. **Positional coupling.** `doCalcAllExperiment` reads `resPara`, `resCalc` and `resSign` by index; `checkedStageResult` verifies only the lengths (24, 20, 17), not what each position means. `thisEff := resPara[[21]]` is the `cherenkovTag` string, and `thisEff` is not read anywhere else.
-6. **Refactor not yet active.** The keyed configuration (`doSetExperimentNamed`, `validateDoSetExperimentConfig`, `allExpData`; 10 cells) is non-evaluatable. The production path still uses the positional 21-parameter lists of `experimentSwitchCasesHeld` (41925 characters of source).
+4. **Hard-coded export path — fixed 2026-11-12.** `doCalcAllExperiment` (when `recordResults` is true) and the two `allExperimentsResults-<timestamp>` exports now write to the project output folder through `RICHOutputPath[…]` instead of `C:\TEMP`; the `allOutputShrt-<timestamp>.xlsx` export uses `FileNameJoin` instead of a Windows `\\` separator. Since 2026-11-30 that export and its `--panel-settings.txt` also go to the output folder (`RICHOutputPath[…]`); they were written next to the notebook.
+5. **Positional coupling — fixed 2026-12-01.** `doSetExperiment`, `doCalcExperiment` and `doCalcSignificance` return Associations and `doCalcAllExperiment` reads them by name (`resPara["effFocalLength"]`, …); `checkedStageResult` accepts a list or an Association and still checks the number of results (24, 20, 17); `thisEff` removed.
+6. **Keyed configuration — done 2026-12-01.** The non-evaluatable refactor cells (`doSetExperimentNamed`, `validateDoSetExperimentConfig`, `allExpData`) were deleted; `experimentTable` replaces the positional 21-parameter lists of `experimentSwitchCasesHeld`: one record per tag by name, a variant written as its parent tag plus what changes (`Join`), common values in `experimentDefaults`, values given with `:>` evaluated when the experiment runs. Checked against the old table: the same 20 arguments for all 43 tags.
 7. **Other protected package symbols.** Notebook cells also define `thetaChr` (cells 841, 865), `momentumFromMassAndBeta` (cell 865). While `physicsGeneral.wl` protects these symbols the definitions are rejected; they would replace the functions used by the main code only after an `Unprotect`.
 
 ## 8. Regenerate
@@ -371,5 +381,7 @@ python3 tools/calculator-map/nbextract.py notebooks/<notebook>.nb  work/cells.js
 python3 tools/calculator-map/build_index.py . work/cells.json work/defs.json
 python3 tools/calculator-map/build_map.py   . work/cells.json work/defs.json docs/CALCULATOR_MAP.md <notebook>.nb
 ```
+
+`nbextract.py` reads notebooks in the format the front end saves; a notebook written by a kernel (FullForm) must be saved once in the front end first. Since 2026-12-01 `build_map.py` also reads `experimentTable`, the named results (`Return[<|…|>]`) and the `RICHCalculatorOption["experimentTags", {…}]` form of the tags cell.
 
 Limits: the parser is a lightweight tokenizer, not the Wolfram parser. Definitions created by `Set` inside loops or `ToExpression`, and names built at run time, are not seen, so search for a name reported as missing before trusting it.

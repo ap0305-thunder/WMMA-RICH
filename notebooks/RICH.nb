@@ -1,8 +1,7 @@
 Notebook[{
 Cell["\<\
 RICH project notebook: RICH. Role: package-bootstrap. Runtime source: \
-src/RICH.wl.\
-\>", "Text",
+src/RICH.wl. Keep this cell, the SETUP title and the bootstrap cell as the first three cells of the notebook, in this order (checked by validation/CheckUniversalBootstrap.wls); put any other text after the bootstrap cell.\>", "Text",
  Background->RGBColor[0.92, 0.97, 1.],
  CellTags->
   "RICHNotebookHeader",ExpressionUUID->"8d21ab6d-580a-4e44-92f2-0fa53c945227"],

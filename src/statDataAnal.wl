@@ -46,7 +46,6 @@ showContextInfo[]
 (**)
 BeginPackage["statDataAnal`",{"myNotebookInit`","base`"}]
 (**)
-Print[" loading statDataAnal "]
 (**)
 absSpread::usage =
   "absSpread[data] returns Max[data] - Min[data].";

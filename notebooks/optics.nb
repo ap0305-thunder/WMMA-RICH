@@ -1,8 +1,7 @@
 Notebook[{
 Cell["\<\
 RICH project notebook: optics. Role: interactive-top-level. Runtime source: \
-src/optics.wl.\
-\>", "Text",
+src/optics.wl. Keep this cell, the SETUP title and the bootstrap cell as the first three cells of the notebook, in this order (checked by validation/CheckUniversalBootstrap.wls); put any other text after the bootstrap cell.\>", "Text",
  Background->RGBColor[1., 1., 0.6],
  CellTags->
   "RICHNotebookHeader",ExpressionUUID->"e4ecd6ac-3069-6a45-9dc6-aece603025e1"],
@@ -139,7 +138,6 @@ without evaluating again. *)
 ================= *)
 RICHRunControlPanel[]\
 \>", "Input",
- InitializationCell->True,
  CellTags->{
   "RICHRunPanel", "FIX-2026-11-08", "FIX-2026-11-12", "FIX-2026-11-13"},
  CellLabel->

@@ -44,7 +44,6 @@ showContextInfo[]
 (**)
 BeginPackage["statDataAnal`",{"myNotebookInit`","base`"}]
 (**)
-Print[" loading statDataAnal "]
 (**)
 Begin["`Private`"] ;(* Begin Private Context *) 
 (**)

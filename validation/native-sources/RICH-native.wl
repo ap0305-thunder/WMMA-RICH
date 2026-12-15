@@ -27,10 +27,6 @@ Print["*========================================================================
 
 
 (* ::Input::Initialization:: *)
-(*Get["C:\\Users\\Ale\\My Drive\\allRICHWMMA\\myNotebookInit.wl"]*)
-
-
-(* ::Input::Initialization:: *)
 
 
 
@@ -125,8 +121,6 @@ Print@Options[EvaluationNotebook[]];
 
 (* ::Input::Initialization:: *)
 (**)
-Print[" INFO : Windows Size : ",CurrentValue[InputNotebook[],WindowSize]];
-Print[" NotebookInformation : ",TableForm@NotebookInformation[EvaluationNotebook[]]];
 
 
 (* ::Input::Initialization:: *)
@@ -165,12 +159,7 @@ Column[Map[Style[StringDrop[#,-3],"Times",12]&,filenames],Alignment\[Rule]Left]*
 (* ::Input::Initialization:: *)
 checkNewCreatedSymbols[]
 showContextInfo[]
-Print[" ************************************************************************************************* "];
-Print[" Start running  ",myNotebookInit`timeStamp];
-Print[" Start running  ",myNotebookInit`timeStamp];
-Print[" Start running  ",myNotebookInit`timeStamp];
-Print[" t0=AbsoluteTime[]   ",t0=AbsoluteTime[]];
-Print[" ************************************************************************************************* "];
+t0=AbsoluteTime[];(*2026-12-01: the "Start running" lines printed while loading are removed*)
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)
@@ -198,17 +187,8 @@ Print[" ************************************************************************
 
 
 (* ::Input::Initialization:: *)
-(* output/print cells *)
-If[Length@Cells[CellStyle->"Output"]>0,Cells[CellStyle->"Output"];Print[      "Length@Cells[CellStyle->Output]  ",       Length@Cells[CellStyle->"Output"]      ]];
-
-
-If[Length@Cells[CellStyle->"Print"]>0,Cells[CellStyle->"Print"];Print[     "Length@Cells[CellStyle->Print]  ",           Length@Cells[CellStyle->"Print"]               ]];
-(**)
-
-
-(* ::Input::Initialization:: *)
-(* Cells type inventory for this notebook *)
-prettyPrintedCellStyleNumber
+(*2026-12-01: the inventory of the cell styles (myNotebookInit`prettyPrintedCellStyleNumber) is printed while loading only with $RICHVerboseLoad = True*)
+If[TrueQ[Global`$RICHVerboseLoad],prettyPrintedCellStyleNumber];
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)
@@ -264,7 +244,6 @@ showContextInfo[]
 (* ::Input::Initialization:: *)
 BeginPackage["rich`",{"myNotebookInit`","base`","statDataAnal`"}]
 (**)
-Print[" loading rich "]
 (**)
 Begin["`Private`"](* Begin Private Context *) 
 versionTAG="v.16-01-2025"
@@ -298,7 +277,6 @@ showContextInfo[]
 Clear[debugPrintEnabledFlag];
 Element[debugPrintEnabledFlag,Booleans];
 debugPrintEnabledFlag=True;
-Print[" debugPrintEnabledFlag default is :    ",debugPrintEnabledFlag];
 
 
 (* ::Input::Initialization::"Tags"-><|"SuspiciousBox" -> <|Enabled -> False|>, "PrefixPlus" -> <|Enabled -> False|>, "NoVariables" -> <|"Module" -> <||>|>|>:: *)
@@ -307,17 +285,7 @@ Print[" debugPrintEnabledFlag default is :    ",debugPrintEnabledFlag];
 ClearAll[debugPrint];
 debugPrint[input__]:=Module[{},If[debugPrintEnabledFlag,(*Print[" *** DEBUG "];*)Print[ input]]];
 (**)
-(**************************************************************************************************)
-ClearAll[debugPrintD];
-SetAttributes[debugPrintD,HoldAll];
-(*debugPrintD[input__]:=Module[{},If[debugPrintEnabledFlag,Print[ToString[Hold@input],"    =      ",input]]];*)
-debugPrintD[input__]:=Module[{},If[debugPrintEnabledFlag,(*Print[" *** DEBUG "];*)printD[input]]];
-(**)
-var=Sin[Pi/2];
-printD[var];
-debugPrintD[var];
-printD[Sin[Pi/2]];
-debugPrintD[Sin[Pi/2]];
+(*2026-12-01: debugPrintD is the one of base.wl (debugPrintEnabledFlag, switch "print diagnostics" of the control panel); its copy and the test prints are removed here*)
 
 
 (* ::Input::Initialization::"Tags"-><|"SuspiciousBox" -> <|Enabled -> False|>, "PrefixPlus" -> <|Enabled -> False|>, "NoVariables" -> <|"Module" -> <||>|>|>:: *)
@@ -404,20 +372,7 @@ SetOptions[{Plot,ListPlot,LogPlot,(*Graphics,*)Histogram},Epilog->thisGraphicsIn
 (**)
 Protect[(*thisGraphicsInset,thisGraphicsInsetText*)];
 (**)
-Options[#,Epilog]&/@{Plot,ListPlot,LogPlot,Graphics,Histogram}//Column
-Print[Options/@{Plot,ListPlot,LogPlot,Graphics,Histogram}];
-(**)
-Print[" tagDataPlot           = ",tagDataPlot];
-Print[" thisDataPlotInset     = ",thisDataPlotInset];
-Print[" thisGraphicsInsetText = ",thisGraphicsInsetText];
-Print[" thisGraphicsInset     = ",thisGraphicsInset];
-Head@thisDataPlotInset
-Head@thisGraphicsInset
-OwnValues@thisDataPlotInset
-OwnValues@thisGraphicsInset
-(**)
-Print@Plot[Sin[x],{x,0,99},AxesLabel->labelNmVsEv];
-Print@ListPlot[{2,33,2,3,27},AxesLabel->labelNmVsEv];
+(*2026-12-01: the option tables and the test plots printed while loading are removed*)
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -589,10 +544,13 @@ effInSensorInterfaceReflectivity=0.0;
 effInSensorMultiplication=0.0;
 (**)
 (*--------------------------------------------------------------------------------*)
+(*2026-12-01: printed only with $RICHVerboseLoad = True*)
+If[TrueQ[Global`$RICHVerboseLoad],
 miniBanner[" Summary of all efficiencies used only internally "];
 Print[TableForm@Transpose[{eff0Names,allEff0}]];
 miniBanner[" ---***--- Summary of all efficiencies ---***--- "];
 Print[TableForm@Transpose[{effNames,allEff}]];
+];
 (**)
 efficiencyDebugPrintout;
 
@@ -756,9 +714,7 @@ printRefrIndexCore[x_]=If[1<=x<=1.1," n-1 : "<>ToString[nf[x-1,12,9]],"  n  : "<
 printRefrIndex[x_]=If[1<=x<=1.1,Print[" n-1 : ",nf[x-1,12,9]],Print["  n  : ",nf[x       ,12,9]]];
 pri[x_]=printRefrIndex[x];(*just a short-name*)
 SetAttributes[{printRefrIndex,printRefrIndexCore,pri},Listable];
-printRefrIndex[theRefrIndex[listOfWavLenSlices]];
-pri[1.2];
-printRefrIndex[1.0002];
+(*2026-12-01: the test prints of printRefrIndex are removed*)
 
 
 (* ::Input::Initialization:: *)
@@ -1378,7 +1334,7 @@ thisGraphicsInset:=Inset[Framed[Style[thisGraphicsInsetText,15],Background\[Rule
 SetOptions[Plot,ImageSize->Large];
 SetOptions[ListPlot,ImageSize->Large];
 SetOptions[LogPlot,ImageSize->Large];*)
-SetOptions[{LogPlot,Plot,Graphics,ListPlot,Histogram},Epilog->thisGraphicsInset];
+SetOptions[{LogPlot,Plot,(*Graphics,*)ListPlot,Histogram},Epilog->thisGraphicsInset];(*2026-11-30: not Graphics: a global Epilog on Graphics also drew the "N/A" box in every legend swatch (legends are made of small Graphics)*)
 
 (**)
 refrIndex[\[Lambda]_]:=theRefrIndex[\[Lambda]];
@@ -1876,10 +1832,6 @@ sensors={"LAPPDTM","MAPMT22","MPPCHPK","SIPMFBK"};
 numSim=1000;
 (**)
 (**************************************************************************************************)
-(* just debugging when calcRadiatorDataFlag=False *)
-If[calcRadiatorDataFlag==False,
-myNotebookInit`bigBanner["calcRadiatorDataFlag==False - DO NOTHING"]
-];
 (**)
 (**************************************************************************************************)
 (**)
@@ -1992,7 +1944,7 @@ allTheDetectorResultsExportShow
 ]
 ];
 
-Print@allTheDetectorResultsExportShowPrint;
+If[calcRadiatorDataFlag==True,Print@allTheDetectorResultsExportShowPrint];(*2026-12-01: printed the bare symbol when calcRadiatorDataFlag is False*)
 
 
 (* ::Input::Initialization:: *)
@@ -2059,7 +2011,8 @@ First@myBoundary;
 PlotRange\[Rule]{{zBoxMin,zBoxMax},{XBoxMin,XBoxMax},{ YBoxMin,YBoxMax}}
 *)
 
-SetOptions[{LogPlot,Plot,Graphics,ListPlot,Histogram},
+(*2026-11-30: not Graphics: global Axes/GridLines on Graphics drew axes and tick labels in every legend swatch*)
+SetOptions[{LogPlot,Plot,(*Graphics,*)ListPlot,Histogram},
 AspectRatio->1/2,
 Axes->True,
 AxesLabel->{"",""},

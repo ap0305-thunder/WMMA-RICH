@@ -44,12 +44,20 @@ def signature(name):
     return [render(t, p) for p in split0(toks[2:j])]
 
 def returns(name):
+    """the result list of the last Return[{...}], or the keys of the last Return[<|...|>] (named results, 2026-12-01)"""
     r = pick(name); t = r['text']; toks = live_toks(t); last = None
     for i, (k, tt, p) in enumerate(toks):
-        if tt == 'Return' and i + 3 < len(toks) and toks[i + 1][1] == '[' and toks[i + 2][1] == '{': last = i
+        if tt == 'Return' and i + 3 < len(toks) and toks[i + 1][1] == '[' and (toks[i + 2][1] == '{' or (toks[i + 2][1] == '<' and toks[i + 3][1] == '|')): last = i
     if last is None: return []
-    j = match_close(toks, last + 2)
-    return [render(t, p) for p in split0(toks[last + 3:j])]
+    if toks[last + 2][1] == '{':
+        j = match_close(toks, last + 2)
+        return [render(t, p) for p in split0(toks[last + 3:j])]
+    j = match_close(toks, last + 1)
+    inner = toks[last + 4:j - 2]          # between <| and |>
+    return [p[0][1][1:-1] if p and p[0][0] == 'str' else render(t, p) for p in split0(inner)]
+
+def named_returns(name):
+    r = pick(name); return bool(re.search(r'Return\[\s*<\|', live_text(r['text'])))
 
 def reach(starts, depth, stop=(), skip=()):
     """names reachable from `starts` through function/value bodies; `stop` names are listed but not expanded,
@@ -170,10 +178,18 @@ R = reach(MAINS, 3, stop=MAINS, skip=WRITTEN)
 unfinished = span('UNFINISHED', 'Title', prefix=True)
 unfinished_first = unfinished[0] if unfinished else 10 ** 9
 def live_strings(t): return [x[1][1:-1] for x in tokenize(t) if x[0] == 'str']
-tag_cell = next(c for c in cells if c['style'] == 'Input' and 'experimentTags={' in c['text'].replace(' ', ''))
-active_tags = live_strings(tag_cell['text'])
-table_cell = next(c for c in cells if 'experimentSwitchCasesHeld=HoldComplete' in c['text'].replace(' ', ''))
-table_tags = re.findall(r'"([^"]+)"\s*,\s*theExperimentParametersCase\s*=', re.sub(r'\(\*.*?\*\)', '', table_cell['text'], flags=re.S))
+# experimentTags = {...}, or (control panel, 2026-11-28) experimentTags = RICHCalculatorOption["experimentTags", {...}]
+tag_cell = next(c for c in cells if c['style'] == 'Input' and re.search(r'experimentTags=(RICHCalculatorOption\["experimentTags",)?\{', c['text'].replace(' ', '')))
+active_tags = [s for s in live_strings(tag_cell['text']) if s != 'experimentTags']
+# the experiment table: experimentTable (records by name, 2026-12-01) or the older experimentSwitchCasesHeld (positional lists)
+table_cell = next((c for c in cells if c['style'] == 'Input' and 'experimentTable=<||>' in c['text'].replace(' ', '')), None)
+if table_cell:
+    table_name = 'experimentTable'
+    table_tags = re.findall(r'experimentTable\["([^"]+)"\]\s*=', re.sub(r'\(\*.*?\*\)', '', table_cell['text'], flags=re.S))
+else:
+    table_name = 'experimentSwitchCasesHeld'
+    table_cell = next(c for c in cells if 'experimentSwitchCasesHeld=HoldComplete' in c['text'].replace(' ', ''))
+    table_tags = re.findall(r'"([^"]+)"\s*,\s*theExperimentParametersCase\s*=', re.sub(r'\(\*.*?\*\)', '', table_cell['text'], flags=re.S))
 missing_tags = [t for t in active_tags if t not in table_tags]
 loop_cell = next((c for c in cells if c['style'] == 'Input' and re.search(r'Do\[\s*doCalcAllExperiment\[', live_text(c['text']))), None)
 writers = sorted({(r['name'], r['origin'], r['loc'].get('line')) for v in defs.values() for r in v if 'allDetectorResults[]' in r['assigned']})
@@ -217,6 +233,7 @@ sp_basic = span('basic', 'Section'); sp_sing = span('single photon angular preci
 sp_pda = span('PDA', 'Section'); sp_gen = span('general functions', 'Subsubtitle')
 sp_det = span('DETECTOR FUNCTIONS', 'Subsubtitle'); sp_init = span('init', 'Section', any_level=True)
 sp_new = span('NEW TO IMPLEMENT AND CHECK', 'Subsection')
+sp_drv = sp_new or span('experiment parameters and doCalcAllExperiment', 'Subsection', prefix=True)
 sp_misc = span('miscellanea', 'Subsubtitle'); sp_end = span('END', 'Subsubtitle')
 sp_misc_end = (sp_misc[0], sp_end[1]) if sp_misc and sp_end else sp_misc
 A('| `---... SETUP` | %s | universal bootstrap cell (`RICHNotebookBootstrap`) and explanatory text | active |' % rng(sp_setup))
@@ -228,7 +245,10 @@ A('| `INPUT DATA` › PDA | %s | reference values (`…Ref`, protected), refract
 A('| `INPUT DATA` › general functions | %s | unit helpers (`toPure`, `toMRad`, …), binary-occupancy functions, Poisson and significance checks | active |' % rng(sp_gen))
 A('| `detector design` › DETECTOR FUNCTIONS | %s | **`doSetExperiment`**, **`doCalcExperiment`**, **`doCalcSignificance`**, `sbnScan`, `loop`, `listOfGammasFor`, **`doAllSignificancePlots`** | active |' % rng(sp_det))
 A('| `CALC ALL EXPERIMENTS` › init | %s | output-table helpers (`cleanHeadForOutput`, `showSelectedOutputEntries…`, `whichExperiment…`) | active |' % rng(sp_init))
-A('| `CALC ALL EXPERIMENTS` › NEW TO IMPLEMENT AND CHECK | %s | **`experimentSwitchCasesHeld`** (one parameter list per experiment tag), **`doCalcAllExperiment`**, `checkedStageResult`, `momentumThresholdFromScan`, `experimentTags`, the driver loop, summary tables; the keyed-configuration refactor (`doSetExperimentNamed`, `allExpData`, `validateDoSetExperimentConfig`) is present but non-evaluatable | active, refactor in progress |' % rng(sp_new))
+if sp_new:
+    A('| `CALC ALL EXPERIMENTS` › NEW TO IMPLEMENT AND CHECK | %s | **`experimentSwitchCasesHeld`** (one parameter list per experiment tag), **`doCalcAllExperiment`**, `checkedStageResult`, `momentumThresholdFromScan`, `experimentTags`, the driver loop, summary tables; the keyed-configuration refactor (`doSetExperimentNamed`, `allExpData`, `validateDoSetExperimentConfig`) is present but non-evaluatable | active, refactor in progress |' % rng(sp_new))
+else:
+    A('| `CALC ALL EXPERIMENTS` › experiment parameters and doCalcAllExperiment | %s | **`%s`** (one record per experiment tag: the arguments of `doSetExperiment` by name, `doSetExperimentKeys`; common values in `experimentDefaults`; `experimentArgs[tag, debug]`), **`doCalcAllExperiment`**, `checkedStageResult`, `momentumThresholdFromScan`, `experimentTags`, the driver loop, summary tables | active |' % (rng(sp_drv), table_name))
 A('| `miscellanea`, `END` | %s | fixed-momentum difference tables and small utilities | active |' % rng(sp_misc_end))
 A('| `UNFINISHED - WORK IN PROGRESS` | %s | CalAliMon, ray tracing, error analysis, **CHROMATICA** (defines the chromatic σ model that `doCalcSignificance` uses), 2D pixels, dark counts, group velocity, RICH resolution, dispersion studies | exploratory, but see §6 |' % rng(unfinished))
 A('')
@@ -238,7 +258,10 @@ A('```mermaid')
 A('flowchart TD')
 A('  T["experimentTags (cell %d): %d active tags"] --> DO["driver loop%s"]' % (tag_cell['i'], len(active_tags), ' (cell %d)' % loop_cell['i'] if loop_cell else ''))
 A('  DO --> ALL["doCalcAllExperiment[tag]"]')
-A('  SW["experimentSwitchCasesHeld (cell %d)<br/>%d tags × 21 parameters"] -->|"Switch via args"| ALL' % (table_cell['i'], len(table_tags)))
+if table_name == 'experimentTable':
+    A('  SW["experimentTable (cell %d)<br/>%d tags, arguments by name"] -->|"experimentArgs[tag]"| ALL' % (table_cell['i'], len(table_tags)))
+else:
+    A('  SW["experimentSwitchCasesHeld (cell %d)<br/>%d tags × 21 parameters"] -->|"Switch via args"| ALL' % (table_cell['i'], len(table_tags)))
 A('  ALL --> S["doSetExperiment → 24 values"]')
 A('  RICHW["allDetectorResults[cherenkovTag]<br/>filled by calcRICHYield"] --> S')
 A('  S --> CTX["currentExperiment (Association)"]')
@@ -258,7 +281,7 @@ A('`doCalcAllExperiment` is the entry point and must be run first for an experim
 A('')
 A('Active experiment tags (cell %d): %s.' % (tag_cell['i'], ', '.join('`%s`' % t for t in active_tags)))
 if missing_tags: A('Tags in `experimentTags` without a case in the table: %s.' % ', '.join('`%s`' % t for t in missing_tags))
-else: A('Every active tag has a case in the table, which holds %d tags.' % len(table_tags))
+else: A('Every active tag has a record in `%s`, which holds %d tags.' % (table_name, len(table_tags)))
 A('')
 A('## 4. The five main functions')
 A('')
@@ -278,7 +301,7 @@ for m in MAINS:
     A('')
     rv = returns(m)
     if rv:
-        A('**Result vector** (`doCalcAllExperiment` reads these by position)')
+        A('**Results** (an Association with these keys, in this order; `doCalcAllExperiment` reads them by name)' if named_returns(m) else '**Result vector** (`doCalcAllExperiment` reads these by position)')
         A('')
         if len(rv) > 12:
             half = (len(rv) + 1) // 2

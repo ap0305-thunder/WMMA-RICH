@@ -10,6 +10,14 @@
 (* Beginning of Notebook Content *)
 Notebook[{
 
+Cell["RICH project notebook: arc. Role: interactive-top-level. Runtime source: src/ARCBarrel.wl. Keep this cell, the SETUP title and the bootstrap cell as the first three cells of the notebook, in this order (checked by validation/CheckUniversalBootstrap.wls); put any other text after the bootstrap cell.", "Text", Background -> RGBColor[1., 1., 0.6], CellTags -> {"RICHNotebookHeader"}, ExpressionUUID -> "65c9b5fd-a90f-42af-848a-fae9a71eab67"],
+
+Cell[CellGroupData[{
+Cell["---... SETUP", "Title", InitializationCell -> False, Background -> RGBColor[0.88, 1, 0.88], CellTags -> {"RICHNotebookSetup"}, ExpressionUUID -> "8e0713de-60b2-4c5d-bf4a-b57af505435d"],
+
+Cell[BoxData[RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[{"notebook", ",", "notebookDirectory", ",", "projectCase", ",", "loader", ",", "loadResult"}], "}"}], ",", RowBox[{RowBox[{"notebook", "=", RowBox[{"EvaluationNotebook", "[", "]"}]}], ";", RowBox[{"projectCase", "=", RowBox[{"CurrentValue", "[", RowBox[{"notebook", ",", RowBox[{"{", RowBox[{"TaggingRules", ",", "\"RICHProjectCase\""}], "}"}]}], "]"}]}], ";", RowBox[{"notebookDirectory", "=", RowBox[{"Quiet", "[", RowBox[{"Check", "[", RowBox[{RowBox[{"NotebookDirectory", "[", "notebook", "]"}], ",", "$Failed"}], "]"}], "]"}]}], ";", RowBox[{"If", "[", RowBox[{RowBox[{"!", RowBox[{"StringQ", "[", "notebookDirectory", "]"}]}], ",", RowBox[{RowBox[{"Print", "[", RowBox[{"\"RICH bootstrap failed: save the notebook inside the project's \"", ",", "\"notebooks directory before evaluating initialization cells.\""}], "]"}], ";", RowBox[{"Return", "[", "$Failed", "]"}]}]}], "]"}], ";", RowBox[{"loader", "=", RowBox[{"FileNameJoin", "[", RowBox[{"{", RowBox[{RowBox[{"ParentDirectory", "[", "notebookDirectory", "]"}], ",", "\"src\"", ",", "\"LoadProject.wl\""}], "}"}], "]"}]}], ";", RowBox[{"If", "[", RowBox[{RowBox[{"!", RowBox[{"FileExistsQ", "[", "loader", "]"}]}], ",", RowBox[{RowBox[{"Print", "[", RowBox[{"\"RICH bootstrap failed: project loader not found at \"", ",", "loader"}], "]"}], ";", RowBox[{"Return", "[", "$Failed", "]"}]}]}], "]"}], ";", RowBox[{"loadResult", "=", RowBox[{"Block", "[", RowBox[{RowBox[{"{", RowBox[{"$RICHProjectSkipAutoLoad", "=", "True"}], "}"}], ",", RowBox[{"Check", "[", RowBox[{RowBox[{"Get", "[", "loader", "]"}], ",", "$Failed"}], "]"}]}], "]"}]}], ";", RowBox[{"If", "[", RowBox[{RowBox[{"loadResult", "===", "$Failed"}], ",", RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", RowBox[{"RICHNotebookBootstrap", "[", "projectCase", "]"}]}]}], "]"}]], "Input", InitializationCell -> True, CellTags -> {"RICHUniversalBootstrap", "i:1"}, ExpressionUUID -> "cec49543-99a2-4b55-ae1c-ad1d4d7d0f38"]
+}, Open  ]],
+
 Cell[CellGroupData[{
 Cell["ARC barrel RICH", "Title",ExpressionUUID->"56cf4608-3dc1-3e43-b4fd-9724a93019dd"],
 
@@ -19,8 +27,7 @@ Cell[CellGroupData[{
 
 Cell["Geometry (no Optica)", "Section",ExpressionUUID->"474d78b5-3c51-3d49-9491-f5f32260d6f3"],
 
-Cell["(*FIX 2026-11-13: the ARC files are in src/; ARCBarrel.wl is loaded by the project loader (case \"arc\" of src/LoadProject.wl)*)\nGet[FileNameJoin[{ParentDirectory[NotebookDirectory[]],\"src\",\"LoadProject.wl\"}]];\nLoadRICHCase[\"arc\"];", "Input",
- CellTags->"FIX-2026-11-13"],
+Cell["2026-11-30: the project and the ARC files (case \"arc\" of src/LoadProject.wl: ARCBarrel.wl) are loaded by the bootstrap cell of SETUP above. The loader cell that was here (Get[LoadProject.wl]; LoadRICHCase[\"arc\"]) was removed: evaluated after SETUP it would have reloaded the whole project (LoadProject.wl alone loads the case RICH).", "Text", ExpressionUUID -> "6e95e6a8-1fdc-4745-80d6-8b0cedf7ff40"],
 
 Cell[CellGroupData[{
 
@@ -47527,6 +47534,7 @@ faces and the sensor front; True adds all solid boundary faces.\
 WindowSize->{900, 497},
 WindowMargins->{{24.5, Automatic}, {Automatic, 0}},
 WindowTitle->"arc.nb",
+TaggingRules-><|"RICHProjectCase" -> "arc", "RICHNotebookRole" -> "interactive-top-level", "RICHSourceFile" -> "src\\ARCBarrel.wl"|>,
 FrontEndVersion->"15.0 for Microsoft Windows (64-bit) (July 2, 2026)",
 StyleDefinitions->FrontEnd`FileName[{ParentDirectory}, "myStyle.nb"],
 ExpressionUUID->"ac56fb1d-df40-6344-a91c-36378e704b74"

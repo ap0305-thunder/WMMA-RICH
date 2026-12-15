@@ -24,7 +24,7 @@ checkProtection::usage = "checkProtection[symbol] returns an Association describ
 clearAllProtected::usage = "clearAllProtected[symbol] unprotects and ClearAll-clears one non-System symbol, returning Null. A list of symbols is handled elementwise. It holds its argument and refuses System symbols; invalid input returns $Failed.";
 clearLoadLog::usage = "clearLoadLog[] empties the package's external-load log, prints confirmation, and returns Null.";
 deleteAllEmptyCellsInNotebook::usage = "deleteAllEmptyCellsInNotebook deletes non-generated cells in the current notebook whose content is empty or whitespace-only. It is a delayed symbol, not a function call, and requires a notebook front end.";
-endEvalPrintOut::usage = "endEvalPrintOut[] prints an end-of-evaluation banner, timestamp, MSG/Message cells, context information, newly created Global` symbol names, and the external-load summary; it returns the result of summarizeLoads[].";
+endEvalPrintOut::usage = "endEvalPrintOut[] prints an end-of-evaluation banner, timestamp, MSG/Message cells, context information, newly created Global` symbol names, and the external-load summary; it returns the result of summarizeLoads[]. While LoadProject.wl loads the project (Global`$RICHProjectManagedLoad True) it prints only the number of MSG/Message cells, if any, unless Global`$RICHVerboseLoad is True.";
 ensureNotebookSaved::usage = "ensureNotebookSaved[] returns the expanded full path of the current saved notebook. If no notebook front end is available, the notebook is unsaved, or its file does not exist, it emits a message and returns $Failed.";
 exportGraphicsToPDF::usage = "exportGraphicsToPDF[graphics, what:\"what\", type:\"type\", tag:\"tag\", dateTimeYesNo:True, baseOutputDir:Automatic] resolves the PDF filename and then follows $exportGraphicsToPDFMode: \"Button\" prints an export button, \"Immediate\" exports at once, and \"Disabled\" performs no export. Automatic uses the configured RICH output directory.";
 $exportGraphicsToPDFMode::usage = "$exportGraphicsToPDFMode controls exportGraphicsToPDF. \"Button\" (the default) prints a button that performs the export when clicked, \"Immediate\" exports at once, and \"Disabled\" only returns the resolved output filename.";
@@ -67,7 +67,7 @@ saveNotebookTextCopy::usage = "saveNotebookTextCopy[suffix:\"-output\", ext:\"tx
 saveVersionedCopy::usage = "saveVersionedCopy[tag:\"\", whereDir:Automatic] saves one validated EvaluationNotebook[] to its original path, copies that saved .nb file to a timestamped destination, and exports Text from NotebookGet of the same NotebookObject. Automatic uses the configured RICH backup directory. It never uses InputNotebook[] or renames the active notebook. Success returns <|\"Notebook\" -> nbPath, \"Text\" -> textPath|>; failure returns $Failed.";
 selectInitializationCells::usage = "selectInitializationCells[] visits each initialization cell with NotebookLocate and SelectCell, then returns the corresponding CellObject list. Because selections are made sequentially, the last visited cell is the final front-end selection.";
 setProtection::usage = "setProtection[symbol, state] protects or unprotects a held non-System symbol when state is True or False and returns an Association describing the change. A list of symbols is handled elementwise; invalid input or a System` symbol returns $Failed.";
-showContextInfo::usage = "showContextInfo[] prints current context diagnostics and returns an Association containing $Context, $ContextPath, lowercase loaded packages, recently created lowercase contexts, and loaded lowercase packages absent from $ContextPath.";
+showContextInfo::usage = "showContextInfo[] prints current context diagnostics and returns an Association containing $Context, $ContextPath, lowercase loaded packages, recently created lowercase contexts, and loaded lowercase packages absent from $ContextPath. While LoadProject.wl loads the project (Global`$RICHProjectManagedLoad True) it prints nothing, unless Global`$RICHVerboseLoad is True.";
 showDiagnostics::usage = "showDiagnostics[mode:\"full\"] prints notebook/session diagnostics and returns True. Supported modes are \"minimal\", \"session\", \"cells\", \"frontend\", and \"full\"; an invalid mode emits a message and returns $Failed.";
 showIt::usage = "showIt[expr] has attribute HoldAll, evaluates expr once, prints the held expression with its value, and returns that value.";
 smallBanner::usage = "smallBanner[msg:\"\", char:\"-\", width:98] prints msg when it is nonempty; otherwise it prints a line made from char and width. It returns msg.";
@@ -113,7 +113,7 @@ exportGraphicsToPDF::exportfail = "Could not export PDF to `1`.";
 Begin["`Private`"];
 
 (* FIX: top banner is now guarded so it only prints on the first load, not on every reload *)
-If[!TrueQ[$myNotebookInitLoaded],
+If[!TrueQ[$myNotebookInitLoaded] && ! (TrueQ[Global`$RICHProjectManagedLoad] && ! TrueQ[Global`$RICHVerboseLoad]),(*2026-12-01: quiet while LoadProject.wl loads the project*)
   Print["*==================================================================================================*"];
   Print["*||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||*"];
   Print["***----------------------------------- myNotebookInit ---------------------------------------------***"];
@@ -123,7 +123,8 @@ If[!TrueQ[$myNotebookInitLoaded],
    Load confirmation (guarded \[LongDash] only prints on first load)
    ============================================================ *)
 
-If[! TrueQ[$myNotebookInitLoaded],
+(*2026-12-01: not printed while LoadProject.wl loads the project quietly*)
+If[! TrueQ[$myNotebookInitLoaded] && ! (TrueQ[Global`$RICHProjectManagedLoad] && ! TrueQ[Global`$RICHVerboseLoad]),
   Print["============================================================"];
   Print[" myNotebookInit  loaded  |  Version: ", myNotebookInit`versionTAG];
   Print[" Kernel: ", $Version];
@@ -254,19 +255,33 @@ ds   (*Dataset renders nicely in the notebook output*)
 (*\[HorizontalLine]\[HorizontalLine] Reset \[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]*)
 clearLoadLog[]:=($LoadLog={};Print["Log cleared."]);
 (*\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550*)
-Print["Explicit Load Tracker ready. Functions: loadMyFile[], loadNeeds[], recordExternalLoad[], summarizeLoads[], ","saveLoadLog[], loadSavedLog[], clearLoadLog[]"];
+If[! (TrueQ[Global`$RICHProjectManagedLoad] && ! TrueQ[Global`$RICHVerboseLoad]),(*2026-12-01: quiet while LoadProject.wl loads the project*)
+Print["Explicit Load Tracker ready. Functions: loadMyFile[], loadNeeds[], recordExternalLoad[], summarizeLoads[], ","saveLoadLog[], loadSavedLog[], clearLoadLog[]"]];
 (*clearLoadLog[]*)
 (* $LoadLog *)
 (* Dataset[$LoadLog]*)
 
 
-ClearAll[endEvalPrintOut];
+ClearAll[endEvalPrintOut, quietManagedLoadQ];
+
+(* 2026-11-30: quiet loading. LoadProject.wl loads the project packages with
+   Global`$RICHProjectManagedLoad = True; the diagnostics that each package prints at its
+   end (endEvalPrintOut[]) and on the way (showContextInfo[]) filled SETUP with about a
+   thousand print cells. During such a load they are not printed, unless Global`$RICHVerboseLoad
+   is True (evaluate $RICHVerboseLoad = True before SETUP). Called by hand they print as before. *)
+quietManagedLoadQ[] := TrueQ[Global`$RICHProjectManagedLoad] && ! TrueQ[Global`$RICHVerboseLoad];
 
 endEvalPrintOut[]:=Module[{messageCells},
 messageCells = If[
   TrueQ[$Notebooks],
   Quiet @ Check[Cells[CellStyle -> {"MSG", "Message"}], {}],
   {}
+];
+If[quietManagedLoadQ[],
+  If[ListQ[messageCells] && messageCells =!= {},
+    Print[" endEvalPrintOut: ", Length[messageCells], " MSG/Message cell(s) in this notebook"]];
+  checkNewCreatedSymbols[];   (* keeps the snapshot of Global` symbols as in a verbose load *)
+  Return[If[$LoadLog === {}, Null, Dataset[$LoadLog]]]
 ];
 bigBanner[" endEvalPrintOut "];
 Print[" timeStamp            ===>>>   ",timeStamp];
@@ -435,6 +450,8 @@ showContextInfo[] := Module[
   myPackages  = Select[$Packages, StringMatchQ[#, RegularExpression["^[a-z].*`$"]] &];
   unreachable = Select[myPackages, ! MemberQ[path, #] &];
 
+  (* 2026-11-30: nothing printed while LoadProject.wl loads the project (quietManagedLoadQ) *)
+  If[! quietManagedLoadQ[],
   Print["---------------- Context Diagnostics ----------------"];
   Print["$Context        : ", ctx];
   Print["\n$ContextPath    :"];
@@ -446,6 +463,7 @@ showContextInfo[] := Module[
   Print["\nLoaded lowercase packages NOT on $ContextPath:"];
   If[unreachable === {}, Print["   (none)"], Print /@ ("   " <> # & /@ unreachable)];
   Print["------------------------------------------------------"];
+  ];
 
   <|
     "$Context"                   -> ctx,
@@ -573,7 +591,9 @@ superClearSet[
       Return[]
     ];
 
-    xOld = xVar;                         (* capture old value *)
+    (* FIX 2026-11-30: the old value may be a delayed definition that no longer evaluates
+       (Part::pspec1 when its index was reset to "n/a" by an earlier superClearSet) *)
+    xOld = Quiet @ Check[xVar, "(not evaluable)"];   (* capture old value *)
 
     (* remove previous monitoring, if any *)
     Quiet[
@@ -788,6 +808,8 @@ ClearAll[bannerLine, bigBanner, midBanner, miniBanner, smallBanner, timeBanner];
 bannerLine[char_: "-", width_: 98] :=
   StringJoin @ ConstantArray[char, Max[1, width]];
 
+(*2026-12-01: nothing printed while LoadProject.wl loads the project quietly (quietManagedLoadQ)*)
+packageBanner[msg_: "", char_: "=", width_: 98] /; quietManagedLoadQ[] := Null;
 packageBanner[msg_: "", char_: "=", width_: 98] := Module[{line = bannerLine[char, width]},
 Print[line]; 
  Print[bannerLine["|",width]];
@@ -2764,24 +2786,9 @@ goBack[] := Module[{cell},
 
 (* ::Code::Initialization::"Tags"-><|"NoVariables" -> <|"Module" -> <||>|>|>:: *)
 ClearAll[prettyPrintedCellStyleNumber];
-prettyPrintedCellStyleNumber:=Module[{},
-(* Cells type inventory for this notebook *)
-Print["Length@Cells[CellStyle -> Title                ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Title"]];
-Print["Length@Cells[CellStyle -> Subtitle             ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Subtitle"]];
-Print["Length@Cells[CellStyle -> Subsubtitle          ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Subsubtitle"]];
-Print["Length@Cells[CellStyle -> Section              ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Section"]];
-Print["Length@Cells[CellStyle -> Subsection           ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Subsection"]];
-Print["Length@Cells[CellStyle -> Subsubsection        ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Subsubsection"]];
-Print["Length@Cells[CellStyle -> Input                ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Input"]];
-Print["Length@Cells[CellStyle -> Text                 ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Text"]];
-Print["Length@Cells[CellStyle -> ExampleText          ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"ExampleText"]];
-Print["Length@Cells[CellStyle -> Code                 ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Code"]];
-Print["Length@Cells[CellStyle -> Output                           ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Output"]];
-Print["Length@Cells[CellStyle -> Print                            ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Print"]];
-Print["Length@Cells[CellStyle -> Message                          ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"Message"]];
-Print["Length@Cells[CellStyle -> MSG                              ",PaddedForm[#,{3,4}]&@Length@Cells[CellStyle->"MSG"]];
-Print["                       Total Number of Cells ->                                    ",PaddedForm[#,{3,4}]&@Length@Cells[]];
-];
+(*2026-12-01: one table instead of fifteen lines; printed while loading by RICH.wl and calculator.wl only with $RICHVerboseLoad = True*)
+prettyPrintedCellStyleNumber:=Module[{styles={"Title","Subtitle","Subsubtitle","Section","Subsection","Subsubsection","Input","Text","ExampleText","Code","Output","Print","Message","MSG"}},
+  Print[Grid[Append[Map[{#,Length[Cells[CellStyle->#]]}&,styles],{"all cells",Length[Cells[]]}],Alignment->{{Left,Right}},Spacings->{2,0.2}]]];
 
 
 End[];
