@@ -29,8 +29,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - `LoadRICHCase[case]` loads the ordered file list of that case from `$RICHProjectComponents`.
   The package chain is myNotebookInit → base → statDataAnal / physicsGeneral → inputDataForRICH → rich
   (`RICH.wl`), then per case: calculatorPanel + calculator; optics + detectors + runControlPanel;
-  geometricalOptics; arc (ARCBarrel). The dependencies are also declared in each `BeginPackage`:
-  keep both lists in step.
+  geometricalOptics; arc (ARCBarrel); sim (`RICHSimMedia.wl`, the simulation of `docs/SIMULATION_PLAN.md`).
+  The dependencies are also declared in each `BeginPackage`: keep both lists in step.
 - In a plain kernel (`wolframscript`):
   ```wolfram
   Global`$RICHProjectSkipAutoLoad = True;
@@ -85,6 +85,8 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
   - the newest `allOutputShrt-*.xlsx` in the output folder against that reference run.
 - `YieldRegression.wlt`: seeded `calcRICHYield` for RICH1 C4F10 + MAPMT22, RICH2 CF4 + MAPMT22 and
   RICH1 C4F10 + MPPCHPK against `tests/reference/yield.wl` (1e-6 relative; σ_chr 7 %).
+- `SimTests.wlt` (also in `-quick`): the simulation packages; `RICHSimGasMedium` (the radiator index fixed
+  from gas, p and T) against the formulas of `inputDataForRICH.wl`.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about
   35 min; see its README).
 - The tests do not run `calculator.nb`. After a change in `src/`, re-run calculator.nb (it writes a new

@@ -18,7 +18,8 @@ testsDirectory = DirectoryName[$InputFileName];
 args = DeleteDuplicates @ Join[If[ListQ[$ScriptCommandLine], $ScriptCommandLine, {}], $CommandLine];
 quick = MemberQ[args, "-quick"];
 
-files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt"}, If[quick, {}, {"YieldRegression.wlt"}]];
+(* 2026-12-16: SimTests.wlt, the simulation packages (fast, also in -quick) *)
+files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt"}, If[quick, {}, {"YieldRegression.wlt"}]];
 
 start = AbsoluteTime[];
 reports = AssociationMap[

@@ -284,6 +284,12 @@ $RICHProjectComponents = <|
      (arc.nb, and src/optics-def-ARCv0-barrel.wl for optics.nb). *)
   "arc" -> {
     "ARCBarrel.wl"
+  },
+  (* 2026-12-16: RICH simulation packages (docs/SIMULATION_PLAN.md), after the RICH chain *)
+  "sim" -> {
+    "myNotebookInit.wl", "cellStyleDataRules.wl",
+    "base.wl", "statDataAnal.wl", "physicsGeneral.wl",
+    "inputDataForRICH.wl", "RICH.wl", "RICHSimMedia.wl"
   }
 |>;
 

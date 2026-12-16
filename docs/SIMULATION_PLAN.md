@@ -31,8 +31,9 @@ is on standby. The simulation keeps the truth links (photon → track, hit → p
 - **Simulation pieces exist; they are rewritten, keeping their algorithms**. Cherenkov generation, Optica tracing,
   back-tracing and pixelization live in `optics.wl`, driven by `optics.nb` cells. They handle one straight track at a
   time, use Optica only, hold their state in globals and print while they run.
-- **Two things are fixed before the simulation starts (Phase 0)**: the refractive indices read the global p/T, and
-  `calcRICHYield` (65 s) prints, exports and sets many globals instead of returning its results.
+- **Two things are settled before the simulation starts (Phase 0)**: the refractive indices read the global p/T,
+  which the last `calcRICHYield` call sets (the simulation fixes the index of each radiator once instead,
+  2026-12-16), and `calcRICHYield` (65 s) prints, exports and sets many globals instead of returning its results.
 - **`ARCBarrel.wl` / `ARCBarrelOptica.wl` are the right pattern**: a package with a real Private section,
   Associations in and out, no globals, exact analytic surfaces installed into Optica, and Optica media from tables.
 - **The new work is**: the event model, tracks in a magnetic field, emission along a curved track and its intersection
@@ -44,7 +45,7 @@ is on standby. The simulation keeps the truth links (photon → track, hit → p
 | Piece | Where | Reuse for the simulation | What stands in the way |
 |---|---|---|---|
 | Gas refractive indices (He, Ne, CO2, C2F6, C4F10, CF4): one-pole Sellmeier, ideal-gas p/T scaling | `src/inputDataForRICH.wl`, gas radiators section (`nRefrC4F10` line 1203, p/T globals 920–956) | coefficients and formulas | n(λ) reads the global p/T (`theFullCf`, from `theRealGasPresMbar` / `theRealGasTempKelv`), which the last `calcRICHYield` call sets; 23-digit arbitrary precision (`precisionify`, `physicsGeneral.wl:86`) is slow in loops; vacuum or medium wavelength is marked unchecked in the source |
-| Group velocities `vg…` | `src/inputDataForRICH.wl:1307` | photon time of flight | same global p/T |
+| Group velocities `vg…` | `src/inputDataForRICH.wl:1307` | photon time of flight | evaluated when `inputDataForRICH.wl` loads (`Evaluate` in the definition), so they keep the cavern p/T whatever the radiator; so does the CO2 index `nRefrC1O02` (defined with `=`) |
 | Fused silica (Malitson Sellmeier) | `src/inputDataForRICH.wl:878` | quartz window | — |
 | PDE tables (MAPMT22, MPPCHPK, SIPMFBK, TB2021A, …) | `src/inputDataForRICH.wl`, MAPMT / MPPC sections | parametrised PDE | check whether the PDE includes the sensor's own window before adding a separate loss |
 | Mirror reflectivity (RICH1 2022 sample) | `src/inputDataForRICH.wl:778` | loss at each reflection | one curve for all mirrors |
@@ -133,7 +134,7 @@ Files in `src/`, all in packages, all with a `RICHSim` prefix:
 | File | Content |
 |---|---|
 | `RICHSimCore.wl` | units, frames and placements, particle table (masses from `physicsGeneral`), seeds, table constructors |
-| `RICHSimMedia.wl` | gas refractive index and group index as functions of (E, p, T), from the Phase 0 functions of `inputDataForRICH.wl`; fused silica; absorption lengths (later) |
+| `RICHSimMedia.wl` | gas refractive index and group index of a radiator as functions of E, fixed once from its gas, p and T with the formulas of `inputDataForRICH.wl` (`RICHSimGasMedium`, Phase 0); fused silica; absorption lengths (later) |
 | `RICHSimTrack.wl` | field `<|"Direction" -> unit vector, "Magnitude" -> B|>` per detector; exact helix; radiator segment of a curved track (helix–surface intersections); hooks for multiple scattering |
 | `RICHSimEmission.wl` | Cherenkov emission: mean number from L × the Frank-Tamm integral of 1 − 1/(β²n²) (370 eV⁻¹ cm⁻¹, z = 1); Poisson; s uniform along the arc; E sampled from the β = 1 spectrum and accepted with probability (1 − 1/(β²n²)) / (1 − 1/n²), clipped at 0, exact for any β including near threshold; cos θc = 1/(β n(E)); φ uniform; direction from the local tangent; emission time and polarisation; truth θc, φc, E, s |
 | `RICHSimOptics.wl` | system description (surfaces: sphere, quadric, plane; apertures; roles; sequence) and the common interface `TracePhotons[system, photons, option]` → hits with a status code (missed mirror, absorbed, outside window, on sensor plane); options `"Toy"` and `"Exact"` |
@@ -173,10 +174,13 @@ analytic formulas check it ray by ray. It carries the statistics if Optica turns
 Sizes are rough, for one person: S = a few days, M = one to two weeks, L = three weeks or more.
 
 **Phase 0: prerequisites and foundations (M)**
-1. *Refractive indices without globals.* In `inputDataForRICH.wl`, the gas coefficients in one table and functions
-   that take (E, p, T) as arguments; the old `nRefr…[λ]` and `vg…[λ]` become thin wrappers that call them at the
-   global p/T, so all old code is unchanged. Same edit in `validation/native-sources/inputDataForRICH-native.wl`.
-   Test: new against old, to 1e-12, for every gas.
+1. *Refractive index fixed per radiator (done 2026-12-16).* The index is a constant of the experiment, so
+   `inputDataForRICH.wl` is not changed. `RICHSimGasMedium[gas, p, T]` (`src/RICHSimMedia.wl`, loader case `"sim"`)
+   evaluates the formula of `inputDataForRICH.wl` once at that p and T and returns the refractive index and the
+   group index as functions of E that read no global, so a later `calcRICHYield` cannot change them; it also takes
+   the radiator names of `calcRICHYield` (`"C4F10-980-293"`). Tests (`tests/SimTests.wlt`): equal to the formulas at
+   the same p and T; unchanged when the globals change; n − 1 proportional to p/T; group index equal to 1/`vg…` at
+   the cavern p/T.
 2. *`calcRICHYield` with a new function and a shim.* A new function (name to choose) returns an Association: the
    quantities of `detectorResultsNames` by name, plus the spectra the simulation needs (emission and detected
    spectra, their inverse CDFs, PDE and reflectivity functions). Settings as options: `"Verbose"`, `"Plots"`,
@@ -283,7 +287,7 @@ Phases 3 and 4 can run in parallel once Phase 2 has fixed the interfaces.
 
 | Question | Decision |
 |---|---|
-| State in globals, `calcRICHYield` | fixed first, in Phase 0: functions of (E, p, T); a new yield function returning an Association, `calcRICHYield` kept as a shim |
+| State in globals, `calcRICHYield` | fixed first, in Phase 0: the index of each radiator fixed once from (gas, p, T), `inputDataForRICH.wl` unchanged (2026-12-16); a new yield function returning an Association, `calcRICHYield` kept as a shim |
 | Back-tracing | on standby |
 | Tracks | many curved tracks per event, instead of one straight track |
 | Optica | one option follows `optics.nb` exactly, extended to many curved tracks |
