@@ -1,0 +1,239 @@
+RICH OPTICS RUN SUMMARY
+notebook                                     optics.nb
+written                                      2026-12-16  19:19:51
+tagString                                    RICH2_gun_LHCb35Upg2Split_Ale_validation
+run time stamp (thisTimeStamp)               --2026-12-16--191419
+run options from                             cell *** DEFINE RUN OPTIONS
+output folder                                <project>\validation\results\optics-run-check--LHCb-RICH2_LHCb35Upg2Split_Ale--2026-12-16--1913\exports
+Wolfram Language                             15.0.1 for Microsoft Windows (64-bit) (July 2, 2026)
+
+==== RUN OPTIONS =============================================================
+iRICH                                        2
+whichOptics                                  "LHCb35Upg2Split"
+opticsVersion                                "Ale"
+sourceType                                   "gun"
+theSensor                                    "MAPMT22"
+resonate                                     False
+propagateSystemYes                           True
+turboTraceYes                                False
+simulateCherenkovLightYield                  True
+numQuantiles                                 7
+addTag                                       "validation"
+debugPrintEnabledFlag                        False
+
+==== OPTICS DEFINITION =======================================================
+optics definition file                       optics-def-LHCb35Upg2Split-rich2.wl
+path                                         <project>\src\optics-def-LHCb35Upg2Split-rich2.wl
+file last modified                           2026-11-08  13:07:30
+useQuartzPlate                               (not defined)
+number of entries of myOptics                6
+priMirrorNumber                              1
+secMirrorNumber                              3
+terMirrorNumber                              0
+quartzPlateNumber                            (not defined)
+focalSurfaceNumber                           5
+boxNumber                                    7
+
+==== GEOMETRY (full precision; tilts = Optica rotation angles; (not defined) = not used by this optics) ===
+boxNumber                                    7
+priMirrorNumberL                             (not defined)
+priMirrorNumberH                             (not defined)
+secMirrorNumberL                             (not defined)
+secMirrorNumberH                             (not defined)
+terMirrorNumberL                             (not defined)
+terMirrorNumberH                             (not defined)
+quartzPlateNumberL                           (not defined)
+quartzPlateNumberH                           (not defined)
+focalSurfaceNumberL                          (not defined)
+focalSurfaceNumberH                          (not defined)
+radiusPriMirL                                10532.805893967665
+radiusPriMirH                                8600.
+sizeTrnsvrsPriMirL                           265.
+sizeTrnsvrsPriMirH                           700.
+sizeThrdDimPriMirL                           2000.
+sizeThrdDimPriMirH                           2000.
+tiltPriMirL                                  -0.017453292519943295   (rad;  = -1. deg)
+tiltPriMirH                                  -0.2617993877991494   (rad;  = -14.999999999999998 deg)
+zPriMirL                                     11609.
+zPriMirH                                     11559.
+xPriMirL                                     0.
+xPriMirH                                     0.
+xVrtxPriMirL                                 (not defined)
+xVrtxPriMirH                                 (not defined)
+zVrtxPriMirL                                 (not defined)
+zVrtxPriMirH                                 (not defined)
+dirVectPriMirL                               (not defined)
+dirVectPriMirH                               (not defined)
+dirVectPriMirAxisL                           (not defined)
+dirVectPriMirAxisH                           (not defined)
+dirVectPriMirAngleDegreeL                    (not defined)
+dirVectPriMirAngleDegreeH                    (not defined)
+centerPriMirL                                {1077.7983033867768, 183.82280938653898}
+centerPriMirH                                {3252.037893914012, 2225.8437878816785}
+centerPriMir3DL                              (not defined)
+centerPriMir3DH                              (not defined)
+centerPriMirReflL                            (not defined)
+centerPriMirReflH                            (not defined)
+thetaMinPriMirL                              0.
+thetaMinPriMirH                              (not defined)
+radiusSecMirL                                0.
+radiusSecMirH                                0.
+sizeTrnsvrsSecMirL                           500.
+sizeTrnsvrsSecMirH                           400.
+sizeThrdDimSecMirL                           4000.
+sizeThrdDimSecMirH                           4000.
+tiltSecMirL                                  0.5235987755982988   (rad;  = 29.999999999999996 deg)
+tiltSecMirH                                  0.3141592653589793   (rad;  = 18. deg)
+zSecMirL                                     9730.
+zSecMirH                                     9750.
+xSecMirL                                     300.
+xSecMirH                                     1770.
+zVrtxSecMirL                                 (not defined)
+zVrtxSecMirH                                 (not defined)
+xVrtxSecMirL                                 (not defined)
+xVrtxSecMirH                                 (not defined)
+dirVectSecMirL                               (not defined)
+dirVectSecMirH                               (not defined)
+dirVectSecMirAxisL                           (not defined)
+dirVectSecMirAxisH                           (not defined)
+dirVectSecMirAngleDegreeL                    (not defined)
+dirVectSecMirAngleDegreeH                    (not defined)
+centerSecMirL                                (not defined)
+centerSecMirH                                (not defined)
+centerSecMir3DL                              (not defined)
+centerSecMir3DH                              (not defined)
+centerSecMirReflL                            (not defined)
+centerSecMirReflH                            (not defined)
+thetaMinSecMirL                              (not defined)
+thetaMinSecMirH                              (not defined)
+zScreenL                                     11340.
+zScreenH                                     10820.
+xScreenL                                     3100.
+xScreenH                                     3610.
+sizeTrnsvrsScreenL                           520.
+sizeTrnsvrsScreenH                           670.
+sizeThrdDimScreenL                           1600.
+sizeThrdDimScreenH                           1600.
+dirVectScreenL                               (not defined)
+dirVectScreenH                               (not defined)
+dirVectScreenAxisL                           (not defined)
+dirVectScreenAxisH                           (not defined)
+dirVectScreenAngleDegreeL                    (not defined)
+dirVectScreenAngleDegreeH                    (not defined)
+wxyzL                                        (not defined)
+wxyzH                                        (not defined)
+   -- additional --
+tiltScreenL                                  1.0471975511965976   (rad;  = 59.99999999999999 deg)
+tiltScreenH                                  0.9773843811168246   (rad;  = 56. deg)
+PDADepth                                     (not defined)
+
+==== RADIATOR, CHERENKOV, SENSOR (calcRICHYield) =============================
+CherenkovTAG                                             TAG-C1F04-980-293-200-700-R2-MAPMT22-2000
+nominal λ1 = λMin (nm)                                   200.
+nominal λ2 = λMax (nm)                                   700.
+wavLenMean0 @emission in WR (nm)                         347.649
+wavLenMedian0 @emission in WR (nm)                       307.167
+refrIndex[λ1]                                            1.0004754774989699228627
+refrIndex[wavLenMean0]                                   1.0004441126467686906665
+refrIndex[wavLenMedian0]                                 1.0004482219263177711355
+refrIndex[λ2]                                            1.0004334569546242672544
+whichRICH                                                2
+radiator                                                 C1F04
+gas radiator cfFromReferenceCavernToRealSystemPT         0.984185
+gas radiator pressure (mbar)                             980
+gas radiator temperature (K)                             293
+sensor                                                   MAPMT22
+used radiator path length                                2000
+meanNRefrPhs                                             1.00045
+meanNRefrGrp                                             1.0005
+velPhaseAtMeanWavLen                                     0.999556
+velGroupAtMeanWavLen                                     0.99952
+dispersionRefrIndexPhsWavLen                                       -8
+8.61774 10
+dispersionRefrIndexGrpWavLen                                       -7
+2.80077 10
+dispersionPhaseVelocityWavLen                            0.0000420115
+dispersionGroupVelocityWavLen                            0.00013769
+thetaCherenkovSatAtWavLenMean (mrad)                     29.798
+thetaCherenkovSatAtWavLenHgh (mrad)                      29.438
+thetaCherenkovSatAtWavLenLow (mrad)                      30.831
+deltaThetaCherenkovSatAtWavLenExtremes (mrad)            1.393
+Sin^2[<thetaC>]                                          0.000887658
+emissionYieldEneMeter (#/m)                              147.344
+emissionYieldLamMeter (#/m)                              147.344
+emissionYieldEneTotal (#)                                294.688
+emissionYieldLamTotal (#)                                294.688
+integratedFullYieldPerMeter                              13.124720545077837309582
+integratedFullYield                                      26.249441090155674619164
+yield/meter ideal, eff=1, just emission (#/m)            147.344
+yield/meter raw: YieldCnst*Sin^2[<thetaC>]*δE (#/m)      145.431
+overall fixed efficiency factors product                 0.45
+overall energy integrated PhDetEff (PDE*eV)              0.88059042695861135711837
+overall mean PDE                                         0.0890755
+total real yield in RICH (#)                             26.249441090155674619164
+chrUncertainty (mrad)                                    0.271
+energyMedian @detection fully weighted (eV)              3.881
+wavLenMedian @detection fully weighted (nm)              319.458
+refrIndex[wavLenMedian]                                  1.00045
+nZero                                                    14785.8
+theIntegratedFullYieldEne                                13.124720545077837309582
+thisTotEff                                               0.45
+overallIntegratedPDEEne                                  0.88059042695861135711837
+effInGasRadAbsorption                                    1.
+effInMirror1IfNotWavLenDependentReflectivity             1.
+effInMirror2IfNotWavLenDependentReflectivity             1.
+effInQuartzPlateInterfaceReflectivity                    0.96
+effInQuartzPlateAbsorption                               1.
+effInLensesInterfaceReflectivity                         1.
+effInLensesAbsorption                                    1.
+effInSensorInterfaceReflectivity                         1.
+effInSensorGeomAcc                                       0.579
+effInSensorCollectEff                                    0.9
+effInSensorMultiplication                                1.
+effInFrontEnd                                            0.9
+effInDAQ                                                 1.
+effInReco                                                1.
+effInAna                                                 1.
+effInAllTheOverallMarginFactor                           1.
+
+==== SOURCE (gun) ============================================================
+number of tracks (Length[theThetas])         24
+minAcc                                       0.02
+numStepsThrdDim                              4
+minThrdDim                                   0
+maxThrdDim                                   0.1
+numStepsTrnsvrs                              4
+minTrnsvrs                                   0
+maxTrnsvrs                                   0.12
+numPhoAlongTrack                             3
+numPhoInAzimuth                              24
+azimuthAngleTwist                            135.
+minWavLenSim                                 0.2
+medWavLenSim                                 0.313
+maxWavLenSim                                 0.7000000000000001
+minThetaCSim                                 1.684
+medThetaCSim                                 1.713
+maxThetaCSim                                 1.7650000000000001
+theThetas                                    {{0., 0.03}, {0., 0.06}, {0., 0.09}, {0., 0.12}, {0.025, 0.}, {0.025, 0.03}, {0.025, 0.06}, {0.025, 0.09}, {0.025, 0.12}, {0.05, 0.}, {0.05, 0.03}, {0.05, 0.06}, {0.05, 0.09}, {0.05, 0.12}, {0.075, 0.}, {0.075, 0.03}, {0.075, 0.06}, {0.075, 0.09}, {0.075, 0.12}, {0.1, 0.}, {0.1, 0.03}, {0.1, 0.06}, {0.1, 0.09}, {0.1, 0.12}}
+number of entries of mySource                1
+listOfWavLenSim                              {200., 212.9, 242.8, 283.5, 342., 433., 594.6, 700.}
+listOfThetaCSim                              {30.8, 30.6, 30.3, 30., 29.8, 29.6, 29.5, 29.400000000000002}
+
+==== RESULTS =================================================================
+number of tracks                             2
+
+focusing error (mrad), all tracks            no values
+focusing error (mrad), central region        no values
+focusing error (mrad), L angles only         no values
+focusing error (mrad), H angles only         no values
+effective local focal length (mm)            no values
+pixel error (mrad), L                        no values
+pixel error (mrad), H                        no values
+ellipse fit: semi-major axis                 no values
+ellipse fit: eccentricity                    no values
+ellipse fit: rotation angle (mrad)           no values
+
+per-track results (numeric columns of doEvalOpticsPerformance; -1 or missing = not available):
+trackId	srcNum	thetaY	thetaX	focalLengthNominal
+1000100060	0	60	100	4300.
+1000100060	0	60	100	5266.402946983832

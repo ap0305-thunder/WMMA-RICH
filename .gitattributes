@@ -1,3 +1,4 @@
 * text=auto
 *.nb -diff
 *.wl text eol=crlf
+*.wxf binary

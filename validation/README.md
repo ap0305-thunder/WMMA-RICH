@@ -149,3 +149,41 @@ The source regenerator now matches the literal notebook options `InitializationC
 ## v10 runner correction
 
 Script targets are evaluated directly with `Get` in the same validation kernel whose symbols are captured. The project `src`, `legacy-original`, and working directories are added temporarily to `$Path`. The comparer now limits itself to the cases requested on the PowerShell command line.
+
+
+## optics.nb baselines (2026-12-16)
+
+`RunOpticsCheck.wls` runs `notebooks/optics.nb` headless for one configuration (detector, optics, version of the
+detector list `src/detectors.wl`): every evaluatable cell before the OPTICS OPTIMIZATION title, i.e. system
+definition, gun source, ray tracing (PropagateSystem), hit analysis and the single high-momentum track performance,
+which writes the run summary. The configuration replaces `whichDetector`, `whichOptics` and `opticsVersion` right
+after the cell *** DEFINE RUN OPTIONS; every other option keeps the value of that cell. One configuration per
+kernel (the notebook keeps its state in globals); random numbers seeded (default 20261216).
+
+Use the launcher, which runs one kernel per configuration (Wolfram 15 `wolfram.exe -script`) with a watchdog (the
+kernel and its helper front end are stopped above 30 GB or after 180 min) and appends a line per configuration to
+`validation/results/optics-run-check.log`; without arguments it runs the six LHCb baseline configurations
+(about 35 min):
+
+```powershell
+.\validation\RunOpticsCheck.ps1
+.\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb22Upg1,Ale"
+```
+
+Two things the runner does that the notebook does not need (see the comments in `RunOpticsCheck.wls`):
+Optica's loader reads the last input line `DownValues[In]` and loops for ever in a kernel without input history, so
+the runner defines one; and `Print` writes short InputForm text (the notebook prints whole Optica systems, which as
+OutputForm text grew the kernel to 62.7 GB), with each cell limited to 12 GB.
+
+The run folder `validation/results/optics-run-check--<tag>--<yyyy-mm-dd--HHMM>/` holds `progress.log`,
+`report.txt`, `cells.json`, `results.wxf` (run options, optics file, geometry, yield, source, hits on the focal
+surface, per-track performance table) and `exports/` (the notebook's PDFs and `run-summary--*.txt`).
+
+The baselines are in `tests/reference/optics/`: `<tag>.wxf` (the `results.wxf` of the run) and
+`<tag>--run-summary.txt`. Compare a new run with its baseline:
+
+```powershell
+wolframscript -file validation\CompareOpticsRuns.wls tests\reference\optics\LHCb-RICH1_LHCb22Upg1_Ale.wxf validation\results\optics-run-check--LHCb-RICH1_LHCb22Upg1_Ale--<stamp>
+```
+
+Exit code 0 when every item agrees within the relative tolerance (default 1e-9; optional third argument).
