@@ -1,10 +1,10 @@
 RICH OPTICS RUN SUMMARY
 notebook                                     optics.nb
-written                                      2026-12-16  19:19:51
+written                                      2026-12-16  20:26:08
 tagString                                    RICH2_gun_LHCb35Upg2Split_Ale_validation
-run time stamp (thisTimeStamp)               --2026-12-16--191419
+run time stamp (thisTimeStamp)               --2026-12-16--202030
 run options from                             cell *** DEFINE RUN OPTIONS
-output folder                                <project>\validation\results\optics-run-check--LHCb-RICH2_LHCb35Upg2Split_Ale--2026-12-16--1913\exports
+output folder                                <project>\validation\results\optics-run-check--LHCb-RICH2_LHCb35Upg2Split_Ale--2026-12-16--2019\exports
 Wolfram Language                             15.0.1 for Microsoft Windows (64-bit) (July 2, 2026)
 
 ==== RUN OPTIONS =============================================================

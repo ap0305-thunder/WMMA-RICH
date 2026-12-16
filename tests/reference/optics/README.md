@@ -7,7 +7,9 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 `SeedRandom[20261216]`.
 
 - Wolfram 15.0.1, OpticaEM 5.90.
-- `notebooks/optics.nb` MD5 `3d8446ba24fed02a5ec4fe39609c0560`; `src/` as in commit `95b05b7`.
+- `notebooks/optics.nb` with the `deltaThetaC` fix of 2026-12-16, MD5 `c13a2322d9b6829938d7b5d2d35b0d2c` (the two
+  LHCb22Upg1 runs used the same cells before a front-end save, MD5 `9e7a58d16993c7d35f5a68d96c901228`); `src/`
+  unchanged since commit `95b05b7`.
 
 | Configuration (detector, optics, version) | Run | Tracks | Focal-surface hits |
 |---|---|---|---|
@@ -30,20 +32,26 @@ wolframscript -file validation\CompareOpticsRuns.wls tests\reference\optics\LHCb
 ```
 
 Cross-check with the interactive runs of 2026-11-08 (`output/run-summary--*splitCheck*.txt`, RICH1 and RICH2
-LHCb22Upg1, RICH2 FTDR): same geometry and same results, except
+LHCb22Upg1, RICH2 FTDR): same geometry, and the RESULTS sections of the run summaries are identical; the
+differences are
 
 - `chrUncertainty`: 0.671 / 0.273 / 0.269 mrad then, 0.675 / 0.271 / 0.271 now (calcRICHYield samples at random;
   the interactive runs were not seeded);
-- FTDR RICH2: `PDADepth`, `distanceQuartzPlateFromPD`, `quartzPlateThick` are no longer defined;
-- the per-track column `meanAnisotropicAngleToDistanceMagnification` is missing from the summaries (see below).
+- FTDR RICH2: `PDADepth`, `distanceQuartzPlateFromPD`, `quartzPlateThick` are no longer defined.
 
 Known issues recorded in these baselines (not fixed):
 
-- `meanAnisotropicAngleToDistanceMagnification` is divided by `deltaThetaC`, which `doEvalOpticsPerformance` sets
-  inside a `debugPrint`. Since 2026-12-01 `debugPrint` holds its arguments (`src/base.wl`), so with the debug flag
-  off `deltaThetaC` is never set and the column is symbolic (`x/deltaThetaC$nnn`).
 - RICH2 Split (Ale): only 3 hits on the focal surface; `getTrackGeometry` finds no focal-surface point for the L and
   H halves (`First::nofirst` in the particle-gun cell), and `maxAccR2HorSplit = 0.0`. Possibly a wrong configuration of that
   optics file, of low interest: docs/TODO.md item 28.
 - RICH1 and RICH2 LHCb22Upg1: the quartz plate is defined as `"F_SILICA"`, but the ray tracing warns that 0.312 /
   0.314 um is outside the range of "the BK7 model" (from 0.35 um): docs/TODO.md item 3.
+
+History:
+
+- 2026-12-16, first version: `notebooks/optics.nb` MD5 `3d8446ba24fed02a5ec4fe39609c0560`. The per-track columns
+  `anisotropicAngleToDistanceMagnification` and `meanAnisotropicAngleToDistanceMagnification` were symbolic
+  (`x/deltaThetaC$nnn`): `doEvalOpticsPerformance` set `deltaThetaC` inside a `debugPrint`, which holds its
+  arguments since 2026-12-01 (`src/base.wl`), so with the debug flag off it was never set.
+- 2026-12-16, after the fix (`deltaThetaC` set before the `debugPrint`): only those two columns changed, now
+  numeric and equal to the interactive runs of 2026-11-08; RICH1 FTDR and RICH2 Split unchanged.
