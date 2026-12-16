@@ -1,0 +1,100 @@
+# WolframMMAProjectRICH — notes for Claude Code
+
+Wolfram Language code for RICH detector design: LHCb RICH1/RICH2 (Upgrade I, Upgrade II split and FTDR
+optics), ALADDIN and ARC. It covers Cherenkov photon yield, optics and ray tracing (Optica) and the
+PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/University of Genova).
+
+## Working with the owner
+- Reply in English unless asked in Italian.
+- For a bug fix: first a short explanation of the problem, then the possible solutions.
+- Dates in file names and code comments: `yyyy-mm-dd`; with a time, `yyyy-mm-dd--HHMM`.
+- Mark code changes with a dated comment, as the code base does: `(* 2026-12-15: what and why *)`.
+- Prefer plain ASCII names in new code; escapes such as `\[Lambda]` are hard to read in `.wl` files
+  (existing ones stay).
+
+## Layout
+- `src/` runtime Wolfram sources, `notebooks/` working notebooks, `myStyle.nb` (root) the only stylesheet.
+- `tests/` smoke and physics regression tests; `tests/reference/` their reference values.
+- `validation/` legacy-vs-restructured harness and `native-sources/` (Wolfram Save As copies of the sources).
+- `tools/` calculator-map (Python static analysis → `docs/CALCULATOR_MAP.md`), calculator-formulas
+  (`CalculatorFormulas.wl`, independent closed forms), `make-release.wls`.
+- `docs/` TODO, calculator map and formulas. `legacy-original/` archival: never edit.
+- `output/`, `backups/`, `_to_delete/`, `*-save.nb` copies: git-ignored.
+
+## How the code loads
+- Each managed notebook starts with the same bootstrap cell: it reads `"RICHProjectCase"` from the
+  notebook's TaggingRules and calls `RICHNotebookBootstrap[case]` from `src/LoadProject.wl`.
+- `LoadRICHCase[case]` loads the ordered file list of that case from `$RICHProjectComponents`.
+  The package chain is myNotebookInit → base → statDataAnal / physicsGeneral → inputDataForRICH → rich
+  (`RICH.wl`), then per case: calculatorPanel + calculator; optics + detectors + runControlPanel;
+  geometricalOptics; arc (ARCBarrel). The dependencies are also declared in each `BeginPackage`:
+  keep both lists in step.
+- In a plain kernel (`wolframscript`):
+  ```wolfram
+  Global`$RICHProjectSkipAutoLoad = True;
+  Get["<project>/src/LoadProject.wl"]; LoadRICHCase["RICH"]
+  ```
+  This raises one `FrontEndObject::notavail` message (expected).
+- Output paths: `RICHOutputPath[...]`, `RICHBackupPath[...]`; per-user choice with `configureRICHPaths[]`.
+- Running SETUP again in a kernel that has the project loaded clears each package's contexts before
+  reading it again (myNotebookInit only when its file changed).
+
+## Where code lives (and what to watch)
+- `` rich` ``, `` inputDataForRICH` ``, `` calculator` ``, `` geometricalOptics` ``: the Private section is empty,
+  every symbol is public. A notebook cell that assigns a short name a package also uses writes into
+  that package.
+- `optics.wl` and `optics-def-*.wl` run in `` Global` `` (shadowing with OpticaEM). The detector, optics,
+  version and definition-file registry is `src/detectors.wl`.
+- The calculator's main code (`doCalcAllExperiment`, `doSetExperiment`, `doCalcExperiment`,
+  `doCalcSignificance`, `experimentTable`, ...) is in the CALCULATOR BODY of `notebooks/calculator.nb`,
+  in `` Global` ``, not in `src/`. Ignore its "UNFINISHED - WORK IN PROGRESS" section.
+- `calcRICHYield[rad, λ1, λ2, iRICH, sensor, length, nSamples, debug, nQuantiles]` returns the result vector named by
+  `detectorResultsNames`, but it also sets globals (`wavLenMean`, ...) and fills `allDetectorResults`.
+  It samples randomly (`SeedRandom` for reproducible runs) and takes about 65 s, or 25–40 s with
+  `Block[{Print = Null &, Export = (#1 &)}, ...]`.
+
+## Editing rules
+- Edit `.wl` sources, not notebooks, unless asked. `.nb` files are edited by the owner in the front end.
+  When a notebook is delivered, it takes the working name and the previous one is renamed
+  `<name>--yyyy-mm-dd--HHMM-save.nb`.
+- Keep `src/` and `validation/native-sources/` in step: make the same edit in
+  `validation/native-sources/<name>-native.wl` (the formats differ, so match text, not line numbers).
+  For calculator, optics and geometricalOptics,
+  `.\validation\BuildTopLevelSourceFromNative.ps1 -Case <case> -Check` checks the derived source.
+- `.wl` files are CRLF (`.gitattributes`): preserve line endings.
+- No load-time `SetOptions[EvaluationNotebook[], ...]` in packages: notebook settings belong to
+  `RICHNotebookBootstrap` (`$RICHNotebookDefaultSettings`, `` myNotebookInit`applySettings ``) and to the
+  `If[$Notebooks, ...]` block of `physicsGeneral.wl`.
+
+## Tests
+Wolfram 15 (`C:\Program Files\Wolfram Research\Wolfram\15.0`), `wolframscript` on PATH.
+```powershell
+wolframscript -file tests\RunTests.wls          # all, about 2 min; exit code 1 on failure
+wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield tests, about 30 s
+```
+- `SmokeTests.wlt`: the RICH case loads, with no load-time message other than FrontEndObject::notavail.
+- `PhysicsRegression.wlt`:
+  - `physicsGeneral` against closed forms;
+  - the reference calculator run (`tests/reference/calculator-run.wl`) reproduced by `CalculatorFormulas.wl`
+    (pMin excluded: the calculator adds the chromatic term);
+  - the newest `allOutputShrt-*.xlsx` in the output folder against that reference run.
+- `YieldRegression.wlt`: seeded `calcRICHYield` for RICH1 C4F10 + MAPMT22, RICH2 CF4 + MAPMT22 and
+  RICH1 C4F10 + MPPCHPK against `tests/reference/yield.wl` (1e-6 relative; σ_chr 7 %).
+- The tests do not run `calculator.nb`. After a change in `src/`, re-run calculator.nb (it writes a new
+  xlsx), then run the tests.
+- After an intended physics change: `wolframscript -file tests\MakeReference.wls` (`-yield`,
+  `-calculator [file.xlsx]`), check the diff of `tests/reference/` and commit it with the change.
+
+## Git
+- Remote: GitHub `ap0305-thunder/WMMA-RICH`, branch `main`. The repo is inside OneDrive (owner's choice
+  for now): never copy the folder into itself, and keep scratch output out of the project folder.
+- Commit only when asked; one commit per logical change.
+
+## Open items
+- `docs/TODO.md` is the list of open items.
+- Architecture follow-ups, from the 2026-12-15 review:
+  - make `calcRICHYield` return an Association (keep the globals through a shim);
+  - real Private sections and usage messages for `` rich` `` and `` inputDataForRICH` ``;
+  - package optics, following the ARCBarrel / ARCBarrelOptica split;
+  - move the calculator's core into a package, so that the tests can call it;
+  - derive `$RICHProjectComponents` from the `BeginPackage` headers.
