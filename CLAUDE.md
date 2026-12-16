@@ -19,7 +19,9 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - `tools/` calculator-map (Python static analysis → `docs/CALCULATOR_MAP.md`), calculator-formulas
   (`CalculatorFormulas.wl`, independent closed forms), `make-release.wls`.
 - `docs/` TODO, calculator map and formulas. `legacy-original/` archival: never edit.
-- `output/`, `backups/`, `_to_delete/`, `*-save.nb` copies: git-ignored.
+- `output/`, `backups/`, `_to_delete/`, `_save/` folders, `*-save.nb` copies: git-ignored.
+- Saved copies go in a `_save/` folder next to the file, as `<name>--yyyy-mm-dd--HHMM-save.<ext>`
+  (`.bak` appended for sources, e.g. `src/_save/`; notebooks keep `.nb` in `notebooks/_save/`).
 
 ## How the code loads
 - Each managed notebook starts with the same bootstrap cell: it reads `"RICHProjectCase"` from the
@@ -55,8 +57,11 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 
 ## Editing rules
 - Edit `.wl` sources, not notebooks, unless asked. `.nb` files are edited by the owner in the front end.
-  When a notebook is delivered, it takes the working name and the previous one is renamed
-  `<name>--yyyy-mm-dd--HHMM-save.nb`.
+  When a notebook is delivered, it takes the working name and the previous one is moved to
+  `notebooks/_save/<name>--yyyy-mm-dd--HHMM-save.nb`.
+- To change a notebook from a script: `Get` its expression, replace the boxes, `Put` it, and check that
+  only the intended cells differ (as `validation/InstallUniversalBootstrap.wls` does). Do not save it
+  through a headless front end: `NotebookSave` stores the `Visible -> False` used to open it.
 - Keep `src/` and `validation/native-sources/` in step: make the same edit in
   `validation/native-sources/<name>-native.wl` (the formats differ, so match text, not line numbers).
   For calculator, optics and geometricalOptics,
@@ -80,6 +85,8 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
   - the newest `allOutputShrt-*.xlsx` in the output folder against that reference run.
 - `YieldRegression.wlt`: seeded `calcRICHYield` for RICH1 C4F10 + MAPMT22, RICH2 CF4 + MAPMT22 and
   RICH1 C4F10 + MPPCHPK against `tests/reference/yield.wl` (1e-6 relative; σ_chr 7 %).
+- `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about
+  35 min; see its README).
 - The tests do not run `calculator.nb`. After a change in `src/`, re-run calculator.nb (it writes a new
   xlsx), then run the tests.
 - After an intended physics change: `wolframscript -file tests\MakeReference.wls` (`-yield`,
