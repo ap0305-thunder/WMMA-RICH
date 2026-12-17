@@ -3660,15 +3660,21 @@ stopping\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
            Cell[CellGroupData[{Cell["SINGLE PARTICLE CHERENKOV EMISSION", 
                "Section", ExpressionUUID -> 
                 "9f33070c-8d53-453e-8cb5-57b381cb6d8c"], Cell[BoxData[
-                RowBox[{RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", 
+                RowBox[{RowBox[{"(*", "FIX 2026-12-17: every track has its \
+own id (before, all had the default 1234567890 and the analysis saw one \
+track): the last argument 0 makes CherenkovPhotonsXYTrack encode the id from \
+the track angles; the encodeTrackId[...,333] that was the third argument of \
+Map (misplaced bracket) is now the id of its track; the 3 tracks at -dTheta3 \
+are commented out (owner's choice): encodeTrackId takes angles from 0 to 1000 \
+mrad only", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", "**", 
                       "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                       "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                       "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                       "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                       "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**"}], "******)"}], 
-                  "\[IndentingNewLine]", RowBox[{"(*", " ", RowBox[
-                     {"Realistic", " ", "SINGLE", " ", "track"}], " ", 
+                      "**", "**", "**", "**", "**", "**", "**", "**"}], 
+                    "******)"}], "\[IndentingNewLine]", RowBox[{"(*", " ", 
+                    RowBox[{"Realistic", " ", "SINGLE", " ", "track"}], " ", 
                     "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                      {"**", "**", "**", "**", "**", "**", "**", "**", "**", 
                       "**", "**", "**", "**", "**", "**", "**", "**", "**", 
@@ -3830,46 +3836,48 @@ stopping\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"mySourceScanPDA", 
                           "=", RowBox[{"{", "\[IndentingNewLine]", RowBox[
+                          {RowBox[{"(*", RowBox[{RowBox[{"Map", "[", RowBox[
+                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
+                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
+                          {"partMass", ",", "partMomentum", ",", "#"}], 
+                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
+                          ",", "numPhoInAzimuth", ",", RowBox[{"0.0", "*", 
+                          "dThetaT"}], ",", RowBox[{"-", "dTheta3"}], ",", 
+                          "0", ",", "1", ",", "twistDegree", ",", RowBox[
+                          {"#", "/", "1000"}]}], "]"}], "&"}], ",", 
+                          "listOfWavLenSim"}], "]"}], ","}], "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
+                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
+                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
+                          {"partMass", ",", "partMomentum", ",", "#"}], 
+                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
+                          ",", "numPhoInAzimuth", ",", RowBox[{"0.0", "*", 
+                          "dThetaT"}], ",", RowBox[{"1", "*", "0"}], 
+                          "          ", ",", "0", ",", "1", ",", 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], ",", "\[IndentingNewLine]", RowBox[{"Map", 
+                          "[", RowBox[{RowBox[{RowBox[{
+                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
+                          ",", "partMomentum", ",", "#"}], "]"}], "/", 
+                          "Degree"}], ",", "numPhoAlongTrack", ",", 
+                          "numPhoInAzimuth", ",", RowBox[{"0.0", "*", 
+                          "dThetaT"}], ",", RowBox[{"+", "dTheta3"}], ",", 
+                          "0", ",", "1", ",", "twistDegree", ",", RowBox[
+                          {"#", "/", "1000"}], ",", "0"}], "]"}], "&"}], ",", 
+                          "listOfWavLenSim"}], "]"}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
                           {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
                           {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
                           ",", "partMomentum", ",", "#"}], "]"}], "/", 
                           "Degree"}], ",", "numPhoAlongTrack", ",", 
-                          "numPhoInAzimuth", ",", RowBox[{"0.0", "*", 
+                          "numPhoInAzimuth", ",", RowBox[{"0.5", "*", 
                           "dThetaT"}], ",", RowBox[{"-", "dTheta3"}], ",", 
                           "0", ",", "1", ",", "twistDegree", ",", RowBox[
                           {"#", "/", "1000"}]}], "]"}], "&"}], ",", 
-                          "listOfWavLenSim"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
-                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
-                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
-                          {"partMass", ",", "partMomentum", ",", "#"}], 
-                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
-                          ",", "numPhoInAzimuth", ",", RowBox[{"0.0", "*", 
-                          "dThetaT"}], ",", RowBox[{"1", "*", "0"}], 
-                          "          ", ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
-                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
-                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
-                          {"partMass", ",", "partMomentum", ",", "#"}], 
-                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
-                          ",", "numPhoInAzimuth", ",", RowBox[{"0.0", "*", 
-                          "dThetaT"}], ",", RowBox[{"+", "dTheta3"}], ",", 
-                          "0", ",", "1", ",", "twistDegree", ",", RowBox[
-                          {"#", "/", "1000"}]}], "]"}], "&"}], ",", 
-                          "listOfWavLenSim"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
-                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
-                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
-                          {"partMass", ",", "partMomentum", ",", "#"}], 
-                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
-                          ",", "numPhoInAzimuth", ",", RowBox[{"0.5", "*", 
-                          "dThetaT"}], ",", RowBox[{"-", "dTheta3"}], ",", 
-                          "0", ",", "1", ",", "twistDegree", ",", RowBox[
-                          {"#", "/", "1000"}]}], "]"}], "&"}], ",", 
-                          "listOfWavLenSim"}], "]"}], ",", 
+                          "listOfWavLenSim"}], "]"}], ","}], "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
                           {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
                           RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
@@ -3878,56 +3886,58 @@ stopping\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           ",", "numPhoInAzimuth", ",", RowBox[{"0.5", "*", 
                           "dThetaT"}], ",", RowBox[{"1", "*", "0"}], 
                           "          ", ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], ",", 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], ",", "\[IndentingNewLine]", 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
-                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
-                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
-                          {"partMass", ",", "partMomentum", ",", "#"}], 
-                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
-                          ",", "numPhoInAzimuth", ",", RowBox[{"0.30", "*", 
+                          RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
+                          {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
+                          ",", "partMomentum", ",", "#"}], "]"}], "/", 
+                          "Degree"}], ",", "numPhoAlongTrack", ",", 
+                          "numPhoInAzimuth", ",", RowBox[{"0.30", "*", 
                           "dThetaT"}], ",", RowBox[{RowBox[{"+", "dTheta3"}], 
                           "*", "0.1"}], ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
-                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
-                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
-                          {"partMass", ",", "partMomentum", ",", "#"}], 
-                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
-                          ",", "numPhoInAzimuth", ",", RowBox[{"0.40", "*", 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], ",", "\[IndentingNewLine]", RowBox[{"Map", 
+                          "[", RowBox[{RowBox[{RowBox[{
+                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
+                          ",", "partMomentum", ",", "#"}], "]"}], "/", 
+                          "Degree"}], ",", "numPhoAlongTrack", ",", 
+                          "numPhoInAzimuth", ",", RowBox[{"0.40", "*", 
                           "dThetaT"}], ",", RowBox[{RowBox[{"+", "dTheta3"}], 
                           "*", "0.2"}], ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
-                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
-                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
-                          {"partMass", ",", "partMomentum", ",", "#"}], 
-                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
-                          ",", "numPhoInAzimuth", ",", RowBox[{"0.50", "*", 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], ",", "\[IndentingNewLine]", RowBox[{"Map", 
+                          "[", RowBox[{RowBox[{RowBox[{
+                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
+                          ",", "partMomentum", ",", "#"}], "]"}], "/", 
+                          "Degree"}], ",", "numPhoAlongTrack", ",", 
+                          "numPhoInAzimuth", ",", RowBox[{"0.50", "*", 
                           "dThetaT"}], ",", RowBox[{RowBox[{"+", "dTheta3"}], 
                           "*", "0.3"}], ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
-                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
-                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
-                          {"partMass", ",", "partMomentum", ",", "#"}], 
-                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
-                          ",", "numPhoInAzimuth", ",", RowBox[{"0.50", "*", 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], ",", "\[IndentingNewLine]", RowBox[{"Map", 
+                          "[", RowBox[{RowBox[{RowBox[{
+                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
+                          ",", "partMomentum", ",", "#"}], "]"}], "/", 
+                          "Degree"}], ",", "numPhoAlongTrack", ",", 
+                          "numPhoInAzimuth", ",", RowBox[{"0.50", "*", 
                           "dThetaT"}], ",", RowBox[{RowBox[{"+", "dTheta3"}], 
                           "*", "0.5"}], ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim", ",", 
-                          "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          "\[IndentingNewLine]", RowBox[{"encodeTrackId", 
-                          "[", RowBox[{RowBox[{"trkAE", "[", RowBox[{"0.50", 
-                          "*", "dThetaT"}], "]"}], ",", RowBox[{"trkAE", "[", 
-                          RowBox[{RowBox[{"+", "dTheta3"}], "*", "0.5"}], 
-                          "]"}], ",", "333"}], "]"}]}], 
-                          "\[IndentingNewLine]", "]"}], 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", RowBox[{"encodeTrackId", "[", RowBox[{RowBox[
+                          {"trkAE", "[", RowBox[{"0.50", "*", "dThetaT"}], 
+                          "]"}], ",", RowBox[{"trkAE", "[", RowBox[{RowBox[
+                          {"+", "dTheta3"}], "*", "0.5"}], "]"}], ",", 
+                          "333"}], "]"}]}], "]"}], "&"}], ",", 
+                          "listOfWavLenSim"}], "\[IndentingNewLine]", "]"}], 
                           "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
                           RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
                           {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
@@ -3937,32 +3947,33 @@ stopping\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           "numPhoInAzimuth", ",", RowBox[{"0.70", "*", 
                           "dThetaT"}], ",", RowBox[{RowBox[{"+", "dTheta3"}], 
                           "*", "0.5"}], ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], 
-                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
-                          {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
-                          {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
-                          ",", "partMomentum", ",", "#"}], "]"}], "/", 
-                          "Degree"}], ",", "numPhoAlongTrack", ",", 
-                          "numPhoInAzimuth", ",", RowBox[{"0.80", "*", 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], "\[IndentingNewLine]", ",", 
+                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
+                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
+                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
+                          {"partMass", ",", "partMomentum", ",", "#"}], 
+                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
+                          ",", "numPhoInAzimuth", ",", RowBox[{"0.80", "*", 
                           "dThetaT"}], ",", RowBox[{RowBox[{"+", "dTheta3"}], 
                           "*", "0.6"}], ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], 
-                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
-                          {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
-                          {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
-                          ",", "partMomentum", ",", "#"}], "]"}], "/", 
-                          "Degree"}], ",", "numPhoAlongTrack", ",", 
-                          "numPhoInAzimuth", ",", RowBox[{"0.90", "*", 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], "\[IndentingNewLine]", ",", 
+                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
+                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
+                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
+                          {"partMass", ",", "partMomentum", ",", "#"}], 
+                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
+                          ",", "numPhoInAzimuth", ",", RowBox[{"0.90", "*", 
                           "dThetaT"}], ",", RowBox[{RowBox[{"+", "dTheta3"}], 
                           "*", "0.7"}], ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], 
-                          "\[IndentingNewLine]", "\[IndentingNewLine]", ",", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], "\[IndentingNewLine]", 
+                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
+                          RowBox[{"(*", RowBox[{RowBox[{"Map", "[", RowBox[
                           {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
                           RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
                           {"partMass", ",", "partMomentum", ",", "#"}], 
@@ -3971,7 +3982,7 @@ stopping\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           "dThetaT"}], ",", RowBox[{"-", "dTheta3"}], ",", 
                           "0", ",", "1", ",", "twistDegree", ",", RowBox[
                           {"#", "/", "1000"}]}], "]"}], "&"}], ",", 
-                          "listOfWavLenSim"}], "]"}], ",", 
+                          "listOfWavLenSim"}], "]"}], ","}], "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
                           {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
                           RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
@@ -3980,17 +3991,18 @@ stopping\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           ",", "numPhoInAzimuth", ",", RowBox[{"1.0", "*", 
                           "dThetaT"}], ",", RowBox[{"1", "*", "0"}], 
                           "          ", ",", "0", ",", "1", ",", 
-                          "twistDegree", ",", RowBox[{"#", "/", "1000"}]}], 
-                          "]"}], "&"}], ",", "listOfWavLenSim"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Map", "[", RowBox[
-                          {RowBox[{RowBox[{"CherenkovPhotonsXYTrack", "[", 
-                          RowBox[{RowBox[{RowBox[{"chrnkvAngle", "[", RowBox[
-                          {"partMass", ",", "partMomentum", ",", "#"}], 
-                          "]"}], "/", "Degree"}], ",", "numPhoAlongTrack", 
-                          ",", "numPhoInAzimuth", ",", RowBox[{"1.0", "*", 
+                          "twistDegree", ",", RowBox[{"#", "/", "1000"}], 
+                          ",", "0"}], "]"}], "&"}], ",", "listOfWavLenSim"}], 
+                          "]"}], ",", "\[IndentingNewLine]", RowBox[{"Map", 
+                          "[", RowBox[{RowBox[{RowBox[{
+                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          {RowBox[{"chrnkvAngle", "[", RowBox[{"partMass", 
+                          ",", "partMomentum", ",", "#"}], "]"}], "/", 
+                          "Degree"}], ",", "numPhoAlongTrack", ",", 
+                          "numPhoInAzimuth", ",", RowBox[{"1.0", "*", 
                           "dThetaT"}], ",", RowBox[{"+", "dTheta3"}], ",", 
                           "0", ",", "1", ",", "twistDegree", ",", RowBox[
-                          {"#", "/", "1000"}]}], "]"}], "&"}], ",", 
+                          {"#", "/", "1000"}], ",", "0"}], "]"}], "&"}], ",", 
                           "listOfWavLenSim"}], "]"}]}], 
                           "\[IndentingNewLine]", "}"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", 
@@ -17546,46 +17558,70 @@ tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}],
                  3.983926256627926*^9, 3.983974076455965*^9}, CellLabel -> 
                 "11/12/26 16:08:27 In[532]:=", ExpressionUUID -> 
                 "f9ae53bf-2e10-9d44-80d8-c06149e48af3"], Cell[BoxData[
-                {RowBox[{RowBox[{"allSemimajorAxisLength", "=", RowBox[
-                      {RowBox[{RowBox[{RowBox[{"(", "#", ")"}], "[", 
-                          "\"SemimajorAxisLength\"", "]"}], "&"}], "/@", 
-                       "ellipseAllResults"}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"allEccentricity", "=", RowBox[
-                      {RowBox[{RowBox[{RowBox[{"(", "#", ")"}], "[", 
-                          "\"Eccentricity\"", "]"}], "&"}], "/@", 
-                       "ellipseAllResults"}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{RowBox[{"allRotationAngleMrad", "=", 
-                       RowBox[{"1000", "*", RowBox[{"(", RowBox[{RowBox[
-                          {RowBox[{RowBox[{"(", "#", ")"}], "[", 
+                {RowBox[{"(*", "FIX 2026-12-17: only numeric values go to the \
+statistics: a failed ellipse fit (EllipseProperties[$Failed,...], e.g. chr \
+tracks whose ring is cut between the L and H halves) made displayHistoStats \
+grow without limit (run stopped at 8.6 GB); and pl = {} (no export) when \
+displayHistoStats gives $Failed (fewer than 5 values), instead of \
+Most::normal", "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
+                    {"allSemimajorAxisLength", "=", RowBox[{"Select", "[", 
+                       RowBox[{RowBox[{RowBox[{RowBox[{RowBox[{"(", "#", 
+                          ")"}], "[", "\"SemimajorAxisLength\"", "]"}], 
+                          "&"}], "/@", "ellipseAllResults"}], ",", 
+                         "NumericQ"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{"allEccentricity", "=", RowBox[{"Select", 
+                       "[", RowBox[{RowBox[{RowBox[{RowBox[{RowBox[{"(", "#", 
+                          ")"}], "[", "\"Eccentricity\"", "]"}], "&"}], "/@", 
+                          "ellipseAllResults"}], ",", "NumericQ"}], "]"}]}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
+                    {"allRotationAngleMrad", "=", RowBox[{"Select", "[", 
+                       RowBox[{RowBox[{"1000", "*", RowBox[{"(", RowBox[
+                          {RowBox[{RowBox[{RowBox[{"(", "#", ")"}], "[", 
                           "\"RotationAngle\"", "]"}], "&"}], "/@", 
-                          "ellipseAllResults"}], ")"}]}]}], ";"}], 
-                   "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"pl1", "=", RowBox[{"Most", "@", RowBox[
-                        {"displayHistoStats", "[", RowBox[
-                          {"allSemimajorAxisLength", ",", RowBox[{"{", 
-                          RowBox[{"0", ",", "135", ",", "3"}], "}"}]}], 
-                         "]"}]}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"pl2", "=", RowBox[{"Most", "@", RowBox[
-                        {"displayHistoStats", "[", RowBox[{"allEccentricity", 
-                          ",", RowBox[{"{", RowBox[{"0", ",", "1", ",", 
-                          "0.05"}], "}"}]}], "]"}]}]}], ";"}], 
+                          "ellipseAllResults"}], ")"}]}], ",", "NumericQ"}], 
+                       "]"}]}], ";"}], "\[IndentingNewLine]", RowBox[
+                  {RowBox[{RowBox[{"Print", "[", RowBox[
+                        {"\" ellipse fits without a result, left out: \"", 
+                         ",", RowBox[{RowBox[{"Length", "[", 
+                          "ellipseAllResults", "]"}], "-", RowBox[{"Length", 
+                          "[", "allSemimajorAxisLength", "]"}]}]}], "]"}], 
+                     ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{"pl1", "=", RowBox[{"displayHistoStats", 
+                       "[", RowBox[{"allSemimajorAxisLength", ",", RowBox[
+                          {"{", RowBox[{"0", ",", "135", ",", "3"}], "}"}]}], 
+                       "]"}]}], ";", RowBox[{"If", "[", RowBox[
+                      {RowBox[{"pl1", "===", "$Failed"}], ",", RowBox[
+                        {"pl1", "=", RowBox[{"{", "}"}]}], ",", RowBox[
+                        {"pl1", "=", RowBox[{"Most", "@", "pl1"}]}]}], "]"}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"pl2", "=", 
+                     RowBox[{"displayHistoStats", "[", RowBox[
+                        {"allEccentricity", ",", RowBox[{"{", RowBox[{"0", 
+                          ",", "1", ",", "0.05"}], "}"}]}], "]"}]}], ";", 
+                   RowBox[{"If", "[", RowBox[{RowBox[{"pl2", "===", 
+                         "$Failed"}], ",", RowBox[{"pl2", "=", RowBox[
+                          {"{", "}"}]}], ",", RowBox[{"pl2", "=", RowBox[
+                          {"Most", "@", "pl2"}]}]}], "]"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"pl3", "=", 
-                       RowBox[{"Most", "@", RowBox[{"displayHistoStats", "[", 
-                          RowBox[{"allRotationAngleMrad", ",", RowBox[{"{", 
-                          RowBox[{RowBox[{"-", "1000"}], ",", RowBox[{"+", 
-                          "1000"}], ",", "50"}], "}"}]}], "]"}]}]}], ";"}], 
-                   "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{RowBox[{"(", 
-                          RowBox[{RowBox[{"Length", "@", "pl1"}], ">", "0"}], 
+                       RowBox[{"displayHistoStats", "[", RowBox[
+                          {"allRotationAngleMrad", ",", RowBox[{"{", RowBox[
+                          {RowBox[{"-", "1000"}], ",", RowBox[{"+", "1000"}], 
+                          ",", "50"}], "}"}]}], "]"}]}], ";", RowBox[
+                      {"If", "[", RowBox[{RowBox[{"pl3", "===", "$Failed"}], 
+                         ",", RowBox[{"pl3", "=", RowBox[{"{", "}"}]}], ",", 
+                         RowBox[{"pl3", "=", RowBox[{"Most", "@", 
+                          "pl3"}]}]}], "]"}], ";"}], "\[IndentingNewLine]"}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{"If", "[", RowBox[
+                      {RowBox[{RowBox[{"(", RowBox[{RowBox[{"Length", "@", 
+                          "pl1"}], ">", "0"}], ")"}], "&&", RowBox[{"(", 
+                          RowBox[{RowBox[{"Length", "@", "pl2"}], ">", "0"}], 
                           ")"}], "&&", RowBox[{"(", RowBox[{RowBox[{"Length", 
-                          "@", "pl2"}], ">", "0"}], ")"}], "&&", RowBox[
-                          {"(", RowBox[{RowBox[{"Length", "@", "pl3"}], ">", 
-                          "0"}], ")"}]}], ",", "\[IndentingNewLine]", 
-                       RowBox[{RowBox[{"exportGraphicsToPDF", "[", RowBox[
-                          {RowBox[{"First", "@", "pl1"}], ",", 
-                          "\"semiMajorAxis\"", ",", "\"-optics-\"", ",", 
-                          "tagString", ",", "True", ",", "$dirOut"}], "]"}], 
-                         ";", "\[IndentingNewLine]", RowBox[
+                          "@", "pl3"}], ">", "0"}], ")"}]}], ",", 
+                       "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"exportGraphicsToPDF", "[", RowBox[{RowBox[
+                          {"First", "@", "pl1"}], ",", "\"semiMajorAxis\"", 
+                          ",", "\"-optics-\"", ",", "tagString", ",", "True", 
+                          ",", "$dirOut"}], "]"}], ";", 
+                         "\[IndentingNewLine]", RowBox[
                           {"exportGraphicsToPDF", "[", RowBox[{RowBox[
                           {"First", "@", "pl2"}], ",", "\"eccentricity\"", 
                           ",", "\"-optics-\"", ",", "tagString", ",", "True", 

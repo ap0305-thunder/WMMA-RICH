@@ -60,3 +60,11 @@ History:
   and the run-panel fix in `src/detectors.wl`. RICH1 LHCb22Upg1 rerun: identical to the baseline in every section
   (`CompareOpticsRuns.wls`, difference 0), same exported histograms; the two `::shdw` load messages are gone. The
   baselines are kept.
+- 2026-12-17: `notebooks/optics.nb` MD5 `876f3385abd6317505e12c5601eb9bba`: the `chr` source gives each track its own
+  id and leaves out the 3 tracks at -dTheta3 (docs/TODO.md); the gun source is unchanged. RICH1 LHCb22Upg1 rerun:
+  identical to the baseline in every section. The baselines are kept.
+- 2026-12-17: `notebooks/optics.nb` MD5 `3022676afd96eb56fab8ce8003f4fe84`: the EllipseFit statistics cell takes only numeric
+  values and skips the export when `displayHistoStats` fails. RICH1 LHCb22Upg1 and RICH2 LHCb35Upg2Split reruns:
+  identical to the baselines in every section; RICH2 Split now has 25 messages instead of 42 (no more `Most::normal`,
+  `Part::partw`, `Histogram::ldata`, `First::normal`; the 24 `First::nofirst` of item 28 remain). The baselines are
+  kept.
