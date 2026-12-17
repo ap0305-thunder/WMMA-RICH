@@ -246,8 +246,17 @@ FrontSurface->True
 (* QUARTZ PLATE (only if useQuartzPlate) *)
 (*=========================================================================*)
 If[useQuartzPlate,
-(*QUARTZ PLATE//TO FIX/check (wavlen model)*)
-Print["Optical Medium data \n",TableForm@Transpose@SearchData[OpticalMedium->"F_SILICA"]];
+(* 2026-12-17: the window glass is set with ComponentMedium. OpticalMedium->"F_SILICA" was ignored (it is an option of rays,
+   not of components), so the window was Optica's default BK7, valid from 350 nm only: below that the rays crossed it without
+   refraction (docs/OPTICA_USAGE_REVIEW.md, A1; docs/TODO.md item 3). Optica's own F_SILICA stops at 210 nm (n = 1 below),
+   so the window uses the project's fused-silica index nRefrFQrtz (Malitson 1965, src/inputDataForRICH.wl, lambda in nm),
+   registered as an Optica medium as src/ARCBarrelOptica.wl does: Optica gives the model the rules of the ray, WaveLength in microns. *)
+With[{wasProtected=MemberQ[Attributes[ModelRefractiveIndex],Protected]},
+Unprotect[ModelRefractiveIndex];
+ModelRefractiveIndex[fusedSilicaMalitson]=Function[nRefrFQrtz[1000.*(WaveLength/.#)]];
+If[wasProtected,Protect[ModelRefractiveIndex]]
+];
+Print["Quartz window: fused silica, nRefrFQrtz (Malitson 1965): n(200 nm) = ",nRefrFQrtz[200.],", n(400 nm) = ",nRefrFQrtz[400.],", n(900 nm) = ",nRefrFQrtz[900.]];
 quartzPlateDist:={zQuartzPlateDist,xQuartzPlateDist};
 {zQuartzPlateDist,xQuartzPlateDist}=
 distanceQuartzPlateFromPD*{Cos[tiltScreen],Sin[tiltScreen]}+{zScreen,xScreen};(*set delayed does not work*)
@@ -256,7 +265,7 @@ quartzPlate=Move[PlanoConvexLens[
 quartzPlateThick,
 "QUA-WIN-NOW",
 Transmittance->100,
-OpticalMedium->"F_SILICA",
+ComponentMedium->fusedSilicaMalitson,(*2026-12-17: was OpticalMedium->"F_SILICA", ignored on a component*)
 DesignWaveLength->0.350],
 {{zQuartzPlateDistVar,zQuartzPlateDist},{xQuartzPlateDistVar,xQuartzPlateDist}},{tiltQuartzPlateVar,tiltScreenAddToQuartzPlateDegrees+tiltScreen/Degree}(*here tiltScreen!*)
 ];

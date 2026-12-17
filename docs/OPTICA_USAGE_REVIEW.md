@@ -12,7 +12,13 @@ Nothing in the project was changed.
 
 ## A. Wrong now: affects current results
 
-### A1. The quartz window is BK7, not fused silica (tested)
+### A1. The quartz window is BK7, not fused silica (tested; fixed 2026-12-17)
+**Fixed 2026-12-17:**
+- `ComponentMedium->fusedSilicaMalitson` in the three definition files. This is the project's `nRefrFQrtz`
+  (Malitson 1965), registered as an Optica medium the way `ARCBarrelOptica.wl` does it. It is valid from 200 to 900 nm;
+  Optica's own `F_SILICA` stops at 210 nm and gives n = 1 below.
+- The LHCb22Upg1 baselines were regenerated. See the history in `tests/reference/optics/README.md`.
+
 - **Where:** `optics-def-LHCb22Upg1-rich1.wl:247-256` and `-rich2.wl:253-262` build the window as
   `PlanoConvexLens[0, ..., OpticalMedium -> "F_SILICA", ...]`. `useQuartzPlate = True` in both files.
 - **What Optica does:**
@@ -234,7 +240,7 @@ owner's judgement.
 
 ## Suggested order
 
-1. **A1 (window material):** a two-line fix in two files, then new LHCb22Upg1 baselines.
+1. **A1 (window material):** done 2026-12-17.
 2. **A2 (chr focusing error):** the per-wavelength id; this closes TODO 31, point 2.
 3. **A3 (getTrackGeometry checks)**, with B4 (`encodeTrackId` range) and A4 (beam-line filter).
 4. **Before Phase 0 item 4 (Optica timing):** B1 and B3, so that the benchmark uses distinct SourceIDs and no scout trace.

@@ -44,8 +44,6 @@ Known issues recorded in these baselines (not fixed):
 - RICH2 Split (Ale): only 3 hits on the focal surface; `getTrackGeometry` finds no focal-surface point for the L and
   H halves (`First::nofirst` in the particle-gun cell), and `maxAccR2HorSplit = 0.0`. Possibly a wrong configuration of that
   optics file, of low interest: docs/TODO.md item 28.
-- RICH1 and RICH2 LHCb22Upg1: the quartz plate is defined as `"F_SILICA"`, but the ray tracing warns that 0.312 /
-  0.314 um is outside the range of "the BK7 model" (from 0.35 um): docs/TODO.md item 3.
 
 History:
 
@@ -68,3 +66,15 @@ History:
   identical to the baselines in every section; RICH2 Split now has 25 messages instead of 42 (no more `Most::normal`,
   `Part::partw`, `Histogram::ldata`, `First::normal`; the 24 `First::nofirst` of item 28 remain). The baselines are
   kept.
+- 2026-12-17: quartz window of LHCb22Upg1 RICH1 and RICH2 (docs/TODO.md item 3; docs/OPTICA_USAGE_REVIEW.md, A1). Its
+  glass was given as `OpticalMedium->"F_SILICA"`, an option of rays that Optica ignores on a component, so the window was
+  Optica's default BK7, valid from 0.35 um: at the gun wavelengths (0.312-0.316 um) the rays crossed it without
+  refraction. It is now `ComponentMedium->fusedSilicaMalitson`, the project's fused-silica index `nRefrFQrtz`
+  (Malitson 1965, valid here from 0.2 to 0.9 um) registered as an Optica medium (`src/optics-def-LHCb22Upg1-rich1.wl`,
+  `-rich2.wl`). Both baselines regenerated (`notebooks/optics.nb` MD5 `3022676afd96eb56fab8ce8003f4fe84`): up to the
+  ray trace identical (geometry, yield, source; same 498 and 1563 hits); the hits move by 0.12 mm on average (max 0.28)
+  in RICH1, by 0.31 mm in RICH2 (3 hits at the edge of the RICH2 plane by 7.6-8.2 mm: the window has the size of the
+  plane and sits 200 mm in front of it, so these photons most likely leave through its side). Run summaries: focusing error, all
+  tracks, 0.398 -> 0.406 mrad (RICH1) and 0.1641 -> 0.1643 mrad (RICH2); effective focal length -1.7 / -1.9 mm;
+  pixel error and ellipse semi-major axes change by less than 0.2 % (mean ellipse rotation angle, RICH2: 47.7 -> 45.0
+  mrad, sd 103). The 24 `ModelRefractiveIndex::WaveLength` warnings are gone.
