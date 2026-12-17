@@ -1,7 +1,7 @@
 # RICH simulation framework: evaluation and plan
 
-2026-12-16. Status: decisions of 2026-12-16 recorded (§10); Phase 0 items 1 and 2 done (2026-12-16). Nothing in
-`src/` is changed by this document.
+2026-12-16. Status: decisions of 2026-12-16 and 2026-12-17 recorded (§10); Phase 0 items 1 and 2 done (2026-12-16),
+item 3 done (2026-12-17): the design is in `docs/SIMULATION_DESIGN.md`. Nothing in `src/` is changed by this document.
 
 ## 1. Goal and scope
 
@@ -17,7 +17,11 @@ A standalone simulation of Cherenkov light in gaseous RICH detectors, built from
   - geometricalOptics (analytic) for cross-checks, controls and analytical support;
 - photon transport, quartz window, pixels (scheme to be decided later), parametrised photon detection efficiency (PDE);
 - one detector half simulated, using the symmetry;
-- later: multiple scattering in the gas radiator, scintillation in the gas, more to be decided.
+- later: multiple scattering in the gas radiator, scintillation in the gas, more to be decided;
+- experiments (2026-12-17): LHCb (RICH1 and RICH2, several optics variants), ARC (a stub), ALADDIN (empty for now),
+  and an empty template for new experiments;
+- a later translation to C++ made easy (2026-12-17): the part that would be translated is written as it would be in
+  C++ (`docs/SIMULATION_DESIGN.md`, §2).
 
 Out of scope for now: aerogel and other solid radiators, track and ring reconstruction, PID likelihood. Back-tracing
 is on standby. The simulation keeps the truth links (photon → track, hit → photon), so that these can come later.
@@ -92,8 +96,10 @@ is on standby. The simulation keeps the truth links (photon → track, hit → p
    - LHCb: RICH1 and RICH2 share one detector-frame convention, {beam, transverse, third}; RICH2 is the RICH1
      layout rotated by 90° about the beam. Each detector has a placement in the LHCb global frame (x horizontal,
      y vertical up, z along the beam). The field, vertical up, is therefore along the transverse axis for RICH1 and
-     along the third axis for RICH2 (signs to fix in Phase 0).
+     along the third axis for RICH2.
    - ARC: its own frame {Z beam, X, Y} (`ARCBarrel.wl`), field along the beam.
+   - Axes, signs and placements fixed in `docs/SIMULATION_DESIGN.md` §4 (2026-12-17): every detector frame is beam
+     first, as Optica's; RICH1 e2 = +y, RICH2 e2 = +x; the field is along +e2 (RICH1), +e3 (RICH2), +e1 (ARC).
 3. **One half, by symmetry.** The optics files describe one half. The generator produces the tracks of the modelled
    half; photons that cross the symmetry plane are lost (an edge effect, to measure later). For RICH1 (halves above
    and below the horizontal plane) the reflection leaves a vertical field unchanged. For RICH2 (halves left and
@@ -112,8 +118,10 @@ is on standby. The simulation keeps the truth links (photon → track, hit → p
 7. **Spectral variable**: photon energy E (eV) inside the code, as `calcDetectedPhotons` already does (no Jacobians, no
    vacuum or medium wavelength question). Wavelength for input and output only; Optica gets the vacuum wavelength in µm.
 8. **Data model**: per event, tables as packed arrays (one column per quantity): tracks, photons, hits, pixels;
-   truth links by integer IDs. Runs saved as WXF; CSV or Parquet export when needed.
-9. **Random numbers**: one seed per run, a seed per event derived from it (each event can be regenerated alone).
+   truth links by integer IDs. Files that C++ reads (2026-12-17): the run configuration as JSON, tables as HDF5;
+   WXF only as a Wolfram cache. Schemas in `docs/SIMULATION_DESIGN.md` §7.
+9. **Random numbers**: one seed per run, a seed per event derived from it (each event can be regenerated alone),
+   by SplitMix64, so that C++ gets the same seeds; samplers built from uniform numbers only (design §6).
    Spectra sampled from inverse-CDF tables built once per configuration, not `FindRoot` per photon.
 10. **Losses, two modes**, recorded in the output:
     - analogue (default): every emitted photon is traced, each loss is a Bernoulli trial where it happens; unbiased,
@@ -127,6 +135,13 @@ is on standby. The simulation keeps the truth links (photon → track, hit → p
 13. **Polarisation and time** carried per photon from the start: Cherenkov light is linearly polarised in the plane
     of the track and the photon (unpolarised Fresnel at the window first, polarised later); time = track time at
     emission (s / βc) plus the photon flight time with the group velocity (Upgrade II timing).
+14. **C++ later** (2026-12-17): two layers. The preparation layer (legacy code, Optica, registry, analysis) stays
+    in Wolfram and writes the run input as plain data; the core (tracks, emission, Toy and Exact optics, window and
+    sensor, event loop) reads only that input and follows the rules of `docs/SIMULATION_DESIGN.md` §2: typed packed
+    arrays, functions of their arguments written for `FunctionCompile`, integer codes, no `Interpolation`,
+    `FindRoot` or `RandomVariate` inside. The Optica option is not translated: the exact tracer takes its place.
+15. **Experiments** (2026-12-17): `RICHSimExperiments.wl` holds the registry experiment → detectors → variants
+    (LHCb, ARC, ALADDIN) and the empty template for a new experiment (`docs/SIMULATION_DESIGN.md` §5).
 
 ## 6. Architecture
 
@@ -134,20 +149,21 @@ Files in `src/`, all in packages, all with a `RICHSim` prefix:
 
 | File | Content |
 |---|---|
-| `RICHSimCore.wl` | units, frames and placements, particle table (masses from `physicsGeneral`), seeds, table constructors |
+| `RICHSimCore.wl` | units, frames and placements, particle table (masses from `physicsGeneral`), seeds, table constructors (Phase 0) |
+| `RICHSimExperiments.wl` | experiments, detectors and variants: frames, placements, field direction, radiator, sensor, the optics of `detectors.wl`; the template for a new experiment (Phase 0) |
 | `RICHSimMedia.wl` | gas refractive index and group index of a radiator as functions of E, fixed once from its gas, p and T with the formulas of `inputDataForRICH.wl` (`RICHSimGasMedium`, Phase 0); fused silica; absorption lengths (later) |
 | `RICHSimYield.wl` | reference results and efficiency tables of a configuration (radiator, RICH, sensor), kept as data from one quiet, seeded `calcRICHYield` run (`RICHSimYield`, Phase 0): results by name, PDE, mirror reflectivity and detected spectrum on an energy grid, constant factors by name |
-| `RICHSimTrack.wl` | field `<|"Direction" -> unit vector, "Magnitude" -> B|>` per detector; exact helix; radiator segment of a curved track (helix–surface intersections); hooks for multiple scattering |
+| `RICHSimTrack.wl` | field per detector (`"Direction"`, a unit vector, and `"Magnitude"` B); exact helix; radiator segment of a curved track (helix–surface intersections); hooks for multiple scattering |
 | `RICHSimEmission.wl` | Cherenkov emission: mean number from L × the Frank-Tamm integral of 1 − 1/(β²n²) (370 eV⁻¹ cm⁻¹, z = 1); Poisson; s uniform along the arc; E sampled from the β = 1 spectrum and accepted with probability (1 − 1/(β²n²)) / (1 − 1/n²), clipped at 0, exact for any β including near threshold; cos θc = 1/(β n(E)); φ uniform; direction from the local tangent; emission time and polarisation; truth θc, φc, E, s |
 | `RICHSimOptics.wl` | system description (surfaces: sphere, quadric, plane; apertures; roles; sequence) and the common interface `TracePhotons[system, photons, option]` → hits with a status code (missed mirror, absorbed, outside window, on sensor plane); options `"Toy"` and `"Exact"` |
 | `RICHSimOptica.wl` | the Optica option: loads the `optics` case and an optics-def file, turns the photons of an event into `CustomRays`, traces them as `optics.nb` does, reads the hits back into the common hit table |
 | `RICHSimAnalytic.wl` | closed forms from geometricalOptics used for checks (meridional reduction, focusing error, analytic ray to the focal surface) |
-| `RICHSimDetector.wl` | quartz window (plane plate: Snell with n_FS(E), Fresnel at both faces, absorption); sensor plane; PDE; constant factors; pixel-layout interface: local {u, v} → {module, pixel} or none, plus pixel centre |
+| `RICHSimSensor.wl` (the former `RICHSimDetector.wl`: "detector" now means RICH1, RICH2, ...) | quartz window (plane plate: Snell with n_FS(E), Fresnel at both faces, absorption); sensor plane; PDE; constant factors; pixel-layout interface: local {u, v} → {module, pixel} or none, plus pixel centre |
 | `RICHSimEvent.wl` | generators (particle gun in the modelled half: species, charge mix, momentum spectrum, angular range; track list from file), event loop, run configuration, writer |
 | `RICHSimAnalysis.wl` | hit maps, rings per track, photon counts, hit spreads by source (chromatic, emission point, pixel, field), comparisons between options and with the oracles |
 
-`detectors.wl` gains a `"Sim"` entry per detector: radiator gas, p, T, field, placement, optics description and
-optics-def file, window, sensor.
+The registry of `RICHSimExperiments.wl` names each detector's key in `detectors.wl`, and each variant's optics and
+version there, for the optics-def files of the Optica option; `detectors.wl` is not changed (2026-12-17).
 
 Data flow of one event:
 
@@ -196,8 +212,15 @@ Sizes are rough, for one person: S = a few days, M = one to two weeks, L = three
    `tests/reference/yield.wl`; data only; PDE × R² equal to `gE` of `calcDetectedPhotons`; the detected spectrum
    rebuilt from n(E) of `RICHSimGasMedium`, PDE, R² and the constant factors to 10⁻¹² (what the simulation will do
    photon by photon), and integrating to the photons per metre; `tests/SimTests.wlt`: input checks.
-3. *Scaffolding.* Empty `RICHSim` packages (the loader case `"sim"` and `tests/SimTests.wlt` exist since items 1
-   and 2); `docs/SIMULATION_DESIGN.md` (frames and their signs, units, data model, interfaces).
+3. *Scaffolding (done 2026-12-17).* `docs/SIMULATION_DESIGN.md`: the two layers and the rules for a later C++
+   translation, units, frames and their signs, experiments, random numbers, data model, interfaces.
+   `RICHSimCore.wl` (constants, particle table, frames, SplitMix64 event seeds, uniform numbers, table schemas and
+   constructors, JSON), `RICHSimExperiments.wl` (LHCb, ARC stub, ALADDIN and the template), `RICHSimEvent.wl` (run
+   configuration, event loop: empty events), and the empty packages `RICHSimTrack.wl`, `RICHSimEmission.wl`,
+   `RICHSimOptics.wl`, `RICHSimSensor.wl`, `RICHSimAnalysis.wl`, all in the loader case `"sim"`. Tests
+   (`tests/SimTests.wlt`): load order against the `BeginPackage` dependencies, constants, particles, the SplitMix64
+   reference outputs, uniform numbers, frames and signs, tables, the registry against `detectors.wl`, the JSON round
+   trip of the configuration, empty events that depend only on the configuration and their index.
 4. *Checks for the Optica option.* The `optics` case and one optics-def file load and trace in `wolframscript`
    (`RICHApplyRunPanelOptions` reads the notebook: the run options must be settable without the panel); how photon
    IDs survive the trace (ray order or a source ID; `optics.nb` now marks emission points by tiny wavelength offsets);
@@ -212,7 +235,8 @@ Sizes are rough, for one person: S = a few days, M = one to two weeks, L = three
    A RICH1 event with 30 tracks emits about 1.3 × 10⁴ photons, with 100 tracks about 4.3 × 10⁴; a run of 1000 events
    1.3–4.3 × 10⁷, about ten times fewer in the fast mode. The Optica benchmark is compared with these numbers.
 
-Done when: items 1 and 2 merged with all tests passing; one empty event runs in `wolframscript`; benchmark written down.
+Done when: items 1 and 2 merged with all tests passing; one empty event runs in `wolframscript` (done 2026-12-17);
+benchmark written down.
 
 **Phase 1: physics without optics (M)**
 - Media from Phase 0; field and helix; radiator segment from the helix–surface intersections; emission along the arc;
@@ -304,11 +328,16 @@ Phases 3 and 4 can run in parallel once Phase 2 has fixed the interfaces.
 | Field | direction per detector (LHCb vertical up, ARC along the beam), constant magnitude |
 | First geometry | reference geometry, then RICH1 Upgrade I, then the Upgrade II Split optics |
 | Targets | ten to a few tens of tracks per event, up to 100 in selected runs; at most 1000 events per run |
-| Defaults taken (change if needed) | analogue loss mode; time and polarisation carried; tracks of the other half not generated |
+| C++ (2026-12-17) | a later translation to C++ made easy: the core written as in C++ (design §2) |
+| Experiments (2026-12-17) | LHCb (RICH1, RICH2, several variants), ARC (stub), ALADDIN (empty), template for new ones |
+| Defaults taken (change if needed) | analogue loss mode; time and polarisation carried; tracks of the other half not generated; event seeds by SplitMix64; Wolfram's uniform generator until a translation is planned (design §6) |
 
 Still open:
 - field magnitudes to use for RICH1 and RICH2 (a constant equivalent of the fringe field in the RICH1 radiator?);
-- pixel scheme (Phase 5).
+- pixel scheme (Phase 5);
+- a portable uniform generator (so that a C++ translation reproduces the events one by one): when a translation is
+  planned (design §6);
+- radiators and sensors of the Upgrade II variants; ARC; ALADDIN.
 
 ## 11. First steps
 

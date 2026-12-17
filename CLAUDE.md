@@ -18,7 +18,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - `validation/` legacy-vs-restructured harness and `native-sources/` (Wolfram Save As copies of the sources).
 - `tools/` calculator-map (Python static analysis → `docs/CALCULATOR_MAP.md`), calculator-formulas
   (`CalculatorFormulas.wl`, independent closed forms), `make-release.wls`.
-- `docs/` TODO, calculator map and formulas. `legacy-original/` archival: never edit.
+- `docs/` TODO, calculator map and formulas, simulation plan (`SIMULATION_PLAN.md`) and design
+  (`SIMULATION_DESIGN.md`). `legacy-original/` archival: never edit.
 - `output/`, `backups/`, `_to_delete/`, `_save/` folders, `*-save.nb` copies: git-ignored.
 - Saved copies go in a `_save/` folder next to the file, as `<name>--yyyy-mm-dd--HHMM-save.<ext>`
   (`.bak` appended for sources, e.g. `src/_save/`; notebooks keep `.nb` in `notebooks/_save/`).
@@ -29,8 +30,7 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - `LoadRICHCase[case]` loads the ordered file list of that case from `$RICHProjectComponents`.
   The package chain is myNotebookInit → base → statDataAnal / physicsGeneral → inputDataForRICH → rich
   (`RICH.wl`), then per case: calculatorPanel + calculator; optics + detectors + runControlPanel;
-  geometricalOptics; arc (ARCBarrel); sim (`RICHSimMedia.wl`, `RICHSimYield.wl`: the simulation of
-  `docs/SIMULATION_PLAN.md`).
+  geometricalOptics; arc (ARCBarrel); sim (the `RICHSim*.wl` packages: the simulation of `docs/SIMULATION_PLAN.md`).
   The dependencies are also declared in each `BeginPackage`: keep both lists in step.
 - In a plain kernel (`wolframscript`):
   ```wolfram
@@ -56,6 +56,13 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   It samples randomly (`SeedRandom` for reproducible runs) and takes about 65 s, or 25–40 s with
   `Block[{Print = Null &, Export = (#1 &)}, ...]`. `RICHSimYield` (`src/RICHSimYield.wl`) runs it that way, seeded,
   and returns its results by name and its efficiency tables as data.
+- Simulation (`RICHSim*.wl`, design in `docs/SIMULATION_DESIGN.md`): the core packages (`RICHSimCore`, `RICHSimTrack`,
+  `RICHSimEmission`, `RICHSimOptics`, `RICHSimSensor`, the event loop of `RICHSimEvent`) follow the rules of its §2,
+  so that a later C++ translation is easy: typed packed arrays, functions of their arguments, integer codes, no
+  `Interpolation`, `FindRoot` or `RandomVariate`, random numbers only from `RICHSimUniforms`. Experiments, detectors
+  and variants are in `RICHSimExperiments.wl`; a new experiment starts from `$RICHSimExperimentTemplate`.
+  All simulation code: plain Wolfram Language close to the legacy style, with detailed comments; C++ terms
+  explained in plain words (design §10, §11: the owner's recommendations).
 
 ## Editing rules
 - Edit `.wl` sources, not notebooks, unless asked. `.nb` files are edited by the owner in the front end.
@@ -88,7 +95,8 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
 - `YieldRegression.wlt`: seeded `calcRICHYield` for RICH1 C4F10 + MAPMT22, RICH2 CF4 + MAPMT22 and
   RICH1 C4F10 + MPPCHPK against `tests/reference/yield.wl` (1e-6 relative; σ_chr 7 %).
 - `SimTests.wlt` (also in `-quick`): the simulation packages; `RICHSimGasMedium` (the radiator index fixed
-  from gas, p and T) against the formulas of `inputDataForRICH.wl`; `RICHSimYield` input checks.
+  from gas, p and T) against the formulas of `inputDataForRICH.wl`; `RICHSimYield` input checks; core, experiment
+  registry (against `src/detectors.wl`), run configuration and empty events.
 - `SimYieldTests.wlt`: one seeded `RICHSimYield` run (RICH1 C4F10 + MAPMT22, about 35 s) against
   `tests/reference/yield.wl`; its detected spectrum rebuilt from n(E), PDE, R² and the constant factors.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about

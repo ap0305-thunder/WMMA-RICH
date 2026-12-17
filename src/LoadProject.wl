@@ -286,10 +286,15 @@ $RICHProjectComponents = <|
     "ARCBarrel.wl"
   },
   (* 2026-12-16: RICH simulation packages (docs/SIMULATION_PLAN.md), after the RICH chain *)
+  (* 2026-12-17: core, experiment registry, the empty packages of the later phases and the event loop
+     (docs/SIMULATION_DESIGN.md); each one after the packages its BeginPackage needs *)
   "sim" -> {
     "myNotebookInit.wl", "cellStyleDataRules.wl",
     "base.wl", "statDataAnal.wl", "physicsGeneral.wl",
-    "inputDataForRICH.wl", "RICH.wl", "RICHSimMedia.wl", "RICHSimYield.wl"
+    "inputDataForRICH.wl", "RICH.wl",
+    "RICHSimCore.wl", "RICHSimMedia.wl", "RICHSimYield.wl", "RICHSimExperiments.wl",
+    "RICHSimTrack.wl", "RICHSimEmission.wl", "RICHSimOptics.wl", "RICHSimSensor.wl",
+    "RICHSimEvent.wl", "RICHSimAnalysis.wl"
   }
 |>;
 
