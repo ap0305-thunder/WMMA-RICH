@@ -197,11 +197,15 @@ RICHOpticsDefinedQ[key_] := Switch[RICHDetectorFamily[key],
 (*=========================================================================*)
 (* RUN CONTROL PANEL VALUES -> run options (was the second cell of *** DEFINE RUN OPTIONS, FIX 2026-11-08) *)
 (*=========================================================================*)
+(* 2026-12-17: the sensor and the debug switch now go to rich`theSensor and base`debugPrintEnabledFlag, the symbols
+   the code reads (rich` and base` come before Global` in $ContextPath, so the short names in the notebook mean them).
+   Before, they went to Global`theSensor and Global`debugPrintEnabledFlag, which nothing reads: the panel's sensor and
+   debug choices were ignored, and loading this file raised theSensor::shdw and debugPrintEnabledFlag::shdw. *)
 RICHApplyRunPanelOptions[] := Module[{opt, det, notes},
   opt = Quiet @ CurrentValue[EvaluationNotebook[], {TaggingRules, "RICHRunOptions"}];
   If[(AssociationQ[opt] || MatchQ[opt, {___Rule}]) && TrueQ[Lookup[opt, "usePanel", False]],
     Unprotect[Global`addTag, Global`iRICH, Global`numQuantiles, Global`propagateSystemYes, Global`resonate,
-      Global`theSensor, Global`sourceType, Global`turboTraceYes, Global`whichOptics, Global`opticsVersion, Global`whichDetector,
+      rich`theSensor, Global`sourceType, Global`turboTraceYes, Global`whichOptics, Global`opticsVersion, Global`whichDetector,
       Global`detectorFamily];
     (* detector: new key "whichDetector"; panels saved before 2026-11-13 only have "iRICH" *)
     det = Lookup[opt, "whichDetector", None];
@@ -210,27 +214,27 @@ RICHApplyRunPanelOptions[] := Module[{opt, det, notes},
     With[{v = Lookup[opt, "whichOptics"]}, If[StringQ[v] && StringLength[v] > 0, Global`whichOptics = v]];
     With[{v = Lookup[opt, "opticsVersion"]}, If[StringQ[v] && StringLength[v] > 0, Global`opticsVersion = v]];
     With[{v = Lookup[opt, "sourceType"]}, If[StringQ[v] && StringLength[v] > 0, Global`sourceType = v]];
-    With[{v = Lookup[opt, "theSensor"]}, If[StringQ[v] && StringLength[v] > 0, Global`theSensor = v]];
+    With[{v = Lookup[opt, "theSensor"]}, If[StringQ[v] && StringLength[v] > 0, rich`theSensor = v]];
     With[{v = Lookup[opt, "resonate"]}, If[BooleanQ[v], Global`resonate = v]];
     With[{v = Lookup[opt, "propagateSystemYes"]}, If[BooleanQ[v], Global`propagateSystemYes = v]];
     With[{v = Lookup[opt, "turboTraceYes"]}, If[BooleanQ[v], Global`turboTraceYes = v]];
-    With[{v = Lookup[opt, "debugPrintEnabledFlag"]}, If[BooleanQ[v], Global`debugPrintEnabledFlag = v]];
+    With[{v = Lookup[opt, "debugPrintEnabledFlag"]}, If[BooleanQ[v], base`debugPrintEnabledFlag = v]];
     With[{v = Lookup[opt, "numQuantiles"]}, If[NumericQ[v] && v > 0, Global`numQuantiles = Round[v]]];
     With[{v = Lookup[opt, "addTag"]}, If[StringQ[v], Global`addTag = v]];
     With[{v = Lookup[opt, "forceYield"]}, If[BooleanQ[v], Global`forceCalcRICHYield = v]];
     Global`iRICH = RICHDetectorIRICH[Global`whichDetector];
     Global`detectorFamily = RICHDetectorFamily[Global`whichDetector];
     Protect[Global`addTag, Global`iRICH, Global`numQuantiles, Global`propagateSystemYes, Global`resonate,
-      Global`theSensor, Global`sourceType, Global`turboTraceYes, Global`whichOptics, Global`opticsVersion, Global`whichDetector,
+      rich`theSensor, Global`sourceType, Global`turboTraceYes, Global`whichOptics, Global`opticsVersion, Global`whichDetector,
       Global`detectorFamily];
     Global`runOptionsFrom = "RUN CONTROL PANEL",
     Global`runOptionsFrom = "cell *** DEFINE RUN OPTIONS"
   ];
   Print[" run options from ", Global`runOptionsFrom, ":   ", RICHDetectorLabel[Global`whichDetector],
     " (iRICH = ", Global`iRICH, ", detectorFamily = ", Global`detectorFamily, ")   ", Global`whichOptics, "   ", Global`opticsVersion,
-    "   source = ", Global`sourceType, "   sensor = ", Global`theSensor, "   resonate = ", Global`resonate,
+    "   source = ", Global`sourceType, "   sensor = ", rich`theSensor, "   resonate = ", Global`resonate,
     "   propagate = ", Global`propagateSystemYes, "   turbo = ", Global`turboTraceYes,
-    "   debug = ", Global`debugPrintEnabledFlag, "   numQuantiles = ", Global`numQuantiles,
+    "   debug = ", base`debugPrintEnabledFlag, "   numQuantiles = ", Global`numQuantiles,
     "   recalculate yield = ", TrueQ[Global`forceCalcRICHYield]];
   Print[" tagString = ", Global`tagString];
   notes = RICHRunNotes[Global`whichDetector, Global`whichOptics, Global`opticsVersion, Global`sourceType];

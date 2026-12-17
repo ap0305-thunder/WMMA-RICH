@@ -14,3 +14,42 @@ VerificationTest[
 ]
 VerificationTest[MemberQ[$Packages, "myNotebookInit`"], True, TestID -> "myNotebookInit-loaded"]
 VerificationTest[MemberQ[$Packages, "base`"], True, TestID -> "base-loaded"]
+
+(* 2026-12-17: the run control panel of optics.nb (RICHApplyRunPanelOptions, src/detectors.wl). Its sensor and debug
+   choices used to go to Global`theSensor and Global`debugPrintEnabledFlag, which the code never reads (it reads
+   rich`theSensor and base`debugPrintEnabledFlag), and reading detectors.wl raised two ::shdw messages. *)
+VerificationTest[
+  Get[FileNameJoin[{projectRoot, "src", "detectors.wl"}]];
+  {MemberQ[$Packages, "RICHDetectors`"], NameQ["Global`theSensor"], NameQ["Global`debugPrintEnabledFlag"]},
+  {True, False, False},
+  TestID -> "detectors-loads-without-shadowing"
+]
+
+VerificationTest[
+  Module[{panel, panelSymbols, globalBefore, sensorHadValue, sensorBefore, debugBefore, result, created, i},
+    (* the values the panel stores in the notebook (TaggingRules), as CurrentValue would give them *)
+    panel = <|"usePanel" -> True, "whichDetector" -> "LHCb-RICH1", "whichOptics" -> "LHCb22Upg1",
+      "opticsVersion" -> "Ale", "sourceType" -> "gun", "theSensor" -> "MPPCHPK", "debugPrintEnabledFlag" -> True|>;
+    panelSymbols = {"Global`addTag", "Global`iRICH", "Global`numQuantiles", "Global`propagateSystemYes",
+      "Global`resonate", "Global`sourceType", "Global`turboTraceYes", "Global`whichOptics", "Global`opticsVersion",
+      "Global`whichDetector", "Global`detectorFamily"};
+    globalBefore = Names["Global`*"];
+    sensorHadValue = ValueQ[rich`theSensor];
+    sensorBefore = rich`theSensor;
+    debugBefore = base`debugPrintEnabledFlag;
+    (* no front end here: CurrentValue gives the panel values, EvaluationNotebook nothing, Print is silenced *)
+    Block[{CurrentValue = (panel &), EvaluationNotebook = (Null &), Print = (Null &)},
+      RICHDetectors`RICHApplyRunPanelOptions[]];
+    (* what the notebook code reads now: the short names theSensor and debugPrintEnabledFlag *)
+    result = {ToExpression["theSensor"], ToExpression["debugPrintEnabledFlag"], Global`iRICH};
+    (* restore the state of the kernel for the next tests *)
+    Unprotect[rich`theSensor];
+    If[sensorHadValue, rich`theSensor = sensorBefore, Clear[rich`theSensor]];
+    base`debugPrintEnabledFlag = debugBefore;
+    Do[If[NameQ[panelSymbols[[i]]], Unprotect[Evaluate[panelSymbols[[i]]]]], {i, 1, Length[panelSymbols]}];
+    created = Complement[Names["Global`*"], globalBefore];
+    Do[Remove[Evaluate["Global`" <> Last[StringSplit[created[[i]], "`"]]]], {i, 1, Length[created]}];
+    result],
+  {"MPPCHPK", True, 1},
+  TestID -> "run-panel-sets-the-symbols-the-code-reads"
+]

@@ -82,3 +82,4 @@ Last updated: 2026-12-16 (19:45)
 - 2026-11-12 – removed the stale `NotebookPersistence` cache (old `Once` result with `C:\Users\Ale\My Drive\allRICHWMMA\cellStyleDataRules.m`) from optics, calculator, RICH, base, physicsGeneral, statDataAnal.
 - 2026-11-12 – run summary: output folder and optics file shown relative to the project (`<project>\…`).
 - 2026-11-12 – `tools/make-release.wls`: clean copy for distribution (outputs stripped, persistence removed, relative stylesheet, path scan, optional zip).
+- 2026-12-17 – optics.nb run control panel: the sensor and debug choices now reach the code (`rich`theSensor`, `base`debugPrintEnabledFlag`; they went to unused `Global`` symbols, which also raised two `::shdw` messages at load); tests in `SmokeTests.wlt`.

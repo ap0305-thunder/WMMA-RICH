@@ -389,12 +389,12 @@ VerificationTest[
   TestID -> "sim-experiments-registry"
 ]
 
-(* src/detectors.wl belongs to the optics case: its run-panel code names Global`theSensor and other Global` symbols,
-   so reading it here creates them, and they shadow the rich` and base` ones. simTestLoadDetectors reads it quietly
-   and removes the Global` symbols it created. *)
+(* src/detectors.wl belongs to the optics case: its run-panel code names Global`sourceType and other Global` symbols,
+   so reading it here creates them. simTestLoadDetectors reads it and removes the Global` symbols it created.
+   2026-12-17: no Quiet any more: since the run-panel fix, reading it raises no ::shdw message. *)
 simTestLoadDetectors[] := Module[{before, after, created, i},
   before = Names["Global`*"];
-  Quiet[Get[FileNameJoin[{simTestSrc, "detectors.wl"}]], General::shdw];
+  Get[FileNameJoin[{simTestSrc, "detectors.wl"}]];
   after = Names["Global`*"];
   (* the names created by the read, written with their context so that Remove finds exactly them *)
   created = Complement[after, before];
