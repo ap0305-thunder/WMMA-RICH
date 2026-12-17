@@ -8571,9 +8571,10 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
-(*If[Length@displayHistoStats[Transpose[focusingErrorAngleRingAll][[3]],plotRangeFocusingError]>0*)
+(*(*FIX 2026-12-17: X[[All,3]] instead of Transpose[X][[3]], the same column: an empty table (sourceType chr, all tracks with one id) gives {} instead of the error Part::partw*)*)
+(*If[Length@displayHistoStats[focusingErrorAngleRingAll[[All,3]],plotRangeFocusingError]>0*)
 (*,*)
-(*plot=First@displayHistoStats[Transpose[focusingErrorAngleRingAll][[3]],plotRangeFocusingError];*)
+(*plot=First@displayHistoStats[focusingErrorAngleRingAll[[All,3]],plotRangeFocusingError];*)
 (*exportGraphicsToPDF[plot,"histoStats","-optics-",tagString,True,$dirOut];*)
 (*];*)
 
@@ -8596,9 +8597,10 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
-(*If[Length@displayHistoStats[Transpose[focusingErrorAngleRingMeanCentral][[3]],plotRangeFocusingError]>0*)
+(*(*FIX 2026-12-17: X[[All,3]] instead of Transpose[X][[3]], the same column: an empty table (sourceType chr, all tracks with one id) gives {} instead of the error Part::partw*)*)
+(*If[Length@displayHistoStats[focusingErrorAngleRingMeanCentral[[All,3]],plotRangeFocusingError]>0*)
 (*,*)
-(*plot=First@displayHistoStats[Transpose[focusingErrorAngleRingMeanCentral][[3]],plotRangeFocusingError];*)
+(*plot=First@displayHistoStats[focusingErrorAngleRingMeanCentral[[All,3]],plotRangeFocusingError];*)
 (*exportGraphicsToPDF[plot,"histoStatsCentral","-optics-",tagString,True,$dirOut]*)
 (*];*)
 (**)
@@ -8619,13 +8621,14 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-17: X[[All,3]] instead of Transpose[X][[3]], the same column: an empty table (sourceType chr, all tracks with one id) gives {} instead of the error Part::partw*)*)
 (*(*DIVIDE Low/High region: plot with L Only *)*)
 (*limitThetaAngleL=100;(*same for both riches to compare the central region*)*)
 (*tmpVarExcludeLargeAnglesL=ResourceFunction["SelectPositions"][focusingErrorAngleRingAll,((#[[2]]>limitThetaAngleL))&];*)
 (*Print[" Selected Positions for non small angles... ",tmpVarExcludeLargeAnglesL];*)
 (*focusingErrorAngleRingMeanCentralL=Delete[focusingErrorAngleRingAll,tmpVarExcludeLargeAnglesL];*)
-(*plot=First@displayHistoStats[Transpose[focusingErrorAngleRingMeanCentralL][[3]],plotRangeFocusingError];*)
-(*exportGraphicsToPDF[plot,"histoStatsCentralL","-optics-",tagString,True,$dirOut];*)
+(*(*FIX 2026-11-08: displayHistoStats returns $Failed with fewer than 5 values: plot/export only if it did not fail*)*)
+(*With[{histoRes=displayHistoStats[focusingErrorAngleRingMeanCentralL[[All,3]],plotRangeFocusingError]},If[histoRes=!=$Failed,plot=First@histoRes;exportGraphicsToPDF[plot,"histoStatsCentralL","-optics-",tagString,True,$dirOut],Print[" too few tracks in this angular range: no histogram statistics "]]];*)
 (*Print@Dimensions@focusingErrorAngleRingMeanCentralL;*)
 (*TableForm[nf2@focusingErrorAngleRingMeanCentralL,TableAlignments->Right]*)
 
@@ -8635,13 +8638,14 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-17: X[[All,3]] instead of Transpose[X][[3]], the same column: an empty table (sourceType chr, all tracks with one id) gives {} instead of the error Part::partw*)*)
 (*(*DIVIDE Low/High region: plot with H Only *)*)
 (*limitThetaAngleH=100;(*same for both riches to compare the central region*)*)
 (*tmpVarExcludeLargeAnglesH=ResourceFunction["SelectPositions"][focusingErrorAngleRingAll,((#[[2]]<limitThetaAngleH))&];*)
 (*Print[" Selected Positions for non high angles... ",tmpVarExcludeLargeAnglesH];*)
 (*focusingErrorAngleRingMeanCentralH=Delete[focusingErrorAngleRingAll,tmpVarExcludeLargeAnglesH];*)
-(*plot=First@displayHistoStats[Transpose[focusingErrorAngleRingMeanCentralH][[3]],plotRangeFocusingError];*)
-(*exportGraphicsToPDF[plot,"histoStatsCentralH","-optics-",tagString,True,$dirOut];*)
+(*(*FIX 2026-11-08: displayHistoStats returns $Failed with fewer than 5 values: plot/export only if it did not fail*)*)
+(*With[{histoRes=displayHistoStats[focusingErrorAngleRingMeanCentralH[[All,3]],plotRangeFocusingError]},If[histoRes=!=$Failed,plot=First@histoRes;exportGraphicsToPDF[plot,"histoStatsCentralH","-optics-",tagString,True,$dirOut],Print[" too few tracks in this angular range: no histogram statistics "]]];*)
 (*Print@Dimensions@focusingErrorAngleRingMeanCentralH;*)
 (*TableForm[nf2@focusingErrorAngleRingMeanCentralH,TableAlignments->Right]*)
 
@@ -8728,19 +8732,19 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-17: X[[All,3]] instead of Transpose[X][[3]], the same column; plot and export only if displayHistoStats did not fail, as in the histoStatsCentralL cell: an empty table gave Part::partw, Histogram::ldata, First::normal and a PDF without histogram*)*)
 (*pixelErrorAngleRingMeanL=Delete[pixelErrorAngleRingAll,tmpVarExcludeAnglesL];*)
-(*Histogram[1000/Sqrt[12]/Transpose[pixelErrorAngleRingMeanL][[3]]];*)
-(*plot=First@displayHistoStats[1000/Sqrt[12]/Transpose[pixelErrorAngleRingMeanL][[3]]];*)
-(*exportGraphicsToPDF[plot,"pixel-error-histoStatsL","-optics-",tagString,True,$dirOut];*)
+(*Histogram[1000/Sqrt[12]/pixelErrorAngleRingMeanL[[All,3]]];*)
+(*With[{histoRes=displayHistoStats[1000/Sqrt[12]/pixelErrorAngleRingMeanL[[All,3]]]},If[histoRes=!=$Failed,plot=First@histoRes;exportGraphicsToPDF[plot,"pixel-error-histoStatsL","-optics-",tagString,True,$dirOut],Print[" too few tracks in this angular range: no histogram statistics "]]];*)
 (*Print@Dimensions@pixelErrorAngleRingMeanL;*)
 (*TableForm[nf2@pixelErrorAngleRingMeanL,TableAlignments->Right]*)
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-17: X[[All,3]] instead of Transpose[X][[3]], the same column; plot and export only if displayHistoStats did not fail, as in the histoStatsCentralL cell: an empty table gave Part::partw, Histogram::ldata, First::normal and a PDF without histogram*)*)
 (*pixelErrorAngleRingMeanH=Delete[pixelErrorAngleRingAll,tmpVarExcludeAnglesH];*)
-(*Histogram[1000/Sqrt[12]/Transpose[pixelErrorAngleRingMeanH][[3]]];*)
-(*plot=First@displayHistoStats[1000/Sqrt[12]/Transpose[pixelErrorAngleRingMeanH][[3]]];*)
-(*exportGraphicsToPDF[plot,"pixel-error-histoStatsH","-optics-",tagString,True,$dirOut];*)
+(*Histogram[1000/Sqrt[12]/pixelErrorAngleRingMeanH[[All,3]]];*)
+(*With[{histoRes=displayHistoStats[1000/Sqrt[12]/pixelErrorAngleRingMeanH[[All,3]]]},If[histoRes=!=$Failed,plot=First@histoRes;exportGraphicsToPDF[plot,"pixel-error-histoStatsH","-optics-",tagString,True,$dirOut],Print[" too few tracks in this angular range: no histogram statistics "]]];*)
 (*Print@Dimensions@pixelErrorAngleRingMeanH;*)
 (*TableForm[nf2@pixelErrorAngleRingMeanH,TableAlignments->Right]*)
 

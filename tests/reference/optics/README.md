@@ -55,3 +55,8 @@ History:
   arguments since 2026-12-01 (`src/base.wl`), so with the debug flag off it was never set.
 - 2026-12-16, after the fix (`deltaThetaC` set before the `debugPrint`): only those two columns changed, now
   numeric and equal to the interactive runs of 2026-11-08; RICH1 FTDR and RICH2 Split unchanged.
+- 2026-12-17: `notebooks/optics.nb` MD5 `3ed1419772870e3c43077bb8ddaf24ad`: the six focusing/pixel-error histogram
+  cells skip an empty table (`X[[All,3]]` instead of `Transpose[X][[3]]`, `$Failed` guard in the pixel-error cells),
+  and the run-panel fix in `src/detectors.wl`. RICH1 LHCb22Upg1 rerun: identical to the baseline in every section
+  (`CompareOpticsRuns.wls`, difference 0), same exported histograms; the two `::shdw` load messages are gone. The
+  baselines are kept.
