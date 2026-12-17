@@ -8,6 +8,8 @@
    inputDataForRICH.wl, must equal those formulas at the same p and T, must not change when the global p and T
    change, must scale as p/T, and its group index must equal 1/vg of inputDataForRICH.wl at the p and T the vg
    functions were defined with (the cavern reference).
+   RICHSimYield (2026-12-16): the package loads, its sensors are those of calcDetectedPhotons, and bad input is
+   refused before the 30 s calcRICHYield call. Its run is tested in tests/SimYieldTests.wlt (full suite only).
 *)
 
 Get[FileNameJoin[{DirectoryName[$InputFileName], "RegressionHelpers.wl"}]];
@@ -26,11 +28,11 @@ VerificationTest[
   TestID -> "sim-media-loads"
 ]
 
-(* the loader case "sim" lists the package after the RICH chain *)
+(* the loader case "sim" lists the packages after the RICH chain *)
 VerificationTest[
   With[{files = Global`$RICHProjectComponents["sim"]},
-    {Last[files], SubsetQ[files, Global`$RICHProjectComponents["RICH"]]}],
-  {"RICHSimMedia.wl", True},
+    {Take[files, -2], SubsetQ[files, Global`$RICHProjectComponents["RICH"]]}],
+  {{"RICHSimMedia.wl", "RICHSimYield.wl"}, True},
   TestID -> "sim-loader-case"
 ]
 
@@ -139,4 +141,34 @@ VerificationTest[
   {$Failed, $Failed},
   {RICHSimMedia`RICHSimGasMedium::name, RICHSimMedia`RICHSimGasMedium::pt},
   TestID -> "sim-media-bad-input"
+]
+
+(* ===== RICHSimYield (2026-12-16) ===== *)
+
+VerificationTest[
+  Get[FileNameJoin[{RICHRegression`$ProjectRoot, "src", "RICHSimYield.wl"}]];
+  MemberQ[$Packages, "RICHSimYield`"],
+  True,
+  TestID -> "sim-yield-loads"
+]
+
+(* each accepted sensor has its branch in calcDetectedPhotons: with another name it would keep the previous PDE *)
+VerificationTest[
+  With[{src = Import[FileNameJoin[{RICHRegression`$ProjectRoot, "src", "RICH.wl"}], "Text"]},
+    Select[RICHSimYield`RICHSimYieldSensors, ! StringContainsQ[src, "sensor==\"" <> # <> "\""] &]],
+  {},
+  TestID -> "sim-yield-sensors-in-calcDetectedPhotons"
+]
+
+(* refused before calcRICHYield runs (these take no time) *)
+VerificationTest[
+  {RICHSimYield`RICHSimYield["C4F10-980-293", 3, "MAPMT22"],
+   RICHSimYield`RICHSimYield["C4F10-980-293", 1, "NOSENSOR"],
+   RICHSimYield`RICHSimYield["AERGL", 1, "MAPMT22"],
+   RICHSimYield`RICHSimYield["C4F10", 1, "MAPMT22", "WavelengthRangeNm" -> {700, 200}],
+   RICHSimYield`RICHSimYield["C4F10", 1, "MAPMT22", "Samples" -> 0]},
+  {$Failed, $Failed, $Failed, $Failed, $Failed},
+  {RICHSimYield`RICHSimYield::rich, RICHSimYield`RICHSimYield::sensor, RICHSimMedia`RICHSimGasMedium::gas,
+   RICHSimYield`RICHSimYield::opt, RICHSimYield`RICHSimYield::opt},
+  TestID -> "sim-yield-bad-input"
 ]

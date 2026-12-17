@@ -18,8 +18,9 @@ testsDirectory = DirectoryName[$InputFileName];
 args = DeleteDuplicates @ Join[If[ListQ[$ScriptCommandLine], $ScriptCommandLine, {}], $CommandLine];
 quick = MemberQ[args, "-quick"];
 
-(* 2026-12-16: SimTests.wlt, the simulation packages (fast, also in -quick) *)
-files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt"}, If[quick, {}, {"YieldRegression.wlt"}]];
+(* 2026-12-16: SimTests.wlt, the simulation packages (fast, also in -quick); SimYieldTests.wlt, one
+   calcRICHYield run through RICHSimYield (about 35 s, full run only) *)
+files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt"}, If[quick, {}, {"YieldRegression.wlt", "SimYieldTests.wlt"}]];
 
 start = AbsoluteTime[];
 reports = AssociationMap[

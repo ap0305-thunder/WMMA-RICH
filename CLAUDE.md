@@ -29,7 +29,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - `LoadRICHCase[case]` loads the ordered file list of that case from `$RICHProjectComponents`.
   The package chain is myNotebookInit → base → statDataAnal / physicsGeneral → inputDataForRICH → rich
   (`RICH.wl`), then per case: calculatorPanel + calculator; optics + detectors + runControlPanel;
-  geometricalOptics; arc (ARCBarrel); sim (`RICHSimMedia.wl`, the simulation of `docs/SIMULATION_PLAN.md`).
+  geometricalOptics; arc (ARCBarrel); sim (`RICHSimMedia.wl`, `RICHSimYield.wl`: the simulation of
+  `docs/SIMULATION_PLAN.md`).
   The dependencies are also declared in each `BeginPackage`: keep both lists in step.
 - In a plain kernel (`wolframscript`):
   ```wolfram
@@ -53,7 +54,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - `calcRICHYield[rad, λ1, λ2, iRICH, sensor, length, nSamples, debug, nQuantiles]` returns the result vector named by
   `detectorResultsNames`, but it also sets globals (`wavLenMean`, ...) and fills `allDetectorResults`.
   It samples randomly (`SeedRandom` for reproducible runs) and takes about 65 s, or 25–40 s with
-  `Block[{Print = Null &, Export = (#1 &)}, ...]`.
+  `Block[{Print = Null &, Export = (#1 &)}, ...]`. `RICHSimYield` (`src/RICHSimYield.wl`) runs it that way, seeded,
+  and returns its results by name and its efficiency tables as data.
 
 ## Editing rules
 - Edit `.wl` sources, not notebooks, unless asked. `.nb` files are edited by the owner in the front end.
@@ -74,7 +76,7 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 ## Tests
 Wolfram 15 (`C:\Program Files\Wolfram Research\Wolfram\15.0`), `wolframscript` on PATH.
 ```powershell
-wolframscript -file tests\RunTests.wls          # all, about 2 min; exit code 1 on failure
+wolframscript -file tests\RunTests.wls          # all, about 3 min; exit code 1 on failure
 wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield tests, about 30 s
 ```
 - `SmokeTests.wlt`: the RICH case loads, with no load-time message other than FrontEndObject::notavail.
@@ -86,7 +88,9 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
 - `YieldRegression.wlt`: seeded `calcRICHYield` for RICH1 C4F10 + MAPMT22, RICH2 CF4 + MAPMT22 and
   RICH1 C4F10 + MPPCHPK against `tests/reference/yield.wl` (1e-6 relative; σ_chr 7 %).
 - `SimTests.wlt` (also in `-quick`): the simulation packages; `RICHSimGasMedium` (the radiator index fixed
-  from gas, p and T) against the formulas of `inputDataForRICH.wl`.
+  from gas, p and T) against the formulas of `inputDataForRICH.wl`; `RICHSimYield` input checks.
+- `SimYieldTests.wlt`: one seeded `RICHSimYield` run (RICH1 C4F10 + MAPMT22, about 35 s) against
+  `tests/reference/yield.wl`; its detected spectrum rebuilt from n(E), PDE, R² and the constant factors.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about
   35 min; see its README).
 - The tests do not run `calculator.nb`. After a change in `src/`, re-run calculator.nb (it writes a new

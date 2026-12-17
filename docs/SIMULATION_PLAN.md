@@ -1,7 +1,7 @@
 # RICH simulation framework: evaluation and plan
 
-2026-12-16. Status: decisions of 2026-12-16 recorded (§10); Phase 0 not started. Nothing in `src/` is changed by
-this document.
+2026-12-16. Status: decisions of 2026-12-16 recorded (§10); Phase 0 items 1 and 2 done (2026-12-16). Nothing in
+`src/` is changed by this document.
 
 ## 1. Goal and scope
 
@@ -33,7 +33,8 @@ is on standby. The simulation keeps the truth links (photon → track, hit → p
   time, use Optica only, hold their state in globals and print while they run.
 - **Two things are settled before the simulation starts (Phase 0)**: the refractive indices read the global p/T,
   which the last `calcRICHYield` call sets (the simulation fixes the index of each radiator once instead,
-  2026-12-16), and `calcRICHYield` (65 s) prints, exports and sets many globals instead of returning its results.
+  2026-12-16), and `calcRICHYield` (65 s) prints, exports and sets many globals instead of returning its results
+  (the simulation runs it once per configuration and keeps its results as data, 2026-12-16).
 - **`ARCBarrel.wl` / `ARCBarrelOptica.wl` are the right pattern**: a package with a real Private section,
   Associations in and out, no globals, exact analytic surfaces installed into Optica, and Optica media from tables.
 - **The new work is**: the event model, tracks in a magnetic field, emission along a curved track and its intersection
@@ -135,6 +136,7 @@ Files in `src/`, all in packages, all with a `RICHSim` prefix:
 |---|---|
 | `RICHSimCore.wl` | units, frames and placements, particle table (masses from `physicsGeneral`), seeds, table constructors |
 | `RICHSimMedia.wl` | gas refractive index and group index of a radiator as functions of E, fixed once from its gas, p and T with the formulas of `inputDataForRICH.wl` (`RICHSimGasMedium`, Phase 0); fused silica; absorption lengths (later) |
+| `RICHSimYield.wl` | reference results and efficiency tables of a configuration (radiator, RICH, sensor), kept as data from one quiet, seeded `calcRICHYield` run (`RICHSimYield`, Phase 0): results by name, PDE, mirror reflectivity and detected spectrum on an energy grid, constant factors by name |
 | `RICHSimTrack.wl` | field `<|"Direction" -> unit vector, "Magnitude" -> B|>` per detector; exact helix; radiator segment of a curved track (helix–surface intersections); hooks for multiple scattering |
 | `RICHSimEmission.wl` | Cherenkov emission: mean number from L × the Frank-Tamm integral of 1 − 1/(β²n²) (370 eV⁻¹ cm⁻¹, z = 1); Poisson; s uniform along the arc; E sampled from the β = 1 spectrum and accepted with probability (1 − 1/(β²n²)) / (1 − 1/n²), clipped at 0, exact for any β including near threshold; cos θc = 1/(β n(E)); φ uniform; direction from the local tangent; emission time and polarisation; truth θc, φc, E, s |
 | `RICHSimOptics.wl` | system description (surfaces: sphere, quadric, plane; apertures; roles; sequence) and the common interface `TracePhotons[system, photons, option]` → hits with a status code (missed mirror, absorbed, outside window, on sensor plane); options `"Toy"` and `"Exact"` |
@@ -181,16 +183,21 @@ Sizes are rough, for one person: S = a few days, M = one to two weeks, L = three
    the radiator names of `calcRICHYield` (`"C4F10-980-293"`). Tests (`tests/SimTests.wlt`): equal to the formulas at
    the same p and T; unchanged when the globals change; n − 1 proportional to p/T; group index equal to 1/`vg…` at
    the cavern p/T.
-2. *`calcRICHYield` with a new function and a shim.* A new function (name to choose) returns an Association: the
-   quantities of `detectorResultsNames` by name, plus the spectra the simulation needs (emission and detected
-   spectra, their inverse CDFs, PDE and reflectivity functions). Settings as options: `"Verbose"`, `"Plots"`,
-   `"Export"`, number of samples, quantiles; the sampling method stays the old one by default, so that the seeded
-   references do not move. `calcRICHYield` keeps its arguments, its result list and its globals by calling the new
-   function: `calculator.nb`, `optics.nb`, `RICHYieldOnce` and the tests run unchanged. Same edit in
-   `validation/native-sources/RICH-native.wl`. Check: `YieldRegression.wlt` passes unchanged; a new test reads the
-   Association.
-3. *Scaffolding.* Empty `RICHSim` packages, loader case `"sim"`, `tests/SimTests.wlt` hooked into `RunTests.wls`;
-   `docs/SIMULATION_DESIGN.md` (frames and their signs, units, data model, interfaces).
+2. *Reference yield as data (done 2026-12-16).* `calcRICHYield` is not changed (the owner chose this over
+   restructuring it with a shim, which stays possible later if the calculator needs a quiet, faster yield).
+   `RICHSimYield[radiator, iRICH, sensor]` (`src/RICHSimYield.wl`, loader case `"sim"`) runs it once, without
+   printing or writing files, with a fixed seed and keeping the caller's random state, and returns an Association of
+   data only: the results by name (`detectorResultsNames`); on an energy grid (0.005 eV) the sensor PDE, the
+   reflectivity of one mirror and the detected spectrum for β = 1 (per metre per eV); the constant efficiency factors
+   by name and their product. Options: wavelength range, radiator length, samples, seed, grid step, `"Verbose"`.
+   About 30 s per configuration, once per run; the result can be saved with `Put`. Gas radiators and RICH 1 or 2
+   only. As after any `calcRICHYield` call, its globals hold this configuration afterwards. Samplers (inverse CDFs)
+   come with the emission in Phase 1. Tests: `tests/SimYieldTests.wlt` (full run only): the results of
+   `tests/reference/yield.wl`; data only; PDE × R² equal to `gE` of `calcDetectedPhotons`; the detected spectrum
+   rebuilt from n(E) of `RICHSimGasMedium`, PDE, R² and the constant factors to 10⁻¹² (what the simulation will do
+   photon by photon), and integrating to the photons per metre; `tests/SimTests.wlt`: input checks.
+3. *Scaffolding.* Empty `RICHSim` packages (the loader case `"sim"` and `tests/SimTests.wlt` exist since items 1
+   and 2); `docs/SIMULATION_DESIGN.md` (frames and their signs, units, data model, interfaces).
 4. *Checks for the Optica option.* The `optics` case and one optics-def file load and trace in `wolframscript`
    (`RICHApplyRunPanelOptions` reads the notebook: the run options must be settable without the panel); how photon
    IDs survive the trace (ray order or a source ID; `optics.nb` now marks emission points by tiny wavelength offsets);
@@ -287,7 +294,7 @@ Phases 3 and 4 can run in parallel once Phase 2 has fixed the interfaces.
 
 | Question | Decision |
 |---|---|
-| State in globals, `calcRICHYield` | fixed first, in Phase 0: the index of each radiator fixed once from (gas, p, T), `inputDataForRICH.wl` unchanged (2026-12-16); a new yield function returning an Association, `calcRICHYield` kept as a shim |
+| State in globals, `calcRICHYield` | fixed first, in Phase 0: the index of each radiator fixed once from (gas, p, T), `inputDataForRICH.wl` unchanged (2026-12-16); `calcRICHYield` unchanged: `RICHSimYield` runs it once per configuration and keeps its results and efficiency tables as data (2026-12-16) |
 | Back-tracing | on standby |
 | Tracks | many curved tracks per event, instead of one straight track |
 | Optica | one option follows `optics.nb` exactly, extended to many curved tracks |
@@ -301,7 +308,6 @@ Phases 3 and 4 can run in parallel once Phase 2 has fixed the interfaces.
 
 Still open:
 - field magnitudes to use for RICH1 and RICH2 (a constant equivalent of the fringe field in the RICH1 radiator?);
-- name of the new yield function;
 - pixel scheme (Phase 5).
 
 ## 11. First steps

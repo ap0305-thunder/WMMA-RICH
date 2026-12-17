@@ -10,6 +10,7 @@
      (it does nothing when rich` is already loaded, e.g. after tests/SmokeTests.wlt);
    - YieldResult[{radiator, iRICH, sensor}] runs rich`calcRICHYield once, seeded, without printing or
      exporting files, and returns the result vector as an Association (cached for the session);
+   - YieldCheckedValues[results] takes the checked quantities from results by name (also for RICHSimYield);
    - CalculatorRun[file] reads an allOutputShrt-*.xlsx file of calculator.nb as tag -> <|column -> value|>;
    - Deviations[got, reference, tolerances] lists the quantities outside tolerance (<||> when all agree).
 *)
@@ -24,6 +25,7 @@ $YieldKeys::usage = "$YieldKeys lists the calcRICHYield results checked by the t
 LoadProjectForTests::usage = "LoadProjectForTests[] loads the RICH case of src/LoadProject.wl (no notebook bootstrap) unless rich` is already loaded, records the configured output folder in $UserOutputDirectory and returns True on success.";
 $UserOutputDirectory::usage = "$UserOutputDirectory is the output folder configured for the project (where calculator.nb writes its allOutputShrt files).";
 YieldResult::usage = "YieldResult[{radiator, iRICH, sensor}] gives the checked calcRICHYield results for that configuration as an Association (wavelengths 200-700 nm, 1000 samples, seed $YieldSeed; nothing printed or exported).";
+YieldCheckedValues::usage = "YieldCheckedValues[results] gives the quantities of $YieldKeys from an Association of calcRICHYield results by name (n - 1 for the refractive indices), as YieldResult does.";
 CalculatorRun::usage = "CalculatorRun[file] reads an allOutputShrt-*.xlsx file written by calculator.nb as <|tag -> <|column -> value|>|>.";
 NewestCalculatorRunFile::usage = "NewestCalculatorRunFile[] gives the newest non-empty allOutputShrt-*.xlsx file in $UserOutputDirectory, or Missing[].";
 Deviations::usage = "Deviations[got, reference, tolerance] gives key -> <|Got, Reference, Tolerance|> for every key of reference whose value in got is outside tolerance; <||> when all agree. tolerance is {\"Relative\", r}, {\"Absolute\", a}, {\"RelativeOrAbsolute\", r, a} or an Association key -> tolerance with an optional \"Default\" key. Non-numeric values (tags, \"N/A\") must be identical.";
@@ -79,6 +81,11 @@ YieldResult[config : {rad_String, iRICH_Integer, sensor_String}] := YieldResult[
   names = rich`detectorResultsNames0;
   If[! ListQ[res] || Length[res] < Length[names], Return[<|"Failure" -> res|>]];
   a = AssociationThread[names, Take[res, Length[names]]];
+  YieldCheckedValues[a]
+];
+
+(* 2026-12-16: apart from YieldResult, so that tests/SimYieldTests.wlt checks RICHSimYield the same way *)
+YieldCheckedValues[results_Association] := Module[{a = results},
   (* n - 1 rather than n: a relative tolerance on n itself would hide changes of the gas index *)
   a["refrIndex[\[Lambda]1] - 1"] = a["refrIndex[\[Lambda]1]"] - 1;
   a["refrIndex[\[Lambda]2] - 1"] = a["refrIndex[\[Lambda]2]"] - 1;

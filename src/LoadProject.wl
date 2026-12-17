@@ -289,7 +289,7 @@ $RICHProjectComponents = <|
   "sim" -> {
     "myNotebookInit.wl", "cellStyleDataRules.wl",
     "base.wl", "statDataAnal.wl", "physicsGeneral.wl",
-    "inputDataForRICH.wl", "RICH.wl", "RICHSimMedia.wl"
+    "inputDataForRICH.wl", "RICH.wl", "RICHSimMedia.wl", "RICHSimYield.wl"
   }
 |>;
 
