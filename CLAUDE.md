@@ -17,7 +17,7 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - `tests/` smoke and physics regression tests; `tests/reference/` their reference values.
 - `validation/` legacy-vs-restructured harness and `native-sources/` (Wolfram Save As copies of the sources).
 - `tools/` calculator-map (Python static analysis → `docs/CALCULATOR_MAP.md`), calculator-formulas
-  (`CalculatorFormulas.wl`, independent closed forms), `make-release.wls`.
+  (`CalculatorFormulas.wl`, independent closed forms), `make-release.wls`, `SyncTestEnvironment.wls`.
 - `docs/` TODO, calculator map and formulas, simulation plan (`SIMULATION_PLAN.md`) and design
   (`SIMULATION_DESIGN.md`). `legacy-original/` archival: never edit.
 - `output/`, `backups/`, `_to_delete/`, `_save/` folders, `*-save.nb` copies: git-ignored.
@@ -76,6 +76,11 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   For calculator, optics and geometricalOptics,
   `.\validation\BuildTopLevelSourceFromNative.ps1 -Case <case> -Check` checks the derived source.
 - `.wl` files are CRLF (`.gitattributes`): preserve line endings.
+- The owner's test environment `..\WolframMMAProjectRICH-test-environment` (a copy where the owner runs the
+  notebooks as a cross-check) must stay aligned with this folder, the master: after every change to `src/`,
+  `notebooks/` or `myStyle.nb`, run `wolframscript -file tools\SyncTestEnvironment.wls` (`-check` only reports).
+  It copies one way, project -> test environment, and moves a file changed there to its `_save` first. Never edit
+  the test environment directly; read its `output/` to compare runs.
 - No load-time `SetOptions[EvaluationNotebook[], ...]` in packages: notebook settings belong to
   `RICHNotebookBootstrap` (`$RICHNotebookDefaultSettings`, `` myNotebookInit`applySettings ``) and to the
   `If[$Notebooks, ...]` block of `physicsGeneral.wl`.
