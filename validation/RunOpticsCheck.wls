@@ -2,19 +2,22 @@
 (* RunOpticsCheck.wls -- headless run of notebooks/optics.nb for one detector configuration (2026-12-16).
 
    Run in a fresh kernel from the project root (one configuration per kernel: optics.nb keeps its state in globals):
-       wolframscript -file validation\RunOpticsCheck.wls <detector> <optics> <version> [seed]
+       wolframscript -file validation\RunOpticsCheck.wls <detector> <optics> <version> [seed] [source]
    e.g.
        wolframscript -file validation\RunOpticsCheck.wls LHCb-RICH1 LHCb22Upg1 Ale
+       wolframscript -file validation\RunOpticsCheck.wls LHCb-RICH1 LHCb35Upg2Split Ale chr
    <detector>, <optics>, <version>: keys of the detector list src/detectors.wl ($RICHDetectors);
-   seed: SeedRandom value set before the first cell (default 20261216).
+   seed: SeedRandom value set before the first cell (default 20261216);
+   source: gun, chr, grd or line, the sourceType of the run (default: the one of the notebook, gun). With a source,
+   the run folder name ends with _<source>. (2026-12-17: source added.)
 
    1. Starts a helper front end and loads the project as the notebook bootstrap does (LoadProject.wl, case "optics").
    2. Evaluates in this kernel, cell by cell and in notebook order, every evaluatable Input/Code cell of
       notebooks/optics.nb before the "OPTICS OPTIMIZATION" title, i.e. SYSTEM DEFINITION, LIGHT, RAY-TRACING,
       ANALYZE HITS and SINGLE HIGH-MOMENTUM TRACK PERFORMANCE, which ends with exportRunSummary[] (bootstrap cell
       and RUN CONTROL PANEL cell skipped). The configuration replaces whichDetector, whichOptics and opticsVersion
-      right after the cell *** DEFINE RUN OPTIONS (every other run option keeps the value of that cell: gun source,
-      MAPMT22, PropagateSystem, no Resonate). RICHStopRun ends the run (recorded as "stopped"); killStop aborts the
+      right after the cell *** DEFINE RUN OPTIONS, and so does the source if given (every other run option keeps the
+      value of that cell: MAPMT22, PropagateSystem, no Resonate). RICHStopRun ends the run (recorded as "stopped"); killStop aborts the
       current cell, as interactively; each cell is limited to 3600 s.
    3. Writes progress.log, cells.json, report.txt and results.wxf (the data of the run, see resultsOfRun below) to
       validation/results/optics-run-check--<tag>--<yyyy-mm-dd--HHMM>/; the files the notebook exports (PDFs,
@@ -33,11 +36,17 @@ args = Which[
 If[Length[args] < 3,
   Print["usage: wolframscript -file validation\\RunOpticsCheck.wls <detector> <optics> <version> [seed]"]; Exit[2]];
 {cfgDetector, cfgOptics, cfgVersion} = Take[args, 3];
-cfgSeed = If[Length[args] >= 4 && StringMatchQ[args[[4]], DigitCharacter ..], ToExpression[args[[4]]], 20261216];
+(* 2026-12-17: after the first three, a number is the seed and gun, chr, grd or line the source type, in any order *)
+cfgSeed = 20261216; cfgSource = None;
+Do[Which[
+    StringMatchQ[a, DigitCharacter ..], cfgSeed = ToExpression[a],
+    MemberQ[{"gun", "chr", "grd", "line"}, a], cfgSource = a],
+  {a, Drop[args, 3]}];
 
 root = DirectoryName[$InputFileName, 2];
 stamp = DateString[{"Year", "-", "Month", "-", "Day", "--", "Hour", "Minute"}];
-cfgTag = StringReplace[cfgDetector <> "_" <> cfgOptics <> "_" <> cfgVersion, Except[WordCharacter | "-" | "_"] -> "x"];
+cfgTag = StringReplace[cfgDetector <> "_" <> cfgOptics <> "_" <> cfgVersion <> If[cfgSource === None, "", "_" <> cfgSource],
+  Except[WordCharacter | "-" | "_"] -> "x"];
 outDir = FileNameJoin[{root, "validation", "results", "optics-run-check--" <> cfgTag <> "--" <> stamp}];
 redirectDir = FileNameJoin[{outDir, "exports"}];
 Quiet @ CreateDirectory[redirectDir, CreateIntermediateDirectories -> True];
@@ -133,8 +142,10 @@ applyConfiguration[] := Block[{$Context = "Global`"},
   Global`iRICH = RICHDetectors`RICHDetectorIRICH[Global`whichDetector];
   Global`detectorFamily = RICHDetectors`RICHDetectorFamily[Global`whichDetector];
   Protect[Global`whichDetector, Global`whichOptics, Global`opticsVersion, Global`iRICH, Global`detectorFamily, Global`addTag];
+  If[cfgSource =!= None, Unprotect[Global`sourceType]; Global`sourceType = cfgSource; Protect[Global`sourceType]];
   logLine["configuration applied: whichDetector = ", Global`whichDetector, ", whichOptics = ", Global`whichOptics,
-    ", opticsVersion = ", Global`opticsVersion, ", iRICH = ", Global`iRICH, ", detectorFamily = ", Global`detectorFamily]];
+    ", opticsVersion = ", Global`opticsVersion, ", iRICH = ", Global`iRICH, ", detectorFamily = ", Global`detectorFamily,
+    ", sourceType = ", Global`sourceType]];
 
 (* ---------- 3. outputs (defined here, called after the run) ---------- *)
 (* writeOutputs is defined before anything is loaded: code read after the run resolves short names through the

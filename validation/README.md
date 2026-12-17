@@ -157,8 +157,10 @@ Script targets are evaluated directly with `Get` in the same validation kernel w
 detector list `src/detectors.wl`): every evaluatable cell before the OPTICS OPTIMIZATION title, i.e. system
 definition, gun source, ray tracing (PropagateSystem), hit analysis and the single high-momentum track performance,
 which writes the run summary. The configuration replaces `whichDetector`, `whichOptics` and `opticsVersion` right
-after the cell *** DEFINE RUN OPTIONS; every other option keeps the value of that cell. One configuration per
-kernel (the notebook keeps its state in globals); random numbers seeded (default 20261216).
+after the cell *** DEFINE RUN OPTIONS; every other option keeps the value of that cell. A fourth item of the
+configuration, `gun`, `chr`, `grd` or `line`, sets `sourceType` too (2026-12-17); the run folder name then ends with
+`_<source>`. One configuration per kernel (the notebook keeps its state in globals); random numbers seeded (default
+20261216).
 
 Use the launcher, which runs one kernel per configuration (Wolfram 15 `wolfram.exe -script`) with a watchdog (the
 kernel and its helper front end are stopped above 30 GB or after 180 min) and appends a line per configuration to
@@ -168,6 +170,7 @@ kernel and its helper front end are stopped above 30 GB or after 180 min) and ap
 ```powershell
 .\validation\RunOpticsCheck.ps1
 .\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb22Upg1,Ale"
+.\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb35Upg2Split,Ale,chr"
 ```
 
 Two things the runner does that the notebook does not need (see the comments in `RunOpticsCheck.wls`):
