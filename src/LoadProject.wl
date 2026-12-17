@@ -334,7 +334,11 @@ RICHComponentChangedQ[path_String] := ! (
   Lookup[Global`$RICHComponentFileHashes, path, None] === Quiet[FileHash[path, "MD5"]]
 );
 RICHResetComponentContexts[path_String] := Module[{packages, contexts},
-  packages = RICHComponentContexts[path];
+  (* 2026-12-17: only the packages already loaded in this kernel (in $Packages). Reading this file
+     creates a few empty myNotebookInit` symbols (myNotebookInit`recordExternalLoad, ...), so that
+     context existed before myNotebookInit.wl was read: the first SETUP of every kernel cleared it
+     and printed "SETUP again in this kernel: the package contexts myNotebookInit` ...". *)
+  packages = Select[RICHComponentContexts[path], MemberQ[$Packages, #] &];
   contexts = Select[Contexts[], Function[c, AnyTrue[packages, StringStartsQ[c, #] &]]];
   (* Unprotect and ClearAll hold their arguments: the string pattern is inserted with With *)
   Scan[Function[c, With[{pattern = c <> "*"}, Quiet[Unprotect[pattern]; ClearAll[pattern]]]], contexts];
