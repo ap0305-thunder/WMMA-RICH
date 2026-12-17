@@ -1,0 +1,241 @@
+# How optics.nb uses OpticaEM: review of 2026-12-17
+
+Scope: `notebooks/optics.nb` (read through `validation/native-sources/optics-native.wl`, written "nat" below),
+`src/optics.wl`, the `src/optics-def-*.wl` files and `src/ARCBarrelOptica.wl`. Each use was compared with
+Optica 5.90's documentation (the usage texts) and its source in `...\Wolfram\15.0\AddOns\Autoload\OpticaEM`.
+The source was read only to understand what Optica does: this note describes that behaviour in its own words and copies
+no Optica code (Optica's licence).
+
+The most important points were checked with small headless Optica traces (a watchdog limited memory to 4 GB; each run took
+under 1 min and peaked at 0.4 GB). Each finding says whether it was **tested**, **read in the code** or is **plausible**.
+Nothing in the project was changed.
+
+## A. Wrong now: affects current results
+
+### A1. The quartz window is BK7, not fused silica (tested)
+- **Where:** `optics-def-LHCb22Upg1-rich1.wl:247-256` and `-rich2.wl:253-262` build the window as
+  `PlanoConvexLens[0, ..., OpticalMedium -> "F_SILICA", ...]`. `useQuartzPlate = True` in both files.
+- **What Optica does:**
+  - `OpticalMedium` is a ray option, so on a component Optica ignores it without a message.
+  - A lens takes its glass from `ComponentMedium`, whose default is BK7.
+  - The BK7 model covers 0.35 to 2.3 µm only. That is the `ModelRefractiveIndex::WaveLength` warning of TODO item 3.
+- **Test:** a window 8 mm thick, tilted by 30°, with the index read from the refraction angle. Fused-silica values from
+  the Malitson formula: 1.4701 at 0.40 µm, 1.4878 at 0.30 µm.
+
+  | wavelength | as built (`OpticalMedium`) | `ComponentMedium -> "F_SILICA"` | no medium given |
+  |---|---|---|---|
+  | 0.40 µm | 1.5304 (BK7) | 1.4697 | 1.5304 |
+  | 0.30 µm | no refraction | 1.4874 | no refraction |
+  | 0.25 µm | no refraction | 1.5074 | – |
+  | 0.20 µm | no refraction | no refraction (F_SILICA starts at 0.21 µm) | – |
+
+- **Effect:**
+  - Above 350 nm the window refracts like BK7: n about 1.53 instead of 1.47.
+  - Below 350 nm the ray crosses the window undeviated: Optica's message says it uses the closest wavelength, but the
+    traced ray is not refracted.
+  - The gun of the baselines is at about 0.31 µm, so in the LHCb22Upg1 baselines the window has no optical effect.
+  - The lateral shift is small: sub-mm for 8 mm near normal incidence. The chromatic term from the window is wrong,
+    though.
+- **Fix:**
+  - use `ComponentMedium -> "F_SILICA"` in both files, and in FTDR RICH2 when its window is added;
+  - keep wavelengths at or above 0.21 µm, or decide what happens below;
+  - the RICH1 and RICH2 LHCb22Upg1 baselines will change (new reference after the fix).
+- This closes TODO item 3.
+
+### A2. chr runs: the focusing error is −1 for every track (read in the code; this is TODO item 31, point 2)
+- **Why:**
+  - The chr source maps `CherenkovPhotonsXYTrack` over `listOfWavLenSim` with id 0 (nat:4327-4348). The track id is built
+    from the angles only (src/optics.wl:1476-1477), so all wavelengths of a track share one SourceID.
+  - The analysis groups hits by SourceID (nat:7308, "mix different wl together"), then by azimuth (the ray counter of
+    `RaySourceNumber`, nat:7730). One azimuth group therefore holds numPhoAlongTrack × (number of wavelengths) hits.
+  - The focusing error is computed only when `1 < n <= numPhoAlongTrack` (nat:7925; the L half at about 8187). In chr
+    it never is.
+  - `Mean[Select[..., NumericQ]]` is then `Mean[{}]`, and `azzera` turns it into −1 (nat:8457).
+- **Knock-on:** the PixelError cells drop rows whose focusing error is not numeric (about nat:8718), so chr tracks never
+  reach those tables either.
+- **Not a fix:** relaxing the gate. `First`/`Last` of a mixed group would compare (λ1, first emission point) with
+  (λ8, last point), mixing the chromatic spread into the emission-point error.
+- **Fix, either:**
+  - one id per (track, wavelength), using the third field of `encodeTrackId` (the wavelength index);
+  - or keep one id per track and also group by base wavelength.
+
+### A3. `getTrackGeometry` does not check where its points are (read in the code; related to TODO item 28)
+- **The focal-surface point:**
+  - `rOnTheFS = Last@ReadRays[tracedTrack, RayEnd]` and `rOnTheFS2D = Last@ReadRays[..., SurfaceCoordinates]`
+    (src/optics.wl:1578-1579) take the last ray segment.
+  - That segment ends on the PDA only if the reflected track reaches it. Otherwise it ends on a Boundary wall, and the
+    "ring centre" silently becomes a point on the box.
+  - The check `Length@rOnTheFS < 1` never fires. The selector version (with `onTheFS`) is commented out on the same line.
+- **The track end:**
+  - `{IntersectionNumber->1, GenerationNumber->1}` is the end of the first segment: the first component in list order
+    that the track meets. Nothing checks that it is the primary mirror.
+  - Where the track misses the primary (an edge, or a gap at the L/H boundary), the emission points
+    (`CherenkovPhotonsXYTrack`) are spread up to the wrong point.
+- **Fix:** read `{RayEnd, SurfaceCoordinates, ComponentNumber}` with the selector, and report or skip a track whose
+  points are not on the expected components.
+- **Speed only:** `tracedTrack :=` (SetDelayed, src/optics.wl:1547) re-runs `PropagateSystem` on every `ReadRays`, 5 to 7
+  times per call. `=` inside the Module is enough.
+
+### A4. The beam-line filter also removes the real chr track at (0, 0) (read in the code)
+- The ELAB cell deletes every row with θY = θX = 0 (nat:8484). The chr source has a real track there (nat:4327).
+- The beam line is marked by srcNum = 999 in the id, which is a safer test.
+
+## B. Traps: not active now, but they would bite
+
+### B1. A sequential `TurboTrace` drops sources that share a SourceID (tested)
+- **Test:** two cone sources with the same SourceID gave 12 of 24 rays with `TurboTrace[..., SequentialTrace -> True]`,
+  with no message. With different ids, or with Optica's own ids, it gave all 24. `PropagateSystem` and the
+  non-sequential `TurboTrace` gave all 24.
+- **Why it matters:**
+  - The project gives one id to all emission points of a track.
+  - `chrPhoXYAtZ` and `CherenkovPhotonsXYTrack` give every source created without an id the same default,
+    1234567890.
+  - Today only `simul`/`doSimul` uses a sequential TurboTrace, and it is never called. But TurboTrace is the fast path
+    that Phase 0 item 4 of the simulation plan wants to time.
+  - For the simulation: one SourceID per source, or a non-sequential TurboTrace.
+
+### B2. `SequentialTrace` has no effect in `PropagateSystem` / `AnalyzeSystem` (tested and read in Optica's source)
+- **Test:**
+  - A ray along +x, with a mirror at x = 1000 and a screen at x = 2000.
+  - With the screen listed before the mirror, the ray went through the mirror to the screen. This happened with
+    `SequentialTrace -> False` too.
+  - With the mirror listed first, it reflected. Inside `Resonate[...]` it reflected whatever the order.
+- **What Optica does:**
+  - It always traces components in list order.
+  - A ray only goes on to later components; it skips a component it does not meet.
+  - The trace is non-sequential only inside a `Resonate` group.
+- **Today:** the list orders follow the light path (primary, secondary, window, PDA; in the split optics the L and H
+  mirrors side by side), so results are right.
+- **Limits:**
+  - a hit out of list order is never traced (e.g. an L photon that meets the H primary after its own);
+  - `SequentialTrace -> False` in the AnalyzeSystem cells (nat:5068, 5093) and `-> True` in `getTrackGeometry` do
+    nothing.
+
+### B3. `TurboTrace`/`TurboPlot` with a scout trace leave out surfaces the scout rays miss (Optica's documentation)
+- **How it works:** with `SequentialTrace -> True` or `ScoutTrace -> True`, Optica first traces one axial "scout" ray per
+  source. It compiles only the surfaces those rays hit.
+- **Where:** the TurboPlot cell (nat:5179-5197, `turboTraceYes`) is graphics only. Photons that reach a surface that no
+  track axis hits (for example the other half of the split optics) vanish from the picture.
+- `ScoutRays -> True` is not a valid value; Optica takes it as Automatic.
+
+### B4. SourceID and `encodeTrackId` (tested and read in the code)
+- **Integer ids only:**
+  - Optica keeps a user SourceID only if it is an integer; otherwise it assigns its own without a message.
+  - `encodeTrackId[t1_Integer, ...]` stays unevaluated for real arguments, and the track id would then be lost.
+  - Today the callers use `Round`.
+  - In the tests the id came back exactly, from `PropagateSystem` and from `TurboTrace` (TurboTrace stores it as a
+    machine real, which is exact for these values).
+- **Range check:** `encodeTrackId` rejects `t > scale` (src/optics.wl:1625-1627), so 1000 passes and overflows into the
+  next field. It should be `t >= scale`, i.e. 0 to 999.
+- **Negative angles** return 1234567890, so all such tracks merge into one fake track (θY 890, θX 567).
+
+### B5. Selector bookkeeping in the split optics (read in the code)
+- **With `resonate = False` (the default):**
+  - the split definition files define no `onThe*` selectors;
+  - the run depends on the SPLIT INIT cell of the notebook (nat:4076-4090: focal surfaces L/H = components 5/6, box = 7);
+  - the numbers are right for `{priL, priH, secL, secH, PDAL, PDAH}`, but they live far from that list.
+- **With `resonate = True`:**
+  - the PD group becomes component 3 and the box component 4, while `onTheFSL`/`onTheFSH` stay at 5/6;
+  - the file's `onTheBox :=` fails, because the INIT cell has protected it;
+  - the analysis would find no focal-surface hits.
+- **Non-split:** the cell at nat:5943 sets `onTheFS` to component 4. The definition files protect it, so the Set fails
+  with a message and the file's value stays (3 without window, 2 with resonate). This is harmless now, but wrong if
+  someone unprotects it.
+
+### B6. Swapped θX/θY in unused functions (read in the code)
+- `chrPhoXYAtZ` takes (θc, θX, θY, ...). The live callers pass the right order: `CherenkovPhotonsXYTrack`, through the
+  chr and gun sources.
+- Swapped, but not used:
+  - `CherenkovPhotonsXYUniformAlongTrack` (src/optics.wl:1438, used only by `simul`);
+  - `CherenkovPhotonsXY` (src/optics.wl:1393-1422, unreferenced);
+  - the id of `mySourceChromFocusSpread` (nat:4533-4551, not selected);
+  - the commented chromatic-error table (nat:4570-4581).
+- Worth fixing, or deleting, before anyone reuses them.
+
+### B7. Smaller points
+- **`ellipse3D`:**
+  - It is defined only in a non-initialization cell (nat:3606-3626), by `Solve`, taking root `[[2]]`.
+  - If that cell is skipped, or Solve orders its roots differently, the mirror moves to the far side.
+  - With a = b = c = 1 in every file, the "ellipsoid" mirrors are spheres anyway.
+  - A closed form in `src/optics.wl` would be safer.
+- **Emission order:**
+  - The focusing error takes `First`/`Last` of each azimuth group in ReadRays order, and `focErrCoeff` assumes that
+    lost photons are at the ends of the track.
+  - If a middle photon is lost, the error is scaled wrongly.
+  - The emission point is in the wavelength tag (wl + k nm) but is never decoded from it. Decoding k would be exact.
+- **Back-tracing diagnostics** (on standby): `halfOpenAngle` (degrees) is used as radians in src/optics.wl:1065-1095 and
+  as mrad at src/optics.wl:1119.
+- **`myBoundary`** is built (Set) before the definition files reset `zBoxMin`/`zBoxMax`. For FTDR RICH2 it is the larger,
+  older box that keeps the primary vertex inside.
+- **FTDR test:** the NON-SPLIT INIT cell tests `whichOptics == "FTDR"`, which never matches `"LHCb35Upg2FTDR"`. The
+  definition files do the work anyway.
+- **Ignored options:** `FlatSubstrate`, `FrontSurface` on thin mirrors and `DesignWaveLength` on a flat plate have no
+  effect. A radius 0 for a flat mirror works (Optica treats it as planar).
+- **Butterfly:** `TwistAngle` takes degrees, but it is written as `0 Degree` (radians). This is harmless while it is 0.
+
+### B8. Rays travel in Optica's default Air model, valid from 300 nm (tested)
+- **What happens:** below 300 nm each refraction warns `ModelRefractiveIndex::WaveLength` (Air model) and takes n = 1
+  for the air side. The effect on the window is about 3e-4 in the relative index, which is negligible.
+- **Fix:** to trace from 200 nm without warnings, and with the right medium, give the sources the radiator gas (or a
+  vacuum medium) through `IntrinsicMedium`/`OpticalMedium`, as `ARCOpticaRays` does.
+- **Tested** with a single ray, from 200 to 900 nm with no messages. Not yet tested with `ConeOfRays`.
+
+## C. Geometry found on the way (not about how Optica is used)
+
+These were found by a hand trace in the bending plane and by the baselines. They are **plausible** and need the
+owner's judgement.
+
+- **RICH2 Split, H chain:**
+  - Photons reflected by the H primary land 275 to 694 mm from the centre of the H secondary, which is 400 mm wide
+    (`optics-def-LHCb35Upg2Split-rich2.wl:251-257, 308`), so they miss it.
+  - The L chain accepts only about 3 to 22 mrad.
+  - This fits the baseline (hits for 2 of 24 gun tracks) and is the likely cause of TODO item 28.
+- **RICH1 Split, PD shift:**
+  - `theShiftOfThePDAL = -20` and `...H = -1` are applied at once (`optics-def-LHCb35Upg2Split-rich1.wl:155-159`).
+  - The later `= 0.` with "WRONG IMPLEMENTATION: TO FIX" (lines 228-229) comes after the positions are computed, so it
+    changes nothing. The baseline positions include the shift.
+  - The H shift uses azH = 90°, so it moves out of the bending plane, not along the screen normal.
+- **RICH2 Split, L plane:** it is about 156 mm in front of the paraxial focus (R/2 = 5266 mm for R = 8600·√1.5; the
+  central path is about 5110 mm). It fits R ≈ 10.2 m, as if the radius changed without moving the plane.
+- **Butterfly primary:** `deltaRadiusPriMirL = 100` puts the vertex 100 mm upstream of its stated position
+  (`optics-def-LHCb35Upg2Split-rich1-butterfly.wl:186`).
+
+## D. Checked and correct
+
+- **`ConeOfRays`:**
+  - its spread is the full cone angle in degrees; the code passes `2*halfOpenAngle` with `halfOpenAngle` in degrees, or
+    `chrnkvAngle[...]/Degree`;
+  - **tested:** every ray is at 0.0313 rad from the track, centred on it and pointing downstream;
+  - `NumberOfRays` rays are evenly spaced in azimuth.
+- **Placement:** `MoveDirected[..., SideOfObject -> Before]` with the aim point at half the position puts the source on
+  the track, oriented along it (tested). `Move` tilts are in degrees, and every tilt is passed as `/Degree`.
+- **Wavelengths:** they are in µm (`/1000` from nm). **Tested:** they survive `PropagateSystem` and `TurboTrace` exactly,
+  so the k-nm emission tag is safe. Only the window (A1) depends on wavelength.
+- **SourceID** is kept through the trace when it is an integer (tested). The `RaySourceNumber` format is as the code reads
+  it.
+- **Mirrors:**
+  - The radius sign, the centre placement and the 180° tilts of the non-split optics agree with Optica.
+  - The RICH2 LHCb22Upg1 centre of curvature equals the LHCb 2002-009 value, and `calcSphericalPrimaryMirror` and
+    `doCalcSphereCenter` agree with it.
+  - Rectangular apertures are full size and centred. The `CustomMirror` sag is in local coordinates.
+- **`Transmittance`** is on Optica's percent scale: 100 for the window, 0 for the screens, which then absorb.
+- **Selectors:**
+  - `ComponentNumber`/`SurfaceNumber` select the surface at the end of a segment;
+  - `SurfaceCoordinates` gives local 2D coordinates on that surface (tested);
+  - `RayTilt` is the incoming direction;
+  - the hit cell reads all quantities in one `ReadRays` call, so they stay aligned.
+- **Non-split numbering:** the focal-surface and box numbers match the component lists. The PD planes are near R/2
+  and near normal incidence.
+- **Loading:** OpticaEM is loaded once per kernel (`Once`), with a stop if it fails. A script kernel needs the
+  input-history line of `RunOpticsCheck.wls` (Optica's loader loops without it).
+- **ARC:** the `Transpose` before `Rotate` in `ARCBarrelOptica.wl` is right (Optica transposes the matrix it is given).
+  The intersection hooks return the form Optica expects, and the ARC lens uses `ComponentMedium`, the correct option
+  (unlike A1).
+
+## Suggested order
+
+1. **A1 (window material):** a two-line fix in two files, then new LHCb22Upg1 baselines.
+2. **A2 (chr focusing error):** the per-wavelength id; this closes TODO 31, point 2.
+3. **A3 (getTrackGeometry checks)**, with B4 (`encodeTrackId` range) and A4 (beam-line filter).
+4. **Before Phase 0 item 4 (Optica timing):** B1 and B3, so that the benchmark uses distinct SourceIDs and no scout trace.
+5. **C:** the owner's call on the RICH2 Split H chain (TODO 28), the RICH1 Split PD shift and the RICH2 Split L plane.
