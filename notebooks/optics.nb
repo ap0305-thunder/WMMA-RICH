@@ -59,34 +59,41 @@ the calculations on optics for a RICH detector, based on OpticaEM.", "Text",
       Background -> RGBColor[1, 0.95, 0.8], CellTags -> "RICHRunPanel", 
       ExpressionUUID -> "53064a4d-045d-0a49-9238-3195959a1b23"], 
      Cell["Choose the detector, its optics and version, the source and the \
-options here, then press Run: it evaluates the chapters OPTICAL SYSTEM DESIGN \
-and OPTICS ANALYSIS (their Title cells carry the cell tag RICHRunChapter). \
-The detectors (LHCb RICH1, LHCb RICH2, ALADDIN, ARC barrel, ARC endcaps, \
+options in the run control panel, then press Run: it evaluates the chapters \
+OPTICAL SYSTEM DESIGN and OPTICS ANALYSIS (their Title cells carry the cell \
+tag RICHRunChapter). 2026-12-17: the panel opens in its own floating window \
+after SETUP. The input cell below brings it to the front (or opens it again \
+when it was closed), prints a short summary with the buttons Open run panel, \
+Run and Stop, and STOPS the evaluation there: Evaluate Notebook stops at this \
+cell. In the panel window, Minimize shrinks it to one line (Expand brings the \
+panel back) and Close closes it; Open run panel opens it again, rebuilt. The \
+detectors (LHCb RICH1, LHCb RICH2, ALADDIN, ARC barrel, ARC endcaps, \
 new1-new3), their optics, versions and optics definition files come from the \
 detector list src/detectors.wl (2026-11-13): the panel shows the file that \
 will be loaded and warns when the run will stop. Export drawing writes the \
 detailed side view and the geometry report of the current optics to the \
 output folder; Export summary writes run-summary--<tagString>--<date>.txt. \
-Float opens the same panel as a floating palette window bound to this \
-notebook (not saved: press Float again after reopening). The choices are \
-saved with the notebook. Untick \"use panel values\" to go back to editing \
-the cell *** DEFINE RUN OPTIONS by hand. If the panel below is missing or \
-does not respond, evaluate the input cell once, after the SETUP cell.", 
-      "Text", ExpressionUUID -> "a1e2286c-f506-1e4a-b123-b686bf95065e"], 
-     Cell["(* \
-=============================================================================\
-=============== *)\n(* RUN CONTROL PANEL (2026-11-08; 2026-11-12: title, \
-high-contrast choices;                      *)\n(*   2026-11-13: detector -> \
-optics -> version, from the detector list src/detectors.wl)         *)\n(*  \
-The panel is built by RICHRunControlPanel[] (src/runControlPanel.wl, where \
-its notes are).   *)\n(*  Evaluate this cell, after the SETUP cell, to build \
-or rebuild the panel (e.g. after changing *)\n(*  the detector list): the \
-panel is saved with the notebook and works without evaluating again. *)\n(* \
+The choices are saved with the notebook (the panel window is not). Untick \
+\"use panel values\" to go back to editing the cell *** DEFINE RUN OPTIONS by \
+hand. RICHRunControlPanel[\"Inline\"] gives the panel inside the notebook, \
+with a Float button.", "Text", ExpressionUUID -> 
+       "a1e2286c-f506-1e4a-b123-b686bf95065e"], 
+     Cell["(* ===============================================================\
+============================= *)\n(* RUN CONTROL PANEL (2026-11-08; \
+2026-11-12: title, high-contrast choices;                      *)\n(*   \
+2026-11-13: detector -> optics -> version, from the detector list \
+src/detectors.wl;         *)\n(*   2026-12-17: the panel opens in its own \
+floating window, with Minimize and Close)            *)\n(*  The panel is \
+built by RICHRunControlPanel[] (src/runControlPanel.wl, where its notes are). \
+  *)\n(*  This cell brings the panel window to the front (opens it when \
+closed) and STOPS the          *)\n(*  evaluation here: Evaluate Notebook \
+stops at this cell. Then press Run in the panel.          *)\n(* \
 =============================================================================\
 =============== *)\nRICHRunControlPanel[]", "Input", 
       CellTags -> {"RICHRunPanel", "FIX-2026-11-08", "FIX-2026-11-12", 
-        "FIX-2026-11-13"}, CellLabel -> "11/13/26 20:07:24 In[1395]:=", 
-      ExpressionUUID -> "37f808a8-129b-c142-bf6b-887b750e4feb"]}, Closed]], 
+        "FIX-2026-11-13", "FIX-2026-12-17"}, CellLabel -> 
+       "11/13/26 20:07:24 In[1395]:=", ExpressionUUID -> 
+       "37f808a8-129b-c142-bf6b-887b750e4feb"]}, Closed]], 
   Cell[CellGroupData[{Cell["OPTICAL SYSTEM DESIGN", "Title", 
       Background -> RGBColor[0.88, 1, 0.88], CellTags -> "RICHRunChapter", 
       ExpressionUUID -> "3c9a7752-6ec3-42cb-93f8-187d4c943fd8"], 
@@ -20881,11 +20888,11 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
    "PaperSize" -> {Automatic, Automatic}}, PrivateNotebookOptions -> 
   {"FileOutlineCache" -> False, "SafeFileOpen" -> "IgnoreCache"}, 
  TaggingRules -> <|"RICHRunOptions" -> <|"usePanel" -> True, "iRICH" -> 1, 
-     "whichOptics" -> "ARCv0", "opticsVersion" -> "ref", 
+     "whichOptics" -> "LHCb22Upg1", "opticsVersion" -> "Ale", 
      "sourceType" -> "chr", "theSensor" -> "MAPMT22", "resonate" -> False, 
      "propagateSystemYes" -> True, "turboTraceYes" -> False, 
      "debugPrintEnabledFlag" -> False, "numQuantiles" -> 7, 
-     "addTag" -> "splitCheck", "whichDetector" -> "ARC-barrel", 
+     "addTag" -> "splitCheck", "whichDetector" -> "LHCb-RICH1", 
      "forceYield" -> False|>, "LastSelectionCell" -> None, 
    "RICHProjectCase" -> "optics", "RICHNotebookRole" -> 
     "interactive-top-level", "RICHSourceFile" -> "src\\optics.wl"|>, 

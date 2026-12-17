@@ -514,6 +514,17 @@ RICHNotebookBootstrap[case_String] := Module[{loaded},
       Null
     ]
   ];
+  (* 2026-12-17: optics.nb opens its run control panel in a floating window after SETUP
+     (src/runControlPanel.wl); the cell under the Title RUN CONTROL PANEL then stops
+     Evaluate Notebook there. *)
+  If[
+    RICHFrontEndAvailableQ[] && case === "optics" &&
+      NameQ["RICHRunPanel`RICHRunOpenPanel"],
+    Quiet @ Check[
+      Symbol["RICHRunPanel`RICHRunOpenPanel"][EvaluationNotebook[], True],
+      Null
+    ]
+  ];
   True
 ];
 

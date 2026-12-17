@@ -53,3 +53,15 @@ VerificationTest[
   {"MPPCHPK", True, 1},
   TestID -> "run-panel-sets-the-symbols-the-code-reads"
 ]
+
+(* 2026-12-17: the run control panel opens in its own floating window (RICHRunOpenPanel) and the cell under RUN CONTROL
+   PANEL (RICHRunControlPanel[]) stops the evaluation there. Without a front end (as here, and in the headless optics
+   runner) it opens nothing and does not abort. *)
+VerificationTest[
+  Get[FileNameJoin[{projectRoot, "src", "runControlPanel.wl"}]];
+  {MemberQ[$Packages, "RICHRunPanel`"],
+    Block[{Print = (Null &)}, CheckAbort[RICHRunPanel`RICHRunControlPanel[], "aborted"]],
+    RICHRunPanel`RICHRunOpenPanel[Null]},
+  {True, Null, $Failed},
+  TestID -> "run-panel-loads-and-does-not-stop-without-front-end"
+]
