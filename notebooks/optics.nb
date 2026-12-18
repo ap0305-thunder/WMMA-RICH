@@ -3701,11 +3701,14 @@ mrad only", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", "**",
                           RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
                           RowBox[{"(*", RowBox[{"numbers", " ", "of", " ", 
                           "photons"}], "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"numPhoAlongTrack", "=", "5"}], ";", 
+                          RowBox[{"numPhoAlongTrack", "=", "3"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"numPhoInAzimuth", 
-                          "=", "12"}], ";", RowBox[{"(*", "2026-12-17: 5 and \
-12 (before 3 and 4): doRingFits fits an ellipse only to rings with at least 5 \
-azimuth directions", "*)"}], "\[IndentingNewLine]", RowBox[
+                          "=", "8"}], ";", RowBox[{"(*", "2026-12-18: 3 and 8 \
+(2026-12-17: 5 and 12; before: 3 and 4). doRingFits fits an ellipse only to \
+rings with at least 5 azimuth directions. The ray-trace time (AnalyzeSystem) \
+grows about as the square of the total number of rays in the trace: 12 tracks \
+x 7 wavelengths x 5 x 12 = 5040 rays took hours; 3 x 8 gives 2016 rays", 
+                          "*)"}], "\[IndentingNewLine]", RowBox[
                           {"numRandomPhotons", "=", "3"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"numRandRings", "=", 
                           "13"}], ";", "\[IndentingNewLine]", RowBox[{"(*", 
