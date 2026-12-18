@@ -1754,6 +1754,27 @@ Table[chrPhoXYAtZ[halfOpenAngle,thetaY,thetaX,zFrstEmission+(k-1)*deltaZ,numPhoI
 
 (* ::Input::Initialization::"Tags"-><|"UnusedVariable" -> <|"Module" -> <||>|>|>:: *)
 (**************************************************************************************************)
+(* 2026-12-18: the rays travel in the radiator gas of the run, not in Optica's default Air medium.
+   Optica's Air (0 C, 760 mmHg) is defined only from 0.3 microns: the chr photons at 201 nm gave
+   ModelRefractiveIndex::WaveLength, and Optica used the Air index at 300 nm (1.000282), while the gas
+   (C4F10) has 1.0016 at 201 nm. The medium matters only where rays refract (the quartz window of
+   LHCb22Upg1): about 1 to 3 microns on the hits.
+   radiatorGasOptica is an Optica medium (as fusedSilicaMalitson of the window): its index is the run's
+   own refrIndex[lambda in nm] (RICH.wl: the radiator of the run, at its pressure and temperature),
+   read when the rays are traced. Optica gives the wavelength in microns, hence the 1000.
+   refrIndex is -1 until the radiator of the run is set: then n = 1, and chrPhoXYAtZ gives a message when it
+   builds the cones. The message is not given here: a message inside Optica's ray trace made the trace run
+   away in memory (tested). *)
+ClearAll[radiatorGasOpticaIndex];
+radiatorGasOpticaIndex::noindex="refrIndex[`1`] = `2` is not a gas refractive index (is the radiator of the run set?): n = 1 is used.";
+radiatorGasOpticaIndex[lamNm_?NumericQ]:=Module[{n=N[refrIndex[lamNm]]},
+If[TrueQ[n>=1],n,1.]
+];
+With[{wasProtected=MemberQ[Attributes[ModelRefractiveIndex],Protected]},
+Unprotect[ModelRefractiveIndex];
+ModelRefractiveIndex[radiatorGasOptica]=Function[radiatorGasOpticaIndex[1000.*(WaveLength/.#)]];
+If[wasProtected,Protect[ModelRefractiveIndex]]
+];
 ClearAll[chrPhoXYAtZ];
 chrPhoXYAtZ[thetaCher_,thetaX_,thetaY_,zeta_,numRays_,startSrc_:0,endSrc_:1,twist_:0,wl_:defaultWavLen,id_:1234567890]:=Module[{t,x0,y0,z0},
 x0=zeta*Tan[thetaX];
@@ -1761,6 +1782,8 @@ y0=zeta*Tan[thetaY];
 z0=zeta;
 (*debugPrint[" {z0,y0,x0} =   ",z0,"   ",y0,"   ",x0];*)
 trackDir=Normalize[{z0,y0,x0}];
+(*2026-12-18: check here, when the cones are built, that the radiator index of the run is set (see radiatorGasOptica above)*)
+If[!TrueQ[N[refrIndex[1000.*wl]]>=1],Message[radiatorGasOpticaIndex::noindex,1000.*wl,N[refrIndex[1000.*wl]]]];
 MoveDirected[
 ConeOfRays[
 2*thetaCher,
@@ -1769,7 +1792,10 @@ RayLineRGB->Red,
 SourceOffset->startSrc,
 SourceFraction->(endSrc-startSrc),
 WaveLength->wl,
-SourceID->id
+SourceID->id,
+(*2026-12-18: the ray starts in the radiator gas (OpticalMedium) and goes back to it when it leaves a component, as the quartz window (IntrinsicMedium). Both are needed: with IntrinsicMedium alone the ray starts in Air*)
+OpticalMedium->radiatorGasOptica,
+IntrinsicMedium->radiatorGasOptica
 ]
 ,{z0,y0,x0},{0.5*z0,0.5*y0,0.5*x0},TwistAngle->twist,SideOfObject->Before
 ]

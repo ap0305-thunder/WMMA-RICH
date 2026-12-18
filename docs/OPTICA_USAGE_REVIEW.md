@@ -179,12 +179,20 @@ Nothing in the project was changed.
   effect. A radius 0 for a flat mirror works (Optica treats it as planar).
 - **Butterfly:** `TwistAngle` takes degrees, but it is written as `0 Degree` (radians). This is harmless while it is 0.
 
-### B8. Rays travel in Optica's default Air model, valid from 300 nm (tested)
-- **What happens:** below 300 nm each refraction warns `ModelRefractiveIndex::WaveLength` (Air model) and takes n = 1
-  for the air side. The effect on the window is about 3e-4 in the relative index, which is negligible.
-- **Fix:** to trace from 200 nm without warnings, and with the right medium, give the sources the radiator gas (or a
-  vacuum medium) through `IntrinsicMedium`/`OpticalMedium`, as `ARCOpticaRays` does.
-- **Tested** with a single ray, from 200 to 900 nm with no messages. Not yet tested with `ConeOfRays`.
+### B8. Rays travel in Optica's default Air model, valid from 300 nm (tested; fixed 2026-12-18)
+- **What happened:** the sources set no medium, so the rays travelled in Optica's `Air` (0 °C, 760 mmHg; defined from
+  0.3 to 1.7 µm). Below 300 nm each refraction warned `ModelRefractiveIndex::WaveLength` (Air model) and used the Air
+  index at 300 nm, n = 1.000282 (corrected 2026-12-18: this note first said n = 1). Only the `chr` source has photons
+  below 300 nm (201 nm); the gun source uses the median wavelength, about 305 nm.
+- **Effect:** the medium matters only where rays refract, at the quartz window (LHCb22Upg1). Air instead of the gas
+  (C4F10: n = 1.0016 at 201 nm) changes the shift of a ray in the 8 mm window by about 1 to 3 µm (rays at 10° to 30°).
+- **Fix (2026-12-18):** `src/optics.wl` defines the Optica medium `radiatorGasOptica`, whose index is the run's own
+  `refrIndex` (the radiator at its pressure and temperature), and `chrPhoXYAtZ` gives it to every cone as
+  `OpticalMedium` (where the ray starts) and `IntrinsicMedium` (where it goes back after a component).
+  - Both are needed: with `IntrinsicMedium` alone the warning stays, because the ray starts in Air (tested).
+  - `chrPhoXYAtZ` builds all chr and gun photons. The `grd` and `line` sources still travel in Air.
+  - A message raised inside Optica's trace (from the medium function) made a test trace run away in memory: the check
+    that the radiator index is set is made when the cones are built, and the medium falls back to n = 1 silently.
 
 ## C. Geometry found on the way (not about how Optica is used)
 

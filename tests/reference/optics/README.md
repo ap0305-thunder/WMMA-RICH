@@ -78,3 +78,11 @@ History:
   tracks, 0.398 -> 0.406 mrad (RICH1) and 0.1641 -> 0.1643 mrad (RICH2); effective focal length -1.7 / -1.9 mm;
   pixel error and ellipse semi-major axes change by less than 0.2 % (mean ellipse rotation angle, RICH2: 47.7 -> 45.0
   mrad, sd 103). The 24 `ModelRefractiveIndex::WaveLength` warnings are gone.
+- 2026-12-18: the rays travel in the radiator gas of the run (docs/OPTICA_USAGE_REVIEW.md, B8): `chrPhoXYAtZ`
+  (`src/optics.wl`) gives every cone the Optica medium `radiatorGasOptica` (index = the run's `refrIndex`) as
+  `OpticalMedium` and `IntrinsicMedium`, instead of Optica's default Air. Only the refraction in the LHCb22Upg1 window
+  depends on it: the other four configurations are identical to their baselines (difference 0). RICH1 and RICH2
+  LHCb22Upg1 regenerated (`notebooks/optics.nb` MD5 `f5c399d24e6f5fdecc57f9e13119fe68`): up to the ray trace
+  identical; the hits move by 0.14 um at most in RICH1 and 4.4 um in RICH2 (median 0.1 um); the run-summary figures
+  change in the fifth or sixth digit (per-track table: at most 5e-4 relative; `psfStDv`, rounded to 0.1, 4.9 -> 5.0
+  for one RICH2 track).
