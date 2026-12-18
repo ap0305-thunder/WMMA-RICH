@@ -5962,15 +5962,49 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                         RowBox[{"Dimensions", "@", RowBox[
                           {"opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
                           "]"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+                    RowBox[{RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[
+                          {RowBox[{"FIX", " ", "2026"}], "-", "12", "-", 
+                          "18"}], ":", " ", RowBox[{"the", " ", "source", 
+                          " ", "is", " ", "not", " ", "printed", " ", "in", 
+                          " ", "full"}], ":", " ", RowBox[{RowBox[{"in", " ", 
+                          "the", " ", "chr", " ", "run", " ", "of", " ", 
+                          "2026"}], "-", "12", "-", RowBox[{"17", " ", 
+                          "this", " ", "printout", " ", "was", " ", "9.8", 
+                          " ", "MB", " ", "of", " ", "text", " ", RowBox[
+                          {"(", RowBox[{RowBox[{"and", " ", "9.5", " ", "MB", 
+                          " ", "the", " ", "one", " ", "in", " ", "RAY"}], 
+                          "-", "TRACING"}], ")"}]}]}]}], ",", " ", RowBox[
+                          {RowBox[{"and", " ", "it", " ", "grows", " ", 
+                          "with", " ", "the", " ", "number", " ", "of", " ", 
+                          RowBox[{"photons", ".", " ", "One"}], " ", "line", 
+                          " ", "with", " ", "the", " ", "numbers", " ", "of", 
+                          " ", "cones", " ", "and", " ", "rays", " ", 
+                          "instead"}], ";", " ", RowBox[{"the", " ", "old", 
+                          " ", "line", " ", "is", " ", "kept"}]}], ",", " ", 
+                          RowBox[{"commented", " ", "out"}]}], "*)"}], "\n", 
+                        RowBox[{"(*", RowBox[{RowBox[{"printD", "@", RowBox[
+                          {"TableForm", "@", RowBox[{"nf1", "@", RowBox[
+                          {"opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
+                          "]"}], "]"}]}]}]}], ";"}], "*)"}], "\n", RowBox[
+                         {"Print", "[", RowBox[
+                          {"\"opticalSystemLHCbRICH[[1]], the source: \"", 
+                          ",", RowBox[{"Count", "[", RowBox[{RowBox[
+                          {"opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
+                          "]"}], "]"}], ",", "_ConeOfRays", ",", 
+                          "Infinity"}], "]"}], ",", "\" cones of rays, \"", 
+                          ",", RowBox[{"Total", "[", RowBox[{"Cases", "[", 
+                          RowBox[{RowBox[{"opticalSystemLHCbRICH", "[", 
+                          RowBox[{"[", "1", "]"}], "]"}], ",", RowBox[
+                          {RowBox[{"(", RowBox[{"NumberOfRays", "->", RowBox[
+                          {"n_", "?", "NumericQ"}]}], ")"}], ":>", "n"}], 
+                          ",", "Infinity"}], "]"}], "]"}], ",", 
+                          "\" rays in all; not printed in full (too large)\""}\
+], "]"}]}], ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
+                        RowBox[{"Dimensions", "@", RowBox[
+                          {"opticalSystemLHCbRICH", "[", RowBox[{"[", "2", 
+                          "]"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
                     RowBox[{RowBox[{"printD", "@", RowBox[{"TableForm", "@", 
                           RowBox[{"nf1", "@", RowBox[
-                          {"opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
-                          "]"}], "]"}]}]}]}], ";"}], "\[IndentingNewLine]", 
-                    RowBox[{RowBox[{"printD", "@", RowBox[{"Dimensions", "@", 
-                          RowBox[{"opticalSystemLHCbRICH", "[", RowBox[
-                          {"[", "2", "]"}], "]"}]}]}], ";"}], 
-                    "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
-                        RowBox[{"TableForm", "@", RowBox[{"nf1", "@", RowBox[
                           {"opticalSystemLHCbRICH", "[", RowBox[{"[", "2", 
                           "]"}], "]"}]}]}]}], ";"}]}], "Input", 
                   Evaluatable -> True, CellGroupingRules -> 
@@ -6158,12 +6192,39 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                           "\[IndentingNewLine]", RowBox[{"Do", "[", 
                           "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
                           {"bigBanner", "[", "\" optical system printout \"", 
-                          "]"}], ";", "\[IndentingNewLine]", RowBox[{"Print", 
-                          "@", RowBox[{"opticalSystemLHCbRICH", "[", RowBox[
-                          {"[", "i", "]"}], "]"}]}]}], "\[IndentingNewLine]", 
-                          ",", RowBox[{"{", RowBox[{"i", ",", "1", ",", 
-                          RowBox[{"Length", "@", "opticalSystemLHCbRICH"}]}], 
-                          "}"}]}], "\[IndentingNewLine]", "]"}], ";", 
+                          "]"}], ";", "\[IndentingNewLine]", RowBox[{"If", 
+                          "[", RowBox[{RowBox[{"i", "==", "1"}], ",", RowBox[
+                          {"(*", RowBox[{RowBox[{RowBox[{"FIX", " ", 
+                          "2026"}], "-", "12", "-", "18"}], ":", " ", RowBox[
+                          {"the", " ", "source", " ", "is", " ", "not", " ", 
+                          "printed", " ", "in", " ", "full", " ", RowBox[
+                          {"(", RowBox[{RowBox[{RowBox[{"9.5", " ", "MB", 
+                          " ", "of", " ", "text", " ", "in", " ", "the", " ", 
+                          "chr", " ", "run", " ", "of", " ", "2026"}], "-", 
+                          "12", "-", "17"}], ",", " ", RowBox[{"more", " ", 
+                          "with", " ", "more", " ", "photons"}]}], ")"}]}], 
+                          ":", " ", RowBox[{"one", " ", "line", " ", "with", 
+                          " ", "the", " ", "numbers", " ", "of", " ", 
+                          "cones", " ", "and", " ", "rays"}]}], "*)"}], "\n", 
+                          RowBox[{"Print", "[", RowBox[{
+                          "\"opticalSystemLHCbRICH[[1]], the source: \"", 
+                          ",", RowBox[{"Count", "[", RowBox[{RowBox[
+                          {"opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
+                          "]"}], "]"}], ",", "_ConeOfRays", ",", 
+                          "Infinity"}], "]"}], ",", "\" cones of rays, \"", 
+                          ",", RowBox[{"Total", "[", RowBox[{"Cases", "[", 
+                          RowBox[{RowBox[{"opticalSystemLHCbRICH", "[", 
+                          RowBox[{"[", "1", "]"}], "]"}], ",", RowBox[{RowBox[
+                          {"(", RowBox[{"NumberOfRays", "->", RowBox[{"n_", 
+                          "?", "NumericQ"}]}], ")"}], ":>", "n"}], ",", 
+                          "Infinity"}], "]"}], "]"}], ",", 
+                          "\" rays in all; not printed in full (too large)\""}\
+], "]"}], ",", "\n", RowBox[{"Print", "@", RowBox[{"opticalSystemLHCbRICH", 
+                          "[", RowBox[{"[", "i", "]"}], "]"}]}]}], "\n", 
+                          "]"}]}], "\[IndentingNewLine]", ",", RowBox[{"{", 
+                          RowBox[{"i", ",", "1", ",", RowBox[{"Length", "@", 
+                          "opticalSystemLHCbRICH"}]}], "}"}]}], 
+                          "\[IndentingNewLine]", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"printD", "[", 
                           RowBox[{"Options", "@", "OpticalLayout"}], "]"}], 
                           ";", "\n", RowBox[{"bigBanner", "[", "\" Keep this \
