@@ -1760,14 +1760,17 @@ Table[chrPhoXYAtZ[halfOpenAngle,thetaY,thetaX,zFrstEmission+(k-1)*deltaZ,numPhoI
    (C4F10) has 1.0016 at 201 nm. The medium matters only where rays refract (the quartz window of
    LHCb22Upg1): about 1 to 3 microns on the hits.
    radiatorGasOptica is an Optica medium (as fusedSilicaMalitson of the window): its index is the run's
-   own refrIndex[lambda in nm] (RICH.wl: the radiator of the run, at its pressure and temperature),
-   read when the rays are traced. Optica gives the wavelength in microns, hence the 1000.
-   refrIndex is -1 until the radiator of the run is set: then n = 1, and chrPhoXYAtZ gives a message when it
+   own theRefrIndex[lambda in nm], the global copy of the radiator index that calcRICHYield sets for the run
+   (RICH.wl: the radiator at its pressure and temperature; chrnkvAngle uses it too for the Cherenkov angle of
+   the cones), read when the rays are traced. Optica gives the wavelength in microns, hence the 1000.
+   FIX 2026-12-18 (same day): the first version read refrIndex, which is local to calcRICHYield (refrIndex$nnn):
+   it stayed unevaluated in optics.nb, so the rays were traced with n = 1, with a message for each cone.
+   theRefrIndex is not set before calcRICHYield runs: then n = 1, and chrPhoXYAtZ gives a message when it
    builds the cones. The message is not given here: a message inside Optica's ray trace made the trace run
    away in memory (tested). *)
 ClearAll[radiatorGasOpticaIndex];
-radiatorGasOpticaIndex::noindex="refrIndex[`1`] = `2` is not a gas refractive index (is the radiator of the run set?): n = 1 is used.";
-radiatorGasOpticaIndex[lamNm_?NumericQ]:=Module[{n=N[refrIndex[lamNm]]},
+radiatorGasOpticaIndex::noindex="theRefrIndex[`1`] = `2` is not a gas refractive index (has calcRICHYield run?): n = 1 is used.";
+radiatorGasOpticaIndex[lamNm_?NumericQ]:=Module[{n=N[theRefrIndex[lamNm]]},
 If[TrueQ[n>=1],n,1.]
 ];
 With[{wasProtected=MemberQ[Attributes[ModelRefractiveIndex],Protected]},
@@ -1783,7 +1786,7 @@ z0=zeta;
 (*debugPrint[" {z0,y0,x0} =   ",z0,"   ",y0,"   ",x0];*)
 trackDir=Normalize[{z0,y0,x0}];
 (*2026-12-18: check here, when the cones are built, that the radiator index of the run is set (see radiatorGasOptica above)*)
-If[!TrueQ[N[refrIndex[1000.*wl]]>=1],Message[radiatorGasOpticaIndex::noindex,1000.*wl,N[refrIndex[1000.*wl]]]];
+If[!TrueQ[N[theRefrIndex[1000.*wl]]>=1],Message[radiatorGasOpticaIndex::noindex,1000.*wl,N[theRefrIndex[1000.*wl]]]];
 MoveDirected[
 ConeOfRays[
 2*thetaCher,

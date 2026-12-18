@@ -187,12 +187,16 @@ Nothing in the project was changed.
 - **Effect:** the medium matters only where rays refract, at the quartz window (LHCb22Upg1). Air instead of the gas
   (C4F10: n = 1.0016 at 201 nm) changes the shift of a ray in the 8 mm window by about 1 to 3 µm (rays at 10° to 30°).
 - **Fix (2026-12-18):** `src/optics.wl` defines the Optica medium `radiatorGasOptica`, whose index is the run's own
-  `refrIndex` (the radiator at its pressure and temperature), and `chrPhoXYAtZ` gives it to every cone as
+  `theRefrIndex` (the global copy of the radiator index that `calcRICHYield` sets, at the radiator's pressure and
+  temperature; `chrnkvAngle` uses it too), and `chrPhoXYAtZ` gives it to every cone as
   `OpticalMedium` (where the ray starts) and `IntrinsicMedium` (where it goes back after a component).
   - Both are needed: with `IntrinsicMedium` alone the warning stays, because the ray starts in Air (tested).
   - `chrPhoXYAtZ` builds all chr and gun photons. The `grd` and `line` sources still travel in Air.
   - A message raised inside Optica's trace (from the medium function) made a test trace run away in memory: the check
     that the radiator index is set is made when the cones are built, and the medium falls back to n = 1 silently.
+  - The first version (commit adff3f4) read `refrIndex`, which is local to `calcRICHYield`: in optics.nb it stayed
+    unevaluated, so the rays were traced with n = 1 (the check above gave a message for each cone). Fixed the same
+    day by reading `theRefrIndex`.
 
 ## C. Geometry found on the way (not about how Optica is used)
 

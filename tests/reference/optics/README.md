@@ -79,10 +79,13 @@ History:
   pixel error and ellipse semi-major axes change by less than 0.2 % (mean ellipse rotation angle, RICH2: 47.7 -> 45.0
   mrad, sd 103). The 24 `ModelRefractiveIndex::WaveLength` warnings are gone.
 - 2026-12-18: the rays travel in the radiator gas of the run (docs/OPTICA_USAGE_REVIEW.md, B8): `chrPhoXYAtZ`
-  (`src/optics.wl`) gives every cone the Optica medium `radiatorGasOptica` (index = the run's `refrIndex`) as
-  `OpticalMedium` and `IntrinsicMedium`, instead of Optica's default Air. Only the refraction in the LHCb22Upg1 window
-  depends on it: the other four configurations are identical to their baselines (difference 0). RICH1 and RICH2
-  LHCb22Upg1 regenerated (`notebooks/optics.nb` MD5 `f5c399d24e6f5fdecc57f9e13119fe68`): up to the ray trace
-  identical; the hits move by 0.14 um at most in RICH1 and 4.4 um in RICH2 (median 0.1 um); the run-summary figures
-  change in the fifth or sixth digit (per-track table: at most 5e-4 relative; `psfStDv`, rounded to 0.1, 4.9 -> 5.0
-  for one RICH2 track).
+  (`src/optics.wl`) gives every cone the Optica medium `radiatorGasOptica` (index = `theRefrIndex`, the global copy of
+  the radiator index that `calcRICHYield` sets) as `OpticalMedium` and `IntrinsicMedium`, instead of Optica's default
+  Air. Only the refraction in the LHCb22Upg1 window depends on it: the other four configurations are identical to
+  their baselines (difference 0). RICH1 and RICH2 LHCb22Upg1 regenerated (`notebooks/optics.nb` MD5
+  `f5c399d24e6f5fdecc57f9e13119fe68`), with no medium warning in the run logs: up to the ray trace identical; against
+  the Air baselines of 2026-12-17 the hits move by 0.5 um at most in RICH1 and 2.6 um in RICH2 (median 0.07 and
+  0.02 um). Measured from a trace with n = 1, the shifts scale as n - 1 of the medium, as they should: C4F10 / Air
+  4.7 (RICH1), CF4 / Air 1.6 (RICH2).
+  The first regeneration of the same day (commit adff3f4) read `refrIndex`, which is local to `calcRICHYield`: it
+  stayed unevaluated, so those baselines were traced with n = 1 (a warning per cone in the run logs). Replaced.
