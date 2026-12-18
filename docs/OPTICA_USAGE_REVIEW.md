@@ -49,6 +49,10 @@ Nothing in the project was changed.
 - This closes TODO item 3.
 
 ### A2. chr runs: the focusing error is −1 for every track (read in the code; this is TODO item 31, point 2)
+**2026-12-18:** left as is until the chr source is reviewed as a whole (owner). Comments now explain it at the cause
+(`CherenkovPhotonsXYTrack` in src/optics.wl, where the id is built) and at the gate, in both halves of
+`doEvalOpticsPerformance` (optics.nb). Every chr run so far reports "no values" for the focusing and pixel errors.
+
 - **Why:**
   - The chr source maps `CherenkovPhotonsXYTrack` over `listOfWavLenSim` with id 0 (nat:4327-4348). The track id is built
     from the angles only (src/optics.wl:1476-1477), so all wavelengths of a track share one SourceID.
@@ -65,7 +69,43 @@ Nothing in the project was changed.
   - one id per (track, wavelength), using the third field of `encodeTrackId` (the wavelength index);
   - or keep one id per track and also group by base wavelength.
 
-### A3. `getTrackGeometry` does not check where its points are (read in the code; related to TODO item 28)
+### A3. `getTrackGeometry` does not check where its points are (read in the code and tested; fixed 2026-12-18)
+**Fixed 2026-12-18** (src/optics.wl and its native copy; the message in optics.nb):
+- The segments of the track are read in one `ReadRays` call, `{RayStart, RayEnd, SurfaceCoordinates, ComponentNumber}`,
+  in order along the ray.
+- **Track end:** the first segment must end on a primary mirror. If it does not, the track is skipped, with the message
+  `getTrackGeometry::notOnPriMirror`. The function returns Null, as for its other errors. The source cells drop it, and
+  Optica ignores a Null left inside a source (tested).
+- **Focal-surface point:** the end of the segment that ends on a focal surface. If no segment does, the track is kept,
+  because its photons may still reach the PDA, but it has no ring centre: message `getTrackGeometry::notOnFS`.
+  `doEvalOpticsPerformance` then skips the track in the non-split optics, the only place that uses this centre; its
+  message now says that the track may miss the PDA.
+- **Component numbers:** from the selectors of the run: `onThePriMirror` and `onTheFS`, or, for the split optics,
+  `onThePriMirrorL/H` and `onTheFSL/H` (SPLIT optics INIT cell). If they are not defined, the old points are used, with
+  the message `getTrackGeometry::noComponents`.
+- **Traced once:** `tracedTrack =`, not `:=`.
+- The owner's L/H check of the split optics no longer takes `First` of an empty list (the `First::nofirst` of TODO 28).
+- **Tested** on a small Optica system (a spherical mirror and a screen):
+  - track on the mirror and the screen: the same four points as before;
+  - reflection off the screen: before, a point on the Boundary; now no ring centre, with the message;
+  - track off the mirror: before, the "track end" was on the Boundary; now the track is skipped, with the message;
+  - selectors not defined: the old points, with the message.
+- **Caller:** `CherenkovPhotonsXYTrack` did not stop when `getTrackGeometry` returned Null: its test
+  `Length@Flatten@y < 1` is False for Null (`Flatten[Null]` stays unevaluated, of length 1). It went on with
+  `Part::partd` and made a few photons from a wrong geometry. Its test is now `!ListQ[y] || ...`. This path existed
+  before; the first baseline run of the fix was the first to reach it.
+- **Baselines** (six configurations, tests/reference/optics/README.md):
+  - LHCb22Upg1 RICH1 and RICH2: the gun tracks at θY = 0 pass under the primary mirror and end on the box (2 of 8
+    tracks in RICH1, 4 of 24 in RICH2). Their focusing errors, 0.02 mrad against 0.17 to 0.9 mrad for every other
+    track, were artefacts of the wrong emission segment. They are now skipped; the other hits and result rows are
+    identical. Regenerated.
+  - FTDR RICH1 and RICH2, RICH1 Split: identical, no new message.
+  - RICH2 Split: identical. 18 of 24 gun tracks miss both primary mirrors, and the other 6 reflect off the focal
+    surfaces (TODO 28, C below); none of the skipped tracks gave hits before.
+- **For the owner:** the gun grid of LHCb22Upg1 starts at θY = 0, under the mirror (the RICH1 definition file has
+  `minThetaTrsvrsTrack = 0.050`). Starting the grid at the mirror edge would give those rows real values.
+
+The finding as written on 2026-12-17:
 - **The focal-surface point:**
   - `rOnTheFS = Last@ReadRays[tracedTrack, RayEnd]` and `rOnTheFS2D = Last@ReadRays[..., SurfaceCoordinates]`
     (src/optics.wl:1578-1579) take the last ray segment.
@@ -82,7 +122,11 @@ Nothing in the project was changed.
 - **Speed only:** `tracedTrack :=` (SetDelayed, src/optics.wl:1547) re-runs `PropagateSystem` on every `ReadRays`, 5 to 7
   times per call. `=` inside the Module is enough.
 
-### A4. The beam-line filter also removes the real chr track at (0, 0) (read in the code)
+### A4. The beam-line filter also removes the real chr track at (0, 0) (read in the code; by design)
+**Owner, 2026-12-18:** correct as is. It is a double check: (0, 0) is where the beam really is, so a track there is never
+kept, whatever its source. A comment in the ELAB cell of optics.nb now says so.
+
+The finding as written on 2026-12-17:
 - The ELAB cell deletes every row with θY = θX = 0 (nat:8484). The chr source has a real track there (nat:4327).
 - The beam line is marked by srcNum = 999 in the id, which is a safer test.
 
@@ -253,7 +297,9 @@ owner's judgement.
 ## Suggested order
 
 1. **A1 (window material):** done 2026-12-17.
-2. **A2 (chr focusing error):** the per-wavelength id; this closes TODO 31, point 2.
-3. **A3 (getTrackGeometry checks)**, with B4 (`encodeTrackId` range) and A4 (beam-line filter).
+2. **A2 (chr focusing error):** with the review of the chr source (owner, 2026-12-18); comments added. This closes
+   TODO 31, point 2.
+3. **A3 (getTrackGeometry checks):** done 2026-12-18. A4 (beam-line filter) is by design (owner). B4 (`encodeTrackId`
+   range) is still open.
 4. **Before Phase 0 item 4 (Optica timing):** B1 and B3, so that the benchmark uses distinct SourceIDs and no scout trace.
 5. **C:** the owner's call on the RICH2 Split H chain (TODO 28), the RICH1 Split PD shift and the RICH2 Split L plane.

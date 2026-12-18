@@ -1814,13 +1814,20 @@ If[(startSrc<0||startSrc>1)||(endSrc<0||endSrc>1)||(startSrc>endSrc),
 Print[" ERROR in CherenkovPhotonsXYTrack - parameters "];
 killStop
 ];
+(* 2026-12-18, docs/OPTICA_USAGE_REVIEW.md A2 (TODO 31, point 2): with id0 = 0 the id is built from the track angles only,
+   so the chr source, which calls this function once per wavelength with id0 = 0, gives all the wavelengths of a track the
+   same SourceID. The analysis groups the hits by SourceID and then by azimuth: in a chr run each group holds
+   numPhoAlongTrack x (number of wavelengths) hits, and the focusing error is never computed (no values in the run
+   summary). Gun runs (one wavelength per track) are not affected. Left as is until the chr source is reviewed. *)
 If[id0==0,
 id=encodeTrackId[Round[1000*thetaY],Round[1000*thetaX]],
 id=id0
 ];
 y=getTrackGeometry[thetaY,thetaX];
 (*debugPrint[" get track geometry output ",y];*)
-If[Length@Flatten@y<1,Print[" ERROR in CherenkovPhotonsXYTrack - geometry - RETURN "];Return[]];
+(* FIX 2026-12-18 (A3): getTrackGeometry returns Null for a track it skips. Length@Flatten@Null is 1 (Flatten[Null] stays unevaluated), so the old test let the track through: Part::partd on Null[[1]], ..., and some photons from a wrong geometry. *)
+If[!ListQ[y]||Length@Flatten@y<1,Print[" ERROR in CherenkovPhotonsXYTrack - geometry - RETURN "];Return[]];
+(*If[Length@Flatten@y<1,Print[" ERROR in CherenkovPhotonsXYTrack - geometry - RETURN "];Return[]];*)
 zStart=zFrstEmission;
 rStr=y[[1]];
 rEnt:={zStart,zStart*Tan[thetaY],zStart*Tan[thetaX]};
@@ -1866,8 +1873,35 @@ numPhoInAzimuth,startSrc,endSrc,twist,wl+k/1000,id](*Add a tiny 0.1 wl to every 
 (* Determine the geometry of the track from the PV at rStartTrack=={0,0,0} as if it were a photon *)
 (*--------------------------------------------------------------------------------*)
 ClearAll[getTrackGeometry];
+(* FIX 2026-12-18 (docs/OPTICA_USAGE_REVIEW.md, A3): getTrackGeometry checks where the points of the track are.
+   Before: the track end was the end of the first segment, on whatever component, and the "FS point" (the ring centre of
+   the non-split optics) was the end of the last segment. When the track misses the primary mirror, or its reflection
+   misses the photodetector plane, those points were on a wall of the box (the Boundary), with no message. Tested with
+   Optica: a ray that misses the screen ends on the Boundary, and that is its last segment.
+   Now:
+   - the segments of the track are read in one ReadRays call, in order along the ray, so that the quantities stay aligned:
+     {start point, end point, 2D coordinates on the surface where the segment ends, number of that component};
+   - the first segment must end on a primary mirror. If it does not, the emission points would be spread up to a wrong
+     point: the track is skipped (message notOnPriMirror). The function returns Null, as for its other errors; the source
+     cells drop it (DeleteCases ... Null), and Optica ignores a Null left inside a source (tested);
+   - the FS point is the end of the segment that ends on a focal surface (the PDA absorbs, so it is the last segment when
+     the track reaches it). If no segment does, the track is kept, because its photons may still reach the PDA, but there
+     is no ring centre from the track: the FS points are returned as {} and Missing["NotOnTheFS"] (message notOnFS), and
+     doEvalOpticsPerformance skips the track in the non-split optics, where it uses this ring centre;
+   - the component numbers come from the selectors of the run: onThePriMirror and onTheFS (definition files), or, for the
+     split optics, the L and H ones (onThePriMirrorL/H and onTheFSL/H, set in the SPLIT optics INIT cell of optics.nb).
+     If they are not defined, the check is not done (message noComponents) and the old points are used;
+   - the track is traced once: tracedTrack= (it was tracedTrack:=, which traced the track again at every ReadRays). *)
+getTrackGeometry::notOnPriMirror="track at (thetaY, thetaX) = (`1`, `2`) rad: its first segment ends on component `3`, not on a primary mirror (components `4`): the track is skipped.";
+getTrackGeometry::notOnFS="track at (thetaY, thetaX) = (`1`, `2`) rad: its reflection reaches no focal surface (components `3`; it ends on component `4`): no ring centre from this track.";
+getTrackGeometry::noComponents="the `1` component numbers are not known (`2` not defined): where the track ends is not checked.";
+(* the component numbers in a list of selectors: {{ComponentNumber->5,SurfaceNumber->1},{ComponentNumber->6,SurfaceNumber->1}}
+   gives {5,6}; a selector that is not defined stays a symbol and gives nothing *)
+ClearAll[trackGeometryComponentNumbers];
+trackGeometryComponentNumbers[selectors_List]:=DeleteDuplicates@Cases[selectors,HoldPattern[ComponentNumber->c_?NumericQ]:>Round[c],{2}];
 getTrackGeometry[theta0Y_,theta0X_,localDebugPrintFlag_:False,opticalsystem_:myOptics]:=Module[
-{rStartTrack,thetaX,thetaY,rStrTra,rEndTra,rOnTheFS,rOnTheFS2D,numHits,opticalSystemLHCbRICHTheTrack,uvL,uvH},
+{rStartTrack,thetaX,thetaY,rStrTra,rEndTra,rOnTheFS,rOnTheFS2D,numHits,opticalSystemLHCbRICHTheTrack,uvL,uvH,
+segments,priComponents,fsComponents,segmentsOnTheFS(*FIX 2026-12-18 (A3)*)},
 (**)
 getTrackGeometry::noPointOnFS= "WARNING on track geometry - no point on the FS (might be ok)";
 (**)
@@ -1885,7 +1919,9 @@ AppendTo[allTracks,myTrack];
 opticalSystemLHCbRICHTheTrack:={myTrack,opticalsystem,myBoundary};
 (* TurboPlot found strange results: normal, it fails because of scout rays;
 use PropagateSystem with careful seq/non-seq; it will be fast as it is one photon only *)
-tracedTrack:=PropagateSystem[opticalSystemLHCbRICHTheTrack,SequentialTrace->True,DefaultStyle->{AbsoluteThickness[5],AbsolutePointSize[5]}];
+(* FIX 2026-12-18 (A3): traced once (=); with := every ReadRays below traced the track again *)
+tracedTrack=PropagateSystem[opticalSystemLHCbRICHTheTrack,SequentialTrace->True,DefaultStyle->{AbsoluteThickness[5],AbsolutePointSize[5]}];
+(*tracedTrack:=PropagateSystem[opticalSystemLHCbRICHTheTrack,SequentialTrace->True,DefaultStyle->{AbsoluteThickness[5],AbsolutePointSize[5]}];*)
 (**)
 allHits=Flatten[ReadRays[tracedTrack]];
 
@@ -1906,8 +1942,13 @@ rayDump[tracedTrack];
 Print@AnalyzeSystem[tracedTrack]
 ];
 (**)
-rStrTra=Flatten[ReadRays[tracedTrack,RayStart,{IntersectionNumber->1,GenerationNumber->1}]];
-If[Length@rStrTra<1,Print[" ERROR on track geometry - no start point "];Return[]];
+(* FIX 2026-12-18 (A3): the segments of the track, in order along the ray, read in one call so that they stay aligned:
+   {RayStart, RayEnd, SurfaceCoordinates, ComponentNumber} of each segment *)
+segments=ReadRays[tracedTrack,{RayStart,RayEnd,SurfaceCoordinates,ComponentNumber}];
+If[Length@segments<1,Print[" ERROR on track geometry - no start point "];Return[]];
+rStrTra=segments[[1,1]];
+(*rStrTra=Flatten[ReadRays[tracedTrack,RayStart,{IntersectionNumber->1,GenerationNumber->1}]];*)
+(*If[Length@rStrTra<1,Print[" ERROR on track geometry - no start point "];Return[]];*)
 If[(* use only \[Equal], not === to avoid difference integer/float (OR something better) *)
 checkEqualRealNumbers[Norm[rStartTrack-rStrTra],0,1000],
 debugPrint[" OK on track geometry: rStartTrack == rStrTra ",localDebugPrintFlag],
@@ -1915,10 +1956,39 @@ Print[" ERROR on track geometry : rStartTrack =!= rStrTra "];
 Return[]
 ];
 (**)
-rEndTra=Flatten[ReadRays[tracedTrack,RayEnd,{IntersectionNumber->1,GenerationNumber->1}]];
-rOnTheFS=(*Flatten[ReadRays[tracedTrack,SurfaceCoordinates,onTheFS]]*)Last@ReadRays[tracedTrack,RayEnd];
-rOnTheFS2D=Last@ReadRays[tracedTrack,SurfaceCoordinates];
-If[Length@rOnTheFS<1,Message[getTrackGeometry::noPointOnFS]];
+rEndTra=segments[[1,2]];
+(*rEndTra=Flatten[ReadRays[tracedTrack,RayEnd,{IntersectionNumber->1,GenerationNumber->1}]];*)
+(* FIX 2026-12-18 (A3): the components where the track must end, from the selectors of the run *)
+If[whichOptics=="LHCb35Upg2Split",
+priComponents=trackGeometryComponentNumbers[{onThePriMirrorL,onThePriMirrorH}];
+fsComponents=trackGeometryComponentNumbers[{onTheFSL,onTheFSH}],
+priComponents=trackGeometryComponentNumbers[{onThePriMirror}];
+fsComponents=trackGeometryComponentNumbers[{onTheFS}]
+];
+(* the track end must be on a primary mirror: otherwise the emission points would be spread up to a wrong point *)
+If[priComponents==={},
+Message[getTrackGeometry::noComponents,"primary-mirror",If[whichOptics=="LHCb35Upg2Split","onThePriMirrorL/H","onThePriMirror"]],
+If[!MemberQ[priComponents,Round[segments[[1,4]]]],
+Message[getTrackGeometry::notOnPriMirror,thetaY,thetaX,Round[segments[[1,4]]],priComponents];
+Return[]
+]
+];
+(* the FS point: the end of the segment that ends on a focal surface *)
+If[fsComponents==={},
+Message[getTrackGeometry::noComponents,"focal-surface",If[whichOptics=="LHCb35Upg2Split","onTheFSL/H","onTheFS"]];
+segmentsOnTheFS={Last@segments},
+segmentsOnTheFS=Select[segments,MemberQ[fsComponents,Round[#[[4]]]]&]
+];
+If[segmentsOnTheFS==={},
+Message[getTrackGeometry::notOnFS,thetaY,thetaX,fsComponents,Round[segments[[-1,4]]]];
+rOnTheFS={};
+rOnTheFS2D=Missing["NotOnTheFS"],
+rOnTheFS=segmentsOnTheFS[[1,2]];
+rOnTheFS2D=segmentsOnTheFS[[1,3]]
+];
+(*rOnTheFS=(*Flatten[ReadRays[tracedTrack,SurfaceCoordinates,onTheFS]]*)Last@ReadRays[tracedTrack,RayEnd];*)
+(*rOnTheFS2D=Last@ReadRays[tracedTrack,SurfaceCoordinates];*)
+(*If[Length@rOnTheFS<1,Message[getTrackGeometry::noPointOnFS]];*)
 If[localDebugPrintFlag==True,
 Print[" myTrack                     = ",myTrack];
 Print[" rStartTrack                 = ",rStartTrack," must be rStrTra==rStartTrack "];
@@ -1937,7 +2007,7 @@ Print[" rOnTheFS2D (FS point)       = ",rOnTheFS2D];
 If[whichOptics=="LHCb35Upg2Split",
 Print[" rOnTheFSL2D (FS point)       = ",uvL=ReadRays[tracedTrack,SurfaceCoordinates,onTheFSL]];
 Print[" rOnTheFSH2D (FS point)       = ",uvH=ReadRays[tracedTrack,SurfaceCoordinates,onTheFSH]];Print[" rOnTheFS2D (FS point)       = ",rOnTheFS2D];
-If[rOnTheFS2D!=First@Join[uvL,uvH],Print[" guai "];
+If[Join[uvL,uvH]==={}||rOnTheFS2D!=First@Join[uvL,uvH],(*FIX 2026-12-18 (A3): no First of an empty list when the track reaches neither focal surface*)Print[" guai "];
 Print[" rOnTheFSL2D (FS point)       = ",uvL];
 Print[" rOnTheFSH2D (FS point)       = ",uvH];,Print[" pronti "]];
 ];
@@ -7979,6 +8049,7 @@ endEvalPrintOut[];
 (*Do[*)
 (*If[(*in this case you have collected all photons, including first and last*)*)
 (*(*numPhotonHitsOnTheFS2DSingleTrackGroupedByAzimuthUVH[[i]]==numPhoAlongTrack*)*)
+(*(*2026-12-18, docs/OPTICA_USAGE_REVIEW.md A2 (TODO 31, point 2): in a chr run this is never true, so the focusing error is not computed (it becomes -1, and no values in the run summary). The chr source gives all the wavelengths of a track the same SourceID (CherenkovPhotonsXYTrack with id0 = 0), so each azimuth group holds numPhoAlongTrack x (number of wavelengths) hits. Gun runs (one wavelength per track) are not affected. Left as is until the chr source is reviewed.*)*)
 (*1<numPhotonHitsOnTheFS2DSingleTrackGroupedByAzimuthUVH[[i]]<=numPhoAlongTrack*)
 (*,*)
 (*(*SMALL ANGLE/FSDISTANCE APPROX, SHOULD BE OK*) (*RESCALE*)*)
@@ -8241,6 +8312,7 @@ endEvalPrintOut[];
 (*Do[*)
 (*If[(*in this case you have collected all photons, including first and last*)*)
 (*(*numPhotonHitsOnTheFS2DSingleTrackGroupedByAzimuthUVL[[i]]==numPhoAlongTrack*)*)
+(*(*2026-12-18, docs/OPTICA_USAGE_REVIEW.md A2 (TODO 31, point 2): in a chr run this is never true, so the focusing error is not computed (it becomes -1, and no values in the run summary). The chr source gives all the wavelengths of a track the same SourceID (CherenkovPhotonsXYTrack with id0 = 0), so each azimuth group holds numPhoAlongTrack x (number of wavelengths) hits. Gun runs (one wavelength per track) are not affected. Left as is until the chr source is reviewed.*)*)
 (*1<numPhotonHitsOnTheFS2DSingleTrackGroupedByAzimuthUVL[[i]]<=numPhoAlongTrack*)
 (*,*)
 (*(*SMALL ANGLE/FSDISTANCE APPROX, SHOULD BE OK*) (*RESCALE*)*)
@@ -8538,6 +8610,7 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*2026-12-18, docs/OPTICA_USAGE_REVIEW.md A4: on purpose, a double check: (0, 0) is where the beam really is, so a track at (0, 0) is never kept, whatever source it comes from (the beam-line photons of the source also carry srcNum = 999 in their id).*)*)
 (*tmpVarExcludeBeamLine=ResourceFunction["SelectPositions"][focusingErrorAngleRingAll,((#[[1]]==0)&&(#[[2]]==0))&];*)
 (*Print["Selected Positions for the  beamline... ",tmpVarExcludeBeamLine];focusingErrorAngleRingAll=Delete[focusingErrorAngleRingAll,tmpVarExcludeBeamLine];*)
 (*printD@TableForm[nf2@focusingErrorAngleRingAll,TableAlignments->Right];*)

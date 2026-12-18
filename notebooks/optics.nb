@@ -14161,32 +14161,44 @@ exactRingCenterL  ==  ccL : \"", ",", "ccL"}], "]"}], ";"}], ",",
                           RowBox[{"Missing", "[", "\"NotFound\"", "]"}]}], 
                           "]"}], ",", RowBox[{"Missing", "[", "\"NotFound\"", 
                           "]"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"If", "[", RowBox[{RowBox[{"!", RowBox[
-                          {"VectorQ", "[", RowBox[{"ccL", ",", "NumericQ"}], 
-                          "]"}]}], ",", RowBox[{RowBox[{"Print", "[", RowBox[
-                          {"\"ERROR doEvalOpticsPerformance: no track \
-footprint stored for trackId \"", ",", "trackId", ",", 
-                          "\" -- regenerate the sources -- track skipped\""}]\
-, "]"}], ";", RowBox[{"Continue", "[", "]"}]}]}], "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"ccL", "=", RowBox[
-                          {"swapTheXYCoords", "@", "ccL"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"trackFootPrintUVL", 
-                          "=", "ccL"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"Print", "[", RowBox[{"\" trackFootPrintUVL  ==  \
-exactRingCenterL  ==  ccL (from the source generation) : \"", ",", "ccL"}], 
-                          "]"}], ";"}]}], "]"}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"(*", "*)"}], "\[IndentingNewLine]", RowBox[
-                          {"(*", RowBox[{"]", ";"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", 
+                          RowBox[{RowBox[{"(*", RowBox[{RowBox[{"2026", "-", 
+                          "12", "-", RowBox[{"18", " ", RowBox[{"(", RowBox[
+                          {RowBox[{"docs", "/", "OPTICA_USAGE"}], RowBox[
+                          {"_REVIEW", ".", "md"}], " ", "A3"}], ")"}]}]}], 
+                          ":", " ", RowBox[{"the", " ", "footprint", " ", 
+                          "is", " ", "also", " ", "missing", " ", "when", 
+                          " ", "the", " ", "track", " ", "misses", " ", 
+                          "the", " ", "PDA", " ", RowBox[{"(", RowBox[{RowBox[
+                          {"getTrackGeometry", "::", "notOnFS"}], " ", "at", 
+                          " ", "the", " ", "source", " ", "generation"}], 
+                          ")"}]}], ":", " ", RowBox[{"the", " ", "message", 
+                          " ", "says", " ", "so"}]}], "*)"}], "\n", RowBox[
+                          {"If", "[", RowBox[{RowBox[{"!", RowBox[{"VectorQ", 
+                          "[", RowBox[{"ccL", ",", "NumericQ"}], "]"}]}], 
+                          ",", RowBox[{RowBox[{"Print", "[", RowBox[{"\"ERROR \
+doEvalOpticsPerformance: no track footprint on the PDA for trackId \"", ",", 
+                          "trackId", ",", "\" (the track misses the PDA: see \
+getTrackGeometry::notOnFS; or regenerate the sources) -- track skipped\""}], 
+                          "]"}], ";", RowBox[{"Continue", "[", "]"}]}]}], 
+                          "]"}]}], ";", "\[IndentingNewLine]", RowBox[{"ccL", 
+                          "=", RowBox[{"swapTheXYCoords", "@", "ccL"}]}], 
+                          ";", "\[IndentingNewLine]", RowBox[{
+                          "trackFootPrintUVL", "=", "ccL"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"Print", "[", RowBox[
+                          {"\" trackFootPrintUVL  ==  exactRingCenterL  ==  \
+ccL (from the source generation) : \"", ",", "ccL"}], "]"}], ";"}]}], "]"}], 
+                          ";", "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"]", 
+                          ";"}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                          RowBox[{"**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**"}], 
-                          "**)"}], "\[IndentingNewLine]", RowBox[{"(*", 
-                          "*)"}], "\[IndentingNewLine]", 
+                          "**", "**"}], "**)"}], "\[IndentingNewLine]", 
+                          RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
                           "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
                           {"doEvalOpticsPerformance$debug", 
                           "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
@@ -15375,16 +15387,49 @@ checked/improved \"", "]"}], ";", "\[IndentingNewLine]",
                           RowBox[{"(*", RowBox[{RowBox[{"numPhotonHitsOnTheFS\
 2DSingleTrackGroupedByAzimuthUVH", "[", RowBox[{"[", "i", "]"}], "]"}], "==", 
                           "numPhoAlongTrack"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"1", "<", 
-                          RowBox[{"numPhotonHitsOnTheFS2DSingleTrackGroupedBy\
-AzimuthUVH", "[", RowBox[{"[", "i", "]"}], "]"}], "<=", "numPhoAlongTrack"}], 
-                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{"(*", RowBox[{RowBox[{"SMALL", " ", RowBox[
-                          {"ANGLE", "/", "FSDISTANCE"}], " ", "APPROX"}], 
-                          ",", " ", RowBox[{"SHOULD", " ", "BE", " ", 
-                          "OK"}]}], "*)"}], " ", RowBox[{"(*", "RESCALE", 
-                          "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
-                          {"focusingErrorAngleRingH", "[", RowBox[{"[", "i", 
+                          "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
+                          {"(*", RowBox[{RowBox[{"2026", "-", "12", "-", 
+                          "18"}], ",", " ", RowBox[{RowBox[{RowBox[{"docs", 
+                          "/", "OPTICA_USAGE"}], RowBox[{"_REVIEW", ".", 
+                          "md"}], " ", "A2", " ", RowBox[{"(", RowBox[{RowBox[
+                          {"TODO", " ", "31"}], ",", " ", RowBox[{"point", 
+                          " ", "2"}]}], ")"}]}], ":", " ", RowBox[{"in", " ", 
+                          "a", " ", "chr", " ", "run", " ", "this", " ", 
+                          "is", " ", "never", " ", "true"}]}], ",", " ", 
+                          RowBox[{"so", " ", "the", " ", "focusing", " ", 
+                          "error", " ", "is", " ", "not", " ", "computed", 
+                          " ", RowBox[{RowBox[{"(", RowBox[{RowBox[{RowBox[
+                          {"it", " ", "becomes"}], " ", "-", "1"}], ",", " ", 
+                          RowBox[{"and", " ", "no", " ", "values", " ", "in", 
+                          " ", "the", " ", "run", " ", "summary"}]}], ")"}], 
+                          ".", " ", "The"}], " ", "chr", " ", "source", " ", 
+                          "gives", " ", "all", " ", "the", " ", 
+                          "wavelengths", " ", "of", " ", "a", " ", "track", 
+                          " ", "the", " ", "same", " ", "SourceID", " ", 
+                          RowBox[{"(", RowBox[{RowBox[{
+                          "CherenkovPhotonsXYTrack", " ", "with", " ", 
+                          "id0"}], " ", "=", " ", "0"}], ")"}]}], ",", " ", 
+                          RowBox[{"so", " ", "each", " ", "azimuth", " ", 
+                          "group", " ", "holds", " ", "numPhoAlongTrack", 
+                          " ", "x", " ", RowBox[{"(", RowBox[{"number", " ", 
+                          "of", " ", "wavelengths"}], ")"}], " ", RowBox[
+                          {"hits", ".", " ", "Gun"}], " ", "runs", " ", 
+                          RowBox[{"(", RowBox[{"one", " ", "wavelength", " ", 
+                          "per", " ", "track"}], ")"}], " ", "are", " ", 
+                          "not", " ", RowBox[{"affected", ".", " ", "Left"}], 
+                          " ", "as", " ", "is", " ", "until", " ", "the", 
+                          " ", "chr", " ", "source", " ", "is", " ", RowBox[
+                          {"reviewed", "."}]}]}], "*)"}], "\n", RowBox[{"1", 
+                          "<", RowBox[{"numPhotonHitsOnTheFS2DSingleTrackGrou\
+pedByAzimuthUVH", "[", RowBox[{"[", "i", "]"}], "]"}], "<=", 
+                          "numPhoAlongTrack"}]}], "\[IndentingNewLine]", ",", 
+                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{RowBox[
+                          {"SMALL", " ", RowBox[{"ANGLE", "/", 
+                          "FSDISTANCE"}], " ", "APPROX"}], ",", " ", RowBox[
+                          {"SHOULD", " ", "BE", " ", "OK"}]}], "*)"}], " ", 
+                          RowBox[{"(*", "RESCALE", "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{RowBox[{
+                          "focusingErrorAngleRingH", "[", RowBox[{"[", "i", 
                           "]"}], "]"}], "=", "\[IndentingNewLine]", RowBox[
                           {RowBox[{"focErrCoeff", "[", RowBox[{
                           "numPhoAlongTrack", ",", RowBox[{"numPhotonHitsOnTh\
@@ -16258,16 +16303,49 @@ checked/improved \"", "]"}], ";", "\[IndentingNewLine]",
                           RowBox[{"(*", RowBox[{RowBox[{"numPhotonHitsOnTheFS\
 2DSingleTrackGroupedByAzimuthUVL", "[", RowBox[{"[", "i", "]"}], "]"}], "==", 
                           "numPhoAlongTrack"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"1", "<", 
-                          RowBox[{"numPhotonHitsOnTheFS2DSingleTrackGroupedBy\
-AzimuthUVL", "[", RowBox[{"[", "i", "]"}], "]"}], "<=", "numPhoAlongTrack"}], 
-                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{"(*", RowBox[{RowBox[{"SMALL", " ", RowBox[
-                          {"ANGLE", "/", "FSDISTANCE"}], " ", "APPROX"}], 
-                          ",", " ", RowBox[{"SHOULD", " ", "BE", " ", 
-                          "OK"}]}], "*)"}], " ", RowBox[{"(*", "RESCALE", 
-                          "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
-                          {"focusingErrorAngleRingL", "[", RowBox[{"[", "i", 
+                          "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
+                          {"(*", RowBox[{RowBox[{"2026", "-", "12", "-", 
+                          "18"}], ",", " ", RowBox[{RowBox[{RowBox[{"docs", 
+                          "/", "OPTICA_USAGE"}], RowBox[{"_REVIEW", ".", 
+                          "md"}], " ", "A2", " ", RowBox[{"(", RowBox[{RowBox[
+                          {"TODO", " ", "31"}], ",", " ", RowBox[{"point", 
+                          " ", "2"}]}], ")"}]}], ":", " ", RowBox[{"in", " ", 
+                          "a", " ", "chr", " ", "run", " ", "this", " ", 
+                          "is", " ", "never", " ", "true"}]}], ",", " ", 
+                          RowBox[{"so", " ", "the", " ", "focusing", " ", 
+                          "error", " ", "is", " ", "not", " ", "computed", 
+                          " ", RowBox[{RowBox[{"(", RowBox[{RowBox[{RowBox[
+                          {"it", " ", "becomes"}], " ", "-", "1"}], ",", " ", 
+                          RowBox[{"and", " ", "no", " ", "values", " ", "in", 
+                          " ", "the", " ", "run", " ", "summary"}]}], ")"}], 
+                          ".", " ", "The"}], " ", "chr", " ", "source", " ", 
+                          "gives", " ", "all", " ", "the", " ", 
+                          "wavelengths", " ", "of", " ", "a", " ", "track", 
+                          " ", "the", " ", "same", " ", "SourceID", " ", 
+                          RowBox[{"(", RowBox[{RowBox[{
+                          "CherenkovPhotonsXYTrack", " ", "with", " ", 
+                          "id0"}], " ", "=", " ", "0"}], ")"}]}], ",", " ", 
+                          RowBox[{"so", " ", "each", " ", "azimuth", " ", 
+                          "group", " ", "holds", " ", "numPhoAlongTrack", 
+                          " ", "x", " ", RowBox[{"(", RowBox[{"number", " ", 
+                          "of", " ", "wavelengths"}], ")"}], " ", RowBox[
+                          {"hits", ".", " ", "Gun"}], " ", "runs", " ", 
+                          RowBox[{"(", RowBox[{"one", " ", "wavelength", " ", 
+                          "per", " ", "track"}], ")"}], " ", "are", " ", 
+                          "not", " ", RowBox[{"affected", ".", " ", "Left"}], 
+                          " ", "as", " ", "is", " ", "until", " ", "the", 
+                          " ", "chr", " ", "source", " ", "is", " ", RowBox[
+                          {"reviewed", "."}]}]}], "*)"}], "\n", RowBox[{"1", 
+                          "<", RowBox[{"numPhotonHitsOnTheFS2DSingleTrackGrou\
+pedByAzimuthUVL", "[", RowBox[{"[", "i", "]"}], "]"}], "<=", 
+                          "numPhoAlongTrack"}]}], "\[IndentingNewLine]", ",", 
+                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{RowBox[
+                          {"SMALL", " ", RowBox[{"ANGLE", "/", 
+                          "FSDISTANCE"}], " ", "APPROX"}], ",", " ", RowBox[
+                          {"SHOULD", " ", "BE", " ", "OK"}]}], "*)"}], " ", 
+                          RowBox[{"(*", "RESCALE", "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{RowBox[{
+                          "focusingErrorAngleRingL", "[", RowBox[{"[", "i", 
                           "]"}], "]"}], "=", "\[IndentingNewLine]", RowBox[
                           {RowBox[{"focErrCoeff", "[", RowBox[{
                           "numPhoAlongTrack", ",", RowBox[{"numPhotonHitsOnTh\
@@ -17283,18 +17361,38 @@ have usable hits - skipping broken ring reco \"", "]"}], ";"}]}],
                     {3.983621777603756*^9, 3.9836217798493958*^9}, 
                     3.9839261390791683*^9, 3.9839262565966797*^9}, 
                   ExpressionUUID -> "1e20dc5c-c0bf-a943-8fc8-aac0ab5a2d47"], 
-                 Cell[BoxData[{RowBox[{RowBox[{"tmpVarExcludeBeamLine", "=", 
-                        RowBox[{RowBox[{"ResourceFunction", "[", 
-                          "\"SelectPositions\"", "]"}], "[", RowBox[
-                          {"focusingErrorAngleRingAll", ",", RowBox[
-                          {RowBox[{"(", RowBox[{RowBox[{"(", RowBox[{RowBox[
-                          {"#", "[", RowBox[{"[", "1", "]"}], "]"}], "==", 
-                          "0"}], ")"}], "&&", RowBox[{"(", RowBox[{RowBox[
-                          {"#", "[", RowBox[{"[", "2", "]"}], "]"}], "==", 
-                          "0"}], ")"}]}], ")"}], "&"}]}], "]"}]}], ";"}], 
-                    "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
-                        RowBox[{
-                          "\"Selected Positions for the  beamline... \"", 
+                 Cell[BoxData[{RowBox[{RowBox[{RowBox[{"(*", RowBox[
+                          {RowBox[{"2026", "-", "12", "-", "18"}], ",", " ", 
+                          RowBox[{RowBox[{"docs", "/", "OPTICA_USAGE"}], 
+                          RowBox[{"_REVIEW", ".", "md"}], " ", RowBox[{"A4", 
+                          ":", " ", RowBox[{"on", " ", "purpose"}]}]}], ",", 
+                          " ", RowBox[{"a", " ", "double", " ", RowBox[
+                          {"check", ":", " ", RowBox[{RowBox[{"(", RowBox[
+                          {"0", ",", " ", "0"}], ")"}], " ", "is", " ", 
+                          "where", " ", "the", " ", "beam", " ", "really", 
+                          " ", "is"}]}]}], ",", " ", RowBox[{"so", " ", "a", 
+                          " ", "track", " ", "at", " ", RowBox[{"(", RowBox[
+                          {"0", ",", " ", "0"}], ")"}], " ", "is", " ", 
+                          "never", " ", "kept"}], ",", " ", RowBox[
+                          {"whatever", " ", "source", " ", "it", " ", 
+                          "comes", " ", "from", " ", RowBox[{RowBox[{"(", 
+                          RowBox[{RowBox[{RowBox[{"the", " ", "beam"}], "-", 
+                          RowBox[{"line", " ", "photons", " ", "of", " ", 
+                          "the", " ", "source", " ", "also", " ", "carry", 
+                          " ", "srcNum"}]}], " ", "=", " ", RowBox[{"999", 
+                          " ", "in", " ", "their", " ", "id"}]}], ")"}], 
+                          "."}]}]}], "*)"}], "\n", RowBox[
+                         {"tmpVarExcludeBeamLine", "=", RowBox[{RowBox[
+                          {"ResourceFunction", "[", "\"SelectPositions\"", 
+                          "]"}], "[", RowBox[{"focusingErrorAngleRingAll", 
+                          ",", RowBox[{RowBox[{"(", RowBox[{RowBox[{"(", 
+                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "1", "]"}], 
+                          "]"}], "==", "0"}], ")"}], "&&", RowBox[{"(", 
+                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
+                          "]"}], "==", "0"}], ")"}]}], ")"}], "&"}]}], 
+                          "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+                    RowBox[{RowBox[{"Print", "[", RowBox[
+                         {"\"Selected Positions for the  beamline... \"", 
                           ",", "tmpVarExcludeBeamLine"}], "]"}], ";", 
                       RowBox[{"focusingErrorAngleRingAll", "=", RowBox[
                          {"Delete", "[", RowBox[{"focusingErrorAngleRingAll", 

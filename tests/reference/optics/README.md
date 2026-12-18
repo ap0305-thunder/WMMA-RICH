@@ -89,3 +89,19 @@ History:
   4.7 (RICH1), CF4 / Air 1.6 (RICH2).
   The first regeneration of the same day (commit adff3f4) read `refrIndex`, which is local to `calcRICHYield`: it
   stayed unevaluated, so those baselines were traced with n = 1 (a warning per cone in the run logs). Replaced.
+- 2026-12-18: `getTrackGeometry` checks where the points of a track are (docs/OPTICA_USAGE_REVIEW.md, A3; `notebooks/optics.nb`
+  MD5 `fdd0663045a4e38fe0d50b4817d32749`). A gun track whose first segment does not end on a primary mirror is skipped,
+  with the message `getTrackGeometry::notOnPriMirror`; a track whose reflection reaches no focal surface keeps its
+  photons but has no ring centre (`getTrackGeometry::notOnFS`).
+  - LHCb22Upg1 RICH1 and RICH2 regenerated. The gun tracks at thetaY = 0 pass under the primary mirror of these
+    optics and end on the box (2 of 8 tracks in RICH1, 4 of 24 in RICH2). Before, their emission points were spread up
+    to that wrong point, and their focusing errors (0.02 mrad, against 0.17 to 0.9 mrad for every other track) were
+    artefacts. They are now skipped. All the other hits and result rows are identical to the previous baselines. In
+    RICH1 the "L angles only" focusing error now has no values: its two tracks were these.
+  - FTDR RICH1 and RICH2, RICH1 Split: identical, no new message.
+  - RICH2 Split: identical. 18 of its 24 gun tracks miss both primary mirrors and the other 6 reflect off the focal
+    surfaces (the messages say so, in place of the `First::nofirst` of docs/TODO.md item 28); none of the skipped tracks
+    gave hits before.
+  - The first run of the batch showed that `CherenkovPhotonsXYTrack` did not stop when `getTrackGeometry` returned Null
+    (`Length@Flatten@Null` is 1): it went on with `Part::partd` and made a few photons from a wrong geometry. Fixed
+    before these baselines (`!ListQ[y]` in its test).
