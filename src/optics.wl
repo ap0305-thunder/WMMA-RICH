@@ -113,6 +113,9 @@ EllipseFit::sing="EllipseFit was unable to find a solution due to the need to in
 
 EllipseFit::none="EllipseFit was unable to find an ellipse to approximate the data.";
 
+(*2026-12-17: EllipseProperties (Wolfram Function Repository; doRingFits of optics.nb uses it) is loaded here, once and quietly. Its first call in a kernel creates the symbols Global`i (rich` exports i) and text: that raised the harmless messages Global`i::shdw and text::shdw in the middle of an optics.nb run. Quiet also keeps the loading silent when the function cannot be loaded (offline before its first download): doRingFits then skips the ellipse.*)
+Quiet[ResourceFunction["EllipseProperties"][\[FormalX]^2/4+\[FormalY]^2==1,{\[FormalX],\[FormalY]}]];
+
 
 (* ::Subsubtitle::Initialization:: *)
 (*GENERAL DEFINITIONS FOR THIS NOTEBOOK*)

@@ -3701,9 +3701,11 @@ mrad only", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", "**",
                           RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
                           RowBox[{"(*", RowBox[{"numbers", " ", "of", " ", 
                           "photons"}], "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"numPhoAlongTrack", "=", "3"}], ";", 
+                          RowBox[{"numPhoAlongTrack", "=", "5"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"numPhoInAzimuth", 
-                          "=", "4"}], ";", "\[IndentingNewLine]", RowBox[
+                          "=", "12"}], ";", RowBox[{"(*", "2026-12-17: 5 and \
+12 (before 3 and 4): doRingFits fits an ellipse only to rings with at least 5 \
+azimuth directions", "*)"}], "\[IndentingNewLine]", RowBox[
                           {"numRandomPhotons", "=", "3"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"numRandRings", "=", 
                           "13"}], ";", "\[IndentingNewLine]", RowBox[{"(*", 
@@ -12444,193 +12446,325 @@ files];", "Input", CellTags -> "FIX-2026-11-08", CellLabel ->
                     3.98392613873246*^9, 3.9839262562624493*^9}, CellLabel -> 
                    "11/12/26 16:08:23 In[458]:=", ExpressionUUID -> 
                    "ee7fce72-6baa-1243-9bdf-ca6987abb891"], Cell[BoxData[
-                   RowBox[{RowBox[{RowBox[{"doRingFits", "[", "points2D_", 
-                         "]"}], ":=", RowBox[{"Module", "[", RowBox[
-                          {RowBox[{"{", RowBox[{"plotEllipse", ",", 
-                          "plotCircle", ",", "ringCenterFitUV", ",", 
+                   RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[
+                          {RowBox[{"FIX", " ", "2026"}], "-", "12", "-", 
+                          "17"}], ":", " ", RowBox[{"numAzimuthDirections", 
+                          "[", "hits", "]"}]}], " ", "=", " ", RowBox[
+                          {RowBox[{"the", " ", "number", " ", "of", " ", 
+                          "distinct", " ", "azimuth", " ", "directions", " ", 
+                          "in", " ", "a", " ", "list", " ", "of", " ", 
+                          "hits", " ", RowBox[{"(", RowBox[{RowBox[{"rows", 
+                          " ", "of", " ", "allPhotonHitsOnTheFS2D"}], 
+                          "..."}], ")"}]}], ":", " ", RowBox[{RowBox[
+                          {"element", " ", "[", RowBox[{"[", RowBox[{"3", 
+                          ",", "1", ",", "1"}], "]"}], "]"}], " ", "of", " ", 
+                          "a", " ", "row", " ", RowBox[{"(", RowBox[{"from", 
+                          " ", "RaySourceNumber"}], ")"}], " ", "is", " ", 
+                          "the", " ", "azimuth", " ", "index"}]}]}], ",", 
+                         " ", RowBox[{"the", " ", "one", " ", "the", " ", 
+                          "GroupedByAzimuth", " ", "lists", " ", "of", " ", 
+                          "doEvalOpticsPerformance", " ", "use"}]}], "*)"}], 
+                     "\n", RowBox[{RowBox[{RowBox[{RowBox[
+                          {"numAzimuthDirections", "[", "hits_List", "]"}], 
+                          ":=", RowBox[{"Length", "@", RowBox[{"Union", "[", 
+                          RowBox[{"hits", "[", RowBox[{"[", RowBox[{"All", 
+                          ",", "3", ",", "1", ",", "1"}], "]"}], "]"}], 
+                          "]"}]}]}], ";"}], "\n", RowBox[{"(*", RowBox[
+                          {RowBox[{RowBox[{RowBox[{RowBox[{"FIX", " ", 
+                          "2026"}], "-", "12", "-", "17"}], ":", " ", RowBox[
+                          {"ellipseResultOkQ", "[", "r", "]"}]}], " ", "=", 
+                          " ", RowBox[{"True", " ", "for", " ", "a", " ", 
+                          "result", " ", "of", " ", "EllipseProperties", " ", 
+                          "that", " ", "is", " ", "a", " ", "real", " ", 
+                          RowBox[{"ellipse", ":", " ", RowBox[{RowBox[
+                          {"real", " ", "semi"}], "-", "axes"}]}]}]}], ",", 
+                          " ", RowBox[{RowBox[{"semi", "-", RowBox[{"minor", 
+                          " ", "axis"}]}], " ", ">", " ", "0"}], ",", " ", 
+                          RowBox[{"eccentricity", " ", "from", " ", "0", " ", 
+                          "to", " ", "1"}]}], "*)"}], "\n", RowBox[
+                        {RowBox[{RowBox[{"ellipseResultOkQ", "[", "r_", 
+                          "]"}], ":=", RowBox[{RowBox[{"AssociationQ", "[", 
+                          "r", "]"}], "&&", RowBox[{"TrueQ", "[", RowBox[
+                          {"Quiet", "[", RowBox[{RowBox[{"Element", "[", 
+                          RowBox[{RowBox[{"{", RowBox[{RowBox[{"r", "[", 
+                          "\"SemimajorAxisLength\"", "]"}], ",", RowBox[{"r", 
+                          "[", "\"SemiminorAxisLength\"", "]"}], ",", RowBox[
+                          {"r", "[", "\"Eccentricity\"", "]"}]}], "}"}], ",", 
+                          "Reals"}], "]"}], "&&", RowBox[{RowBox[{"r", "[", 
+                          "\"SemiminorAxisLength\"", "]"}], ">", "0"}], "&&", 
+                          RowBox[{"0", "<=", RowBox[{"r", "[", 
+                          "\"Eccentricity\"", "]"}], "<", "1"}]}], "]"}], 
+                          "]"}]}]}], ";"}], "\n", RowBox[{"(*", RowBox[
+                          {RowBox[{RowBox[{RowBox[{"FIX", " ", "2026"}], "-", 
+                          "12", "-", "17"}], ":", " ", RowBox[{RowBox[{"for", 
+                          " ", "a", " ", "circle", " ", "EllipseProperties", 
+                          " ", "gives", " ", "Radius", " ", "but", " ", "no", 
+                          " ", "semi"}], "-", RowBox[{"axes", " ", "and", 
+                          " ", "no", " ", "eccentricity", " ", RowBox[{"(", 
+                          RowBox[{"they", " ", "were", " ", "Missing"}], 
+                          ")"}]}]}], ":", " ", RowBox[{"circleAsEllipse", 
+                          " ", "adds", " ", "SemimajorAxisLength"}]}], " ", 
+                          "=", " ", RowBox[{"SemiminorAxisLength", " ", "=", 
+                          " ", RowBox[{RowBox[{"Radius", " ", "and", " ", 
+                          "Eccentricity"}], " ", "=", " ", "0"}]}]}], "*)"}], 
+                       "\n", RowBox[{RowBox[{RowBox[{"circleAsEllipse", "[", 
+                          "r_", "]"}], ":=", RowBox[{"If", "[", RowBox[
+                          {RowBox[{RowBox[{"AssociationQ", "[", "r", "]"}], 
+                          "&&", RowBox[{"KeyExistsQ", "[", RowBox[{"r", ",", 
+                          "\"Radius\""}], "]"}], "&&", RowBox[{"!", RowBox[
+                          {"KeyExistsQ", "[", RowBox[{"r", ",", 
+                          "\"SemimajorAxisLength\""}], "]"}]}]}], ",", RowBox[
+                          {"Join", "[", RowBox[{"r", ",", RowBox[{"<|", 
+                          RowBox[{RowBox[{"\"SemimajorAxisLength\"", "->", 
+                          RowBox[{"r", "[", "\"Radius\"", "]"}]}], ",", 
+                          RowBox[{"\"SemiminorAxisLength\"", "->", RowBox[
+                          {"r", "[", "\"Radius\"", "]"}]}], ",", RowBox[
+                          {"\"Eccentricity\"", "->", "0"}]}], "|>"}]}], 
+                          "]"}], ",", "r"}], "]"}]}], ";"}], "\n", RowBox[
+                        {"(*", "*)"}], "\n", RowBox[{"(*", RowBox[
+                          {RowBox[{RowBox[{RowBox[{RowBox[{"FIX", " ", 
+                          "2026"}], "-", "12", "-", "17"}], ":", " ", RowBox[
+                          {"doRingFits", "[", RowBox[{"points2D", ",", " ", 
+                          "numAzimuth"}], "]"}], ":", " ", "numAzimuth"}], 
+                          " ", "=", " ", RowBox[{"the", " ", "number", " ", 
+                          "of", " ", "distinct", " ", "azimuth", " ", 
+                          "directions", " ", "of", " ", "the", " ", "hits", 
+                          " ", RowBox[{"(", "numAzimuthDirections", 
+                          ")"}]}]}], ";", " ", RowBox[{"without", " ", "it", 
+                          " ", RowBox[{"(", RowBox[{"default", " ", 
+                          "Infinity"}], ")"}], " ", "only", " ", "the", " ", 
+                          "number", " ", "of", " ", "points", " ", "is", " ", 
+                          RowBox[{"checked", "."}]}]}], "*)"}], "\n", 
+                       RowBox[{"(*", RowBox[{RowBox[{"The", " ", "ellipse", 
+                          " ", "is", " ", "fitted", " ", "only", " ", "with", 
+                          " ", "at", " ", "least", " ", "6", " ", "points", 
+                          " ", "AND", " ", "at", " ", "least", " ", "5", " ", 
+                          "azimuth", " ", RowBox[{"directions", ":", " ", 
+                          RowBox[{"a", " ", "conic", " ", "has", " ", "5", 
+                          " ", "free", " ", RowBox[{"parameters", ".", " ", 
+                          "With"}], " ", "fewer", " ", RowBox[{"(", RowBox[
+                          {RowBox[{"numPhoInAzimuth", "=", "4"}], ",", " ", 
+                          RowBox[{"or", " ", "a", " ", "ring", " ", "cut", 
+                          " ", "between", " ", "the", " ", "L", " ", "and", 
+                          " ", "H", " ", "halves"}]}], ")"}], " ", 
+                          "EllipseFit", " ", "failed", " ", RowBox[{"(", 
+                          RowBox[{"EllipseFit", "::", "sing"}], ")"}]}]}]}], 
+                          ",", " ", RowBox[{"or", " ", "gave", " ", "a", " ", 
+                          "degenerate", " ", "conic", " ", RowBox[{"(", 
+                          RowBox[{RowBox[{"Power", "::", "infy"}], ",", " ", 
+                          RowBox[{"Less", "::", "nord"}], ",", " ", RowBox[
+                          {"Infinity", "::", "indet"}], ",", " ", RowBox[
+                          {"EllipseProperties", "::", "badprops"}]}], 
+                          ")"}]}], ",", " ", RowBox[{"or", " ", "a", " ", 
+                          "meaningless", " ", "ellipse", " ", RowBox[
+                          {RowBox[{"(", RowBox[{"eccentricity", " ", 
+                          "0.999999"}], ")"}], "."}]}]}], "*)"}], "\n", 
+                       RowBox[{"(*", RowBox[{RowBox[{RowBox[{"EllipseFit", 
+                          " ", "and", " ", "EllipseProperties", " ", "are", 
+                          " ", "called", " ", "quietly", " ", "and", " ", 
+                          "their", " ", "result", " ", "is", " ", "checked", 
+                          " ", RowBox[{"(", "ellipseResultOkQ", ")"}]}], ":", 
+                          " ", RowBox[{"only", " ", "a", " ", "real", " ", 
+                          "ellipse", " ", "is", " ", "plotted"}]}], ",", " ", 
+                          RowBox[{RowBox[{"printed", " ", "and", " ", 
+                          "stored", " ", "in", " ", "ellipseAllResults"}], 
+                          ";", " ", RowBox[{"otherwise", " ", "one", " ", 
+                          "line", " ", "says", " ", "that", " ", "no", " ", 
+                          "ellipse", " ", "was", " ", RowBox[{"fitted", 
+                          "."}]}]}]}], "*)"}], "\n", RowBox[{"(*", RowBox[
+                          {"a$", ",", " ", "b$", ",", " ", "c$", ",", " ", 
+                          RowBox[{"e$", " ", "are", " ", "set", " ", "from", 
+                          " ", "the", " ", "ellipse", " ", "found", " ", 
+                          RowBox[{RowBox[{"(", RowBox[{"\"n/a\"", " ", 
+                          "without", " ", "one"}], ")"}], ".", " ", 
+                          "Before"}]}], ",", " ", RowBox[{RowBox[
+                          {"showEllipseResults", " ", "was", " ", "called", 
+                          " ", "with", " ", "two", " ", "arguments", " ", 
+                          RowBox[{"(", RowBox[{"it", " ", "takes", " ", 
+                          "one"}], ")"}]}], ":", " ", RowBox[{"only", " ", 
+                          "its", " ", "second", " ", "argument"}]}], ",", 
+                          " ", RowBox[{"Print", "[", RowBox[{"\" a= \"", ",", 
+                          "a$", ",", "..."}], "]"}], ",", " ", RowBox[{"was", 
+                          " ", "evaluated"}], ",", " ", RowBox[{"and", " ", 
+                          "it", " ", "printed", " ", "the", " ", "unset", 
+                          " ", "symbols", " ", "a$"}], ",", " ", "b$", ",", 
+                          " ", "c$", ",", " ", RowBox[{"e$", "."}]}], "*)"}], 
+                       "\n", RowBox[{RowBox[{RowBox[{"doRingFits", "[", 
+                          RowBox[{"points2D_", ",", RowBox[{"numAzimuth_", 
+                          ":", "Infinity"}]}], "]"}], ":=", RowBox[{"Module", 
+                          "[", RowBox[{RowBox[{"{", RowBox[{"plotEllipse", 
+                          ",", "plotCircle", ",", "ringCenterFitUV", ",", 
                           "ringRadiusFit", ",", "points", ",", "x", ",", "y", 
                           ",", "curve", ",", "a$", ",", "b$", ",", "c$", ",", 
-                          "e$", ",", "thisEllipseResult"}], "}"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**"}], 
-                          "**)"}], "\[IndentingNewLine]", RowBox[{"(*", 
-                          "fits", "*)"}], "\[IndentingNewLine]", RowBox[
-                          {"(*", RowBox[{"**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**", "**"}], "**)"}], "\[IndentingNewLine]", 
-                          RowBox[{RowBox[{"points", "=", RowBox[{"Round", 
-                          "[", RowBox[{RowBox[{"Map", "[", RowBox[{RowBox[
-                          {RowBox[{"Join", "[", RowBox[{"#", ",", RowBox[
-                          {"{", "0", "}"}]}], "]"}], "&"}], ",", 
+                          "e$", ",", "thisEllipseResult"}], "}"}], ",", "\n", 
+                          RowBox[{"(*", "************************************\
+*****************************************************************************\
+***)"}], "\n", RowBox[{"(*", "fits", "*)"}], "\n", RowBox[{"(*", "***********\
+*****************************************************************************\
+****************************)"}], "\n", RowBox[{RowBox[{"points", "=", RowBox[
+                          {"Round", "[", RowBox[{RowBox[{"Map", "[", RowBox[
+                          {RowBox[{RowBox[{"Join", "[", RowBox[{"#", ",", 
+                          RowBox[{"{", "0", "}"}]}], "]"}], "&"}], ",", 
                           "points2D"}], "]"}], ",", "0.001"}], "]"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", " ", RowBox[
-                          {"circle", " ", "fit"}], " ", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"ringCenterFitUV", 
-                          "=", RowBox[{"Drop", "[", RowBox[{RowBox[{RowBox[
-                          {"findRingCenter", "[", "points", "]"}], "[", 
-                          RowBox[{"[", "1", "]"}], "]"}], ",", RowBox[{"-", 
-                          "1"}]}], "]"}]}], ";", RowBox[{"(*", RowBox[
-                          {"findRingCenterworks", " ", "with", " ", "3", "D", 
-                          " ", "points"}], "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"ringRadiusFit", "=", RowBox[{RowBox[
+                          "\n", RowBox[{"(*", "*)"}], "\n", RowBox[{"(*", 
+                          " ", RowBox[{"circle", " ", "fit"}], " ", "*)"}], 
+                          "\n", RowBox[{"(*", "*)"}], "\n", RowBox[
+                          {"ringCenterFitUV", "=", RowBox[{"Drop", "[", 
+                          RowBox[{RowBox[{RowBox[{"findRingCenter", "[", 
+                          "points", "]"}], "[", RowBox[{"[", "1", "]"}], 
+                          "]"}], ",", RowBox[{"-", "1"}]}], "]"}]}], ";", 
+                          RowBox[{"(*", RowBox[{"findRingCenterworks", " ", 
+                          "with", " ", "3", "D", " ", "points"}], "*)"}], 
+                          "\n", RowBox[{"ringRadiusFit", "=", RowBox[{RowBox[
                           {"findRingCenter", "[", "points", "]"}], "[", 
                           RowBox[{"[", "2", "]"}], "]"}]}], ";", RowBox[
                           {"(*", RowBox[{"findRingCenterworks", " ", "with", 
-                          " ", "3", "D", " ", "points"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"printD", "@", 
-                          RowBox[{"nfpm1", "@", "ringCenterFitUV"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"printD", "@", 
-                          RowBox[{"nf1", "@", "ringRadiusFit"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {"graph", " ", "circle", " ", "fit"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"plotCircle", "=", 
-                          RowBox[{"Graphics", "[", RowBox[{RowBox[{"{", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"{", RowBox[
+                          " ", "3", "D", " ", "points"}], "*)"}], "\n", 
+                          RowBox[{"printD", "@", RowBox[{"nfpm1", "@", 
+                          "ringCenterFitUV"}]}], ";", "\n", RowBox[{"printD", 
+                          "@", RowBox[{"nf1", "@", "ringRadiusFit"}]}], ";", 
+                          "\n", RowBox[{"(*", "*)"}], "\n", RowBox[{"(*", 
+                          RowBox[{"graph", " ", "circle", " ", "fit"}], 
+                          "*)"}], "\n", RowBox[{"(*", "*)"}], "\n", RowBox[
+                          {"plotCircle", "=", RowBox[{"Graphics", "[", RowBox[
+                          {RowBox[{"{", "\n", RowBox[{RowBox[{"{", RowBox[
                           {RowBox[{"PointSize", "[", "Large", "]"}], ",", 
                           "Green", ",", RowBox[{"Point", "[", "points2D", 
-                          "]"}]}], "}"}], ",", "\[IndentingNewLine]", RowBox[
-                          {"Circle", "[", RowBox[{"(*", RowBox[{
-                          "swapTheXYCoords", "@"}], "*)"}], RowBox[
-                          {"ringCenterFitUV", ",", "ringRadiusFit"}], 
-                          "]"}]}], "\[IndentingNewLine]", "}"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"AspectRatio", "->", 
-                          "Automatic"}], ",", "\[IndentingNewLine]", RowBox[
-                          {"PlotRange", "->", "All"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"PlotLabel", "->", 
-                          "\"circle fit with points\""}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"AxesLabel", "->", 
-                          RowBox[{"{", RowBox[{RowBox[{"Rotate", "[", RowBox[
-                          {"\"mm \\n(u-coord)\"", ",", RowBox[{"90", 
-                          "Degree"}]}], "]"}], ",", "\"mm \\n (v-coord)\""}], 
-                          "}"}]}]}], "]"}]}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"debugPrint", "@", "plotCircle"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {"ellipse", " ", "fit"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
-                          {RowBox[{RowBox[{"Length", "[", "points", "]"}], 
-                          ">=", "6"}], "\[IndentingNewLine]", ",", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"curve", 
-                          "=", RowBox[{RowBox[{RowBox[{"EllipseFit", "[", 
+                          "]"}]}], "}"}], ",", "\n", RowBox[{"Circle", "[", 
+                          RowBox[{"(*", RowBox[{"swapTheXYCoords", "@"}], 
+                          "*)"}], RowBox[{"ringCenterFitUV", ",", 
+                          "ringRadiusFit"}], "]"}]}], "\n", "}"}], ",", "\n", 
+                          RowBox[{"AspectRatio", "->", "Automatic"}], ",", 
+                          "\n", RowBox[{"PlotRange", "->", "All"}], ",", 
+                          "\n", RowBox[{"PlotLabel", "->", 
+                          "\"circle fit with points\""}], ",", "\n", RowBox[
+                          {"AxesLabel", "->", RowBox[{"{", RowBox[{RowBox[
+                          {"Rotate", "[", RowBox[{"\"mm \\n(u-coord)\"", ",", 
+                          RowBox[{"90", "Degree"}]}], "]"}], ",", 
+                          "\"mm \\n (v-coord)\""}], "}"}]}]}], "]"}]}], ";", 
+                          "\n", RowBox[{"debugPrint", "@", "plotCircle"}], 
+                          ";", "\n", RowBox[{"(*", "*)"}], "\n", RowBox[
+                          {"(*", RowBox[{"ellipse", " ", "fit"}], "*)"}], 
+                          "\n", RowBox[{"(*", "*)"}], "\n", RowBox[{"a$", 
+                          "=", RowBox[{"b$", "=", RowBox[{"c$", "=", RowBox[
+                          {"e$", "=", "\"n/a\""}]}]}]}], ";", "\n", RowBox[
+                          {"If", "[", RowBox[{RowBox[{RowBox[{RowBox[
+                          {"Length", "[", "points", "]"}], ">=", "6"}], "&&", 
+                          RowBox[{"numAzimuth", ">=", "5"}]}], "\n", ",", 
+                          "\n", RowBox[{RowBox[{"curve", "=", RowBox[{RowBox[
+                          {RowBox[{"Quiet", "[", RowBox[{"EllipseFit", "[", 
                           RowBox[{RowBox[{"precisionify", "@", RowBox[
                           {"to2D", "[", "points", "]"}]}], ",", RowBox[{"{", 
-                          RowBox[{"x", ",", "y"}], "}"}]}], "]"}], "/.", 
-                          RowBox[{"x", "->", "\[FormalX]"}]}], "/.", RowBox[
-                          {"y", "->", "\[FormalY]"}]}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"debugPrint", "@", 
-                          "curve"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"plotEllipse", "=", RowBox[{"ContourPlot", "[", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"Evaluate", 
-                          "@", "curve"}], ",", RowBox[{"Prepend", "[", RowBox[
+                          RowBox[{"x", ",", "y"}], "}"}]}], "]"}], "]"}], 
+                          "/.", RowBox[{"x", "->", "\[FormalX]"}]}], "/.", 
+                          RowBox[{"y", "->", "\[FormalY]"}]}]}], ";", RowBox[
+                          {"(*", RowBox[{RowBox[{RowBox[{RowBox[{"an", " ", 
+                          "equation"}], " ", "..."}], "==", "0"}], ",", " ", 
+                          RowBox[{"or", " ", "$Failed", " ", "when", " ", 
+                          "the", " ", "fit", " ", "fails"}]}], "*)"}], "\n", 
+                          RowBox[{"debugPrint", "@", "curve"}], ";", "\n", 
+                          RowBox[{"(*", RowBox[{RowBox[{"thisEllipseResult", 
+                          "=", RowBox[{"{", "}"}]}], ";"}], "*)"}], "\n", 
+                          RowBox[{"thisEllipseResult", "=", RowBox[{"If", 
+                          "[", RowBox[{RowBox[{RowBox[{"Head", "[", "curve", 
+                          "]"}], "===", "Equal"}], ",", RowBox[{
+                          "circleAsEllipse", "@", RowBox[{"Quiet", "[", 
+                          RowBox[{RowBox[{"ResourceFunction", "[", 
+                          "\"EllipseProperties\"", "]"}], "[", RowBox[
+                          {"curve", ",", RowBox[{"{", RowBox[{"\[FormalX]", 
+                          ",", "\[FormalY]"}], "}"}]}], "]"}], "]"}]}], ",", 
+                          "$Failed"}], "]"}]}], ";", RowBox[{"(*", RowBox[
+                          {"need", " ", "high", " ", "numerical", " ", 
+                          "precision"}], "*)"}], "\n", RowBox[{"(*", RowBox[
+                          {RowBox[{"debugPrintD", "@", "thisEllipseResult"}], 
+                          ";"}], "*)"}], "\n", RowBox[{"If", "[", RowBox[
+                          {RowBox[{"ellipseResultOkQ", "[", 
+                          "thisEllipseResult", "]"}], "\n", ",", "\n", RowBox[
+                          {RowBox[{"plotEllipse", "=", RowBox[{"ContourPlot", 
+                          "[", "\n", RowBox[{RowBox[{"Evaluate", "@", 
+                          "curve"}], ",", RowBox[{"Prepend", "[", RowBox[
                           {RowBox[{"plRangeAllHits", "[", RowBox[{"[", "1", 
                           "]"}], "]"}], ",", "\[FormalX]"}], "]"}], ",", 
                           RowBox[{"Prepend", "[", RowBox[{RowBox[{
                           "plRangeAllHits", "[", RowBox[{"[", "2", "]"}], 
-                          "]"}], ",", "\[FormalY]"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"AspectRatio", "->", 
-                          "Automatic"}], ",", "\[IndentingNewLine]", RowBox[
-                          {"Axes", "->", "True"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Frame", "->", 
-                          "True"}], ",", "\[IndentingNewLine]", RowBox[
-                          {"PlotPoints", "->", "100"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"PlotRange", "->", 
-                          "All"}], ",", "\[IndentingNewLine]", RowBox[
+                          "]"}], ",", "\[FormalY]"}], "]"}], ",", "\n", 
+                          RowBox[{"AspectRatio", "->", "Automatic"}], ",", 
+                          "\n", RowBox[{"Axes", "->", "True"}], ",", "\n", 
+                          RowBox[{"Frame", "->", "True"}], ",", "\n", RowBox[
+                          {"PlotPoints", "->", "100"}], ",", "\n", RowBox[
+                          {"PlotRange", "->", "All"}], ",", "\n", RowBox[
                           {"PlotLabel", "->", 
-                          "\"ellipse contour plot of fit\""}]}], 
-                          "\[IndentingNewLine]", "]"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {"graph", " ", "ellipse", " ", "fit"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"debugPrint", "@", 
-                          "plotEllipse"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"(*", RowBox[{RowBox[{"thisEllipseResult", "=", 
-                          RowBox[{"{", "}"}]}], ";"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"thisEllipseResult", 
-                          "=", RowBox[{RowBox[{"ResourceFunction", "[", 
-                          "\"EllipseProperties\"", "]"}], "[", RowBox[
-                          {"curve", ",", RowBox[{"{", RowBox[{"\[FormalX]", 
-                          ",", "\[FormalY]"}], "}"}]}], "]"}]}], ";", RowBox[
-                          {"(*", RowBox[{"need", " ", "high", " ", 
-                          "numerical", " ", "precision"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{RowBox[
-                          {"debugPrintD", "@", "thisEllipseResult"}], ";"}], 
-                          "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
-                          "*)"}], "\[IndentingNewLine]", RowBox[{"AppendTo", 
-                          "[", RowBox[{"ellipseAllResults", ",", 
+                          "\"ellipse contour plot of fit\""}]}], "\n", 
+                          "]"}]}], ";", "\n", RowBox[{"(*", "*)"}], "\n", 
+                          RowBox[{"(*", RowBox[{"graph", " ", "ellipse", " ", 
+                          "fit"}], "*)"}], "\n", RowBox[{"(*", "*)"}], "\n", 
+                          RowBox[{"debugPrint", "@", "plotEllipse"}], ";", 
+                          "\n", RowBox[{"(*", "*)"}], "\n", RowBox[
+                          {"AppendTo", "[", RowBox[{"ellipseAllResults", ",", 
                           "thisEllipseResult"}], "]"}], ";", RowBox[{"(*", 
                           RowBox[{"!", RowBox[{RowBox[{"@", "#$"}], "%", 
-                          "to", " ", RowBox[{"fix", ":", " ", RowBox[
-                          {"global", " ", "to", " ", "manage", " ", 
-                          "passage", " ", RowBox[{"from", "/", "to"}], " ", 
-                          "doRingFit"}]}]}]}], "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"showEllipseResults", "[", RowBox[
-                          {"thisEllipseResult", ",", "\[IndentingNewLine]", 
-                          RowBox[{"Print", "[", RowBox[{"\" a= \"", ",", 
-                          "a$", ",", "\" b= \"", ",", "b$", ",", "\" c= \"", 
-                          ",", "c$", ",", "\" e= \"", ",", "e$"}], "]"}]}], 
-                          "\[IndentingNewLine]", "]"}]}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"miniBanner", "[", "\
-\"Less than six points: too few points to fit an ellipse - SKIPPING \"", 
-                          "]"}]}], "\[IndentingNewLine]", "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {"show", " ", "combine", " ", "naive", " ", 
-                          "circle", " ", "and", " ", "ellipse", " ", 
-                          "fits"}], "*)"}], "\[IndentingNewLine]", RowBox[
-                          {"(*", "*)"}], "\[IndentingNewLine]", RowBox[
-                          {"If", "[", RowBox[{RowBox[{RowBox[{"Length", "@", 
-                          "plotEllipse"}], ">", "0"}], ",", RowBox[{"(*", 
-                          RowBox[{"TO", " ", "CHECK"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                          "to", " ", RowBox[{"fix", ":", " ", RowBox[{
+                          "global", " ", "to", " ", "manage", " ", "passage", 
+                          " ", RowBox[{"from", "/", "to"}], " ", 
+                          "doRingFit"}]}]}]}], "*)"}], "\n", RowBox[
+                          {"showEllipseResults", "[", "thisEllipseResult", 
+                          "]"}], ";", "\n", RowBox[{"a$", "=", RowBox[
+                          {"thisEllipseResult", "[", 
+                          "\"SemimajorAxisLength\"", "]"}]}], ";", "\n", 
+                          RowBox[{"b$", "=", RowBox[{"thisEllipseResult", 
+                          "[", "\"SemiminorAxisLength\"", "]"}]}], ";", "\n", 
+                          RowBox[{"c$", "=", RowBox[{"Sqrt", "[", RowBox[
+                          {RowBox[{"a$", "^", "2"}], "-", RowBox[{"b$", "^", 
+                          "2"}]}], "]"}]}], ";", "\n", RowBox[{"e$", "=", 
+                          RowBox[{"thisEllipseResult", "[", 
+                          "\"Eccentricity\"", "]"}]}]}], "\n", ",", "\n", 
+                          RowBox[{"miniBanner", "[", "\"The ellipse fit \
+failed (no ellipse through these points) - SKIPPING \"", "]"}]}], "\n", 
+                          "]"}]}], "\n", ",", "\n", RowBox[{"miniBanner", 
+                          "[", RowBox[{"\"Less than six points (\"", "<>", 
+                          RowBox[{"ToString", "[", RowBox[{"Length", "[", 
+                          "points", "]"}], "]"}], "<>", 
+                          "\") or less than five azimuth directions (\"", 
+                          "<>", RowBox[{"ToString", "[", "numAzimuth", "]"}], 
+                          "<>", 
+                          "\"): too few to fit an ellipse - SKIPPING \""}], 
+                          "]"}]}], "\n", "]"}], ";", "\n", RowBox[{"(*", 
+                          "*)"}], "\n", RowBox[{"(*", RowBox[{"show", " ", 
+                          "combine", " ", "naive", " ", "circle", " ", "and", 
+                          " ", "ellipse", " ", "fits"}], "*)"}], "\n", RowBox[
+                          {"(*", "*)"}], "\n", RowBox[{"If", "[", RowBox[
+                          {RowBox[{RowBox[{"Length", "@", "plotEllipse"}], 
+                          ">", "0"}], ",", RowBox[{"(*", RowBox[{"TO", " ", 
+                          "CHECK"}], "*)"}], "\n", RowBox[{"(*", RowBox[
                           {RowBox[{"debugPrintD", "[", "\"Both plotCircle and \
 plotEllipse (may be indistinguishible in the graph...)\"", "]"}], ";"}], 
-                          "*)"}], "\[IndentingNewLine]", RowBox[{"Show", "[", 
-                          RowBox[{"plotCircle", ",", "plotEllipse"}], "]"}], 
-                          ",", "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {RowBox[{"debugPrintD", "[", "\"Only plotCircle\"", 
-                          "]"}], ";"}], "*)"}], "\[IndentingNewLine]", RowBox[
-                          {"Show", "[", "plotCircle", "]"}]}], 
-                          "\[IndentingNewLine]", "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"Return", "[", 
+                          "*)"}], "\n", RowBox[{"Show", "[", RowBox[
+                          {"plotCircle", ",", "plotEllipse"}], "]"}], ",", 
+                          "\n", RowBox[{"(*", RowBox[{RowBox[{"debugPrintD", 
+                          "[", "\"Only plotCircle\"", "]"}], ";"}], "*)"}], 
+                          "\n", RowBox[{"Show", "[", "plotCircle", "]"}]}], 
+                          "\n", "]"}], ";", "\n", RowBox[{"Return", "[", 
                           RowBox[{"{", RowBox[{"ringCenterFitUV", ",", 
                           "ringRadiusFit", ",", "a$", ",", "b$", ",", "c$", 
                           ",", " ", "e$", ",", "plotCircle", ",", 
-                          "plotEllipse"}], "}"}], "]"}]}]}], 
-                         "\[IndentingNewLine]", "]"}]}], ";"}]], "Input", 
-                  Evaluatable -> True, CellChangeTimes -> 
-                   {3.945862080410919*^9, 3.9468070237038136*^9, 
-                    3.9835292394262276*^9, {3.9836240990844345*^9, 
-                     3.983624111097332*^9}, {3.983718839261776*^9, 
-                     3.9837188807140255*^9}, {3.9837240111186447*^9, 
-                     3.9837240757449207*^9}, {3.9837241644086246*^9, 
-                     3.983724169502348*^9}, {3.9837242505501766*^9, 
-                     3.983724269955282*^9}, {3.9837816893948174*^9, 
-                     3.983781690145935*^9}, 3.9838724887655945*^9, 
-                    {3.9838726492367*^9, 3.983872667291296*^9}, 
-                    {3.9838727101595*^9, 3.983872711049259*^9}, 
-                    {3.9838727415797462*^9, 3.9838727522913456*^9}, 
-                    3.98392613873246*^9, 3.9839262562624493*^9, 
-                    3.984033454368658*^9}, CellLabel -> 
-                   "11/12/26 16:08:23 In[459]:=", ExpressionUUID -> 
-                   "11a02647-ba55-3444-b21e-9976d838766a"]}, Closed]]}, 
-             Closed]], Cell[CellGroupData[
+                          "plotEllipse"}], "}"}], "]"}]}]}], "\n", "]"}]}], 
+                         ";"}]}]}]], "Input", Evaluatable -> True, 
+                  CellChangeTimes -> {3.945862080410919*^9, 
+                    3.9468070237038136*^9, 3.9835292394262276*^9, 
+                    {3.9836240990844345*^9, 3.983624111097332*^9}, 
+                    {3.983718839261776*^9, 3.9837188807140255*^9}, 
+                    {3.9837240111186447*^9, 3.9837240757449207*^9}, 
+                    {3.9837241644086246*^9, 3.983724169502348*^9}, 
+                    {3.9837242505501766*^9, 3.983724269955282*^9}, 
+                    {3.9837816893948174*^9, 3.983781690145935*^9}, 
+                    3.9838724887655945*^9, {3.9838726492367*^9, 
+                     3.983872667291296*^9}, {3.9838727101595*^9, 
+                     3.983872711049259*^9}, {3.9838727415797462*^9, 
+                     3.9838727522913456*^9}, 3.98392613873246*^9, 
+                    3.9839262562624493*^9, 3.984033454368658*^9}, 
+                  CellLabel -> "11/12/26 16:08:23 In[459]:=", 
+                  ExpressionUUID -> "11a02647-ba55-3444-b21e-9976d838766a"]}, 
+                Closed]]}, Closed]], Cell[CellGroupData[
              {Cell["doEvalOpticsPerformance (traditional working fine)", 
                "Section", CellChangeTimes -> {3.945862080410919*^9, 
                  {3.983606781898756*^9, 3.9836067921661205*^9}, 
@@ -14370,28 +14504,32 @@ TheFS2DSingleTrackGroupedByAzimuthUV"}]}], "]"}]}]}], "]"}]}],
                           {"ringCenterFitUVH", ",", "ringRadiusFitH", ",", 
                           "a$H", ",", "b$H", ",", "c$H", ",", " ", "e$H", 
                           ",", "plotCircleH", ",", "plotEllipseH"}], "}"}], 
-                          "=", RowBox[{"doRingFits", "[", "pppH", "]"}]}], 
-                          ";", "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          RowBox[{"If", "[", RowBox[{RowBox[{RowBox[
-                          {"Length", "@", "plotEllipseH"}], ">", "0"}], ",", 
-                          RowBox[{"(*", RowBox[{"TO", " ", "CHECK"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{RowBox[
-                          {"debugPrintD", "[", "\"Both plotCircle and \
-plotEllipse (may be indistinguishible in the graph...) -  H\"", "]"}], ";"}], 
-                          "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
-                          {"Print", "[", "\" There are hits on H \"", "]"}], 
-                          ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", 
-                          "@", RowBox[{"Show", "[", RowBox[{"plotCircleH", 
-                          ",", "plotEllipseH"}], "]"}]}]}], 
-                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{RowBox[{"debugPrintD", "[", 
-                          "\"Only plotCircle H\"", "]"}], ";", 
+                          "=", RowBox[{"doRingFits", "[", RowBox[{"pppH", 
+                          ",", RowBox[{"numAzimuthDirections", "[", 
+                          "allPhotonHitsOnTheFS2DSingleTrackH", "]"}]}], 
+                          "]"}]}], ";", RowBox[{"(*", "FIX 2026-12-17: the \
+number of azimuth directions of the hits goes to doRingFits, which fits an \
+ellipse only with at least 5 of them", "*)"}], "\[IndentingNewLine]", 
+                          "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
+                          {RowBox[{RowBox[{"Length", "@", "plotEllipseH"}], 
+                          ">", "0"}], ",", RowBox[{"(*", RowBox[{"TO", " ", 
+                          "CHECK"}], "*)"}], "\[IndentingNewLine]", RowBox[
+                          {"(*", RowBox[{RowBox[{"debugPrintD", "[", "\"Both \
+plotCircle and plotEllipse (may be indistinguishible in the graph...) -  H\""\
+, "]"}], ";"}], "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
+                          "\" There are hits on H \"", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"debugPrintD", "@", 
-                          RowBox[{"Show", "[", "plotCircleH", "]"}]}]}]}], 
-                          "\[IndentingNewLine]", "]"}]}], 
-                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{"Print", "[", "\" no hits on H \"", 
-                          "]"}]}], "\[IndentingNewLine]", "]"}], ";", 
+                          RowBox[{"Show", "[", RowBox[{"plotCircleH", ",", 
+                          "plotEllipseH"}], "]"}]}]}], "\[IndentingNewLine]", 
+                          ",", "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"debugPrintD", "[", "\"Only plotCircle H\"", 
+                          "]"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"debugPrintD", "@", RowBox[{"Show", "[", 
+                          "plotCircleH", "]"}]}]}]}], "\[IndentingNewLine]", 
+                          "]"}]}], "\[IndentingNewLine]", ",", 
+                          "\[IndentingNewLine]", RowBox[{"Print", "[", 
+                          "\" no hits on H \"", "]"}]}], 
+                          "\[IndentingNewLine]", "]"}], ";", 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
                           RowBox[{"miniBanner", "[", 
                           "\" now processing fits, circle/ellipse: L \"", 
@@ -14407,28 +14545,30 @@ plotEllipse (may be indistinguishible in the graph...) -  H\"", "]"}], ";"}],
                           {"ringCenterFitUVL", ",", "ringRadiusFitL", ",", 
                           "a$L", ",", "b$L", ",", "c$L", ",", " ", "e$L", 
                           ",", "plotCircleL", ",", "plotEllipseL"}], "}"}], 
-                          "=", RowBox[{"doRingFits", "[", "pppL", "]"}]}], 
-                          ";", "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          RowBox[{"If", "[", RowBox[{RowBox[{RowBox[
-                          {"Length", "@", "plotEllipseL"}], ">", "0"}], ",", 
-                          RowBox[{"(*", RowBox[{"TO", " ", "CHECK"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{RowBox[
-                          {"debugPrintD", "[", "\"Both plotCircle and \
-plotEllipse (may be indistinguishible in the graph...) -  L\"", "]"}], ";"}], 
-                          "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
-                          {"Print", "[", "\" There are hits on L \"", "]"}], 
-                          ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", 
-                          "@", RowBox[{"Show", "[", RowBox[{"plotCircleL", 
-                          ",", "plotEllipseL"}], "]"}]}]}], 
-                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{RowBox[{"debugPrintD", "[", 
-                          "\"Only plotCircle L\"", "]"}], ";", 
+                          "=", RowBox[{"doRingFits", "[", RowBox[{"pppL", 
+                          ",", RowBox[{"numAzimuthDirections", "[", 
+                          "allPhotonHitsOnTheFS2DSingleTrackL", "]"}]}], 
+                          "]"}]}], ";", "\[IndentingNewLine]", 
+                          "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
+                          {RowBox[{RowBox[{"Length", "@", "plotEllipseL"}], 
+                          ">", "0"}], ",", RowBox[{"(*", RowBox[{"TO", " ", 
+                          "CHECK"}], "*)"}], "\[IndentingNewLine]", RowBox[
+                          {"(*", RowBox[{RowBox[{"debugPrintD", "[", "\"Both \
+plotCircle and plotEllipse (may be indistinguishible in the graph...) -  L\""\
+, "]"}], ";"}], "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
+                          "\" There are hits on L \"", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"debugPrintD", "@", 
-                          RowBox[{"Show", "[", "plotCircleL", "]"}]}]}]}], 
-                          "\[IndentingNewLine]", "]"}]}], 
-                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{"Print", "[", "\" no hits on L \"", 
-                          "]"}]}], "\[IndentingNewLine]", "]"}], ";", 
+                          RowBox[{"Show", "[", RowBox[{"plotCircleL", ",", 
+                          "plotEllipseL"}], "]"}]}]}], "\[IndentingNewLine]", 
+                          ",", "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"debugPrintD", "[", "\"Only plotCircle L\"", 
+                          "]"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"debugPrintD", "@", RowBox[{"Show", "[", 
+                          "plotCircleL", "]"}]}]}]}], "\[IndentingNewLine]", 
+                          "]"}]}], "\[IndentingNewLine]", ",", 
+                          "\[IndentingNewLine]", RowBox[{"Print", "[", 
+                          "\" no hits on L \"", "]"}]}], 
+                          "\[IndentingNewLine]", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
@@ -16588,7 +16728,10 @@ DSingleTrackGroupedByAzimuthUVL"}], ";"}], "*)"}], "\[IndentingNewLine]",
                           RowBox[{"(", RowBox[{"allHitsAnglesFromH", "/", 
                           "allHitsAnglesFromHMean"}], ")"}]}]}], "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"fitResFromH", "=", 
-                          RowBox[{"doRingFits", "[", "allHitsAnglesFromH", 
+                          RowBox[{"doRingFits", "[", RowBox[{
+                          "allHitsAnglesFromH", ",", RowBox[{
+                          "numAzimuthDirections", "[", 
+                          "allPhotonHitsOnTheFS2DSingleTrackH", "]"}]}], 
                           "]"}]}], ";"}]}], "\[IndentingNewLine]", "]"}], 
                           ";", "\[IndentingNewLine]", RowBox[{"If", "[", 
                           RowBox[{RowBox[{RowBox[{"Length", "@", 
@@ -16600,7 +16743,10 @@ DSingleTrackGroupedByAzimuthUVL"}], ";"}], "*)"}], "\[IndentingNewLine]",
                           RowBox[{"(", RowBox[{"allHitsAnglesFromL", "/", 
                           "allHitsAnglesFromLMean"}], ")"}]}]}], "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"fitResFromL", "=", 
-                          RowBox[{"doRingFits", "[", "allHitsAnglesFromL", 
+                          RowBox[{"doRingFits", "[", RowBox[{
+                          "allHitsAnglesFromL", ",", RowBox[{
+                          "numAzimuthDirections", "[", 
+                          "allPhotonHitsOnTheFS2DSingleTrackL", "]"}]}], 
                           "]"}]}], ";"}]}], "\[IndentingNewLine]", "]"}], 
                           ";", "\[IndentingNewLine]", RowBox[{"If", "[", 
                           RowBox[{RowBox[{RowBox[{"Length", "@", 
@@ -16612,10 +16758,14 @@ DSingleTrackGroupedByAzimuthUVL"}], ";"}], "*)"}], "\[IndentingNewLine]",
                           {"(", RowBox[{"allHitsAngles", "/", 
                           "allHitsAnglesFromMean"}], ")"}]}]}], "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"fitResFromAll", 
-                          "=", RowBox[{"doRingFits", "[", "allHitsAngles", 
-                          "]"}]}], ";"}]}], "\[IndentingNewLine]", "]"}], 
-                          ";", "\[IndentingNewLine]", RowBox[{"If", "[", 
-                          RowBox[{"doEvalOpticsPerformance$debug", ",", 
+                          "=", RowBox[{"doRingFits", "[", RowBox[{
+                          "allHitsAngles", ",", RowBox[{
+                          "numAzimuthDirections", "[", RowBox[{"Join", "[", 
+                          RowBox[{"allPhotonHitsOnTheFS2DSingleTrackH", ",", 
+                          "allPhotonHitsOnTheFS2DSingleTrackL"}], "]"}], 
+                          "]"}]}], "]"}]}], ";"}]}], "\[IndentingNewLine]", 
+                          "]"}], ";", "\[IndentingNewLine]", RowBox[{"If", 
+                          "[", RowBox[{"doEvalOpticsPerformance$debug", ",", 
                           "\[IndentingNewLine]", RowBox[{RowBox[{"Print", 
                           "@", RowBox[{"Histogram3D", "[", RowBox[{RowBox[
                           {"{", RowBox[{"allHitsAnglesFromH", ",", 
