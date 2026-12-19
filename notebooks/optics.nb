@@ -4139,46 +4139,52 @@ rceCells];\nmySource=Values[arcSources];\nPrint[\" ARC source: cells \
            Cell[CellGroupData[{Cell["PARTICLE GUNS - several types", 
                "Section", ExpressionUUID -> 
                 "7b0791a8-d3fc-084e-9cff-f976097f6726"], Cell[BoxData[
-                RowBox[{RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**"}], "******)"}], 
-                  RowBox[{"(*", " ", RowBox[{"Particle", " ", "GUNs"}], " ", 
-                    "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                     {"**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**"}], "******)"}], "\[IndentingNewLine]", 
-                  RowBox[{"(*", RowBox[{RowBox[{"track", " ", "image"}], " ", 
-                      "//", " ", RowBox[{"always", " ", "use", " ", "the", 
-                        " ", "same", " ", "number", " ", "of", " ", 
-                        "azimuth", " ", "photons", " ", "in", " ", "the", 
-                        " ", "same", " ", "track", " ", "or", " ", 
-                        "groupbyazimuth", " ", "will", " ", "not", " ", 
-                        "work"}]}], "*)"}], "\[IndentingNewLine]", 
-                  RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                      "**", "**", "**", "**"}], "******)"}], 
-                  "\[IndentingNewLine]", "\[IndentingNewLine]", RowBox[
-                   {RowBox[{"If", "[", RowBox[{RowBox[{RowBox[{"sourceType", 
-                          "==", "\"gun\""}], "&&", RowBox[{"detectorFamily", 
-                          "==", "\"LHCb\""}]}], ",", "\[IndentingNewLine]", 
-                        RowBox[{RowBox[{"Clear", "[", RowBox[{"mySource", 
+                RowBox[{RowBox[{"(*", "FIX 2026-12-19: \
+Position[list,_?crit,{1},Heads->False] instead of \
+ResourceFunction[SelectPositions][list,crit], the same positions; the \
+resource function is loaded from the Wolfram Function Repository over the \
+network, and once stalled for 14 min (owner's request)", "*)"}], "\n", 
+                  RowBox[{RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**"}], "******)"}], 
+                    RowBox[{"(*", " ", RowBox[{"Particle", " ", "GUNs"}], 
+                      " ", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                      RowBox[{"**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**"}], "******)"}], "\[IndentingNewLine]", 
+                    RowBox[{"(*", RowBox[{RowBox[{"track", " ", "image"}], 
+                        " ", "//", " ", RowBox[{"always", " ", "use", " ", 
+                          "the", " ", "same", " ", "number", " ", "of", " ", 
+                          "azimuth", " ", "photons", " ", "in", " ", "the", 
+                          " ", "same", " ", "track", " ", "or", " ", 
+                          "groupbyazimuth", " ", "will", " ", "not", " ", 
+                          "work"}]}], "*)"}], "\[IndentingNewLine]", 
+                    RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**"}], "******)"}], 
+                    "\[IndentingNewLine]", "\[IndentingNewLine]", RowBox[
+                     {RowBox[{"If", "[", RowBox[{RowBox[{RowBox[
+                          {"sourceType", "==", "\"gun\""}], "&&", RowBox[
+                          {"detectorFamily", "==", "\"LHCb\""}]}], ",", 
+                          "\[IndentingNewLine]", RowBox[{RowBox[{"Clear", 
+                          "[", RowBox[{"mySource", ",", 
+                          "\[IndentingNewLine]", "mySourceFakeTheBeamLine", 
                           ",", "\[IndentingNewLine]", 
-                          "mySourceFakeTheBeamLine", ",", 
-                          "\[IndentingNewLine]", "mySourceRadPathLengthScan", 
-                          ",", "\[IndentingNewLine]", "mySourceFocusSpread", 
-                          ",", "\[IndentingNewLine]", 
+                          "mySourceRadPathLengthScan", ",", 
+                          "\[IndentingNewLine]", "mySourceFocusSpread", ",", 
+                          "\[IndentingNewLine]", 
                           "mySourceChromFocusSpread"}], 
                           "\[IndentingNewLine]", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
@@ -4454,9 +4460,8 @@ rceCells];\nmySource=Values[arcSources];\nPrint[\" ARC source: cells \
                           {"Mesh", "\[Rule]", "All"}], ",", RowBox[{"Joined", 
                           "\[Rule]", "True"}]}], "]"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{"tmp1", "=", RowBox[
-                          {RowBox[{"ResourceFunction", "[", 
-                          "\"SelectPositions\"", "]"}], "[", RowBox[
-                          {"theThetas", ",", RowBox[{RowBox[{"(", RowBox[
+                          {"Position", "[", RowBox[{"theThetas", ",", RowBox[
+                          {"_", "?", RowBox[{"(", RowBox[{RowBox[{"(", RowBox[
                           {RowBox[{"(", RowBox[{RowBox[{"Norm", "[", "#", 
                           "]"}], "<", RowBox[{"(", RowBox[{"minAcc", "+", 
                           RowBox[{"1", "/", "1000"}]}], ")"}]}], ")"}], "||", 
@@ -4464,22 +4469,24 @@ rceCells];\nmySource=Values[arcSources];\nPrint[\" ARC source: cells \
                           "1", "]"}], "]"}], ">", "maxThrdDim"}], ")"}], 
                           "||", RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[
                           {"[", "2", "]"}], "]"}], ">", "maxTrnsvrs"}], 
-                          ")"}]}], ")"}], "&"}]}], "]"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"Print", "[", 
-                          RowBox[{"\" Selected Positions TO DELETE \"", ",", 
+                          ")"}]}], ")"}], "&"}], ")"}]}], ",", RowBox[{"{", 
+                          "1", "}"}], ",", RowBox[{"Heads", "->", 
+                          "False"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"Print", "[", RowBox[
+                          {"\" Selected Positions TO DELETE \"", ",", 
                           "tmp1"}], "]"}], ";", "\[IndentingNewLine]", 
                           RowBox[{"theThetas", "=", RowBox[{"N", "[", RowBox[
                           {"Delete", "[", RowBox[{"theThetas", ",", "tmp1"}], 
-                          "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"theThetas", "=", RowBox[{"Sort", "[", 
-                          RowBox[{RowBox[{"Sort", "[", RowBox[{"theThetas", 
-                          ",", RowBox[{RowBox[{"(", RowBox[{RowBox[{"#1", 
-                          "[", RowBox[{"[", "2", "]"}], "]"}], ">", RowBox[
-                          {"#2", "[", RowBox[{"[", "2", "]"}], "]"}]}], 
-                          ")"}], "&"}]}], "]"}], ",", RowBox[{RowBox[{"(", 
-                          RowBox[{RowBox[{"#1", "[", RowBox[{"[", "1", "]"}], 
-                          "]"}], "<", RowBox[{"#2", "[", RowBox[{"[", "1", 
-                          "]"}], "]"}]}], ")"}], "&"}]}], "]"}]}], ";", 
+                          "]"}], "]"}]}], ";", "\[IndentingNewLine]", RowBox[
+                          {"theThetas", "=", RowBox[{"Sort", "[", RowBox[
+                          {RowBox[{"Sort", "[", RowBox[{"theThetas", ",", 
+                          RowBox[{RowBox[{"(", RowBox[{RowBox[{"#1", "[", 
+                          RowBox[{"[", "2", "]"}], "]"}], ">", RowBox[{"#2", 
+                          "[", RowBox[{"[", "2", "]"}], "]"}]}], ")"}], 
+                          "&"}]}], "]"}], ",", RowBox[{RowBox[{"(", RowBox[
+                          {RowBox[{"#1", "[", RowBox[{"[", "1", "]"}], "]"}], 
+                          "<", RowBox[{"#2", "[", RowBox[{"[", "1", "]"}], 
+                          "]"}]}], ")"}], "&"}]}], "]"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{"printD", "@", 
                           RowBox[{"TableForm", "@", RowBox[{"nf3", "@", 
                           "theThetas"}]}]}], ";", "\[IndentingNewLine]", 
@@ -4564,13 +4571,13 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           {"mySourceFakeTheBeamLine", ":=", RowBox[{"{", 
                           "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {"always", " ", "appende", " ", "to", " ", "the", 
-                          " ", "end"}], "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"(*", RowBox[{RowBox[{"Use", " ", 
-                          "srcNum"}], "=", RowBox[{"wl", "=", RowBox[{"999", 
-                          ":", " ", RowBox[{"it", " ", "is", " ", "not", " ", 
-                          "a", " ", "real", " ", "photon", " ", "and", " ", 
-                          "wl", " ", "is", " ", "only", " ", "relevant", " ", 
-                          "for", " ", "the", " ", "quartz"}]}]}]}], "*)"}], 
+                          " ", "end"}], "*)"}], "\[IndentingNewLine]", RowBox[
+                          {"(*", RowBox[{RowBox[{"Use", " ", "srcNum"}], "=", 
+                          RowBox[{"wl", "=", RowBox[{"999", ":", " ", RowBox[
+                          {"it", " ", "is", " ", "not", " ", "a", " ", 
+                          "real", " ", "photon", " ", "and", " ", "wl", " ", 
+                          "is", " ", "only", " ", "relevant", " ", "for", 
+                          " ", "the", " ", "quartz"}]}]}]}], "*)"}], 
                           "\[IndentingNewLine]", RowBox[{RowBox[
                           {"chrPhoXYAtZ", "[", RowBox[{RowBox[{"N", "[", 
                           RowBox[{"minAcc", "/", "Degree"}], "]"}], ",", "0", 
@@ -4984,8 +4991,8 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           "numPhoAlongTrack", ",", "numPhoInAzimuth", ",", 
                           "0.025", ",", "0.025", ",", "0", ",", "1", ",", 
                           "azimuthAngleTwist"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[
-                          {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          "\[IndentingNewLine]", RowBox[{
+                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
                           {"0.030", "/", "Degree"}], ",", "numPhoAlongTrack", 
                           ",", "numPhoInAzimuth", ",", "0.025", ",", "0.025", 
                           ",", "0", ",", "1", ",", "azimuthAngleTwist"}], 
@@ -5020,8 +5027,8 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           {"trkAE", "[", "0.025", "]"}], ",", RowBox[
                           {"trkAE", "[", "0.025", "]"}], ",", "333"}], 
                           "]"}]}], "]"}], "\[IndentingNewLine]", ",", 
-                          "\[IndentingNewLine]", RowBox[
-                          {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          "\[IndentingNewLine]", RowBox[{
+                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
                           {"0.052", "/", "Degree"}], ",", "numPhoAlongTrack", 
                           ",", "numPhoInAzimuth", ",", "0.250", ",", "0.250", 
                           ",", "0", ",", "1", ",", "azimuthAngleTwist", ",", 
@@ -5152,8 +5159,8 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           RowBox[{RowBox[{"TableForm", "@", RowBox[
                           {"Flatten", "@", RowBox[{"N", "@", 
                           "mySource"}]}]}], ",", "6", ",", "5"}], "]"}]}], 
-                          "]"}]}]}], "\[IndentingNewLine]", "]"}], ";"}]}]], 
-               "Input", Evaluatable -> True, CellLabel -> 
+                          "]"}]}]}], "\[IndentingNewLine]", "]"}], 
+                      ";"}]}]}]], "Input", Evaluatable -> True, CellLabel -> 
                 "11/13/26 20:10:34 In[1659]:=", ExpressionUUID -> 
                 "7b71fbdf-b147-4b4e-8b5b-7630e2b3da8f"], Cell[BoxData[
                 "trackImprintOnTheFS"], "Input", CellLabel -> 
@@ -12889,7 +12896,12 @@ plotEllipse (may be indistinguishible in the graph...)\"", "]"}], ";"}],
                  {3.984044940528036*^9, 3.9840449680413113*^9}}, CellLabel -> 
                 "11/12/26 16:08:23 In[461]:=", ExpressionUUID -> 
                 "80c700fc-a54b-9341-8fb1-6118b3648705"], Cell[BoxData[
-                {RowBox[{RowBox[{"Clear", "[", "doEvalOpticsPerformance", 
+                {RowBox[{"(*", "FIX 2026-12-19: \
+Position[list,_?crit,{1},Heads->False] instead of \
+ResourceFunction[SelectPositions][list,crit], the same positions; the \
+resource function is loaded from the Wolfram Function Repository over the \
+network, and once stalled for 14 min (owner's request)", "*)"}], "\n", 
+                 RowBox[{RowBox[{"Clear", "[", "doEvalOpticsPerformance", 
                      "]"}], ";"}], "\[IndentingNewLine]", RowBox[
                   {RowBox[{RowBox[{"doEvalOpticsPerformance", "[", 
                        "\[IndentingNewLine]", RowBox[{RowBox[
@@ -13534,14 +13546,15 @@ photons -->> kill the bad ones with lost photons except the last (=beamline) \
 \\n\"", "]"}], ";", "\[IndentingNewLine]", RowBox[{"miniBanner", "[", 
                           "\" !@#$% TO BE CHECKED..... \"", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"tmp1", "=", RowBox[
-                          {RowBox[{"ResourceFunction", "[", 
-                          "\"SelectPositions\"", "]"}], "[", RowBox[{RowBox[
-                          {"Drop", "[", RowBox[{"tmp", ",", RowBox[{"-", 
-                          "1"}]}], "]"}], ",", RowBox[{RowBox[{"#", "<", 
-                          RowBox[{"Max", "[", "tmp", "]"}]}], "&"}]}], 
-                          "]"}]}], ";", " ", RowBox[{"(*", RowBox[{"except", 
-                          " ", "the", " ", "last", " ", RowBox[{"(", RowBox[
-                          {"=", "beamline"}], ")"}]}], "*)"}], 
+                          {"Position", "[", RowBox[{RowBox[{"Drop", "[", 
+                          RowBox[{"tmp", ",", RowBox[{"-", "1"}]}], "]"}], 
+                          ",", RowBox[{"_", "?", RowBox[{"(", RowBox[{RowBox[
+                          {"#", "<", RowBox[{"Max", "[", "tmp", "]"}]}], 
+                          "&"}], ")"}]}], ",", RowBox[{"{", "1", "}"}], ",", 
+                          RowBox[{"Heads", "->", "False"}]}], "]"}]}], ";", 
+                          " ", RowBox[{"(*", RowBox[{"except", " ", "the", 
+                          " ", "last", " ", RowBox[{"(", RowBox[{"=", 
+                          "beamline"}], ")"}]}], "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"Print", "[", RowBox[
                           {"\" Selected Positions with lost photons (do not \
 cut the beamline...) \"", ",", "tmp1"}], "]"}], ";", "\[IndentingNewLine]", 
@@ -17361,38 +17374,44 @@ have usable hits - skipping broken ring reco \"", "]"}], ";"}]}],
                     {3.983621777603756*^9, 3.9836217798493958*^9}, 
                     3.9839261390791683*^9, 3.9839262565966797*^9}, 
                   ExpressionUUID -> "1e20dc5c-c0bf-a943-8fc8-aac0ab5a2d47"], 
-                 Cell[BoxData[{RowBox[{RowBox[{RowBox[{"(*", RowBox[
-                          {RowBox[{"2026", "-", "12", "-", "18"}], ",", " ", 
-                          RowBox[{RowBox[{"docs", "/", "OPTICA_USAGE"}], 
-                          RowBox[{"_REVIEW", ".", "md"}], " ", RowBox[{"A4", 
-                          ":", " ", RowBox[{"on", " ", "purpose"}]}]}], ",", 
-                          " ", RowBox[{"a", " ", "double", " ", RowBox[
-                          {"check", ":", " ", RowBox[{RowBox[{"(", RowBox[
-                          {"0", ",", " ", "0"}], ")"}], " ", "is", " ", 
-                          "where", " ", "the", " ", "beam", " ", "really", 
-                          " ", "is"}]}]}], ",", " ", RowBox[{"so", " ", "a", 
-                          " ", "track", " ", "at", " ", RowBox[{"(", RowBox[
-                          {"0", ",", " ", "0"}], ")"}], " ", "is", " ", 
-                          "never", " ", "kept"}], ",", " ", RowBox[
-                          {"whatever", " ", "source", " ", "it", " ", 
-                          "comes", " ", "from", " ", RowBox[{RowBox[{"(", 
-                          RowBox[{RowBox[{RowBox[{"the", " ", "beam"}], "-", 
-                          RowBox[{"line", " ", "photons", " ", "of", " ", 
-                          "the", " ", "source", " ", "also", " ", "carry", 
-                          " ", "srcNum"}]}], " ", "=", " ", RowBox[{"999", 
-                          " ", "in", " ", "their", " ", "id"}]}], ")"}], 
-                          "."}]}]}], "*)"}], "\n", RowBox[
-                         {"tmpVarExcludeBeamLine", "=", RowBox[{RowBox[
-                          {"ResourceFunction", "[", "\"SelectPositions\"", 
-                          "]"}], "[", RowBox[{"focusingErrorAngleRingAll", 
-                          ",", RowBox[{RowBox[{"(", RowBox[{RowBox[{"(", 
-                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "1", "]"}], 
-                          "]"}], "==", "0"}], ")"}], "&&", RowBox[{"(", 
-                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
-                          "]"}], "==", "0"}], ")"}]}], ")"}], "&"}]}], 
-                          "]"}]}]}], ";"}], "\[IndentingNewLine]", 
-                    RowBox[{RowBox[{"Print", "[", RowBox[
-                         {"\"Selected Positions for the  beamline... \"", 
+                 Cell[BoxData[{RowBox[{"(*", "FIX 2026-12-19: \
+Position[list,_?crit,{1},Heads->False] instead of \
+ResourceFunction[SelectPositions][list,crit], the same positions; the \
+resource function is loaded from the Wolfram Function Repository over the \
+network, and once stalled for 14 min (owner's request)", "*)"}], "\n", 
+                    RowBox[{RowBox[{RowBox[{"(*", RowBox[{RowBox[{"2026", 
+                          "-", "12", "-", "18"}], ",", " ", RowBox[{RowBox[
+                          {"docs", "/", "OPTICA_USAGE"}], RowBox[{"_REVIEW", 
+                          ".", "md"}], " ", RowBox[{"A4", ":", " ", RowBox[
+                          {"on", " ", "purpose"}]}]}], ",", " ", RowBox[
+                          {"a", " ", "double", " ", RowBox[{"check", ":", 
+                          " ", RowBox[{RowBox[{"(", RowBox[{"0", ",", " ", 
+                          "0"}], ")"}], " ", "is", " ", "where", " ", "the", 
+                          " ", "beam", " ", "really", " ", "is"}]}]}], ",", 
+                          " ", RowBox[{"so", " ", "a", " ", "track", " ", 
+                          "at", " ", RowBox[{"(", RowBox[{"0", ",", " ", 
+                          "0"}], ")"}], " ", "is", " ", "never", " ", 
+                          "kept"}], ",", " ", RowBox[{"whatever", " ", 
+                          "source", " ", "it", " ", "comes", " ", "from", 
+                          " ", RowBox[{RowBox[{"(", RowBox[{RowBox[{RowBox[
+                          {"the", " ", "beam"}], "-", RowBox[{"line", " ", 
+                          "photons", " ", "of", " ", "the", " ", "source", 
+                          " ", "also", " ", "carry", " ", "srcNum"}]}], " ", 
+                          "=", " ", RowBox[{"999", " ", "in", " ", "their", 
+                          " ", "id"}]}], ")"}], "."}]}]}], "*)"}], "\n", 
+                        RowBox[{"tmpVarExcludeBeamLine", "=", RowBox[
+                          {"Position", "[", RowBox[
+                          {"focusingErrorAngleRingAll", ",", RowBox[{"_", 
+                          "?", RowBox[{"(", RowBox[{RowBox[{"(", RowBox[
+                          {RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[
+                          {"[", "1", "]"}], "]"}], "==", "0"}], ")"}], "&&", 
+                          RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[{"[", 
+                          "2", "]"}], "]"}], "==", "0"}], ")"}]}], ")"}], 
+                          "&"}], ")"}]}], ",", RowBox[{"{", "1", "}"}], ",", 
+                          RowBox[{"Heads", "->", "False"}]}], "]"}]}]}], 
+                      ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"Print", 
+                        "[", RowBox[{
+                          "\"Selected Positions for the  beamline... \"", 
                           ",", "tmpVarExcludeBeamLine"}], "]"}], ";", 
                       RowBox[{"focusingErrorAngleRingAll", "=", RowBox[
                          {"Delete", "[", RowBox[{"focusingErrorAngleRingAll", 
@@ -17599,8 +17618,13 @@ Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
                     {3.9882078578803806*^9, 3.9882078615322475*^9}, 
                     {3.98836911652722*^9, 3.9883691193078384*^9}}, 
                   ExpressionUUID -> "1b24d10e-b331-3f48-837e-d81260042ac5"], 
-                 Cell[BoxData[{RowBox[{RowBox[{RowBox[{"limitThetaAngleMin", 
-                          "=", "90"}], ";"}], RowBox[{"(*", "mrad", "*)"}], 
+                 Cell[BoxData[{RowBox[{"(*", "FIX 2026-12-19: \
+Position[list,_?crit,{1},Heads->False] instead of \
+ResourceFunction[SelectPositions][list,crit], the same positions; the \
+resource function is loaded from the Wolfram Function Repository over the \
+network, and once stalled for 14 min (owner's request)", "*)"}], "\n", 
+                    RowBox[{RowBox[{RowBox[{"limitThetaAngleMin", "=", 
+                          "90"}], ";"}], RowBox[{"(*", "mrad", "*)"}], 
                       RowBox[{"(*", RowBox[{"same", " ", "for", " ", "both", 
                           " ", "riches", " ", "to", " ", "compare", " ", 
                           "the", " ", "central", " ", "region"}], "*)"}]}], 
@@ -17612,22 +17636,23 @@ Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
                           "central", " ", "region"}], "*)"}]}], 
                     "\[IndentingNewLine]", RowBox[{RowBox[
                        {"tmpVarExcludeAngles", "=", "\[IndentingNewLine]", 
-                        RowBox[{RowBox[{"ResourceFunction", "[", 
-                          "\"SelectPositions\"", "]"}], "[", RowBox[
-                          {"focusingErrorAngleRingAll", ",", RowBox[
-                          {RowBox[{RowBox[{"(", RowBox[{RowBox[{"(", RowBox[
-                          {RowBox[{"#", "[", RowBox[{"[", "1", "]"}], "]"}], 
-                          ">", "limitThetaAngleMin"}], ")"}], "||", RowBox[
-                          {"(", RowBox[{RowBox[{"#", "[", RowBox[{"[", "2", 
-                          "]"}], "]"}], ">", "limitThetaAngleMin"}], ")"}]}], 
-                          ")"}], "\[IndentingNewLine]", "&&", 
-                          "\[IndentingNewLine]", RowBox[{"(", RowBox[{RowBox[
-                          {"(", RowBox[{RowBox[{"#", "[", RowBox[{"[", "1", 
-                          "]"}], "]"}], "<", "limitThetaAngleMax"}], ")"}], 
-                          "||", RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[
-                          {"[", "2", "]"}], "]"}], "<", 
-                          "limitThetaAngleMax"}], ")"}]}], ")"}]}], 
-                          "\[IndentingNewLine]", "&"}]}], "]"}]}], ";"}], 
+                        RowBox[{"Position", "[", RowBox[
+                          {"focusingErrorAngleRingAll", ",", RowBox[{"_", 
+                          "?", RowBox[{"(", RowBox[{RowBox[{RowBox[{"(", 
+                          RowBox[{RowBox[{"(", RowBox[{RowBox[{"#", "[", 
+                          RowBox[{"[", "1", "]"}], "]"}], ">", 
+                          "limitThetaAngleMin"}], ")"}], "||", RowBox[{"(", 
+                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
+                          "]"}], ">", "limitThetaAngleMin"}], ")"}]}], ")"}], 
+                          "\[IndentingNewLine]", "&&", "\[IndentingNewLine]", 
+                          RowBox[{"(", RowBox[{RowBox[{"(", RowBox[{RowBox[
+                          {"#", "[", RowBox[{"[", "1", "]"}], "]"}], "<", 
+                          "limitThetaAngleMax"}], ")"}], "||", RowBox[{"(", 
+                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
+                          "]"}], "<", "limitThetaAngleMax"}], ")"}]}], 
+                          ")"}]}], "\[IndentingNewLine]", "&"}], ")"}]}], 
+                          ",", RowBox[{"{", "1", "}"}], ",", RowBox[{"Heads", 
+                          "->", "False"}]}], "]"}]}], ";"}], 
                     "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
                         RowBox[{
                           "\" Selected Positions for angles: to cut ... \"", 
@@ -17718,36 +17743,42 @@ Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[{"If", "[",
                     {3.9836227845978775*^9, 3.983622790621689*^9}, 
                     3.983926139092598*^9, 3.9839262566131554*^9}, 
                   ExpressionUUID -> "78cc1b8c-7ba8-7940-a683-34f93d8016d1"], 
-                 Cell[BoxData[RowBox[{RowBox[{"(*", "FIX 2026-12-17: \
-X[[All,3]] instead of Transpose[X][[3]], the same column: an empty table \
-(sourceType chr, all tracks with one id) gives {} instead of the error \
-Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"DIVIDE", 
-                         " ", RowBox[{"Low", "/", "High"}], " ", RowBox[
-                          {"region", ":", " ", RowBox[{"plot", " ", "with", 
-                          " ", "L", " ", "Only"}]}]}], " ", "*)"}], 
-                     "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
-                          {"limitThetaAngleL", "=", "100"}], ";"}], RowBox[
-                        {"(*", RowBox[{"same", " ", "for", " ", "both", " ", 
-                          "riches", " ", "to", " ", "compare", " ", "the", 
-                          " ", "central", " ", "region"}], "*)"}], 
-                       "\[IndentingNewLine]", RowBox[{RowBox[
+                 Cell[BoxData[RowBox[{RowBox[{"(*", "FIX 2026-12-19: \
+Position[list,_?crit,{1},Heads->False] instead of \
+ResourceFunction[SelectPositions][list,crit], the same positions; the \
+resource function is loaded from the Wolfram Function Repository over the \
+network, and once stalled for 14 min (owner's request)", "*)"}], "\n", 
+                     RowBox[{RowBox[{"(*", "FIX 2026-12-17: X[[All,3]] \
+instead of Transpose[X][[3]], the same column: an empty table (sourceType \
+chr, all tracks with one id) gives {} instead of the error Part::partw", 
+                         "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                         RowBox[{"DIVIDE", " ", RowBox[{"Low", "/", "High"}], 
+                          " ", RowBox[{"region", ":", " ", RowBox[{"plot", 
+                          " ", "with", " ", "L", " ", "Only"}]}]}], " ", 
+                         "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
+                          {RowBox[{"limitThetaAngleL", "=", "100"}], ";"}], 
+                         RowBox[{"(*", RowBox[{"same", " ", "for", " ", 
+                          "both", " ", "riches", " ", "to", " ", "compare", 
+                          " ", "the", " ", "central", " ", "region"}], 
+                          "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
                           {"tmpVarExcludeLargeAnglesL", "=", RowBox[
-                          {RowBox[{"ResourceFunction", "[", 
-                          "\"SelectPositions\"", "]"}], "[", RowBox[
-                          {"focusingErrorAngleRingAll", ",", RowBox[{RowBox[
-                          {"(", RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[
-                          {"[", "2", "]"}], "]"}], ">", "limitThetaAngleL"}], 
-                          ")"}], ")"}], "&"}]}], "]"}]}], ";"}], 
-                       "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
+                          {"Position", "[", RowBox[{
+                          "focusingErrorAngleRingAll", ",", RowBox[{"_", "?", 
+                          RowBox[{"(", RowBox[{RowBox[{"(", RowBox[{"(", 
+                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
+                          "]"}], ">", "limitThetaAngleL"}], ")"}], ")"}], 
+                          "&"}], ")"}]}], ",", RowBox[{"{", "1", "}"}], ",", 
+                          RowBox[{"Heads", "->", "False"}]}], "]"}]}], ";"}], 
+                         "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
                           RowBox[{
                           "\" Selected Positions for non small angles... \"", 
                           ",", "tmpVarExcludeLargeAnglesL"}], "]"}], ";"}], 
-                       "\[IndentingNewLine]", RowBox[{RowBox[
+                         "\[IndentingNewLine]", RowBox[{RowBox[
                           {"focusingErrorAngleRingMeanCentralL", "=", RowBox[
                           {"Delete", "[", RowBox[{
                           "focusingErrorAngleRingAll", ",", 
                           "tmpVarExcludeLargeAnglesL"}], "]"}]}], ";"}], 
-                       "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                         "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {RowBox[{RowBox[{"FIX", " ", "2026"}], "-", "11", 
                           "-", "08"}], ":", " ", RowBox[{"displayHistoStats", 
                           " ", "returns", " ", "$Failed", " ", "with", " ", 
@@ -17755,7 +17786,7 @@ Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"DIVIDE",
                           ":", " ", RowBox[{RowBox[{"plot", "/", "export"}], 
                           " ", "only", " ", "if", " ", "it", " ", "did", " ", 
                           "not", " ", "fail"}]}], "*)"}], 
-                       "\[IndentingNewLine]", RowBox[{RowBox[{"With", "[", 
+                         "\[IndentingNewLine]", RowBox[{RowBox[{"With", "[", 
                           RowBox[{RowBox[{"{", RowBox[{"histoRes", "=", 
                           RowBox[{"displayHistoStats", "[", RowBox[{RowBox[
                           {"focusingErrorAngleRingMeanCentralL", "[", RowBox[
@@ -17770,13 +17801,13 @@ Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"DIVIDE",
                           "]"}]}], ",", RowBox[{"Print", "[", "\" too few \
 tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}], 
                           "]"}], ";"}], "\[IndentingNewLine]", RowBox[
-                        {RowBox[{"Print", "@", RowBox[{"Dimensions", "@", 
+                          {RowBox[{"Print", "@", RowBox[{"Dimensions", "@", 
                           "focusingErrorAngleRingMeanCentralL"}]}], ";"}], 
-                       "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
-                         RowBox[{RowBox[{"nf2", "@", 
+                         "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
+                          RowBox[{RowBox[{"nf2", "@", 
                           "focusingErrorAngleRingMeanCentralL"}], ",", 
                           RowBox[{"TableAlignments", "->", "Right"}]}], 
-                         "]"}]}]}]], "Input", Evaluatable -> True, 
+                          "]"}]}]}]}]], "Input", Evaluatable -> True, 
                   CellChangeTimes -> {3.945862080410919*^9, 
                     3.9468070237038136*^9, {3.9882085941791973*^9, 
                      3.988208616488167*^9}}, CellLabel -> 
@@ -17792,36 +17823,42 @@ tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}],
                     {3.9836230337932014*^9, 3.983623035478798*^9}, 
                     3.9839261390969696*^9, 3.9839262566207523*^9}, 
                   ExpressionUUID -> "3f6e5ccc-d74c-4541-8503-9c829210177c"], 
-                 Cell[BoxData[RowBox[{RowBox[{"(*", "FIX 2026-12-17: \
-X[[All,3]] instead of Transpose[X][[3]], the same column: an empty table \
-(sourceType chr, all tracks with one id) gives {} instead of the error \
-Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"DIVIDE", 
-                         " ", RowBox[{"Low", "/", "High"}], " ", RowBox[
-                          {"region", ":", " ", RowBox[{"plot", " ", "with", 
-                          " ", "H", " ", "Only"}]}]}], " ", "*)"}], 
-                     "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
-                          {"limitThetaAngleH", "=", "100"}], ";"}], RowBox[
-                        {"(*", RowBox[{"same", " ", "for", " ", "both", " ", 
-                          "riches", " ", "to", " ", "compare", " ", "the", 
-                          " ", "central", " ", "region"}], "*)"}], 
-                       "\[IndentingNewLine]", RowBox[{RowBox[
+                 Cell[BoxData[RowBox[{RowBox[{"(*", "FIX 2026-12-19: \
+Position[list,_?crit,{1},Heads->False] instead of \
+ResourceFunction[SelectPositions][list,crit], the same positions; the \
+resource function is loaded from the Wolfram Function Repository over the \
+network, and once stalled for 14 min (owner's request)", "*)"}], "\n", 
+                     RowBox[{RowBox[{"(*", "FIX 2026-12-17: X[[All,3]] \
+instead of Transpose[X][[3]], the same column: an empty table (sourceType \
+chr, all tracks with one id) gives {} instead of the error Part::partw", 
+                         "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                         RowBox[{"DIVIDE", " ", RowBox[{"Low", "/", "High"}], 
+                          " ", RowBox[{"region", ":", " ", RowBox[{"plot", 
+                          " ", "with", " ", "H", " ", "Only"}]}]}], " ", 
+                         "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
+                          {RowBox[{"limitThetaAngleH", "=", "100"}], ";"}], 
+                         RowBox[{"(*", RowBox[{"same", " ", "for", " ", 
+                          "both", " ", "riches", " ", "to", " ", "compare", 
+                          " ", "the", " ", "central", " ", "region"}], 
+                          "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
                           {"tmpVarExcludeLargeAnglesH", "=", RowBox[
-                          {RowBox[{"ResourceFunction", "[", 
-                          "\"SelectPositions\"", "]"}], "[", RowBox[
-                          {"focusingErrorAngleRingAll", ",", RowBox[{RowBox[
-                          {"(", RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[
-                          {"[", "2", "]"}], "]"}], "<", "limitThetaAngleH"}], 
-                          ")"}], ")"}], "&"}]}], "]"}]}], ";"}], 
-                       "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
+                          {"Position", "[", RowBox[{
+                          "focusingErrorAngleRingAll", ",", RowBox[{"_", "?", 
+                          RowBox[{"(", RowBox[{RowBox[{"(", RowBox[{"(", 
+                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
+                          "]"}], "<", "limitThetaAngleH"}], ")"}], ")"}], 
+                          "&"}], ")"}]}], ",", RowBox[{"{", "1", "}"}], ",", 
+                          RowBox[{"Heads", "->", "False"}]}], "]"}]}], ";"}], 
+                         "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
                           RowBox[{
                           "\" Selected Positions for non high angles... \"", 
                           ",", "tmpVarExcludeLargeAnglesH"}], "]"}], ";"}], 
-                       "\[IndentingNewLine]", RowBox[{RowBox[
+                         "\[IndentingNewLine]", RowBox[{RowBox[
                           {"focusingErrorAngleRingMeanCentralH", "=", RowBox[
                           {"Delete", "[", RowBox[{
                           "focusingErrorAngleRingAll", ",", 
                           "tmpVarExcludeLargeAnglesH"}], "]"}]}], ";"}], 
-                       "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                         "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {RowBox[{RowBox[{"FIX", " ", "2026"}], "-", "11", 
                           "-", "08"}], ":", " ", RowBox[{"displayHistoStats", 
                           " ", "returns", " ", "$Failed", " ", "with", " ", 
@@ -17829,7 +17866,7 @@ Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"DIVIDE",
                           ":", " ", RowBox[{RowBox[{"plot", "/", "export"}], 
                           " ", "only", " ", "if", " ", "it", " ", "did", " ", 
                           "not", " ", "fail"}]}], "*)"}], 
-                       "\[IndentingNewLine]", RowBox[{RowBox[{"With", "[", 
+                         "\[IndentingNewLine]", RowBox[{RowBox[{"With", "[", 
                           RowBox[{RowBox[{"{", RowBox[{"histoRes", "=", 
                           RowBox[{"displayHistoStats", "[", RowBox[{RowBox[
                           {"focusingErrorAngleRingMeanCentralH", "[", RowBox[
@@ -17844,13 +17881,13 @@ Part::partw", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"DIVIDE",
                           "]"}]}], ",", RowBox[{"Print", "[", "\" too few \
 tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}], 
                           "]"}], ";"}], "\[IndentingNewLine]", RowBox[
-                        {RowBox[{"Print", "@", RowBox[{"Dimensions", "@", 
+                          {RowBox[{"Print", "@", RowBox[{"Dimensions", "@", 
                           "focusingErrorAngleRingMeanCentralH"}]}], ";"}], 
-                       "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
-                         RowBox[{RowBox[{"nf2", "@", 
+                         "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
+                          RowBox[{RowBox[{"nf2", "@", 
                           "focusingErrorAngleRingMeanCentralH"}], ",", 
                           RowBox[{"TableAlignments", "->", "Right"}]}], 
-                         "]"}]}]}]], "Input", Evaluatable -> True, 
+                          "]"}]}]}]}]], "Input", Evaluatable -> True, 
                   CellChangeTimes -> {3.945862080410919*^9, 
                     3.9468070237038136*^9, {3.9882086582004833*^9, 
                      3.988208658755039*^9}}, CellLabel -> 
@@ -18036,36 +18073,44 @@ Most::normal", "*)"}], "\[IndentingNewLine]", RowBox[{RowBox[
                   3.988370457854828*^9}}, CellLabel -> 
                 "11/12/26 16:08:28 In[544]:=", ExpressionUUID -> 
                 "2508ec3a-6b6c-4c8e-83c2-1a9365dbc348"], Cell[BoxData[
-                {RowBox[{RowBox[{RowBox[{"tmpVarExcludeAnglesL", "=", 
-                       "\[IndentingNewLine]", RowBox[{RowBox[
-                          {"ResourceFunction", "[", "\"SelectPositions\"", 
-                          "]"}], "[", RowBox[{"pixelErrorAngleRingAll", ",", 
-                          RowBox[{RowBox[{"(", RowBox[{RowBox[{"(", RowBox[
-                          {RowBox[{"#", "[", RowBox[{"[", "2", "]"}], "]"}], 
-                          ">", "limitThetaAngle"}], ")"}], "||", RowBox[
-                          {"(", " ", RowBox[{RowBox[{"NumericQ", "[", RowBox[
-                          {"#", "[", RowBox[{"[", "4", "]"}], "]"}], "]"}], 
-                          "==", "False"}], ")"}]}], ")"}], "&"}]}], "]"}]}], 
-                     ";"}], RowBox[{"(*", RowBox[{"||", RowBox[{"(", RowBox[
-                          {RowBox[{"#", "[", RowBox[{"[", "2", "]"}], "]"}], 
-                          ">", "limitThetaAngle"}]}]}], "*)"}]}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
-                      {"tmpVarExcludeAnglesH", "=", "\[IndentingNewLine]", 
-                       RowBox[{RowBox[{"ResourceFunction", "[", 
-                          "\"SelectPositions\"", "]"}], "[", RowBox[
-                          {"pixelErrorAngleRingAll", ",", RowBox[{RowBox[
-                          {"(", RowBox[{RowBox[{"(", RowBox[{RowBox[{"#", 
-                          "[", RowBox[{"[", "2", "]"}], "]"}], "<=", 
-                          "limitThetaAngle"}], ")"}], "||", RowBox[{"(", " ", 
-                          RowBox[{RowBox[{"NumericQ", "[", RowBox[{"#", "[", 
-                          RowBox[{"[", "4", "]"}], "]"}], "]"}], "==", 
-                          "False"}], ")"}]}], ")"}], "&"}]}], "]"}]}], ";"}], 
-                   RowBox[{"(*", RowBox[{"||", RowBox[{"(", RowBox[
-                          {RowBox[{"#", "[", RowBox[{"[", "2", "]"}], "]"}], 
-                          ">", "limitThetaAngle"}]}]}], "*)"}]}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
-                     RowBox[{"\" Selected Positions for small angles... \"", 
-                       ",", "tmpVarExcludeAnglesL"}], "]"}], ";"}], 
+                {RowBox[{"(*", "FIX 2026-12-19: \
+Position[list,_?crit,{1},Heads->False] instead of \
+ResourceFunction[SelectPositions][list,crit], the same positions; the \
+resource function is loaded from the Wolfram Function Repository over the \
+network, and once stalled for 14 min (owner's request)", "*)"}], "\n", 
+                 RowBox[{RowBox[{RowBox[{"tmpVarExcludeAnglesL", "=", 
+                       "\[IndentingNewLine]", RowBox[{"Position", "[", 
+                         RowBox[{"pixelErrorAngleRingAll", ",", RowBox[
+                          {"_", "?", RowBox[{"(", RowBox[{RowBox[{"(", RowBox[
+                          {RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[
+                          {"[", "2", "]"}], "]"}], ">", "limitThetaAngle"}], 
+                          ")"}], "||", RowBox[{"(", " ", RowBox[{RowBox[
+                          {"NumericQ", "[", RowBox[{"#", "[", RowBox[{"[", 
+                          "4", "]"}], "]"}], "]"}], "==", "False"}], ")"}]}], 
+                          ")"}], "&"}], ")"}]}], ",", RowBox[{"{", "1", 
+                          "}"}], ",", RowBox[{"Heads", "->", "False"}]}], 
+                         "]"}]}], ";"}], RowBox[{"(*", RowBox[{"||", 
+                       RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[{"[", 
+                          "2", "]"}], "]"}], ">", "limitThetaAngle"}]}]}], 
+                     "*)"}]}], "\[IndentingNewLine]", RowBox[
+                  {RowBox[{RowBox[{"tmpVarExcludeAnglesH", "=", 
+                       "\[IndentingNewLine]", RowBox[{"Position", "[", 
+                         RowBox[{"pixelErrorAngleRingAll", ",", RowBox[
+                          {"_", "?", RowBox[{"(", RowBox[{RowBox[{"(", RowBox[
+                          {RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[
+                          {"[", "2", "]"}], "]"}], "<=", "limitThetaAngle"}], 
+                          ")"}], "||", RowBox[{"(", " ", RowBox[{RowBox[
+                          {"NumericQ", "[", RowBox[{"#", "[", RowBox[{"[", 
+                          "4", "]"}], "]"}], "]"}], "==", "False"}], ")"}]}], 
+                          ")"}], "&"}], ")"}]}], ",", RowBox[{"{", "1", 
+                          "}"}], ",", RowBox[{"Heads", "->", "False"}]}], 
+                         "]"}]}], ";"}], RowBox[{"(*", RowBox[{"||", 
+                       RowBox[{"(", RowBox[{RowBox[{"#", "[", RowBox[{"[", 
+                          "2", "]"}], "]"}], ">", "limitThetaAngle"}]}]}], 
+                     "*)"}]}], "\[IndentingNewLine]", RowBox[
+                  {RowBox[{"Print", "[", RowBox[
+                      {"\" Selected Positions for small angles... \"", ",", 
+                       "tmpVarExcludeAnglesL"}], "]"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
                      RowBox[{"\" Selected Positions for large angles... \"", 
                        ",", "tmpVarExcludeAnglesH"}], "]"}], ";"}], 

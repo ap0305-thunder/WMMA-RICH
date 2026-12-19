@@ -5388,8 +5388,9 @@ Plot[{momentumCherenkovThreshold[m,n]/m},{n,1.0001,1.0027},PlotRange->All,PlotLe
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-19: Position[list,_?crit,{1},Heads->False] instead of ResourceFunction[SelectPositions][list,crit], the same positions; the resource function is loaded from the Wolfram Function Repository over the network, and once stalled for 14 min (owner's request)*)*)
 (*ClearAll[id,vvv];*)
-(*id[x_String]:=1+ResourceFunction["SelectPositions"][allOutputNames,#==x&];*)
+(*id[x_String]:=1+Position[allOutputNames,_?(#==x&),{1},Heads->False];*)
 (*SetAttributes[id,Listable];*)
 (*vvv[x_String]:=allOutputExtraStripped/@Flatten@id[x];*)
 (*SetAttributes[vvv,Listable];*)

@@ -4478,6 +4478,7 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-19: Position[list,_?crit,{1},Heads->False] instead of ResourceFunction[SelectPositions][list,crit], the same positions; the resource function is loaded from the Wolfram Function Repository over the network, and once stalled for 14 min (owner's request)*)*)
 (*(*********************************************************************************************************************)(* Particle GUNs *)*)
 (*(*********************************************************************************************************************)*)
 (*(*track image // always use the same number of azimuth photons in the same track or groupbyazimuth will not work*)*)
@@ -4561,7 +4562,7 @@ endEvalPrintOut[];
 (*printD@Dimensions[theThetas];*)
 (*printD@Sort@Map[Norm,N@theThetas];*)
 (*Print@ListPlot[Sort@Map[Norm,N@theThetas],Filling->Axis,Mesh->All,Joined->True];*)
-(*tmp1=ResourceFunction["SelectPositions"][theThetas,((Norm[#]<(minAcc+1/1000))||(#[[1]]>maxThrdDim)||(#[[2]]>maxTrnsvrs))&];*)
+(*tmp1=Position[theThetas,_?(((Norm[#]<(minAcc+1/1000))||(#[[1]]>maxThrdDim)||(#[[2]]>maxTrnsvrs))&),{1},Heads->False];*)
 (*Print[" Selected Positions TO DELETE ",tmp1];*)
 (*theThetas=N[Delete[theThetas,tmp1]];*)
 (*theThetas=Sort[Sort[theThetas,(#1[[2]]>#2[[2]])&],(#1[[1]]<#2[[1]])&];*)
@@ -7225,6 +7226,7 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-19: Position[list,_?crit,{1},Heads->False] instead of ResourceFunction[SelectPositions][list,crit], the same positions; the resource function is loaded from the Wolfram Function Repository over the network, and once stalled for 14 min (owner's request)*)*)
 (*Clear[doEvalOpticsPerformance];*)
 (*doEvalOpticsPerformance[*)
 (*maxNumTracks_:9999999,*)
@@ -7452,7 +7454,7 @@ endEvalPrintOut[];
 (*If[Length[Select[tmp,#<Max[tmp]&]]>0,*)
 (*Print["not all tracks have the same number of photons -->> kill the bad ones with lost photons except the last (=beamline) \n"];*)
 (*miniBanner[" !@#$% TO BE CHECKED..... "];*)
-(*tmp1=ResourceFunction["SelectPositions"][Drop[tmp,-1],#<Max[tmp]&]; (*except the last (=beamline)*)*)
+(*tmp1=Position[Drop[tmp,-1],_?(#<Max[tmp]&),{1},Heads->False]; (*except the last (=beamline)*)*)
 (*Print[" Selected Positions with lost photons (do not cut the beamline...) ",tmp1];*)
 (*allPhotonHitsOnTheFS2DGroupedByTrack2=Delete[allPhotonHitsOnTheFS2DGroupedByTrack,tmp1];*)
 (*allPhotonHitsOnTheFS2DGroupedByTrack=allPhotonHitsOnTheFS2DGroupedByTrack2;*)
@@ -8616,8 +8618,9 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-19: Position[list,_?crit,{1},Heads->False] instead of ResourceFunction[SelectPositions][list,crit], the same positions; the resource function is loaded from the Wolfram Function Repository over the network, and once stalled for 14 min (owner's request)*)*)
 (*(*2026-12-18, docs/OPTICA_USAGE_REVIEW.md A4: on purpose, a double check: (0, 0) is where the beam really is, so a track at (0, 0) is never kept, whatever source it comes from (the beam-line photons of the source also carry srcNum = 999 in their id).*)*)
-(*tmpVarExcludeBeamLine=ResourceFunction["SelectPositions"][focusingErrorAngleRingAll,((#[[1]]==0)&&(#[[2]]==0))&];*)
+(*tmpVarExcludeBeamLine=Position[focusingErrorAngleRingAll,_?(((#[[1]]==0)&&(#[[2]]==0))&),{1},Heads->False];*)
 (*Print["Selected Positions for the  beamline... ",tmpVarExcludeBeamLine];focusingErrorAngleRingAll=Delete[focusingErrorAngleRingAll,tmpVarExcludeBeamLine];*)
 (*printD@TableForm[nf2@focusingErrorAngleRingAll,TableAlignments->Right];*)
 
@@ -8718,13 +8721,14 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-19: Position[list,_?crit,{1},Heads->False] instead of ResourceFunction[SelectPositions][list,crit], the same positions; the resource function is loaded from the Wolfram Function Repository over the network, and once stalled for 14 min (owner's request)*)*)
 (*limitThetaAngleMin=90;(*mrad*)(*same for both riches to compare the central region*)*)
 (*limitThetaAngleMax=150;(*mrad*)(*same for both riches to compare the central region*)*)
 (*tmpVarExcludeAngles=*)
-(*ResourceFunction["SelectPositions"][focusingErrorAngleRingAll,((#[[1]]>limitThetaAngleMin)||(#[[2]]>limitThetaAngleMin))*)
+(*Position[focusingErrorAngleRingAll,_?(((#[[1]]>limitThetaAngleMin)||(#[[2]]>limitThetaAngleMin))*)
 (*&&*)
 (*((#[[1]]<limitThetaAngleMax)||(#[[2]]<limitThetaAngleMax))*)
-(*&];*)
+(*&),{1},Heads->False];*)
 (*Print[" Selected Positions for angles: to cut ... ",tmpVarExcludeAngles];*)
 (*focusingErrorAngleRingMeanCentral=Delete[focusingErrorAngleRingAll,tmpVarExcludeAngles];*)
 (*Print[" number of selected:   ",Length@focusingErrorAngleRingMeanCentral, "   out of:   ",Length@focusingErrorAngleRingAll];*)
@@ -8755,10 +8759,11 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-19: Position[list,_?crit,{1},Heads->False] instead of ResourceFunction[SelectPositions][list,crit], the same positions; the resource function is loaded from the Wolfram Function Repository over the network, and once stalled for 14 min (owner's request)*)*)
 (*(*FIX 2026-12-17: X[[All,3]] instead of Transpose[X][[3]], the same column: an empty table (sourceType chr, all tracks with one id) gives {} instead of the error Part::partw*)*)
 (*(*DIVIDE Low/High region: plot with L Only *)*)
 (*limitThetaAngleL=100;(*same for both riches to compare the central region*)*)
-(*tmpVarExcludeLargeAnglesL=ResourceFunction["SelectPositions"][focusingErrorAngleRingAll,((#[[2]]>limitThetaAngleL))&];*)
+(*tmpVarExcludeLargeAnglesL=Position[focusingErrorAngleRingAll,_?(((#[[2]]>limitThetaAngleL))&),{1},Heads->False];*)
 (*Print[" Selected Positions for non small angles... ",tmpVarExcludeLargeAnglesL];*)
 (*focusingErrorAngleRingMeanCentralL=Delete[focusingErrorAngleRingAll,tmpVarExcludeLargeAnglesL];*)
 (*(*FIX 2026-11-08: displayHistoStats returns $Failed with fewer than 5 values: plot/export only if it did not fail*)*)
@@ -8772,10 +8777,11 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-19: Position[list,_?crit,{1},Heads->False] instead of ResourceFunction[SelectPositions][list,crit], the same positions; the resource function is loaded from the Wolfram Function Repository over the network, and once stalled for 14 min (owner's request)*)*)
 (*(*FIX 2026-12-17: X[[All,3]] instead of Transpose[X][[3]], the same column: an empty table (sourceType chr, all tracks with one id) gives {} instead of the error Part::partw*)*)
 (*(*DIVIDE Low/High region: plot with H Only *)*)
 (*limitThetaAngleH=100;(*same for both riches to compare the central region*)*)
-(*tmpVarExcludeLargeAnglesH=ResourceFunction["SelectPositions"][focusingErrorAngleRingAll,((#[[2]]<limitThetaAngleH))&];*)
+(*tmpVarExcludeLargeAnglesH=Position[focusingErrorAngleRingAll,_?(((#[[2]]<limitThetaAngleH))&),{1},Heads->False];*)
 (*Print[" Selected Positions for non high angles... ",tmpVarExcludeLargeAnglesH];*)
 (*focusingErrorAngleRingMeanCentralH=Delete[focusingErrorAngleRingAll,tmpVarExcludeLargeAnglesH];*)
 (*(*FIX 2026-11-08: displayHistoStats returns $Failed with fewer than 5 values: plot/export only if it did not fail*)*)
@@ -8850,10 +8856,11 @@ endEvalPrintOut[];
 
 
 (* ::Input:: *)
+(*(*FIX 2026-12-19: Position[list,_?crit,{1},Heads->False] instead of ResourceFunction[SelectPositions][list,crit], the same positions; the resource function is loaded from the Wolfram Function Repository over the network, and once stalled for 14 min (owner's request)*)*)
 (*tmpVarExcludeAnglesL=*)
-(*ResourceFunction["SelectPositions"][pixelErrorAngleRingAll,((#[[2]]>limitThetaAngle)||( NumericQ[#[[4]]]==False))&];(*||(#[[2]]>limitThetaAngle*)*)
+(*Position[pixelErrorAngleRingAll,_?(((#[[2]]>limitThetaAngle)||( NumericQ[#[[4]]]==False))&),{1},Heads->False];(*||(#[[2]]>limitThetaAngle*)*)
 (*tmpVarExcludeAnglesH=*)
-(*ResourceFunction["SelectPositions"][pixelErrorAngleRingAll,((#[[2]]<=limitThetaAngle)||( NumericQ[#[[4]]]==False))&];(*||(#[[2]]>limitThetaAngle*)*)
+(*Position[pixelErrorAngleRingAll,_?(((#[[2]]<=limitThetaAngle)||( NumericQ[#[[4]]]==False))&),{1},Heads->False];(*||(#[[2]]>limitThetaAngle*)*)
 (*Print[" Selected Positions for small angles... ",tmpVarExcludeAnglesL];*)
 (*Print[" Selected Positions for large angles... ",tmpVarExcludeAnglesH];*)
 (*Print[limitThetaAngle];*)
