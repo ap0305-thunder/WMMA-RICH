@@ -1882,19 +1882,21 @@ ClearAll[getTrackGeometry];
    - the segments of the track are read in one ReadRays call, in order along the ray, so that the quantities stay aligned:
      {start point, end point, 2D coordinates on the surface where the segment ends, number of that component};
    - the first segment must end on a primary mirror. If it does not, the emission points would be spread up to a wrong
-     point: the track is skipped (message notOnPriMirror). The function returns Null, as for its other errors; the source
+     point: the track is skipped (WARNING printed). The function returns Null, as for its other errors; the source
      cells drop it (DeleteCases ... Null), and Optica ignores a Null left inside a source (tested);
    - the FS point is the end of the segment that ends on a focal surface (the PDA absorbs, so it is the last segment when
      the track reaches it). If no segment does, the track is kept, because its photons may still reach the PDA, but there
-     is no ring centre from the track: the FS points are returned as {} and Missing["NotOnTheFS"] (message notOnFS), and
+     is no ring centre from the track: the FS points are returned as {} and Missing["NotOnTheFS"] (WARNING printed), and
      doEvalOpticsPerformance skips the track in the non-split optics, where it uses this ring centre;
    - the component numbers come from the selectors of the run: onThePriMirror and onTheFS (definition files), or, for the
      split optics, the L and H ones (onThePriMirrorL/H and onTheFSL/H, set in the SPLIT optics INIT cell of optics.nb).
-     If they are not defined, the check is not done (message noComponents) and the old points are used;
+     If they are not defined, the check is not done (WARNING printed) and the old points are used;
    - the track is traced once: tracedTrack= (it was tracedTrack:=, which traced the track again at every ReadRays). *)
-getTrackGeometry::notOnPriMirror="track at (thetaY, thetaX) = (`1`, `2`) rad: its first segment ends on component `3`, not on a primary mirror (components `4`): the track is skipped.";
-getTrackGeometry::notOnFS="track at (thetaY, thetaX) = (`1`, `2`) rad: its reflection reaches no focal surface (components `3`; it ends on component `4`): no ring centre from this track.";
-getTrackGeometry::noComponents="the `1` component numbers are not known (`2` not defined): where the track ends is not checked.";
+(* 2026-12-18: these three warnings are printed with Print, not issued with Message: they are only warnings, and in the
+   notebook a Message cell shows as an error (owner's request). The old message texts are kept below, commented out. *)
+(*getTrackGeometry::notOnPriMirror="track at (thetaY, thetaX) = (`1`, `2`) rad: its first segment ends on component `3`, not on a primary mirror (components `4`): the track is skipped.";*)
+(*getTrackGeometry::notOnFS="track at (thetaY, thetaX) = (`1`, `2`) rad: its reflection reaches no focal surface (components `3`; it ends on component `4`): no ring centre from this track.";*)
+(*getTrackGeometry::noComponents="the `1` component numbers are not known (`2` not defined): where the track ends is not checked.";*)
 (* the component numbers in a list of selectors: {{ComponentNumber->5,SurfaceNumber->1},{ComponentNumber->6,SurfaceNumber->1}}
    gives {5,6}; a selector that is not defined stays a symbol and gives nothing *)
 ClearAll[trackGeometryComponentNumbers];
@@ -1967,20 +1969,24 @@ fsComponents=trackGeometryComponentNumbers[{onTheFS}]
 ];
 (* the track end must be on a primary mirror: otherwise the emission points would be spread up to a wrong point *)
 If[priComponents==={},
-Message[getTrackGeometry::noComponents,"primary-mirror",If[whichOptics=="LHCb35Upg2Split","onThePriMirrorL/H","onThePriMirror"]],
+(*Message[getTrackGeometry::noComponents,"primary-mirror",If[whichOptics=="LHCb35Upg2Split","onThePriMirrorL/H","onThePriMirror"]],*)
+Print[" WARNING on track geometry - the primary-mirror component numbers are not known (",If[whichOptics=="LHCb35Upg2Split","onThePriMirrorL/H","onThePriMirror"]," not defined): where the track ends is not checked "],
 If[!MemberQ[priComponents,Round[segments[[1,4]]]],
-Message[getTrackGeometry::notOnPriMirror,thetaY,thetaX,Round[segments[[1,4]]],priComponents];
+(*Message[getTrackGeometry::notOnPriMirror,thetaY,thetaX,Round[segments[[1,4]]],priComponents];*)
+Print[" WARNING on track geometry - track at (thetaY, thetaX) = (",thetaY,", ",thetaX,") rad: its first segment ends on component ",Round[segments[[1,4]]],", not on a primary mirror (components ",priComponents,"): the track is skipped "];
 Return[]
 ]
 ];
 (* the FS point: the end of the segment that ends on a focal surface *)
 If[fsComponents==={},
-Message[getTrackGeometry::noComponents,"focal-surface",If[whichOptics=="LHCb35Upg2Split","onTheFSL/H","onTheFS"]];
+(*Message[getTrackGeometry::noComponents,"focal-surface",If[whichOptics=="LHCb35Upg2Split","onTheFSL/H","onTheFS"]];*)
+Print[" WARNING on track geometry - the focal-surface component numbers are not known (",If[whichOptics=="LHCb35Upg2Split","onTheFSL/H","onTheFS"]," not defined): where the track ends is not checked "];
 segmentsOnTheFS={Last@segments},
 segmentsOnTheFS=Select[segments,MemberQ[fsComponents,Round[#[[4]]]]&]
 ];
 If[segmentsOnTheFS==={},
-Message[getTrackGeometry::notOnFS,thetaY,thetaX,fsComponents,Round[segments[[-1,4]]]];
+(*Message[getTrackGeometry::notOnFS,thetaY,thetaX,fsComponents,Round[segments[[-1,4]]]];*)
+Print[" WARNING on track geometry - track at (thetaY, thetaX) = (",thetaY,", ",thetaX,") rad: its reflection reaches no focal surface (components ",fsComponents,"; it ends on component ",Round[segments[[-1,4]]],"): no ring centre from this track "];
 rOnTheFS={};
 rOnTheFS2D=Missing["NotOnTheFS"],
 rOnTheFS=segmentsOnTheFS[[1,2]];

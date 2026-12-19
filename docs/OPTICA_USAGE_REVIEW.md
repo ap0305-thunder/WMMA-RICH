@@ -71,6 +71,8 @@ Nothing in the project was changed.
 
 ### A3. `getTrackGeometry` does not check where its points are (read in the code and tested; fixed 2026-12-18)
 **Fixed 2026-12-18** (src/optics.wl and its native copy; the message in optics.nb):
+- **Later the same day (owner):** the three `getTrackGeometry` messages below are printed `WARNING on track geometry`
+  lines (`Print`), not `Message`s: they are only warnings, and in the notebook a Message cell shows as an error.
 - The segments of the track are read in one `ReadRays` call, `{RayStart, RayEnd, SurfaceCoordinates, ComponentNumber}`,
   in order along the ray.
 - **Track end:** the first segment must end on a primary mirror. If it does not, the track is skipped, with the message

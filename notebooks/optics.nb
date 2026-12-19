@@ -14178,27 +14178,27 @@ exactRingCenterL  ==  ccL : \"", ",", "ccL"}], "]"}], ";"}], ",",
                           ",", RowBox[{RowBox[{"Print", "[", RowBox[{"\"ERROR \
 doEvalOpticsPerformance: no track footprint on the PDA for trackId \"", ",", 
                           "trackId", ",", "\" (the track misses the PDA: see \
-getTrackGeometry::notOnFS; or regenerate the sources) -- track skipped\""}], 
-                          "]"}], ";", RowBox[{"Continue", "[", "]"}]}]}], 
-                          "]"}]}], ";", "\[IndentingNewLine]", RowBox[{"ccL", 
-                          "=", RowBox[{"swapTheXYCoords", "@", "ccL"}]}], 
-                          ";", "\[IndentingNewLine]", RowBox[{
-                          "trackFootPrintUVL", "=", "ccL"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"Print", "[", RowBox[
-                          {"\" trackFootPrintUVL  ==  exactRingCenterL  ==  \
-ccL (from the source generation) : \"", ",", "ccL"}], "]"}], ";"}]}], "]"}], 
-                          ";", "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"]", 
-                          ";"}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
-                          RowBox[{"**", "**", "**", "**", "**", "**", "**", 
+the WARNING on track geometry above; or regenerate the sources) -- track \
+skipped\""}], "]"}], ";", RowBox[{"Continue", "[", "]"}]}]}], "]"}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"ccL", "=", RowBox[
+                          {"swapTheXYCoords", "@", "ccL"}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"trackFootPrintUVL", 
+                          "=", "ccL"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"Print", "[", RowBox[{"\" trackFootPrintUVL  ==  \
+exactRingCenterL  ==  ccL (from the source generation) : \"", ",", "ccL"}], 
+                          "]"}], ";"}]}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"(*", "*)"}], "\[IndentingNewLine]", RowBox[
+                          {"(*", RowBox[{"]", ";"}], "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**", "**", "**", 
-                          "**", "**"}], "**)"}], "\[IndentingNewLine]", 
-                          RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
+                          "**", "**", "**", "**", "**", "**", "**", "**"}], 
+                          "**)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                          "*)"}], "\[IndentingNewLine]", 
                           "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
                           {"doEvalOpticsPerformance$debug", 
                           "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 

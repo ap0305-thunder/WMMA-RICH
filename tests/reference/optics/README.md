@@ -93,6 +93,9 @@ History:
   MD5 `fdd0663045a4e38fe0d50b4817d32749`). A gun track whose first segment does not end on a primary mirror is skipped,
   with the message `getTrackGeometry::notOnPriMirror`; a track whose reflection reaches no focal surface keeps its
   photons but has no ring centre (`getTrackGeometry::notOnFS`).
+  Later the same day these messages became printed `WARNING on track geometry` lines (owner: a Message cell shows as an
+  error in the notebook; `notebooks/optics.nb` MD5 `3c338a226c9446a909b54c630588de44`, only the text of one print
+  changed). The baselines are unchanged.
   - LHCb22Upg1 RICH1 and RICH2 regenerated. The gun tracks at thetaY = 0 pass under the primary mirror of these
     optics and end on the box (2 of 8 tracks in RICH1, 4 of 24 in RICH2). Before, their emission points were spread up
     to that wrong point, and their focusing errors (0.02 mrad, against 0.17 to 0.9 mrad for every other track) were
