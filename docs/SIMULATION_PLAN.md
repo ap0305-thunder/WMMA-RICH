@@ -59,7 +59,7 @@ is on standby. The simulation keeps the truth links (photon → track, hit → p
 | β, θc, thresholds, masses | `src/physicsGeneral.wl` | yes | arbitrary precision |
 | Cherenkov photons for Optica `cherenkovPhotonsRandomGenerate` | `src/optics.wl:774` | algorithm and the `CustomRays` format of the Optica option | straight track only, `AppendTo` loop, globals (`zBoxMin`, `theWavLen`, `exportTrue…`), prints |
 | Track end point and ring centre by tracing the track as a ray `getTrackGeometry` | `src/optics.wl:1528` | fine for straight tracks | replaced: not valid for curved tracks |
-| Back-tracing: quartic solution for one spherical mirror; general back-trace by forward-trace grid scans | `src/optics.wl:609–625`, `:1105` | on standby | — |
+| Back-tracing: quartic solution for one spherical mirror; general back-trace by forward-trace grid scans | `src/optics.wl:609–625`, `:1105` | on standby | how it works and a plan for the quartic: `docs/BACKTRACING.md` (2026-12-19) |
 | Pixelization `pixelize` | `src/optics.wl:1649` | idea | one plane, square grid, globals (`tiltScreen`, `zScreen`) |
 | Optics definitions | `src/optics-def-*.wl` | the geometry of the Optica option; numbers for the toy and exact options | scripts that set globals; one detector half; quartz plate not built consistently (Split RICH1 file, line 17: "TO ADD CONSISTENTLY THE QUARTZ PLATE"); FTDR RICH1 is a stub; the Split primary mirrors are ellipsoids (`CustomMirror` with `ellipse3D`) |
 | Detector registry | `src/detectors.wl` | add a simulation entry per detector | optics only today |
@@ -319,7 +319,7 @@ Phases 3 and 4 can run in parallel once Phase 2 has fixed the interfaces.
 | Question | Decision |
 |---|---|
 | State in globals, `calcRICHYield` | fixed first, in Phase 0: the index of each radiator fixed once from (gas, p, T), `inputDataForRICH.wl` unchanged (2026-12-16); `calcRICHYield` unchanged: `RICHSimYield` runs it once per configuration and keeps its results and efficiency tables as data (2026-12-16) |
-| Back-tracing | on standby |
+| Back-tracing | on standby; the plan for the quartic solution is in `docs/BACKTRACING.md` (2026-12-19) |
 | Tracks | many curved tracks per event, instead of one straight track |
 | Optica | one option follows `optics.nb` exactly, extended to many curved tracks |
 | Frames | RICH1 and RICH2: one convention, related by a 90° rotation about the beam; ARC: its own frame |

@@ -1,0 +1,212 @@
+# Back-tracing in the optics code
+
+Written 2026-12-19 on the code of commit 6f1bab8. Line numbers drift, so the functions are named.
+Status: on standby (`docs/SIMULATION_PLAN.md`). Section 6 is the plan to use the quartic solution, with the owner's
+decisions of 2026-12-19.
+
+Back-tracing goes from a hit on the focal surface back to the photon that made it: its Cherenkov angle θc and its
+azimuth φc around the track, for an assumed emission point on the track. The code has two methods: an exact quartic
+solution for one spherical mirror, and a general back-trace by repeated forward traces.
+
+## 1. Where it is
+
+| What | Function (`src/optics.wl`) | Line (6f1bab8) |
+|---|---|---|
+| Quartic: symbolic solution, at load time | `sumAB`, `eq1`, `resX`, `resY` | 616-628 |
+| Quartic: the angles α, β | `angles` | 420 |
+| Quartic: one photon | `execBackTracing` | 674 |
+| Mirror image of a point through a plane | `reflect3D` (commented out as "garbage") | 409 |
+| Local axes of a track | `localTrackUnitVectors` | 661 |
+| True photons for the test | `cherenkovPhotonsRandomGenerate` | 777 |
+| Test harness | `doExecBackTracingSimul`, `backTracingSimul` | 865, 920 |
+| General back-trace | `doExecGeneralForwardTrace`, `forwardTrace` | 1108, 1198 |
+| Pixelization | `pixelize` | 1757 |
+
+The same code is in `validation/native-sources/optics-native.wl`. Nothing in the project calls `doExecBackTracingSimul`:
+neither `notebooks/optics.nb` nor `legacy-original/optics.nb` (which holds only its definition).
+
+## 2. The quartic solution: one spherical mirror
+
+Inputs: the assumed emission point E, the hit D on the focal surface, the centre C and the radius R of the spherical
+(primary) mirror.
+
+1. **Flat mirrors.** A flat mirror is replaced by the mirror image of D through its plane:
+   D' = D − 2((D − P)·n) n, with P a point of the plane and n its unit normal. The photon then goes from E to the
+   spherical mirror and straight on to D'. The code did this for the secondary mirror with
+   `reflect3D[rPD, secMirNorm3D]` (`secMirNorm3D` is in the definition files, "used by the back-tracing").
+2. **One plane.** The normal of the sphere at the reflection point V passes through C, so E, D', C and V lie in one
+   plane.
+3. **Two angles.** With p = |D' − C|, q = |E − C|, d = |D' − E|, α is the angle ECV and β the angle D'CV. Their sum is
+   the angle ECD', from the law of cosines: α + β = arccos((p² + q² − d²)/(2pq)) (`sumAB`).
+4. **Law of reflection.** The angle of incidence (between VE and VC) is arctan(sin α / (R/q − cos α)), the angle of
+   reflection is arctan(sin β / (R/p − cos β)). Equal angles give
+   sin α (R/p − cos β) = sin β (R/q − cos α) (`eq1`).
+5. **The quartic.** With β = (α + β) − α, X = cos α, Y = sin α and X² + Y² = 1, this is a quartic in X. It is solved
+   symbolically once, at load time (`Solve`, 50 digits): `resX[p, q, d, R]` are its four roots. `angles` takes root
+   no. 2 and sets α and β.
+6. **The reflection point.** V = C + R (cos α ê_CE + sin α ê₃), with ê_CE = (E − C)/q and ê₃ in the plane,
+   perpendicular to ê_CE.
+7. **The photon.** θc is the angle between V − E and the track direction t̂. φc is the azimuth of the plane (track,
+   photon) in the local axes of the track: ê⊥ = t̂ × ẑ (normalized) and ê₃ = ê⊥ × t̂. Both are appended to the globals
+   `resChThe`, `resChPhi`.
+8. **Checks.** `err` = |V_true − V|, with V_true the point on the mirror from Optica (`rv`). `gamma1`, `gamma2`
+   (incidence and reflection angles), `gammap`, `gammaq` are computed and not used.
+
+The emission point was the track start `rStartTrack` (the origin, `theZeta` or `zBoxMin`) for every photon, or the
+true one, `tracedPointsEP` (a variable of the legacy notebook, not defined now).
+
+The method is exact for one spherical mirror and any number of flat mirrors on the photon path. That covers all the
+current optics: LHCb22Upg1 and FTDR (spherical primary, flat secondary: `radiusSecMir = 0`) and the split optics (per
+half: spherical primary L or H, flat secondary L or H, flat tertiary).
+
+## 3. The general back-trace: forward-trace grid scans (`method == "generalBackTrace"`)
+
+It works for any optics: it looks for the photon whose forward trace lands on the hit.
+
+- **The photon** has three parameters (φ, θ, z): it starts on the track at (z, z tan θY, z tan θX), in the direction
+  cos θ t̂ + sin θ (cos φ ê⊥ + sin φ ê₃).
+- **`forwardTrace`**: a grid around the current guess, (2nφ + 1)(2nθ + 1)(2nz + 1) test photons as Optica
+  `CustomRays`, all traced with `AnalyzeSystem`; their `RayEnd` on `onTheFS` is read, and the grid point that lands
+  closest (3D distance) to the hit is kept.
+- **`doExecGeneralForwardTrace`**: starts from φ = 0, θ = `halfOpenAngle/1000`, z = the middle of zetaMin…zetaMax.
+  Scans φ, θ, φ, θ, then z, z, then a 3D hypercube (steps `nPhi1/dPhi1` … `nPhi3/dPhi3`, `nThe…`, `nZet…`). It stops
+  when the best distance is below 0.5 mm. The results go to the globals `resChPhi`, `resChThe`, `resChZet` and
+  `bestFitTrack` (the distances).
+- For an assumed emission point, scan only φ and θ (no z scans, nZet3 = 0).
+- It costs one Optica trace of a whole grid per scan, per photon: slow.
+
+## 4. The test harness
+
+`doExecBackTracingSimul[method, poisson, pixel, chromaticity, theZeta]` → `backTracingSimul`, for one track (angles from
+the globals `tTrnsvrs`, `tThrdDim`; `numGenPho` photons on average):
+
+1. The track is traced to the primary mirror (`onThePriMirror`), to find where it ends.
+2. True photons (`cherenkovPhotonsRandomGenerate`): Poisson or fixed number; z uniform from `zBoxMin` to the mirror;
+   θ from `chrnkvAngle` (with or without chromaticity); φ uniform. The true values are kept in `exportTrueChPhi`,
+   `exportTrueChThe`, `exportTrueChZet`.
+3. They are traced; their hits on the focal surface are read. With `pixel > 0`, `pixelize` moves each hit to the
+   centre of its pixel and back to 3D on the screen plane (`zScreen`, `xScreen`, `tiltScreen`).
+4. Each hit is back-traced (general method; the quartic call is commented out).
+5. Histograms and plots of θc, φc, z, θc vs z, φc vs z.
+
+## 5. State of the code: why it does not run as it is
+
+- The scan steps `nPhi1 … dZet3` and the start widths `dPhi0`, `dThe0`, `dZet0` are not defined anywhere in the project.
+- **Units:** `halfOpenAngle` is in degrees (0.0313 rad × 180/π = 1.79°). The starting θ is `halfOpenAngle/1000` =
+  0.0018 rad instead of 0.0313 rad, and the plot ranges read it as radians (Optica usage review, back-tracing note).
+- **Quartic path:** its call is commented out ("deprecated"); `reflect3D` is commented out; `alpha` is local to
+  `angles`, so `execBackTracing` reads an unset global `alpha`; the root is always no. 2.
+- **`forwardTrace`:** `ReadRays[..., onTheFS]` returns only the rays that reach the focal surface. When a test photon
+  misses it, the list is shorter than the grid and `jbest` points to the wrong grid point.
+- Non-split selectors only (`onThePriMirror`, `onTheFS`); `AnalyzeSystem` (slow); the note `!@#$% fix rStartTrack`
+  (the track start is passed as `First@rStartTrack`).
+
+## 6. Plan: use the quartic solution
+
+### Goal
+For each detected photon, θc and φc from its hit and an assumed emission point: exact and fast (no Optica trace per
+photon), for all the current optics.
+
+- **`optics.nb` first.** θc residuals per photon, with the emission point assumed, give the emission-point (focusing)
+  error directly; with pixelized hits, the pixel error; with chromatic photons, the chromatic error. This cross-checks
+  the present focusing and pixel errors (`focusingErrorAngleRingAll`, `pixelErrorAngleRingAll`) and helps the chr
+  review (Optica usage review, A2).
+- **Later, the simulation:** the first step of reconstruction, when it leaves standby.
+
+### Owner's decisions (2026-12-19)
+1. **Emission point: parametric.** Any point of the track from its entrance to its end on the surface of the primary
+   mirror, given by the fraction f of the path run at emission: E(f) = rEnt + f (rEnd − rEnt), 0 ≤ f ≤ 1.
+   These are the two points of `CherenkovPhotonsXYTrack`: rEnt is the track at z = `zFrstEmission` (the entrance),
+   rEnd is where the track hits the primary mirror (`getTrackGeometry`). The chr source emits at
+   z_k = zStart + (k − 1) Δz, so the true f of a photon follows from its index k (in its wavelength tag, wl + k nm).
+2. **Split optics: both mirror hypotheses, both kept for study.** Solve the quartic for L (primary L, secondary L,
+   tertiary) and for H (primary H, secondary H, tertiary); one of the two is likely to give an angle very far from the
+   expected one. No choice yet: both θc are kept for each photon. In the Optica runs the true half is known (the
+   component number of the primary mirror the photon hit), so the two can be studied against the truth: how far
+   apart they are, and how often the closer one is the wrong one. Non-split optics: one hypothesis.
+3. **Where:** development in a new, temporary notebook (easy editing, no risk of disrupting `optics.nb`). At the end
+   the code moves into `optics.nb`, after the single-track performance section.
+4. **The general back-trace:** not to be used shortly; left as it is.
+
+### Progress
+- **2026-12-19: steps 1 and 2 done**, in `notebooks/quarticBackTrace.nb` (the temporary notebook): `quarticBackTrace`,
+  `quarticBackTraceSplit` and the `qbt...` helpers, then two checks. The quartic is written in t = tan(α/2):
+  (b + sin Θ) t⁴ + (2a + 4 cos Θ) t³ − 6 sin Θ t² + (2a − 4 cos Θ) t + (sin Θ − b) = 0, with a = R (1/p + cos Θ/q) and
+  b = (R/q) sin Θ, from a sin α − b cos α + sin(Θ − 2α) = 0; real roots from `NSolve`, polished by two Newton steps,
+  the physical one in [0, Θ].
+  - Check 1, an exact forward trace written in the notebook (2000 photons, one and two flat mirrors): θc back to
+    1e-13 rad, φc to 5e-12 rad, the mirror point to 2e-12 mm; one root in [0, Θ] for every photon; about 2 ms per photon.
+  - Check 2, a toy Optica system (400 photons, one and two flat mirrors): θc back to 3e-13 rad, φc to 9e-12 rad, the
+    mirror point equal to Optica's to 4e-9 mm; one root in [0, Θ]. The centre and the flat planes found from the rays
+    agree with the construction: `SphericalMirror[-R, ...]` moved to angle a has its centre at vertex − R (cos a, sin a, 0).
+  - φc follows the convention of the photon generators (`cherenkovPhotonsRandomGenerate`): the old `execBackTracing`
+    gave the azimuth of the plane normal, φc − π/2.
+- **2026-12-19: step 3 done**, in the same notebook (section STEP 3: run after `optics.nb`, in the same kernel). The
+  check traces its own photons one by one through the optics of the run (`SingleRay` in the radiator gas,
+  `PropagateSystem`, then `ReadRays` of the segments): 16 azimuths at f = 0.02, 0.25, 0.5, 0.75, 0.98 of each gun track,
+  at the Cherenkov angle of the run. The segments give the truth of each photon (the primary mirror and V, the flat
+  mirrors, the window, the hit), so the true emission point is known without decoding a wavelength tag. The mirrors are
+  found from the rays (sphere: the reflection normals meet at the centre; flat mirror: its plane) and compared with the
+  definition file; the window is taken from the definition file and compared with the rays.
+
+  | Optics | Photons | Mirrors from the rays | True E, window entry or hit | True E, hit behind the window | f = 0.5 assumed: sd (by track) |
+  |---|---|---|---|---|---|
+  | LHCb22Upg1 RICH1 | 480, all through the window | R 3650.000 mm; centre = definition to 4e-12 mm | 1e-14 rad | quartic alone −0.054 ± 0.040 mrad (max 0.165); with the correction 2e-14 rad | 0.77 mrad (0.38–1.12) |
+  | LHCb22Upg1 RICH2 | 1600, 1560 through the window | R 8600.000 mm; centre to 5e-11 mm | 3e-14 rad, one photon 2.05 mrad (below) | quartic alone −0.016 ± 0.053 mrad (max 0.148); with the correction 3e-14 rad | 0.28 mrad (0.22–0.41) |
+  | LHCb35Upg2FTDR RICH2 | 1760, no window | R 10000.000 mm | 4e-14 rad | – | 0.058 mrad |
+  | LHCb35Upg2Split RICH1 | 509, no window | L: R 5161.88 mm (3650 √2); H: R 3650 mm | 1e-14 rad | – | 0.22 mrad (0.08–0.41) |
+  | LHCb35Upg2Split RICH2 | 2 | – | – | – | not tested: the known issue of this configuration (18 of the 24 gun tracks miss both primary mirrors) |
+
+  - One root in [0, Θ] for every photon, in every optics.
+  - The split primary mirrors are `CustomMirror` ellipsoids with a = b = c = 1, i.e. spheres, as the fit confirms
+    (radius spread 5e-12 mm). With other axes the quartic would be an approximation.
+  - Split RICH1, the two hypotheses (f = 0.5): the other primary mirror is never closer to the expected angle than the
+    true one (0 of 509 photons). It is within 0.5 mrad of it for 5 photons, all of one ring (track (0.25, 0.15),
+    φc near 2.55 rad), within 5 mrad for 34; median 46 mrad.
+  - LHCb22Upg1 RICH2: 39 photons land on the photodetector plane just below the lower edge of the window (exact: they
+    cross no window); one crosses the edge of the window (one refraction only: it does not leave through the back face)
+    and comes back 2.05 mrad off. The window is the size of the screen and 200 mm in front of it
+    (`distanceQuartzPlateFromPD = -200`), so its edge shadows the edge of the photodetector plane.
+- **2026-12-19: the window** (owner: "the window makes the quartic an approx solution"). The quartz window is a flat
+  plate with the radiator gas on both sides: a ray leaves it parallel to the incoming one, shifted sideways by
+  s(u) = t (r/(r·n̂) − u/(u·n̂)), with u the direction before the plate, r the direction inside it (Snell's law), n̂ the
+  normal and t the thickness. So the hit D behind the window lies on the incoming ray shifted by s(u), and the quartic
+  solved with D − s(u) is exact. `quarticBackTraceWindow` solves with D, takes u from the solution (the flat mirrors
+  applied to the direction from V to the image of the hit), solves again with D − s(u), and so on: a fixed number of
+  rounds (default 4), no `FindRoot`. The window is {normal, thickness, n_quartz/n_gas}, from the definition file
+  (`quartzPlateThick`; the tilt of the screen plus `tiltScreenAddToQuartzPlateDegrees`; `nRefrFQrtz` and
+  `radiatorGasOpticaIndex` at the wavelength); its position is not needed. In a reconstruction the wavelength is not
+  known: n at the mean wavelength.
+  - Check 1W, an exact forward trace with an 8 mm plate tilted by 0.3 rad (2000 photons): max θc error 6.2e-4 rad with
+    the quartic alone, then 1.4e-6, 2.9e-9, 6.4e-12 and 9e-14 rad after 1, 2, 3 and 4 rounds (a factor of about 500
+    per round).
+  - The real optics: see the table above. Optica's ray leaves the window parallel to the incoming one (1e-15 rad):
+    back in the radiator gas, as the correction assumes.
+- Seen on the way, not part of the back-tracing: in one RICH2 run the cell "restrict acceptance angle - start from L
+  angles only" took 866 s instead of 0.2 s; its first call of `ResourceFunction["SelectPositions"]` (Wolfram Function
+  Repository, over the network) stalled. The next run was normal. Replaced by the built-in `Position` (2026-12-19, owner's request; `docs/TODO.md`, Done).
+- Next: step 4, `optics.nb`.
+
+### Steps
+1. **One function**, in the temporary notebook, for example
+   `quarticBackTrace[e, d, sphericalMirror, flatMirrors, trackDir]` → {θc, φc, V}, with the four roots for the checks:
+   - plain Wolfram, a function of its arguments only (no globals), so that `optics.nb` and later the simulation can
+     call it. A spherical mirror is given as {centre, radius} and a flat mirror as {point, normal}, from the
+     definition files. The emission point e comes from the fraction f (decision 1);
+   - the images of D through the flat mirrors, the last one hit first (tertiary, then secondary);
+   - the quartic with its coefficients written out (derived once and checked against the present `Solve`), its roots
+     found numerically, and the physical root chosen by geometry (real, 0 ≤ α ≤ α + β, V on the reflecting side),
+     not the fixed root no. 2;
+   - none of the faults of section 5.
+2. **Toy check**, without the LHCb geometry: one spherical mirror, one flat mirror and a screen in Optica, photons
+   from a known E. The function must give back θc, φc and Optica's point on the mirror to rounding (about 1e-9).
+3. **Real optics:** LHCb22Upg1 RICH1 and RICH2, FTDR RICH2, split RICH1 and RICH2. With the true emission point (it is
+   in the photon's wavelength tag, wl + k nm: decode k) the θc residual must be zero to rounding. Then the two
+   hypotheses of the split optics against the truth (decision 2). (Done 2026-12-19, see Progress: the check traces
+   its own photons, so the truth comes from their segments, not from a wavelength tag; with the window correction.)
+4. **`optics.nb`:** the code moves from the temporary notebook into `optics.nb`, after the single-track performance
+   section (decision 3). For each track, θc residuals with an assumed f give the emission-point error, and pixelized
+   hits the pixel error. New lines in the run summary, then the headless baselines regenerated
+   (`validation/RunOpticsCheck.ps1`).
+5. **Later, the simulation:** the same algorithm under the rules of `docs/SIMULATION_DESIGN.md` §2 (packed arrays;
+   roots without `FindRoot`: closed form or a fixed number of Newton steps).
