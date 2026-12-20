@@ -222,8 +222,9 @@ backTraceTrackRows[res_Association] := Map[Function[t, {
     Round[1000*t["thetaY"]], Round[1000*t["thetaX"]], t["photons"], backTraceByMirror[t["byMirror"]],
     backTraceMrad[t["thetaCTrueMean"]], backTraceMrad[t["thetaCTrueSD"]], backTraceMrad[t["exactMaxAbs"]],
     backTraceMrad[t["emissionMean"]], backTraceMrad[t["emissionSD"]],
-    If[res["configuration"]["split"], backTraceValues[KeyTake[t["emissionUniformByMirror"], {"H", "L"}] /. x_?NumericQ :> 1000 x],
-      backTraceMrad[t["emissionUniform"]]],
+    Which[! TrueQ[res["configuration"]["split"]], backTraceMrad[t["emissionUniform"]],
+      AssociationQ[t["emissionUniformByMirror"]], backTraceValues[KeyTake[t["emissionUniformByMirror"], {"H", "L"}] /. x_?NumericQ :> 1000 x],
+      True, "-"],   (* 2026-12-20: "-" for a result saved before emissionUniformByMirror existed *)
     backTraceMrad[t["pixelSD"]], backTraceMrad[t["totalSD"]],
     backTraceMrad[t["otherMinAbs"]], t["otherCloser"],
     backTraceValues[If[AssociationQ[t["existing"]], First /@ t["existing"], t["existing"]]],
@@ -273,6 +274,10 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
    StringRiffle[If[StringQ[#], #, ToString[#, InputForm]] & /@ #, "\t"] & /@ backTraceTrackRows[res]]
 ];
 
+(* 2026-12-20: the track table is printed transposed (owner's request): one row per quantity, one column per track;
+   the run summary file keeps one line per track (tab-separated) *)
 backTracePrint[res_] := If[! AssociationQ[res], Print[" QUARTIC BACK-TRACING: no results (", res, ")"],
   Print[Column[Take[backTraceSummaryLines[res], LengthWhile[backTraceSummaryLines[res], # =!= "" &]]]];
-  Print[TableForm[backTraceTrackRows[res], TableHeadings -> {None, backTraceTrackHeader}, TableAlignments -> Right]]];
+  With[{rows = backTraceTrackRows[res]},
+    If[rows === {}, Print[" QUARTIC BACK-TRACING: no track with photons"],
+      Print[TableForm[Transpose[rows], TableHeadings -> {backTraceTrackHeader, None}, TableAlignments -> Right]]]]];
