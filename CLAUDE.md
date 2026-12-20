@@ -79,8 +79,11 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - The owner's test environment `..\WolframMMAProjectRICH-test-environment` (a copy where the owner runs the
   notebooks as a cross-check) must stay aligned with this folder, the master: after every change to `src/`,
   `notebooks/` or `myStyle.nb`, run `wolframscript -file tools\SyncTestEnvironment.wls` (`-check` only reports).
-  It copies one way, project -> test environment, and moves a file changed there to its `_save` first. Never edit
-  the test environment directly; read its `output/` to compare runs.
+  It copies project -> test environment. If a file was changed in the test environment since the last sync (or
+  exists only there), it lists them and stops (exit code 2), copying nothing: ask the owner which direction.
+  `-to-test` then copies the project version over them (theirs kept in its `_save`); to keep their change, copy it
+  into the project by hand (the project version kept in its `_save`) and sync again. Never edit the test environment
+  directly; read its `output/` to compare runs.
 - No load-time `SetOptions[EvaluationNotebook[], ...]` in packages: notebook settings belong to
   `RICHNotebookBootstrap` (`$RICHNotebookDefaultSettings`, `` myNotebookInit`applySettings ``) and to the
   `If[$Notebooks, ...]` block of `physicsGeneral.wl`.

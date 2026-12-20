@@ -20,8 +20,17 @@
    What the last sync copied is recorded, file by file, as a SHA-256 checksum (a fingerprint of the file content) in
    sync-manifest.json at the top of the test environment.
 
+   2026-12-20 (owner's request: check the test environment first, and ask which direction to sync): before copying
+   anything, the script looks for changes made in the test environment since the last sync: a file that differs from
+   the project and is not what the last sync copied there, or a file the project does not have. If there is one, it
+   lists them and stops, changing nothing (exit code 2), so that the owner decides the direction:
+     - project -> test environment: run again with -to-test; the test-environment versions are kept in _save as above;
+     - test environment -> project: copy the files to keep into the project by hand (the project versions kept in
+       src\_save or notebooks\_save), check them, then run the sync again.
+
    Usage (from the project folder):
-     wolframscript -file tools\SyncTestEnvironment.wls            align the test environment
+     wolframscript -file tools\SyncTestEnvironment.wls            align the test environment; stop if it has changes
+     wolframscript -file tools\SyncTestEnvironment.wls -to-test   align, also over changes made in the test environment
      wolframscript -file tools\SyncTestEnvironment.wls -check     only report the differences; change nothing
    An optional last argument gives another test-environment folder.
    Close the test-environment notebooks in the front end before aligning: a notebook left open and saved again
@@ -36,6 +45,7 @@ arguments = $ScriptCommandLine;
 While[Length[arguments] > 0 && ! StringEndsQ[First[arguments], "SyncTestEnvironment.wls"], arguments = Rest[arguments]];
 If[Length[arguments] > 0, arguments = Rest[arguments]];
 checkOnly = MemberQ[arguments, "-check"];
+toTest = MemberQ[arguments, "-to-test"];   (* 2026-12-20: align also over changes made in the test environment *)
 (* the optional folder argument; on Windows wolframscript also appends "wolframscript" (from the #! first line):
    ignore it *)
 otherArguments = Select[arguments, ! StringStartsQ[#, "-"] && # =!= "wolframscript" &];
@@ -130,6 +140,32 @@ newManifest = <||>;
 report = {};        (* one line per file that is or would be changed *)
 notebooksReplaced = {};
 
+(* 2026-12-20: changes made in the test environment since the last sync; with any of them, stop before copying
+   anything, unless -to-test was given (the owner decides the direction).
+   changedInTestQ[relativePath]: the test-environment file exists, differs from the project file and is not what the
+   last sync copied there (with no sync-manifest.json, every different file counts as changed) *)
+changedInTestQ[relativePath_] := Module[{target, targetSum},
+  target = FileNameJoin[{testRoot, relativePath}];
+  If[! FileExistsQ[target],
+    False,
+    targetSum = checksum[target];
+    targetSum =!= checksum[FileNameJoin[{projectRoot, relativePath}]] &&
+      Lookup[manifest, manifestKey[relativePath], None] =!= targetSum]
+];
+changedInTest = Select[projectFiles, changedInTestQ];
+extraInTest = Complement[testFiles, projectFiles];
+If[! checkOnly && ! toTest && (changedInTest =!= {} || extraInTest =!= {}),
+  Print["project:          ", projectRoot];
+  Print["test environment: ", testRoot];
+  Print["STOPPED, nothing copied: changes made in the test environment since the last sync"];
+  Do[Print["  changed    ", changedInTest[[i]]], {i, 1, Length[changedInTest]}];
+  Do[Print["  extra      ", extraInTest[[i]], "   (not in the project)"], {i, 1, Length[extraInTest]}];
+  Print["Decide the direction:"];
+  Print["  project -> test environment: run again with -to-test (the test-environment versions are kept in _save)"];
+  Print["  test environment -> project: copy the files to keep into the project by hand (the project versions kept in",
+    " _save), then run the sync again"];
+  Exit[2]];
+
 Do[
   relativePath = projectFiles[[i]];
   source = FileNameJoin[{projectRoot, relativePath}];
@@ -184,6 +220,10 @@ If[report === {},
   Do[Print["  ", report[[i]]], {i, 1, Length[report]}];
   Print[If[checkOnly, "not aligned: ", "aligned: "], Length[report], " file(s)",
     If[checkOnly, " differ", " updated in the test environment"]]];
+(* 2026-12-20: what a sync without -to-test would do *)
+If[checkOnly && (changedInTest =!= {} || extraInTest =!= {}),
+  Print["A sync would stop: ", Length[changedInTest] + Length[extraInTest], " file(s) changed in the test environment",
+    " since the last sync; decide the direction first (-to-test, or by hand into the project)"]];
 If[! checkOnly && notebooksReplaced =!= {},
   Print["If one of these notebooks is open in the front end, close it without saving and open it again: ",
     StringRiffle[notebooksReplaced, ", "]]];
