@@ -21089,8 +21089,8 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
       If[$CellContext`cell =!= {}, SetOptions[$CellContext`nb, 
         TaggingRules -> Association["LastSelectionCell" -> 
            $CellContext`NotebookCurrentCell[$CellContext`nb]]]]; ]}, 
- CellGrouping -> Automatic, WindowSize -> {Scaled[3/4], Scaled[1.]}, 
- WindowMargins -> {{2.5, Automatic}, {Automatic, 81.5}}, 
+ CellGrouping -> Automatic, WindowSize -> {960, 508}, 
+ WindowMargins -> {{-5.5, Automatic}, {Automatic, -5.5}}, 
  WindowTitle -> " ------- optics", WindowStatusArea -> "", 
  DockedCells -> 
   {Cell[BoxData[InterpretationBox[GridBox[
@@ -21245,11 +21245,11 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
    "PaperSize" -> {Automatic, Automatic}}, PrivateNotebookOptions -> 
   {"FileOutlineCache" -> False, "SafeFileOpen" -> "IgnoreCache"}, 
  TaggingRules -> <|"RICHRunOptions" -> <|"usePanel" -> True, "iRICH" -> 1, 
-     "whichOptics" -> "LHCb22Upg1", "opticsVersion" -> "Ale", 
+     "whichOptics" -> "LHCb35Upg2Split", "opticsVersion" -> "Ale", 
      "sourceType" -> "gun", "theSensor" -> "MAPMT22", "resonate" -> False, 
      "propagateSystemYes" -> True, "turboTraceYes" -> False, 
-     "debugPrintEnabledFlag" -> False, "numQuantiles" -> 7, 
-     "addTag" -> "splitCheck", "whichDetector" -> "LHCb-RICH1", 
+     "debugPrintEnabledFlag" -> True, "numQuantiles" -> 7, 
+     "addTag" -> "splitCheck", "whichDetector" -> "LHCb-RICH2", 
      "forceYield" -> False|>, "LastSelectionCell" -> None, 
    "RICHProjectCase" -> "optics", "RICHNotebookRole" -> 
     "interactive-top-level", "RICHSourceFile" -> "src\\optics.wl"|>, 
@@ -21259,7 +21259,7 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
  CodeAssistOptions -> {"CodeToolsOptions" -> 
     <|"CodeInspect" -> <|"Tags" -> <|"NoVariables" -> 
           <|"Module" -> <|Enabled -> False|>|>|>|>|>}, 
- AutoMultiplicationSymbol -> True, Magnification -> 3/4, 
+ AutoMultiplicationSymbol -> True, Magnification -> 0.75, 
  Background -> RGBColor[0.88, 1, 0.88], FrontEndVersion -> 
   "15.0 for Microsoft Windows (64-bit) (July 2, 2026)", 
  StyleDefinitions -> FrontEnd`FileName[{ParentDirectory}, "myStyle.nb"], 
