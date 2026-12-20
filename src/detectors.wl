@@ -80,7 +80,8 @@ $RICHDetectors = <|
         "Eli" -> "optics-def-LHCb35Upg2Split-rich1_E-v3-11-9.wl",
         "butterfly" -> "optics-def-LHCb35Upg2Split-rich1-butterfly.wl"|>
     |>,
-    "OpticsNotes" -> <|"LHCb35Upg2FTDR" -> "FTDR RICH1 optics is still a stub (TO DO): the run will stop at OPTICS"|>,
+    (* 2026-12-20: the FTDR RICH1 optics is written (first design); the note was "still a stub: the run will stop at OPTICS" *)
+    "OpticsNotes" -> <|"LHCb35Upg2FTDR" -> "FTDR RICH1 optics: first design (2026-12-20), no quartz window yet"|>,
     "Sources" -> lhcbSources, "Sensors" -> $RICHSensorTypes, "Notes" -> {}
   |>,
   "LHCb-RICH2" -> <|

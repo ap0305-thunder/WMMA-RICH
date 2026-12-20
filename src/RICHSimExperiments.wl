@@ -119,7 +119,7 @@ $RICHSimExperiments = <|
           "LHCb22Upg1" -> variant["Upgrade I (built, 2022)", "LHCb22Upg1", "Ale", "C4F10-980-293", "MAPMT22"],
           (* Upgrade II: radiator and sensor still to be chosen *)
           "LHCb35Upg2FTDR" -> variant["Upgrade II, FTDR optics", "LHCb35Upg2FTDR", "*", Null, Null,
-            {"the FTDR RICH1 optics-def file is still a stub"}],
+            {"the FTDR RICH1 optics-def file is a first design (2026-12-20)"}],   (* 2026-12-20: was "still a stub" *)
           "LHCb35Upg2Split" -> variant["Upgrade II, split optics", "LHCb35Upg2Split", "Ale", Null, Null],
           "LHCb35Upg2Split-butterfly" -> variant["Upgrade II, split optics, butterfly", "LHCb35Upg2Split",
             "butterfly", Null, Null]
