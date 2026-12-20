@@ -1,7 +1,7 @@
 (* ::Package:: *)
 
 (* ::Subsection::Initialization:: *)
-(*(*(*(*(*(*(* SPLIT OPTICS for RICH=2 *)*)*)*)*)*)*)
+(*(*(*(*(*(*(*(* SPLIT OPTICS for RICH=2 *)*)*)*)*)*)*)*)
 
 
 (* ::Input::Initialization:: *)
@@ -48,13 +48,13 @@ sizeTrnsvrsPriMirL=265.;
 sizeTrnsvrsPriMirH=700.;
 (**)
 sizeTrnsvrsSecMirL=500.;
-sizeTrnsvrsSecMirH=400.;
+sizeTrnsvrsSecMirH=600.;(* 2026-12-20: was 400; split RICH2 check D2 *)
 (**)
 (*sizeTrnsvrsTerMir=500;*)
 (**)
-sizeTrnsvrsScreenL=520.;
-sizeTrnsvrsScreenH=670.;
-sizeTrnsvrsScreenT=430.;
+sizeTrnsvrsScreenL=520.;(* 2026-12-20: back to 520; 800 was temporary (to see nothing lost between the two screens), but at 800 PDA-L stops H light about 160 mm before it reaches PDA-H *)
+sizeTrnsvrsScreenH=900(*670.*);
+(*sizeTrnsvrsScreenT=430.;*)
 (**)
 (*=========================================================================*)
 (* SIZE THIRD DIM // MANY RELATIVIZED *)
@@ -121,8 +121,12 @@ yPriMirH=0.;
 zSecMirL=9730.;
 xSecMirL=300.;
 ySecMirL=0.;
-zSecMirH=9750.;
-xSecMirH=1770.;
+(* 2026-12-20: SEC-MIR-H moved by 250 mm along its own plane, towards the beam (split RICH2 checks A to D2):
+   {9750, 1600} - 250*{-Sin[18 Degree], Cos[18 Degree]}. At x 1600 most H rings missed it (1 gun track reached PDA-H).
+   Fine tuning still to do: the rings at thetaY 0.06-0.08 fall partly beyond its far edge, and its beam-side edge
+   is met directly by tracks above thetaY ~0.11. *)
+zSecMirH=9827.25;(* 2026-12-20: was 9750 *)
+xSecMirH=1362.24;(* 2026-12-20: was 1600 *)
 ySecMirH=0.;
 (**)
 zScreenL0=11340.;
@@ -246,14 +250,29 @@ LabelPositions->{{0.,0.,0.}}],
 Print[Plot3D[ellipse3D[a2,b2,c2,radiusPriMirH,rt,r3,zc0H,xc0H,yc0H],
 {rt,-bigBox/10.,+bigBox/10.},{r3,-bigBox/10.,+bigBox/10.},AspectRatio->Automatic,Axes->True,AxesLabel->Automatic]];
 (**)
+(* 2026-12-20: PRI-MIR-H starts in x where PRI-MIR-L ends (split RICH2 check D2).
+   Before, both primaries started at x = 0, so they overlapped for x < 265 mm; Optica gives a ray to the first listed
+   component it meets, not to the nearest one, and the L light was lost on H.
+   startPriMirH: local transverse coordinate of PRI-MIR-H whose global x is the x of the far end of PRI-MIR-L
+   (local sizeTrnsvrsPriMirL); about 273.2 mm (x 265 mm) with the values above. It follows L and H when they move.
+   H keeps its transverse size: from startPriMirH to startPriMirH+sizeTrnsvrsPriMirH (x 265 to 954 mm).
+   priMirPointZX: global {z, x} of the point of a spherical primary at local transverse coordinate rtLoc (y = 0);
+   vertex {zVert, xVert}, tilt, radius rad; as Move places it: the local point {-sag, rtLoc} rotated by the tilt.
+   To set the start by hand, replace the FindRoot line with startPriMirH = <value in mm>; *)
+priMirPointZX[zVert_,xVert_,tilt_,rad_,rtLoc_]:=Module[{sag=rad-Sqrt[rad^2-rtLoc^2]},
+{zVert-sag*Cos[tilt]-rtLoc*Sin[tilt],xVert-sag*Sin[tilt]+rtLoc*Cos[tilt]}];
+xEndPriMirL=priMirPointZX[zPriMirL,xPriMirL,tiltPriMirL,radiusPriMirL,sizeTrnsvrsPriMirL][[2]];
+startPriMirH=rtH/.FindRoot[priMirPointZX[zPriMirH,xPriMirH,tiltPriMirH,radiusPriMirH,rtH][[2]]==xEndPriMirL,{rtH,sizeTrnsvrsPriMirL}];
+Print["PRI-MIR-H starts where PRI-MIR-L ends: x ",xEndPriMirL," mm; H local start ",startPriMirH," mm, end ",startPriMirH+sizeTrnsvrsPriMirH," mm"];
+(**)
 (*BE CAREFUL NOT TO HAVE DUPLICATE POINTS IN THE APERTURE!!!*)
 (*OPTICA joins the first and last point of the aperture*)
 If[fullBackMirror==True,
-apertPriMirH:={
-{0.,-sizeThrdDimPriMirH},
-{+sizeTrnsvrsPriMirH,-sizeThrdDimPriMirH},
-{+sizeTrnsvrsPriMirH,+sizeThrdDimPriMirH},
-{0.,+sizeThrdDimPriMirH}
+apertPriMirH:={(* 2026-12-20: from startPriMirH, was from 0. *)
+{startPriMirH,-sizeThrdDimPriMirH},
+{startPriMirH+sizeTrnsvrsPriMirH,-sizeThrdDimPriMirH},
+{startPriMirH+sizeTrnsvrsPriMirH,+sizeThrdDimPriMirH},
+{startPriMirH,+sizeThrdDimPriMirH}
 },
 (*xPriMirH=0*)
 apertPriMirH:={
