@@ -155,7 +155,7 @@ photon), for all the current optics.
   | LHCb22Upg1 RICH2 | 1600, 1560 through the window | R 8600.000 mm; centre to 5e-11 mm | 3e-14 rad, one photon 2.05 mrad (below) | quartic alone −0.016 ± 0.053 mrad (max 0.148); with the correction 3e-14 rad | 0.28 mrad (0.22–0.41) |
   | LHCb35Upg2FTDR RICH2 | 1760, no window | R 10000.000 mm | 4e-14 rad | – | 0.058 mrad |
   | LHCb35Upg2Split RICH1 | 509, no window | L: R 5161.88 mm (3650 √2); H: R 3650 mm | 1e-14 rad | – | 0.22 mrad (0.08–0.41) |
-  | LHCb35Upg2Split RICH2 | 2 | – | – | – | not tested: the known issue of this configuration (18 of the 24 gun tracks miss both primary mirrors) |
+  | LHCb35Upg2Split RICH2 (2026-12-20) | 870 of 960 (12 tracks), no window | L: R 10532.81 mm (8600 √1.5); H: R 8600 mm; centres = definition to 8e-12 mm | 1e-14 rad | – | 0.19 mrad (0.12–0.26) |
 
   - One root in [0, Θ] for every photon, in every optics.
   - The split primary mirrors are `CustomMirror` ellipsoids with a = b = c = 1, i.e. spheres, as the fit confirms
@@ -163,6 +163,16 @@ photon), for all the current optics.
   - Split RICH1, the two hypotheses (f = 0.5): the other primary mirror is never closer to the expected angle than the
     true one (0 of 509 photons). It is within 0.5 mrad of it for 5 photons, all of one ring (track (0.25, 0.15),
     φc near 2.55 rad), within 5 mrad for 34; median 46 mrad.
+  - Split RICH2 (2026-12-20, after its geometry fix: `docs/TODO.md` item 28). 12 tracks: L at thetaY 0.01–0.02,
+    H at 0.03–0.07 (the thetaX of each track from 0 to 0.1). 960 photons were traced; the 870 that reach a focal
+    surface (371 by L, 499 by H) come back exact (θc to 1.5e-14 rad), with one root in [0, Θ] for each.
+    - The two hypotheses (f = 0.5): the other primary mirror is never closer to the expected angle than the true
+      one (0 of 870). It is at least 18.9 mrad away (thetaY 0.07; the distance shrinks as thetaY grows), median 62 mrad.
+    - The thetaY 0.02 rings cross the L/H seam: 8 and 2 of their photons are reflected by H, all emitted early on the
+      track (f = 0.02, 0.25). They are solved exactly with their own mirror; with f = 0.5 assumed they are 0.42 and
+      0.58 mrad off on average, against 0.02 mrad for the photons of the same rings on L.
+    - Run: `validation/results/r2check--LHCb-RICH2_LHCb35Upg2Split_Ale_qbt3--2026-12-20--1356` (git-ignored); the
+      step-3 cells taken from the committed notebook, `qbtStep3` saved there as `qbt-step3.wxf`.
   - LHCb22Upg1 RICH2: 39 photons land on the photodetector plane just below the lower edge of the window (exact: they
     cross no window); one crosses the edge of the window (one refraction only: it does not leave through the back face)
     and comes back 2.05 mrad off. The window is the size of the screen and 200 mm in front of it
@@ -203,7 +213,8 @@ photon), for all the current optics.
 3. **Real optics:** LHCb22Upg1 RICH1 and RICH2, FTDR RICH2, split RICH1 and RICH2. With the true emission point (it is
    in the photon's wavelength tag, wl + k nm: decode k) the θc residual must be zero to rounding. Then the two
    hypotheses of the split optics against the truth (decision 2). (Done 2026-12-19, see Progress: the check traces
-   its own photons, so the truth comes from their segments, not from a wavelength tag; with the window correction.)
+   its own photons, so the truth comes from their segments, not from a wavelength tag; with the window correction.
+   Split RICH2 done on 2026-12-20, after its geometry fix.)
 4. **`optics.nb`:** the code moves from the temporary notebook into `optics.nb`, after the single-track performance
    section (decision 3). For each track, θc residuals with an assumed f give the emission-point error, and pixelized
    hits the pixel error. New lines in the run summary, then the headless baselines regenerated
