@@ -19,7 +19,7 @@ bigBanner::usage = "bigBanner[msg:\"\", char:\"=\", width:98] prints two banner 
 cellsByStyle::usage = "cellsByStyle[styles] returns CellObject expressions from the evaluation notebook whose current CellStyle is a member of the supplied list of style names.";
 cellStylesEditorPalette::usage = "cellStylesEditorPalette creates and returns the interactive Cell Style Editor palette for the current input notebook. Temporary preview backgrounds are restored when the preview is cleared or the palette closes.";
 cellStylesScannerPalette::usage = "cellStylesScannerPalette creates and returns the interactive Cell Style Scanner palette for the current input notebook. It scans by style or exact Boolean cell property and restores its temporary highlight when the scan changes or the palette closes.";
-checkNewCreatedSymbols::usage = "checkNewCreatedSymbols[pattern:\"Global`*\"] returns symbol-name Strings newly matching pattern since the previous call. The first call initializes the private snapshot and returns {}.";
+checkNewCreatedSymbols::usage = "checkNewCreatedSymbols[pattern:\"Global`*\", \"Show\" -> Automatic] shows (prints) the symbol names newly matching pattern since the previous call, and returns Null. \"Show\" -> True always shows them, False never; Automatic (the default) shows them when the debug flag base`debugPrintEnabledFlag is True (switch \"print diagnostics\"). The first call with a pattern only takes its snapshot.";
 checkProtection::usage = "checkProtection[symbol] returns an Association describing the held symbol's name, context, and Protected state. checkProtection[{symbols...}] operates elementwise. Invalid input produces a message and returns $Failed.";
 clearAllProtected::usage = "clearAllProtected[symbol] unprotects and ClearAll-clears one non-System symbol, returning Null. A list of symbols is handled elementwise. It holds its argument and refuses System symbols; invalid input returns $Failed.";
 clearLoadLog::usage = "clearLoadLog[] empties the package's external-load log, prints confirmation, and returns Null.";
@@ -985,19 +985,29 @@ loadMyFile[file_String, dir : (_String | Automatic) : Automatic] := Module[
         Initialised here in Private context so it stays package-private.
    ============================================================ *)
 
+(* 2026-12-20: option "Show" (owner's request). True shows (prints) the new symbols, False shows nothing; the default,
+   Automatic, follows the debug flag base`debugPrintEnabledFlag (switch "print diagnostics" of the run and control panels).
+   base` is loaded after this package, so the flag is read by its name: while base` is not loaded, nothing is shown.
+   The function now returns Null: it returned the list of the new names, which every notebook cell ending with
+   checkNewCreatedSymbols[] showed as its output, whatever the debug flag.
+   2026-12-20: one snapshot per pattern (an Association): with one snapshot for all, a call with another pattern
+   replaced it, and the next call with "Global`*" then listed almost every symbol as new. *)
 ClearAll[checkNewCreatedSymbols];
-checkNewCreatedSymbolsSnapshot = Null;   (* private context, not Global` *)
+Options[checkNewCreatedSymbols] = {"Show" -> Automatic};
+checkNewCreatedSymbolsSnapshot = <||>;   (* private context, not Global`; pattern -> names at the previous call *)
 
-checkNewCreatedSymbols[pattern_: "Global`*"] := Module[{current, prev, new},
+checkNewCreatedSymbols[pattern_String: "Global`*", OptionsPattern[]] := Module[{current, prev, new, show},
   current = Names[pattern];
-  prev    = checkNewCreatedSymbolsSnapshot;
-  If[! ListQ[prev],
-    checkNewCreatedSymbolsSnapshot = current;
-    Return[{}]
-  ];
+  prev    = Lookup[checkNewCreatedSymbolsSnapshot, pattern, None];
+  checkNewCreatedSymbolsSnapshot[pattern] = current;
+  If[! ListQ[prev], Return[Null]];   (* the first call with this pattern only takes the snapshot *)
   new = Complement[current, prev];
-  checkNewCreatedSymbolsSnapshot = current;
-  new
+  show = OptionValue["Show"];
+  If[show === Automatic,
+    show = NameQ["base`debugPrintEnabledFlag"] && TrueQ[Symbol["base`debugPrintEnabledFlag"]]];
+  If[TrueQ[show],
+    Print["new symbols matching ", pattern, " since the previous check (", Length[new], "): ", new]];
+  Null
 ];
 
 

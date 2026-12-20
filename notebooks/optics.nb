@@ -3292,8 +3292,8 @@ src/detectors.wl (RICHOpticsFile). It replaces the cells of NON-SPLIT and \
 SPLIT optics (LHCb22Upg1 rich1/rich2, FTDR rich1/rich2, Split rich1 \
 Ale/Eli/butterfly, Split rich2 Ale/Eli), which now only say which file they \
 loaded. It stays here, after SPLIT optics > INIT, where the split files were \
-loaded*)\nPrint@checkNewCreatedSymbols[];\nWith[{file=RICHOpticsFile[whichDet\
-ector,whichOptics,opticsVersion]},\nPrint[\" detector = \
+loaded*)\ncheckNewCreatedSymbols[]\nWith[{file=RICHOpticsFile[whichDetector,w\
+hichOptics,opticsVersion]},\nPrint[\" detector = \
 \",RICHDetectorLabel[whichDetector],\"   whichOptics = \",whichOptics,\"   \
 opticsVersion = \",opticsVersion,\"   optics file = \
 \",file];\nIf[StringQ[file],\nloadOpticsDefinition[file],\nRICHStopRun[\"NO \
@@ -3301,9 +3301,9 @@ OPTICS DEFINITION FILE for detector = \
 \"<>RICHDetectorLabel[whichDetector]<>\", whichOptics = \
 \"<>ToString[whichOptics]<>\", opticsVersion = \
 \"<>ToString[opticsVersion]<>\" (detector list src/detectors.wl) -- \
-stopping\"]\n]\n];\nPrint@checkNewCreatedSymbols[];", "Input", CellTags -> 
-                   "FIX-2026-11-13", CellLabel -> 
-                   "11/13/26 20:09:41 In[1607]:=", ExpressionUUID -> 
+stopping\"]\n]\n];\ncheckNewCreatedSymbols[]", "Input", CellChangeTimes -> 
+                   {{4.0067751919100437*^9, 4.0067752060349464*^9}}, 
+                  CellTags -> "FIX-2026-11-13", ExpressionUUID -> 
                    "1a506b0a-31eb-6d4a-b242-05c978dcd3c6"]}, Closed]], 
               Cell[CellGroupData[{Cell["CHECK THAT AN OPTICS DEFINITION WAS \
 LOADED (2026-11-13, was: rich2)", "Subsection", CellChangeTimes -> 
@@ -3347,12 +3347,12 @@ in use: \",lastOpticsDefinition[\"file\"]]\n];", "Input", CellTags ->
                     {"debugPrintEnabledFlag", "=", "True"}], ";"}], "\n", 
                  RowBox[{RowBox[{"If", "[", RowBox[{RowBox[
                         {"debugPrintEnabledFlag", "==", "True"}], ",", 
-                       RowBox[{RowBox[{"Print", "@", RowBox[
-                          {"checkNewCreatedSymbols", "[", "]"}]}], ";"}]}], 
-                     "]"}], ";"}], "\n", RowBox[{RowBox[{"Unprotect", "[", 
-                     RowBox[{"iRICH", ",", "whichOptics", ",", 
-                       "opticsVersion", ",", "tagString", ",", 
-                       "debugPrintEnabledFlag"}], "]"}], ";"}], 
+                       "\[IndentingNewLine]", RowBox[
+                        {"checkNewCreatedSymbols", "[", "]"}]}], 
+                     "\[IndentingNewLine]", "]"}], ";"}], "\n", 
+                 RowBox[{RowBox[{"Unprotect", "[", RowBox[{"iRICH", ",", 
+                       "whichOptics", ",", "opticsVersion", ",", "tagString", 
+                       ",", "debugPrintEnabledFlag"}], "]"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[
                     {"allAllUsedVariables", "=", RowBox[{"{", "}"}]}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"iRICH", "=", "1"}], 
@@ -3458,10 +3458,11 @@ in use: \",lastOpticsDefinition[\"file\"]]\n];", "Input", CellTags ->
                     {"exportOpticalSystemDefVars", "[", "]"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"opticsVersion", "=", 
                      "\"\""}], ";"}]}], "Input", Evaluatable -> False, 
-               ExpressionUUID -> "0545ffc4-9d8a-0444-a757-6d4b98f305c3"]}, 
-             Closed]]}, Closed]], Cell[CellGroupData[
-          {Cell["LIGHT ", "Subsubtitle", ExpressionUUID -> 
-             "dcf66d3b-eee8-5a41-b328-51ffa403a517"], 
+               CellChangeTimes -> {{4.006775215878439*^9, 
+                  4.006775225947569*^9}}, ExpressionUUID -> 
+                "0545ffc4-9d8a-0444-a757-6d4b98f305c3"]}, Closed]]}, 
+          Closed]], Cell[CellGroupData[{Cell["LIGHT ", "Subsubtitle", 
+            ExpressionUUID -> "dcf66d3b-eee8-5a41-b328-51ffa403a517"], 
            Cell[CellGroupData[{Cell["INIT", "Section", ExpressionUUID -> 
                 "a53c8fc1-ce8c-4bac-b7f5-877a4086b1ed"], Cell[BoxData[
                 RowBox[{RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", 
@@ -21135,10 +21136,9 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
       If[$CellContext`cell =!= {}, SetOptions[$CellContext`nb, 
         TaggingRules -> Association["LastSelectionCell" -> 
            $CellContext`NotebookCurrentCell[$CellContext`nb]]]]; ]}, 
- CellGrouping -> Automatic, WindowSize -> {960, 508}, 
- WindowMargins -> {{-5.5, Automatic}, {Automatic, -5.5}}, 
- WindowTitle -> " ------- optics", WindowStatusArea -> "", 
- DockedCells -> 
+ CellGrouping -> Automatic, WindowMargins -> {{-5.5, Automatic}, 
+   {Automatic, -5.5}}, WindowTitle -> " ------- optics", 
+ WindowStatusArea -> "", DockedCells -> 
   {Cell[BoxData[InterpretationBox[GridBox[
        {{ButtonBox[StyleBox["\"Evl Cel\"", 10, FontColor -> 
             RGBColor[0, Rational[2, 3], 0], Bold, Background -> 
@@ -21290,23 +21290,22 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
  PrintingOptions -> {"Magnification" -> 1., "PaperOrientation" -> "Portrait", 
    "PaperSize" -> {Automatic, Automatic}}, PrivateNotebookOptions -> 
   {"FileOutlineCache" -> False, "SafeFileOpen" -> "IgnoreCache"}, 
- TaggingRules -> <|"RICHRunOptions" -> <|"usePanel" -> True, "iRICH" -> 1, 
-     "whichOptics" -> "LHCb35Upg2Split", "opticsVersion" -> "Ale", 
-     "sourceType" -> "gun", "theSensor" -> "MAPMT22", "resonate" -> False, 
-     "propagateSystemYes" -> True, "turboTraceYes" -> False, 
-     "debugPrintEnabledFlag" -> True, "numQuantiles" -> 7, 
-     "addTag" -> "splitCheck", "whichDetector" -> "LHCb-RICH2", 
-     "forceYield" -> False|>, "LastSelectionCell" -> None, 
-   "RICHProjectCase" -> "optics", "RICHNotebookRole" -> 
-    "interactive-top-level", "RICHSourceFile" -> "src\\optics.wl"|>, 
- OutputSizeLimit -> 1000000, CellProlog :> SelectionMove[EvaluationCell[], 
-   All, Cell], CellEpilog :> SelectionMove[EvaluationNotebook[], Next, Cell], 
- DynamicUpdating -> True, ShowCellLabel -> False, 
+ OutputSizeLimit -> 1000000, DynamicUpdating -> True, ShowCellLabel -> False, 
  CodeAssistOptions -> {"CodeToolsOptions" -> 
     <|"CodeInspect" -> <|"Tags" -> <|"NoVariables" -> 
           <|"Module" -> <|Enabled -> False|>|>|>|>|>}, 
- AutoMultiplicationSymbol -> True, Magnification -> 0.75, 
- Background -> RGBColor[0.88, 1, 0.88], FrontEndVersion -> 
-  "15.0 for Microsoft Windows (64-bit) (July 2, 2026)", 
+ AutoMultiplicationSymbol -> True, Background -> RGBColor[0.88, 1, 0.88], 
+ FrontEndVersion -> "15.0 for Microsoft Windows (64-bit) (July 2, 2026)", 
  StyleDefinitions -> FrontEnd`FileName[{ParentDirectory}, "myStyle.nb"], 
- ExpressionUUID -> "818e69fb-2ae7-3c49-bb19-15df418a6f96"]
+ ExpressionUUID -> "818e69fb-2ae7-3c49-bb19-15df418a6f96", 
+ WindowSize -> {Scaled[3/4], Scaled[1.]}, 
+ TaggingRules -> <|"RICHRunOptions" -> <|"usePanel" -> True, "iRICH" -> 1, 
+     "whichOptics" -> "LHCb22Upg1", "opticsVersion" -> "Ale", 
+     "sourceType" -> "gun", "theSensor" -> "MAPMT22", "resonate" -> False, 
+     "propagateSystemYes" -> True, "turboTraceYes" -> False, 
+     "debugPrintEnabledFlag" -> False, "numQuantiles" -> 7, 
+     "addTag" -> "splitCheck", "whichDetector" -> "LHCb-RICH1", 
+     "forceYield" -> False|>, "LastSelectionCell" -> None, 
+   "RICHProjectCase" -> "optics", "RICHNotebookRole" -> 
+    "interactive-top-level", "RICHSourceFile" -> "src\\optics.wl"|>, 
+ Magnification -> 3/4]
