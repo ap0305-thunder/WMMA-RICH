@@ -5728,12 +5728,19 @@ nSummaryStats[\"ellipse fit: rotation angle \
 columns of doEvalOpticsPerformance; -1 or missing = not \
 available):\",StringRiffle[hdr[[cols]],\"\\t\"]},\nStringRiffle[If[IntegerQ[#\
 ],ToString[#],ToString[N[#],InputForm]]&/@#,\"\\t\"]&/@rows[[All,cols]]]]]];\
-\nlines];\nexportRunSummary[]:=Module[{file=FileNameJoin[{$dirOut,\"run-summa\
-ry--\"<>tagString<>If[StringQ[thisTimeStamp],thisTimeStamp,timeStamp]<>\".txt\
-\"}]},\nExport[file,StringRiffle[runSummaryText[],\"\\n\"],\"Text\"];\nPrint[\
-\" run summary written to \",file];\nfile];", "Input", CellTags -> 
-             {"RICHRunSummary", "FIX-2026-11-08"}, CellLabel -> 
-             "11/13/26 20:10:34 In[1665]:=", ExpressionUUID -> 
+\n(*2026-12-20: the quartic back-tracing of this run (SINGLE HIGH-MOMENTUM \
+TRACK PERFORMANCE > QUARTIC BACK-TRACING; \
+docs/BACKTRACING.md)*)\nlines=Join[lines,runSummaryBlock[\"QUARTIC \
+BACK-TRACING\",If[ValueQ[backTraceResults]&&AssociationQ[backTraceResults]&&b\
+ackTraceResults[\"runStamp\"]===thisTimeStamp,backTraceSummaryLines[backTrace\
+Results],{\"not evaluated in this run (SINGLE HIGH-MOMENTUM TRACK PERFORMANCE \
+> QUARTIC \
+BACK-TRACING)\"}]]];\nlines];\nexportRunSummary[]:=Module[{file=FileNameJoin[\
+{$dirOut,\"run-summary--\"<>tagString<>If[StringQ[thisTimeStamp],thisTimeStam\
+p,timeStamp]<>\".txt\"}]},\nExport[file,StringRiffle[runSummaryText[],\"\\n\"\
+],\"Text\"];\nPrint[\" run summary written to \",file];\nfile];", "Input", 
+            CellTags -> {"RICHRunSummary", "FIX-2026-11-08"}, 
+            CellLabel -> "11/13/26 20:10:34 In[1665]:=", ExpressionUUID -> 
              "e00bcd1d-a9f7-734a-b0fb-88fac170a5d6"]}, Closed]], 
         Cell[CellGroupData[{Cell["RayTracing DEBUG", "Subsubtitle", 
             ExpressionUUID -> "073d882b-db90-6340-bf21-677cae58d071"], 
@@ -18267,11 +18274,50 @@ tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}],
                  3.9839262566462*^9, 3.9881842452718983*^9}, CellLabel -> 
                 "11/12/26 16:08:30 In[567]:=", ExpressionUUID -> 
                 "f10cc2df-f0c7-9e43-8a3c-c2fe01959416"]}, Closed]]}, 
-          Closed]], Cell[CellGroupData[{Cell["END", "Subsubtitle", 
-            ExpressionUUID -> "8a4ccf91-222d-f44e-a067-5844fb2467f1"], 
-           Cell["\n(*FIX 2026-11-08: write the summary of this run (run \
-options, optics definition file, geometry, radiator/Cherenkov/sensor data, \
-source settings, results) to \
+          Closed]], Cell[CellGroupData[{Cell["QUARTIC BACK-TRACING", 
+            "Subsubtitle"], Cell["2026-12-20 (docs/BACKTRACING.md, step 4). \
+The photons of this run are back-traced from their hits on the focal surface \
+to an emission point on their track, with the quartic solution for the \
+spherical primary mirror (the flat mirrors as mirror images; the quartz \
+window corrected in a few rounds). The functions are in \
+src/quarticBackTrace.wl (no Optica); src/quarticBackTraceOptics.wl reads the \
+run: the tracks (trackAngles, allREnd, zFrstEmission), the photons from the \
+rays of analyzedSystem (the segment from the emission point to the primary \
+mirror gives the truth of each photon), the spherical mirrors and the window \
+from the definition file, the flat mirrors as the planes through the \
+reflection points of the run. For each photon: with its true emission point \
+(exact to rounding expected: a check of the geometry), with the emission \
+point assumed at the fraction backTraceF of the track (the emission-point \
+error), with its hit moved to the centre of its pixel (the pixel error), \
+both, and, in the split optics, with the other primary mirror (how far the \
+wrong hypothesis is). Per track they are compared with the focusing error of \
+doEvalOpticsPerformance and its pixel error \
+(1000/Sqrt[12]/focalLengthEffective, scaled to the same pixel size). Gun and \
+chr sources only. The results go into the run summary (END).", "Text"], 
+           Cell["(*2026-12-20: QUARTIC BACK-TRACING (docs/BACKTRACING.md, \
+step 4): parameters*)\nbackTraceF=0.5;(*the assumed emission point: the \
+fraction of the track path, 0 at the track entrance (z = zFrstEmission), 1 at \
+its end on the primary \
+mirror*)\nbackTracePixelSize=If[NumericQ[pixelSize],N[pixelSize],3.];(*mm: \
+the pitch of the pixelized hits; pixelSize of the definition file (3 mm in \
+LHCb22Upg1 and FTDR RICH2; not set in the split files: 3 mm). The pixel error \
+of PixelError above is for 1 mm*)\nbackTraceWindowRounds=4;(*rounds of the \
+quartz-window correction: exact to rounding after 4*)", "Input", 
+            CellTags -> {"RICHBackTrace"}], Cell["(*2026-12-20: the \
+back-tracing of this run (about 10 ms per photon, 50 to 70 ms through the \
+quartz window: 20 s for LHCb22Upg1 RICH1, 1 to 2 min for its RICH2). Results \
+in backTraceResults: one row per photon (\"rows\"), one per track \
+(\"trackTable\"), the statistics of the run (\"summary\"), the geometry used; \
+exportRunSummary[] (END) writes them in the run \
+summary*)\nIf[detectorFamily==\"LHCb\"&&TrueQ[propagateSystemYes],\nbackTrace\
+Results=backTraceOpticsRun[analyzedSystem,backTraceF,backTracePixelSize,backT\
+raceWindowRounds];\nbackTracePrint[backTraceResults],\nPrint[\" QUARTIC \
+BACK-TRACING: LHCb optics with the ray trace (propagateSystemYes) only: \
+skipped\"]\n];", "Input", CellTags -> {"RICHBackTrace"}]}, Open]], 
+        Cell[CellGroupData[{Cell["END", "Subsubtitle", ExpressionUUID -> 
+             "8a4ccf91-222d-f44e-a067-5844fb2467f1"], Cell["\n(*FIX \
+2026-11-08: write the summary of this run (run options, optics definition \
+file, geometry, radiator/Cherenkov/sensor data, source settings, results) to \
 $dirOut/run-summary--<tagString>--yyyy-mm-dd--HHMMSS.txt*)\nexportRunSummary[\
 ]", "Input", CellTags -> {"RICHRunSummary", "FIX-2026-11-08"}, 
             CellLabel -> "11/12/26 16:08:33 In[574]:=", ExpressionUUID -> 

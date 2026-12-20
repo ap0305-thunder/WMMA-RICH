@@ -269,7 +269,10 @@ $RICHProjectComponents = <|
     "base.wl", "statDataAnal.wl", "physicsGeneral.wl",
     "inputDataForRICH.wl", "RICH.wl", "optics.wl",
     (* 2026-11-13: detector list and run control panel *)
-    "detectors.wl", "runControlPanel.wl"
+    "detectors.wl", "runControlPanel.wl",
+    (* 2026-12-20: quartic back-tracing (docs/BACKTRACING.md, step 4): the package (no Optica), then its optics.nb
+       side (Global`, after optics.wl: it reads the rays of the run with Optica) *)
+    "quarticBackTrace.wl", "quarticBackTraceOptics.wl"
   },
   "geometricalOptics" -> {
     "cellStyleDataRules.wl",

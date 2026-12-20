@@ -48,6 +48,9 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   that package.
 - `optics.wl` and `optics-def-*.wl` run in `` Global` `` (shadowing with OpticaEM). The detector, optics,
   version and definition-file registry is `src/detectors.wl`.
+- Quartic back-tracing (`docs/BACKTRACING.md`): `quarticBackTrace.wl` (package, functions of their arguments, no
+  Optica) and `quarticBackTraceOptics.wl` (`` Global` ``: reads the rays and geometry of an `optics.nb` run), both in
+  the optics case; `optics.nb` calls `backTraceOpticsRun` in SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING.
 - The calculator's main code (`doCalcAllExperiment`, `doSetExperiment`, `doCalcExperiment`,
   `doCalcSignificance`, `experimentTable`, ...) is in the CALCULATOR BODY of `notebooks/calculator.nb`,
   in `` Global` ``, not in `src/`. Ignore its "UNFINISHED - WORK IN PROGRESS" section.
@@ -107,8 +110,10 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
   registry (against `src/detectors.wl`), run configuration and empty events.
 - `SimYieldTests.wlt`: one seeded `RICHSimYield` run (RICH1 C4F10 + MAPMT22, about 35 s) against
   `tests/reference/yield.wl`; its detected spectrum rebuilt from n(E), PDE, R² and the constant factors.
+- `BackTraceTests.wlt` (also in `-quick`): the quartic back-tracing package against exact forward traces written in
+  the test (flat mirror, quartz plate, pixel map, two mirror hypotheses); no Optica.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about
-  35 min; see its README).
+  35 min; about 11 min with one launcher per configuration in parallel; see its README).
 - The tests do not run `calculator.nb`. After a change in `src/`, re-run calculator.nb (it writes a new
   xlsx), then run the tests.
 - After an intended physics change: `wolframscript -file tests\MakeReference.wls` (`-yield`,

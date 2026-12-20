@@ -2,7 +2,8 @@
 
 Written 2026-12-19 on the code of commit 6f1bab8. Line numbers drift, so the functions are named.
 Status: on standby (`docs/SIMULATION_PLAN.md`). Section 6 is the plan to use the quartic solution, with the owner's
-decisions of 2026-12-19.
+decisions of 2026-12-19. Sections 1 to 5 describe the old code of `src/optics.wl`; the quartic back-tracing in use since
+2026-12-20 is `src/quarticBackTrace.wl` and `src/quarticBackTraceOptics.wl` (section 6, step 4).
 
 Back-tracing goes from a hit on the focal surface back to the photon that made it: its Cherenkov angle θc and its
 azimuth φc around the track, for an assumed emission point on the track. The code has two methods: an exact quartic
@@ -195,7 +196,67 @@ photon), for all the current optics.
 - Seen on the way, not part of the back-tracing: in one RICH2 run the cell "restrict acceptance angle - start from L
   angles only" took 866 s instead of 0.2 s; its first call of `ResourceFunction["SelectPositions"]` (Wolfram Function
   Repository, over the network) stalled. The next run was normal. Replaced by the built-in `Position` (2026-12-19, owner's request; `docs/TODO.md`, Done).
-- Next: step 4, `optics.nb`.
+- **2026-12-20: step 4 done**: the back-tracing in `optics.nb` (owner: "backtracing should be callable from optics.nb,
+  which has by the way just calculated start and arrival points. all the internal function can stay in a wl").
+  - `src/quarticBackTrace.wl`: a package, functions of their arguments only (no globals, no Optica, no `Print`), so that
+    the tests and later the simulation can call it: the functions of steps 1 to 3, unchanged, and the analysis of the
+    photons of a run (`qbtAnalysePhotons`, `qbtTrackTable`, `qbtRunSummary`), the pixels (`qbtSurfaceMap`: the 2D
+    coordinates of a focal surface mapped to 3D, `qbtPixelCentre`) and `qbtEmissionUniform` (below).
+  - `src/quarticBackTraceOptics.wl` (`` Global` ``, after `optics.wl`): reads the run. The tracks from `trackAngles`,
+    `allREnd` and `zFrstEmission` (rEnt, rEnd); one photon per hit on a focal surface, from the ray segments of
+    `analyzedSystem` (`ReadRays`, joined by {SourceID, RaySourceNumber, WaveLength}): the segment that ends on a
+    primary mirror is the truth (E, V, the half), the hit gives D and its 2D coordinates, a segment on the window says
+    that it crossed it. The geometry as a reconstruction would take it, from the definition file: the spherical
+    primary mirrors, the flat mirrors (`SphericalMirror` with radius 0 moved to {z, x} at the angle tilt: the plane
+    through {z, x, 0} with the normal {cos tilt, sin tilt, 0}; the plane through the reflection points if the
+    placement is not defined), the window. Checks printed in the summary: the reflection points of the run on these
+    spheres and planes.
+  - `optics.nb`: SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING, after `doEvalOpticsPerformance`: a
+    cell with the parameters (`backTraceF` = 0.5; `backTracePixelSize`: `pixelSize` of the definition file, 3 mm, 3 mm
+    also where it is not set (split); `backTraceWindowRounds` = 4) and a cell that calls `backTraceOpticsRun` (LHCb, with
+    `propagateSystemYes`): results in `backTraceResults`, printed, and a QUARTIC BACK-TRACING block in the run summary.
+  - Per photon: θc back-traced with its true emission point (exact: a check), with E at f = 0.5 (the emission-point
+    error), with the hit moved to the centre of its pixel (the pixel error), both, and in the split optics with the
+    other primary mirror. Per track, next to the focusing error of `doEvalOpticsPerformance` and its pixel error
+    (1000/√12/`focalLengthEffective`, scaled to the same pitch).
+  - The emission-point error, two numbers. The sd of the photons of the run is not the sd of a uniform emission: the
+    gun source emits `numPhoAlongTrack` = 3 photons per azimuth (both ends of the track and the middle), so with f =
+    0.5 the errors of one azimuth are −a, 0, +a: their sd is about 1.6 to 1.7 times range/√12. `qbtEmissionUniform`
+    gives the error of a uniform emission as `doEvalOpticsPerformance` gives its focusing error: per azimuth (and
+    primary mirror), the slope s of the θc error against the true fraction of the track, |s|/√12, mean over the
+    azimuths. The two methods (θc back-traced; the range of the ring radius on the focal surface) agree track by track
+    to a few per cent (at most 4 %).
+  - Headless runs of the edited notebook (`validation/results/r2check--*_bt4--2026-12-20--*`, git-ignored; gun source,
+    seed 20261216); back-tracing time about 10 ms per photon, 50 to 70 ms through the window (four rounds of the
+    correction): 6 to 20 s per run, 1 to 2 min for LHCb22Upg1 RICH2 (1403 photons through the window). One root in [0, Θ] for every photon in every run; the
+    reflection points of every run on the spheres and planes of the definition file to 1e-11 mm.
+
+  | Optics | Tracks, photons | True E: max θc error | Emission, sd of the photons (median by track) | Emission uniform, median by track (doEval) | Pixel 3 mm, sd (median) | Both, sd (median) |
+  |---|---|---|---|---|---|---|
+  | LHCb22Upg1 RICH1 | 6, 432, all through the window | 5e-13 rad | 0.92 (0.87) mrad | 0.51 mrad (within 2.5 % of doEval) | 0.51 (0.50) mrad | 1.09 (1.07) mrad |
+  | LHCb22Upg1 RICH2 | 20, 1440, 1403 through the window | 5e-13 rad; 3 photons 1.2–1.5 mrad (below) | 0.34 (0.31) | 0.18 (within 3 %) | 0.21 (0.19) | 0.39 (0.37) |
+  | LHCb35Upg2FTDR RICH2 | 24, 1640 | 3e-13 rad | 0.068 (0.056) | 0.037 (equal) | 0.17 (0.17) | 0.19 (0.18) |
+  | LHCb35Upg2Split RICH1 | 8, 465 (L 217, H 248) | 5e-13 rad | 0.27 (0.19) | 0.12 (within 2 %, H and L apart) | 0.42 (0.39) | 0.52 (0.44) |
+  | LHCb35Upg2Split RICH2, scan of the notebook | 10, 671, all H | 4e-13 rad | 0.26 (0.25) | 0.15 (within 2 %) | 0.20 (0.19) | 0.32 (0.31) |
+  | LHCb35Upg2Split RICH2, 36-track scan of item 28 | 36, 2026 (L 746, H 1280) | 4e-13 rad | 0.22 (0.19) | 0.11 (within 4 %) | 0.18 (0.18) | 0.28 (0.26) |
+
+  - The pixel error agrees with that of `doEvalOpticsPerformance` scaled to 3 mm (for example RICH2 0.19 against 0.20
+    mrad; FTDR 0.17 against 0.17).
+  - Split optics, the other primary mirror (f = 0.5): RICH1, closer to the true angle than the true mirror for 1 of 465
+    photons (track (250, 300) mrad, 0.36 mrad from the true angle), median 46 mrad; RICH2, never closer (0 of 671 and
+    0 of 2026), at least 16 mrad away, median 52 and 59 mrad. RICH2 with the notebook's own scan (thetaY 0, 30 to 120
+    mrad): no photon reaches L (thetaY 0: no hit on a focal surface); the L hypothesis is still tested on the H photons.
+  - LHCb22Upg1 RICH2: 3 photons of the 120 mrad tracks come back 1.2 and 1.5 mrad off with their true emission
+    point. Their segments: from the secondary mirror straight to the back face of the window (surface 2), no segment on
+    its front face: they enter the plate through its side, near its lower edge (Optica refracts once, at the back
+    face), so the plate correction does not apply. The reader flags them ("photons through the side of the window",
+    from the surface numbers of the segments on the window) and the summary gives the exact check without them. As in
+    step 3 (one photon, 2.05 mrad). A reconstruction cannot tell them apart.
+  - Tests: `tests/BackTraceTests.wlt` (also in `-quick`), the package against exact forward traces written in the test
+    (flat mirror, quartz plate, pixel map, two mirror hypotheses, the uniform emission).
+  - The headless baselines regenerated (2026-12-20, `tests/reference/optics/`, see its README): `results.wxf` holds
+    the back-tracing (`BackTrace`), compared by `validation/CompareOpticsRuns.wls`.
+- Next: step 5, later.
 
 ### Steps
 1. **One function**, in the temporary notebook, for example
@@ -218,6 +279,7 @@ photon), for all the current optics.
 4. **`optics.nb`:** the code moves from the temporary notebook into `optics.nb`, after the single-track performance
    section (decision 3). For each track, θc residuals with an assumed f give the emission-point error, and pixelized
    hits the pixel error. New lines in the run summary, then the headless baselines regenerated
-   (`validation/RunOpticsCheck.ps1`).
+   (`validation/RunOpticsCheck.ps1`). (Done 2026-12-20, see Progress: the code in `src/quarticBackTrace.wl` and
+   `src/quarticBackTraceOptics.wl`, `optics.nb` calls it; the baselines regenerated with it.)
 5. **Later, the simulation:** the same algorithm under the rules of `docs/SIMULATION_DESIGN.md` §2 (packed arrays;
    roots without `FindRoot`: closed form or a fixed number of Newton steps).

@@ -1,0 +1,172 @@
+(* ::Package:: *)
+
+(* BackTraceTests.wlt -- tests of the quartic back-tracing package src/quarticBackTrace.wl (docs/BACKTRACING.md).
+   Created 2026-12-20. Fast (a few seconds), no Optica, no project load: the package depends on nothing. Run with the
+   other tests:
+     wolframscript -file tests/RunTests.wls   (or -quick)
+
+   Photons are traced forward exactly here (a spherical mirror like RICH1, a flat mirror, an optional quartz plate,
+   a flat screen), from known emission points on a track at known thetaC and phiC, then back-traced from their hits:
+   - with the true emission point the angles and the mirror point must come back to rounding (1e-9), behind the plate
+     too with the window correction (and not with the quartic alone: the correction is needed);
+   - qbtAnalysePhotons on these photons, as optics.nb uses it: exact residuals, the true fraction f of each photon,
+     the pixelized hits through the 2D -> 3D map of the screen, the second mirror hypothesis far from the truth;
+   - the table by track and the summary of the run.
+   The optics.nb side (src/quarticBackTraceOptics.wl: reading the rays of a run) needs Optica: it is checked by the
+   headless optics.nb runs (validation/RunOpticsCheck.ps1). *)
+
+Get[FileNameJoin[{DirectoryName[$InputFileName], "RegressionHelpers.wl"}]];
+
+VerificationTest[
+  Get[FileNameJoin[{RICHRegression`$ProjectRoot, "src", "quarticBackTrace.wl"}]];
+  MemberQ[$Packages, "quarticBackTrace`"],
+  True,
+  TestID -> "backtrace-package-loads"
+]
+
+(* the tests below run only if the package loaded: with its functions undefined, the forward trace would grow
+   symbolic expressions without end *)
+btTestReady[] := MemberQ[$Packages, "quarticBackTrace`"];
+
+(* the exact forward trace of the test *)
+btTestSphereHit[r_, u_, c_, radius_] := Module[{w = r - c, bq, cq}, bq = u . w; cq = w . w - radius^2; r + (-bq + Sqrt[bq^2 - cq])*u];
+btTestPlaneHit[r_, u_, {p0_, n_}] := With[{s = ((p0 - r) . n)/(u . n)}, If[s > 0, r + s*u, $Failed]];
+btTestReflect[u_, n_] := u - 2*(u . n)*n;
+(* through a flat plate {front point, normal, thickness, nRel}, the radiator gas on both sides: Snell's law at the front
+   face, straight inside, out through the back face along the direction it came in *)
+btTestPlate[r_, u_, {q_, m_, t_, nRel_}] := Module[{f, nn, cosI, cosT, w},
+  f = btTestPlaneHit[r, u, {q, m}];
+  If[f === $Failed, Return[$Failed]];
+  nn = If[u . m < 0, -Normalize[m], Normalize[m]];
+  cosI = u . nn; cosT = Sqrt[1 - (1 - cosI^2)/nRel^2];
+  w = u/nRel + (cosT - cosI/nRel)*nn;
+  f + (t/(w . nn))*w
+];
+
+btTestGeometry := btTestGeometry = Module[{radius = 3650., c = {-1650., -600., 0.}, trackDir, rEnt, rEnd, axes, centralDir, v0, u1, flat, p1, u2, screen, plate},
+  trackDir = Normalize[{1, Tan[0.10], Tan[0.05]}];
+  axes = qbtTrackAxes[trackDir];
+  rEnt = 1000.*trackDir/trackDir[[1]];
+  rEnd = btTestSphereHit[{0., 0., 0.}, trackDir, c, radius];
+  (* a central photon places the flat mirror, the plate and the screen *)
+  centralDir = Cos[0.03]*axes[[1]] + Sin[0.03]*axes[[2]];
+  v0 = btTestSphereHit[rEnt + 0.5*(rEnd - rEnt), centralDir, c, radius];
+  u1 = btTestReflect[centralDir, (v0 - c)/radius];
+  flat = {v0 + 900.*u1, Normalize[-u1 + {0., 0.6, 0.15}]};
+  p1 = btTestPlaneHit[v0, u1, flat];
+  u2 = btTestReflect[u1, flat[[2]]];
+  screen = {p1 + 600.*u2, Normalize[u2 + {0.05, 0., 0.1}]};
+  plate = {p1 + 450.*u2, Normalize[u2 + {0.1, -0.2, 0.}], 8., 1.47};   (* 8 mm, tilted, nRel 1.47 *)
+  <|"mirror" -> {c, radius}, "flats" -> {flat}, "trackDir" -> trackDir, "axes" -> axes, "rEnt" -> rEnt, "rEnd" -> rEnd,
+    "screen" -> screen, "plate" -> plate|>
+];
+
+(* nPho photons at random f, thetaC in [25, 35] mrad, any phiC: {E, V, D, thetaC, phiC, f}; with or without the plate *)
+btTestPhotons[g_, nPho_, withPlate_] := Module[{res},
+  SeedRandom[20261220];
+  res = Table[Module[{f = RandomReal[{0.02, 0.98}], th = RandomReal[{0.025, 0.035}], ph = RandomReal[{-Pi, Pi}], e, u, v, uu, r, d},
+      e = qbtEmissionPoint[g["rEnt"], g["rEnd"], f];
+      u = Cos[th]*g["axes"][[1]] + Sin[th]*(Cos[ph]*g["axes"][[2]] + Sin[ph]*g["axes"][[3]]);
+      v = btTestSphereHit[e, u, g["mirror"][[1]], g["mirror"][[2]]];
+      uu = btTestReflect[u, (v - g["mirror"][[1]])/g["mirror"][[2]]];
+      r = btTestPlaneHit[v, uu, g["flats"][[1]]];
+      If[r =!= $Failed, uu = btTestReflect[uu, Normalize[g["flats"][[1, 2]]]]];
+      If[withPlate && r =!= $Failed, r = btTestPlate[r, uu, g["plate"]]];
+      d = If[r === $Failed, $Failed, btTestPlaneHit[r, uu, g["screen"]]];
+      {e, v, d, th, ph, f}],
+    {nPho}];
+  Select[res, FreeQ[#, $Failed] &]
+];
+btTestWindow[g_] := {g["plate"][[2]], g["plate"][[3]], g["plate"][[4]]};
+
+(* without the plate: thetaC, phiC and V back to rounding, one root each *)
+VerificationTest[
+  If[! btTestReady[], "package not loaded",
+  Module[{g = btTestGeometry, ph, bt},
+    ph = btTestPhotons[g, 150, False];
+    bt = quarticBackTrace[#[[1]], #[[3]], g["mirror"], g["flats"], g["trackDir"]] & /@ ph;
+    {Length[ph] > 120, Max[Abs[bt[[All, 1]] - ph[[All, 4]]]] < 1.*^-9, Max[Abs[Mod[bt[[All, 2]] - ph[[All, 5]] + Pi, 2 Pi] - Pi]] < 1.*^-9,
+     Max[MapThread[Norm[#1 - #2] &, {bt[[All, 3]], ph[[All, 2]]}]] < 1.*^-6, Union[bt[[All, 4]]]}]],
+  {True, True, True, True, {1}},
+  TestID -> "backtrace-exact-flat-mirror"
+]
+
+(* behind the plate: the quartic alone is off (more than 1e-5 rad for some photon), the window correction is exact *)
+VerificationTest[
+  If[! btTestReady[], "package not loaded",
+  Module[{g = btTestGeometry, ph, alone, corr},
+    ph = btTestPhotons[g, 150, True];
+    alone = quarticBackTrace[#[[1]], #[[3]], g["mirror"], g["flats"], g["trackDir"]][[1]] & /@ ph;
+    corr = quarticBackTraceWindow[#[[1]], #[[3]], g["mirror"], g["flats"], btTestWindow[g], g["trackDir"]][[1]] & /@ ph;
+    {Length[ph] > 120, Max[Abs[alone - ph[[All, 4]]]] > 1.*^-5, Max[Abs[corr - ph[[All, 4]]]] < 1.*^-9}]],
+  {True, True, True},
+  TestID -> "backtrace-exact-window"
+]
+
+(* the plane through points, the 2D -> 3D map of a flat surface, the pixel centre (the rule of digitize in optics.wl) *)
+VerificationTest[
+  If[! btTestReady[], "package not loaded",
+  Module[{p0 = {100., -50., 30.}, a1, a2, uv, xyz, plane, map},
+    a1 = Normalize[{0.3, 1., 0.2}]; a2 = Normalize[Cross[a1, {0.1, 0.2, 1.}]];
+    SeedRandom[1]; uv = RandomReal[{-200, 200}, {50, 2}];
+    xyz = (p0 + #[[1]]*a1 + #[[2]]*a2) & /@ uv;
+    plane = qbtFitPlanePoints[xyz]; map = qbtSurfaceMap[uv, xyz];
+    {plane["Flatness"] < 1.*^-9, Abs[Abs[plane["n"] . Normalize[Cross[a1, a2]]] - 1] < 1.*^-12, map["Residual"] < 1.*^-9,
+     Norm[qbtSurfacePoint[map, {12.5, -7.}] - (p0 + 12.5*a1 - 7.*a2)] < 1.*^-9,
+     qbtPixelCentre[{4.2, -0.1}, 3.], qbtFitPlanePoints[Take[xyz, 2]], qbtSurfaceMap[{{0., 0.}, {1., 1.}, {2., 2.}}, Take[xyz, 3]]}]],
+  {True, True, True, True, {4.5, -1.5}, Missing["TooFewPoints"], Missing["TooFewPoints"]},
+  TestID -> "backtrace-plane-map-pixel"
+]
+
+(* qbtAnalysePhotons as optics.nb uses it: two tracks' worth of photons (one through the plate), hypothesis "L" true,
+   "H" a different mirror (never closer to the truth than "L"; median distance over 1 mrad); screen coordinates from axes in the screen plane *)
+VerificationTest[
+  If[! btTestReady[], "package not loaded",
+  Module[{g = btTestGeometry, ph1, ph2, s0, a1, a2, uvOf, tracks, photons, hyps, maps, rows, table, summary, all},
+    ph1 = btTestPhotons[g, 80, False]; ph2 = btTestPhotons[g, 80, True];
+    s0 = g["screen"][[1]]; a1 = Normalize[Cross[g["screen"][[2]], {0., 0., 1.}]]; a2 = Cross[g["screen"][[2]], a1];
+    uvOf[d_] := {(d - s0) . a1, (d - s0) . a2};
+    tracks = {<|"thetaY" -> 0.10, "thetaX" -> 0.05, "rEnt" -> g["rEnt"], "rEnd" -> g["rEnd"], "trackDir" -> g["trackDir"]|>};
+    tracks = {tracks[[1]], tracks[[1]]};   (* the same track twice: photons without and with the plate *)
+    photons = Join[
+      Map[<|"track" -> 1, "E" -> #[[1]], "V" -> #[[2]], "pri" -> "L", "D" -> #[[3]], "uv" -> uvOf[#[[3]]], "fs" -> 5,
+        "window" -> Missing["NoWindow"], "wavelength" -> 0.4|> &, ph1],
+      Map[<|"track" -> 2, "E" -> #[[1]], "V" -> #[[2]], "pri" -> "L", "D" -> #[[3]], "uv" -> uvOf[#[[3]]], "fs" -> 5,
+        "window" -> btTestWindow[g], "wavelength" -> 0.4|> &, ph2]];
+    hyps = <|"L" -> <|"mirror" -> g["mirror"], "flats" -> {g["flats"][[1]]}|>,
+      "H" -> <|"mirror" -> {g["mirror"][[1]] + {40., 150., 0.}, g["mirror"][[2]]}, "flats" -> {g["flats"][[1]]}|>|>;
+    maps = <|5 -> qbtSurfaceMap[photons[[All, "uv"]], photons[[All, "D"]]]|>;
+    rows = qbtAnalysePhotons[photons, tracks, hyps, maps, 0.5, 3., 4];
+    table = qbtTrackTable[rows, tracks];
+    summary = qbtRunSummary[rows, table];
+    all = Join[ph1, ph2];
+    {Length[rows] == Length[photons], Max[Abs[rows[[All, "dThetaExact"]]]] < 1.*^-9,
+     Max[Abs[rows[[All, "thetaCTrue"]] - all[[All, 4]]]] < 1.*^-12, Max[Abs[rows[[All, "fTrue"]] - all[[All, 6]]]] < 1.*^-9,
+     1.*^-5 < summary["emissionSD"] < 0.01, 1.*^-5 < summary["pixelSD"] < 0.01, summary["totalSD"] > summary["pixelSD"],
+     summary["otherCloser"], summary["otherMedianAbs"] > 0.001, table[[All, "photons"]] == {Length[ph1], Length[ph2]},
+     table[[2, "window"]] == Length[ph2], summary["roots"] == {{1, Length[photons]}}, summary["noSolution"]}]],
+  {True, True, True, True, True, True, True, 0, True, True, True, True, 0},
+  TestID -> "backtrace-analyse-photons"
+]
+
+(* 2026-12-20: the emission-point error for an emission uniform along the track (qbtEmissionUniform), on rows made up
+   here: 4 azimuths (2 on mirror "H", 2 on "L"), 3 points along the track (fTrue 0, 0.5, 1), error linear in fTrue with
+   slope s per azimuth: the result is the mean of |s| over the azimuths / Sqrt[12]; by mirror, the mean of its own
+   azimuths. A group with a single emission point is left out. *)
+VerificationTest[
+  If[! btTestReady[], "package not loaded",
+  Module[{slopes = {0.002, -0.001, 0.0005, 0.003}, phis = {0.3, 1.2, -2.0, 2.9}, pri = {"H", "H", "L", "L"}, rows, extra, table},
+    rows = Flatten[Table[<|"track" -> 1, "pri" -> pri[[i]], "phiCTrue" -> phis[[i]], "fTrue" -> f,
+        "dThetaF" -> slopes[[i]] (f - 0.5), "thetaCTrue" -> 0.05, "dThetaExact" -> 0., "dThetaPix" -> 0., "dThetaFPix" -> 0.,
+        "dThetaOther" -> <||>, "window" -> False|>, {i, 4}, {f, {0., 0.5, 1.}}]];
+    extra = <|"track" -> 1, "pri" -> "L", "phiCTrue" -> -0.7, "fTrue" -> 0.5, "dThetaF" -> 0.01, "thetaCTrue" -> 0.05,
+      "dThetaExact" -> 0., "dThetaPix" -> 0., "dThetaFPix" -> 0., "dThetaOther" -> <||>, "window" -> False|>;
+    table = qbtTrackTable[Append[rows, extra], {<|"thetaY" -> 0.1, "thetaX" -> 0.|>}];
+    {Abs[qbtEmissionUniform[rows] - Mean[Abs[slopes]]/Sqrt[12.]] < 1.*^-15,
+     Abs[table[[1, "emissionUniform"]] - Mean[Abs[slopes]]/Sqrt[12.]] < 1.*^-15,
+     Abs[table[[1, "emissionUniformByMirror"]]["H"] - Mean[Abs[slopes[[{1, 2}]]]]/Sqrt[12.]] < 1.*^-15,
+     Abs[table[[1, "emissionUniformByMirror"]]["L"] - Mean[Abs[slopes[[{3, 4}]]]]/Sqrt[12.]] < 1.*^-15,
+     MissingQ[qbtEmissionUniform[{extra}]]}]],
+  {True, True, True, True, True},
+  TestID -> "backtrace-emission-uniform"
+]

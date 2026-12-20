@@ -20,7 +20,8 @@ quick = MemberQ[args, "-quick"];
 
 (* 2026-12-16: SimTests.wlt, the simulation packages (fast, also in -quick); SimYieldTests.wlt, one
    calcRICHYield run through RICHSimYield (about 35 s, full run only) *)
-files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt"}, If[quick, {}, {"YieldRegression.wlt", "SimYieldTests.wlt"}]];
+(* 2026-12-20: BackTraceTests.wlt, the quartic back-tracing package (a few seconds, also in -quick) *)
+files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt", "BackTraceTests.wlt"}, If[quick, {}, {"YieldRegression.wlt", "SimYieldTests.wlt"}]];
 
 start = AbsoluteTime[];
 reports = AssociationMap[
