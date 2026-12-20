@@ -20,9 +20,22 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 | LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 16 | 465 |
 | LHCb-RICH2, LHCb35Upg2Split, Ale | completed, but see below | 2 | 3 |
 
+The table above is the first version; the history at the end says what changed since. Current baselines
+(2026-12-20, `notebooks/optics.nb` MD5 `717dc6dfd3ede11ec5e75c937e62109c`):
+
+| Configuration | Run | Gun tracks (with hits) | Focal-surface hits | Back-tracing: photons, time |
+|---|---|---|---|---|
+| LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 432 | 432, 20 s |
+| LHCb-RICH2, LHCb22Upg1, Ale | completed | 24 (20) | 1440 | 1440, 104 s |
+| LHCb-RICH1, LHCb35Upg2FTDR, Ale | stopped: the optics file is a stub (expected) | - | - | - |
+| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed | 24 (24) | 1640 | 1640, 20 s |
+| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 465 | 465, 7 s |
+| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 24 (10) | 671 | 671, 9 s |
+
 Files: `<configuration>.wxf` is the `results.wxf` of the run (run options, optics file, geometry, calcRICHYield
-results, source, hits on the focal surface, per-track performance table `allResults`, focusing error, ellipse fits);
-`<configuration>--run-summary.txt` is the run summary the notebook writes.
+results, source, hits on the focal surface, per-track performance table `allResults`, focusing error, ellipse fits;
+since 2026-12-20 also `BackTrace`, the quartic back-tracing: its parameters, counts, geometry checks, statistics and
+per-track table); `<configuration>--run-summary.txt` is the run summary the notebook writes.
 
 Compare a new run with its baseline:
 
@@ -43,7 +56,7 @@ Known issues recorded in these baselines (not fixed):
 
 - RICH2 Split (Ale): only 3 hits on the focal surface; `getTrackGeometry` finds no focal-surface point for the L and
   H halves (`First::nofirst` in the particle-gun cell), and `maxAccR2HorSplit = 0.0`. Possibly a wrong configuration of that
-  optics file, of low interest: docs/TODO.md item 28.
+  optics file, of low interest: docs/TODO.md item 28. (Fixed by the geometry of 2026-12-20: see the history.)
 
 History:
 
@@ -108,3 +121,20 @@ History:
   - The first run of the batch showed that `CherenkovPhotonsXYTrack` did not stop when `getTrackGeometry` returned Null
     (`Length@Flatten@Null` is 1): it went on with `Part::partd` and made a few photons from a wrong geometry. Fixed
     before these baselines (`!ListQ[y]` in its test).
+- 2026-12-20: all six regenerated (`notebooks/optics.nb` MD5 `717dc6dfd3ede11ec5e75c937e62109c`), run in parallel,
+  one kernel each (`RunOpticsCheck.ps1` once per configuration, `-MaxMemoryGB 8`: peak 1.3 GB, 3 to 11 min each).
+  - The quartic back-tracing in `optics.nb` (docs/BACKTRACING.md, step 4: `src/quarticBackTrace.wl`,
+    `src/quarticBackTraceOptics.wl`, the section SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING). The
+    run summaries gain its block; `results.wxf` gains `BackTrace` (`validation/RunOpticsCheck.wls`), which
+    `validation/CompareOpticsRuns.wls` compares (its time left out; the residuals with the true emission point,
+    rounding noise at 1e-13, fall under the absolute floor of the comparison).
+  - LHCb22Upg1 RICH1 and RICH2, FTDR RICH1 and RICH2, RICH1 Split: identical to the previous baselines in every
+    section (difference 0); the run summaries differ only in the new block, the time stamps and, for FTDR RICH2, the
+    date of its definition file.
+  - RICH2 Split: its geometry of 2026-12-20 (docs/TODO.md item 28, check D2): 671 hits from 10 of the 24 gun tracks
+    (thetaY 30 and 60 mrad; all on the H half: the scan of the notebook has no track at the small angles of the L
+    half), against 3 hits before. Focusing error 0.146 mrad (mean, 10 tracks), effective focal length 4450 mm. One
+    message, `Show::gtype` in the cell "do calc results" of `doEvalOpticsPerformance` (seen with this scan before
+    step 4 too). The known issue above (3 hits, `First::nofirst`) is gone.
+  - Back-tracing: exact with the true emission point (5e-13 rad), but for 3 photons of LHCb22Upg1 RICH2 that enter
+    its window through the side (1.5 mrad; flagged in the summary, exact without them).

@@ -8,7 +8,8 @@
    runs are deterministic: gun source, seeded calcRICHYield).
    Compared: configuration and run options, stop message, optics definition file, geometry, yield (calcRICHYield),
    source (track directions, wavelengths), hits on the focal surface (allPhotonHitsOnTheFS2D) and the per-track
-   performance table (allResults). Exit code 0 when everything agrees, 1 otherwise. *)
+   performance table (allResults). 2026-12-20: and the quartic back-tracing (BackTrace: statistics, per-track table,
+   geometry checks; its time excluded), when the reference has it. Exit code 0 when everything agrees, 1 otherwise. *)
 
 Begin["CompareOptics`"];
 args = Which[
@@ -44,14 +45,23 @@ items = {
   {"HitsOnTheFS2D", ref["HitsOnTheFS2D"], run["HitsOnTheFS2D"]},
   {"AllResults", ref["AllResults"], run["AllResults"]},
   {"FocusingErrorAngleRingAll", ref["FocusingErrorAngleRingAll"], run["FocusingErrorAngleRingAll"]},
-  {"Ellipse", ref["Ellipse"], run["Ellipse"]}};
+  {"Ellipse", ref["Ellipse"], run["Ellipse"]},
+  (* 2026-12-20: the back-tracing (docs/BACKTRACING.md, step 4). Its residuals with the true emission point are rounding
+     noise (1e-13 rad, 1e-12 mm): the absolute floor of diff (numbers below 1 compared to relTol absolute) takes them.
+     A reference written before 2026-12-20 has no BackTrace: not compared. *)
+  If[KeyExistsQ[ref, "BackTrace"],
+    {"BackTrace (time excluded)", If[AssociationQ[ref["BackTrace"]], KeyDrop[ref["BackTrace"], "Seconds"], ref["BackTrace"]],
+      If[AssociationQ[run["BackTrace"]], KeyDrop[run["BackTrace"], "Seconds"], Lookup[run, "BackTrace", Missing["KeyAbsent"]]]},
+    Nothing]};
+(* 2026-12-20: a difference on one line, 3 digits: 3.e-13 (NumberForm of a small number takes two lines) *)
+sci[x_] := If[x == 0, "0.", ToString[ScientificForm[N[x], 3, NumberFormat -> (If[#3 === "", #1, #1 <> "e" <> #3] &)]]];
 rows = Map[With[{d = diff[#[[2]], #[[3]]]},
     {#[[1]], d <= relTol, d, Which[ListQ[#[[2]]], Length[#[[2]]], AssociationQ[#[[2]]], Length[#[[2]]], True, ""]}] &, items];
 Print["reference: ", resultsFile[args[[1]]]];
 Print["run:       ", resultsFile[args[[2]]]];
 Print["relative tolerance ", relTol];
 Scan[Print[StringPadRight[#[[1]], 36], If[#[[2]], "  ok      ", "  DIFFERS "], "max rel. diff ",
-    If[#[[3]] === Infinity, "structure/value differs", ToString[NumberForm[#[[3]], 3]]],
+    If[#[[3]] === Infinity, "structure/value differs", sci[#[[3]]]],
     If[#[[4]] =!= "", "   (" <> ToString[#[[4]]] <> " entries)", ""]] &, rows];
 allOk = AllTrue[rows, #[[2]] &];
 Print[If[allOk, "ALL AGREE", "DIFFERENCES FOUND"]];

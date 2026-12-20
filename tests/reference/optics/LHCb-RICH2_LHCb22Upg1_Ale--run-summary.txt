@@ -1,10 +1,10 @@
 RICH OPTICS RUN SUMMARY
 notebook                                     optics.nb
-written                                      2026-12-18  12:36:21
+written                                      2026-12-20  16:28:12
 tagString                                    RICH2_gun_LHCb22Upg1_Ale_validation
-run time stamp (thisTimeStamp)               --2026-12-18--123034
+run time stamp (thisTimeStamp)               --2026-12-20--161900
 run options from                             cell *** DEFINE RUN OPTIONS
-output folder                                <project>\validation\results\optics-run-check--LHCb-RICH2_LHCb22Upg1_Ale--2026-12-18--1229\exports
+output folder                                <project>\validation\results\optics-run-check--LHCb-RICH2_LHCb22Upg1_Ale--2026-12-20--1617\exports
 Wolfram Language                             15.0.1 for Microsoft Windows (64-bit) (July 2, 2026)
 
 ==== RUN OPTIONS =============================================================
@@ -216,3 +216,47 @@ trackId	srcNum	thetaY	thetaX	focalLengthEffective	oneMmToMrad	oneMradToMm	maxSig
 1000100060	0	60	100	4344.154377834361	0.23019439757997687	4.344154377834362	2.401445469172796	1.942477743980995	1.8992348098909826	0.5527992930973967	0.4471474940882177	0.4371932129257766	0.16470459709383198	2.7747822211642466	4300
 1000100090	0	90	100	4244.643435727794	0.2355910490814968	4.244643435727794	2.6585642723352922	1.9128953136943174	1.9497348925328246	0.6263339459700576	0.4506610137363232	0.45934008876260757	0.17195549792149134	2.7324299520904574	4300
 1000100120	0	120	100	4152.18665303623	0.2408369573821455	4.152186653036231	3.5810949177786844	2.219254699407315	2.403189491001492	0.8624600040944829	0.5344785494612856	0.5787768450255463	0.2430307412589372	3.169865816156341	4300
+
+==== QUARTIC BACK-TRACING ====================================================
+optics                                               LHCb-RICH2 LHCb22Upg1 Ale
+assumed emission point (fraction of the track path)  0.5
+pixel size (mm), window correction rounds            {3., 4}
+tracks, photons back-traced                          {20, 1440}
+photons by primary mirror                            1440
+counts                                               hits on the focal surfaces 1440, photons back-traced 1440, hits without a primary-mirror segment 0, hits not on a track 0, hits with an ambiguous key 0, photons through the window 1403, photons through the side of the window 3
+true mirror points on the definition sphere (mm)     M: 3.64e-12
+flat mirrors: reflection points off the plane (mm)   zSecMir (definition, 1440 points): 1.12e-12
+focal surfaces, 2D -> 3D map residual (mm)           4: 3.91e-12
+roots in [0, Theta] {number, photons}                {{1, 1440}}
+true emission point: max |thetaC rec - true|         1.49e-3 rad (max |phiC| 4.78e-2 rad, max |V| 2.18 mm)
+  without the photons through the side of the window 7.8e-13 rad (3 photons: one refraction, at the back face; the plate correction does not apply)
+emission-point error (thetaC rec - true, f assumed)  mean 0.005,  sd 0.336,  median of the sd by track 0.308 mrad
+  the same, emission uniform along the track         median by track 0.183 mrad (as the focusing error of doEvalOpticsPerformance)
+pixel error (true emission point, pixel centre)      sd 0.208,  median of the sd by track 0.192 mrad
+emission-point and pixel error                       sd 0.387,  median of the sd by track 0.367 mrad
+chromatic spread of the true thetaC (by track)       median of the sd by track 0. mrad
+time (s)                                             103.7
+
+by track (angles in mrad, residuals in mrad; emission sd: the photons of the run, emission uniform: as doEval;
+  doEval = doEvalOpticsPerformance, its pixel error scaled to the same pitch; split optics: H and L rows of doEval):
+thetaY	thetaX	photons	by mirror	thetaC true	sd chromatic	max |exact|	emission mean	emission sd	emission uniform	pixel sd	emission+pixel sd	other: min |.|	other closer	focusing error (doEval)	pixel error (doEval, same pitch)
+30	0	72	72	29.897	0.	0.	0.002	0.353	0.201	0.211	0.414	-	0	0.196	0.195
+60	0	72	72	29.897	0.	0.	0.002	0.277	0.173	0.177	0.314	-	0	0.171	0.2
+90	0	72	72	29.897	0.	0.	0.002	0.28	0.172	0.19	0.365	-	0	0.173	0.205
+120	0	72	72	29.897	0.	1.485	0.043	0.477	0.232	0.336	0.515	-	0	0.234	0.209
+30	25	72	72	29.897	0.	0.	0.002	0.352	0.2	0.193	0.388	-	0	0.196	0.195
+60	25	72	72	29.897	0.	0.	0.002	0.276	0.172	0.184	0.291	-	0	0.17	0.2
+90	25	72	72	29.897	0.	0.	0.002	0.28	0.171	0.187	0.332	-	0	0.173	0.205
+120	25	72	72	29.897	0.	1.249	0.019	0.435	0.233	0.249	0.451	-	0	0.235	0.209
+30	50	72	72	29.897	0.	0.	0.002	0.348	0.199	0.166	0.392	-	0	0.194	0.195
+60	50	72	72	29.897	0.	0.	0.002	0.274	0.17	0.207	0.301	-	0	0.168	0.2
+90	50	72	72	29.897	0.	0.	0.002	0.281	0.17	0.184	0.345	-	0	0.172	0.205
+120	50	72	72	29.897	0.	0.	0.002	0.41	0.234	0.206	0.488	-	0	0.238	0.209
+30	75	72	72	29.897	0.	0.	0.002	0.342	0.196	0.181	0.414	-	0	0.192	0.195
+60	75	72	72	29.897	0.	0.	0.002	0.271	0.167	0.191	0.328	-	0	0.166	0.2
+90	75	72	72	29.897	0.	0.	0.002	0.281	0.169	0.199	0.317	-	0	0.171	0.204
+120	75	72	72	29.897	0.	0.	0.002	0.412	0.236	0.187	0.473	-	0	0.239	0.209
+30	100	72	72	29.897	0.	0.	0.002	0.334	0.193	0.221	0.369	-	0	0.188	0.195
+60	100	72	72	29.897	0.	0.	0.002	0.267	0.165	0.199	0.335	-	0	0.165	0.199
+90	100	72	72	29.897	0.	0.	0.002	0.282	0.168	0.19	0.354	-	0	0.172	0.204
+120	100	72	72	29.897	0.	0.	0.002	0.414	0.237	0.215	0.461	-	0	0.243	0.209

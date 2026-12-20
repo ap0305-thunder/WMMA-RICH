@@ -1,10 +1,10 @@
 RICH OPTICS RUN SUMMARY
 notebook                                     optics.nb
-written                                      2026-12-16  20:19:22
+written                                      2026-12-20  16:22:27
 tagString                                    RICH1_gun_LHCb35Upg2Split_Ale_validation
-run time stamp (thisTimeStamp)               --2026-12-16--201606
+run time stamp (thisTimeStamp)               --2026-12-20--161859
 run options from                             cell *** DEFINE RUN OPTIONS
-output folder                                <project>\validation\results\optics-run-check--LHCb-RICH1_LHCb35Upg2Split_Ale--2026-12-16--2015\exports
+output folder                                <project>\validation\results\optics-run-check--LHCb-RICH1_LHCb35Upg2Split_Ale--2026-12-20--1617\exports
 Wolfram Language                             15.0.1 for Microsoft Windows (64-bit) (July 2, 2026)
 
 ==== RUN OPTIONS =============================================================
@@ -251,3 +251,36 @@ trackId	srcNum	thetaY	thetaX	meanAnisotropicAngleToDistanceMagnification	focalLe
 1000150250	0	250	150	0.34741027078140135	2580.9397513308986
 1000300250	0	250	300	0.6548438942930489	1825.
 1000300250	0	250	300	0.34741027078140135	2580.9397513308986
+
+==== QUARTIC BACK-TRACING ====================================================
+optics                                               LHCb-RICH1 LHCb35Upg2Split Ale
+assumed emission point (fraction of the track path)  0.5
+pixel size (mm), window correction rounds            {3., 4}
+tracks, photons back-traced                          {8, 465}
+photons by primary mirror                            L 217, H 248
+counts                                               hits on the focal surfaces 465, photons back-traced 465, hits without a primary-mirror segment 0, hits not on a track 0, hits with an ambiguous key 0, photons through the window 0, photons through the side of the window 0
+true mirror points on the definition sphere (mm)     L: 2.73e-12,  H: 1.36e-12
+flat mirrors: reflection points off the plane (mm)   zSecMirL (definition, 260 points): 2.13e-13,  zSecMirH (definition, 293 points): 2.32e-13
+focal surfaces, 2D -> 3D map residual (mm)           5: 3.86e-12,  6: 2.11e-12
+roots in [0, Theta] {number, photons}                {{1, 465}}
+true emission point: max |thetaC rec - true|         5.24e-13 rad (max |phiC| 1.29e-11 rad, max |V| 2.29e-12 mm)
+emission-point error (thetaC rec - true, f assumed)  mean -0.014,  sd 0.265,  median of the sd by track 0.185 mrad
+  the same, emission uniform along the track         median by track 0.119 mrad (as the focusing error of doEvalOpticsPerformance)
+pixel error (true emission point, pixel centre)      sd 0.419,  median of the sd by track 0.393 mrad
+emission-point and pixel error                       sd 0.515,  median of the sd by track 0.444 mrad
+chromatic spread of the true thetaC (by track)       median of the sd by track 0. mrad
+other primary mirror (f assumed): |thetaC - true|    min 0.356,  median 46.178 mrad
+other primary mirror closer than the true one        1 of 465 photons
+time (s)                                             6.5
+
+by track (angles in mrad, residuals in mrad; emission sd: the photons of the run, emission uniform: as doEval;
+  doEval = doEvalOpticsPerformance, its pixel error scaled to the same pitch; split optics: H and L rows of doEval):
+thetaY	thetaX	photons	by mirror	thetaC true	sd chromatic	max |exact|	emission mean	emission sd	emission uniform	pixel sd	emission+pixel sd	other: min |.|	other closer	focusing error (doEval)	pixel error (doEval, same pitch)
+125	0	65	L 45, H 20	51.295	0.	0.	-0.063	0.159	H 0.23, L 0.057	0.257	0.22	16.498	0	H 0.227, L 0.057	H 0.464, L 0.338
+250	0	57	H 57	51.295	0.	0.	-0.001	0.237	H 0.139	0.466	0.611	1.145	0	H 0.141, L -	H 0.476, L -
+0	150	39	L 39	51.295	0.	0.	0.002	0.094	L 0.061	0.365	0.385	20.853	0	H -, L 0.062	H -, L 0.34
+125	150	65	L 45, H 20	51.295	0.	0.	-0.047	0.148	H 0.174, L 0.071	0.371	0.389	5.18	0	H 0.171, L 0.071	H 0.466, L 0.339
+250	150	63	H 63	51.295	0.	0.	0.002	0.294	H 0.172	0.488	0.541	1.391	0	H 0.174, L -	H 0.479, L -
+0	300	39	L 39	51.295	0.	0.	0.002	0.186	L 0.113	0.367	0.447	48.44	0	H -, L 0.114	H -, L 0.343
+125	300	65	L 49, H 16	51.295	0.	0.	-0.002	0.184	H 0.112, L 0.119	0.415	0.441	18.262	0	H 0.11, L 0.119	H 0.472, L 0.342
+250	300	72	H 72	51.295	0.	0.	0.006	0.488	H 0.289	0.511	0.773	0.356	1	H 0.292, L -	H 0.487, L -
