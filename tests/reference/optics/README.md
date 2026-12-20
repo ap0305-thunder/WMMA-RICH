@@ -27,7 +27,7 @@ The table above is the first version; the history at the end says what changed s
 |---|---|---|---|---|
 | LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 432 | 432, 20 s |
 | LHCb-RICH2, LHCb22Upg1, Ale | completed | 24 (20) | 1440 | 1440, 104 s |
-| LHCb-RICH1, LHCb35Upg2FTDR, Ale | stopped: the optics file is a stub (expected) | - | - | - |
+| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed (first design of 2026-12-20) | 8 (8) | 516 | 516, 6 s |
 | LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed | 24 (24) | 1640 | 1640, 20 s |
 | LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 465 | 465, 7 s |
 | LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 24 (10) | 671 | 671, 9 s |
@@ -138,3 +138,10 @@ History:
     step 4 too). The known issue above (3 hits, `First::nofirst`) is gone.
   - Back-tracing: exact with the true emission point (5e-13 rad), but for 3 photons of LHCb22Upg1 RICH2 that enter
     its window through the side (1.5 mrad; flagged in the summary, exact without them).
+- 2026-12-20: FTDR RICH1 regenerated with its first optics definition (`src/optics-def-LHCb35Upg2FTDR-rich1.wl`, docs/TODO.md,
+  Done): primary mirror R = 3650 with its axis at 0 degrees, flat lowered to the z axis with its normal at 31 degrees,
+  photodetector plane at the best focus, no quartz window. Before, the run stopped at OPTICS (stub).
+  - 8 gun tracks, all with hits, 516 hits on the focal surface; focusing error 0.129 mrad (mean, 8 tracks; LHCb22Upg1
+    RICH1: 0.533, 6 tracks); back-tracing exact (3.8e-13 rad). No cell message (the RUN CONTROL PANEL cell aborts, as in every headless run).
+  - 3.2 min, peak 1.0 GB. Identical in every section to the scratch run that checked the design
+    (`validation/results/r2check--LHCb-RICH1_LHCb35Upg2FTDR_Ale_ftdr1--2026-12-20--1706`); the other five baselines unchanged.
