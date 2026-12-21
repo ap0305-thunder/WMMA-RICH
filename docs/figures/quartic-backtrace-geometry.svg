@@ -66,7 +66,7 @@
 <text x="366.0" y="423.0" class="pname" text-anchor="start">E</text>
 <text x="641.7" y="134.6" class="pname" text-anchor="start">D</text>
 <text x="453.5" y="237.1" class="pname" text-anchor="start">D′</text>
-<text x="14" y="498" class="cap">E: assumed emission point on the track (fraction f of its path); D: hit on the focal surface;</text>
+<text x="14" y="498" class="cap">E: assumed emission point on the track (fracOfTrackPath: the fraction of its path); D: hit on the focal surface;</text>
 <text x="14" y="516" class="cap">D′: image of D through the flat mirror(s); V: reflection point on the sphere; γ: incidence = reflection.</text>
 <text x="14" y="534" class="cap">q = |E − C|,  p = |D′ − C|,  Θ = angle ECD′,  α = angle ECV,  β = Θ − α.</text>
 <text x="14" y="552" class="cap">sin α (R/p − cos β) = sin β (R/q − cos α)  →  quartic in t = tan(α/2). Angles exaggerated.</text>

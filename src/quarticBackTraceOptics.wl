@@ -174,18 +174,22 @@ backTraceExistingAzimuths[tr_Association, halves_List] := Module[{rows, cols},
         Transpose[{az, If[NumericQ[#], #, Missing[]] & /@ fe, xy}], Missing["NoAzimuths"]]]], rows]]
 ];
 
-(* The back-tracing of the run: the photons of analyzedSystem, the emission point assumed at the fraction f of the
-   track, the hits pixelized with the pitch (mm; no pixels if it is not a positive number), nIter rounds of the window
+(* The back-tracing of the run: the photons of analyzedSystem, the emission point assumed at fracOfTrackPath = f (the
+   fraction of the track path at the emission point), the hits pixelized with the pitch (mm; no pixels if it is not a positive number), nIter rounds of the window
    correction. Returns an Association with the configuration, the geometry, one row per photon ("rows"), one per track
    ("trackTable") and the statistics of the run ("summary"); "runStamp" is thisTimeStamp, for exportRunSummary[].
    2026-12-20: "existingAzimuths", by track: the azimuths of doEvalOpticsPerformance (backTraceExistingAzimuths), for the
    azimuth printout; kept apart from trackTable, so that the results of the headless runs keep their form. *)
 (* 2026-12-21: n1 (optional; owner's request): the emission-point matrix. Each photon is also back-traced from
    nTrue + n1 assumed emission points, evenly from the first to the last emission point of the source along the track
-   (nTrue of them; the gun source keeps a small margin from both ends of the track: not up to f = 1, on the
-   mirror, where the back-tracing degenerates), and the errors are put azimuth by azimuth into matrices true f x assumed f (qbtEmissionMatrices), with their
+   (nTrue of them; the gun source keeps a small margin from both ends of the track: not up to fracOfTrackPath = 1, on the
+   mirror, where the back-tracing degenerates), and the errors are put azimuth by azimuth into matrices true
+   fracOfTrackPath x assumed fracOfTrackPath (qbtEmissionMatrices), with their
    RMS over the azimuths by track and primary mirror (qbtEmissionMatrixRMS): "emissionMatrix" of the results. None
    (default): not computed. It costs nTrue + n1 more back-traces per photon (with 7 + 6: about 3 times the time). *)
+(* 2026-12-21: fracOfTrackPath (owner's request) for the fraction of the track path at the emission point, in the printout,
+   the run summary and the comments: it was "f". In the code it is still f (the argument of backTraceOpticsRun and of the
+   functions of quarticBackTrace.wl) and fTrue, fAssumed, dThetaF, ... (the keys of the results). *)
 backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := Module[
   {t0 = AbsoluteTime[], conf, tracks, read, flatSels, flatPlanes, hyps, maps, rows, table, summary, sphere, trueF, nTrue, fAssumed, matrix},
   If[! (ListQ[trackAngles] && ListQ[allREnd] && trackAngles =!= {} && Length[trackAngles] == Length[allREnd]),
@@ -259,9 +263,9 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
    between the track and the first segment of the photon, from its true emission point E to its true point V on the
    primary mirror. The back-traces:
      dThetaExact   E true                                            hit D on the focal surface
-     dThetaF       E at the fraction f of the track: rEnt + f (rEnd - rEnt)     hit D
+     dThetaF       E at fracOfTrackPath: rEnt + fracOfTrackPath (rEnd - rEnt)     hit D
      dThetaPix     E true                                            the centre of the pixel of D (pitch backTracePixelSize)
-     dThetaFPix    E at f                                            the centre of the pixel of D
+     dThetaFPix    E at fracOfTrackPath                                            the centre of the pixel of D
    sd = StandardDeviation over the photons of the track (n - 1 in the denominator), missing values dropped.
    2026-12-21: the headings spelled out (owner's request: the short ones were hard to remember); "thetaC error" is dTheta.
    The columns, by heading:
@@ -272,10 +276,10 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
      true thetaC: sd = chromatic spread   sd of the true thetaC (0 with one wavelength)
      check, true emission point and hit: max |thetaC error|
                          Max |dThetaExact|: a check of the geometry (rounding expected, about 1e-13 rad: 0. in mrad)
-     emission-point error, f assumed: mean   Mean[dThetaF]: the bias of the assumed f
-     emission-point error, f assumed: sd over the photons of the run
+     emission-point error, fracOfTrackPath assumed: mean   Mean[dThetaF]: the bias of the assumed fracOfTrackPath
+     emission-point error, fracOfTrackPath assumed: sd over the photons of the run
                          sd of dThetaF. The gun source emits numPhoAlongTrack photons per azimuth at fixed points of the
-                         track (both ends and equal steps between them), not uniformly: with f = 0.5 the errors of one
+                         track (both ends and equal steps between them), not uniformly: with fracOfTrackPath = 0.5 the errors of one
                          azimuth are symmetric about 0, so this is larger than the error of a uniform emission: for one
                          azimuth Sqrt[3] = 1.73 times with 3 points, 1.25 times with 7; by track 1.2 to 1.6 with 7 points
                          (baselines of 2026-12-20). No counterpart in doEvalOpticsPerformance
@@ -283,9 +287,9 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
                          qbtEmissionUniform. For each azimuth (the photons with the same true phiC and primary mirror),
                          the least-squares slope of dThetaF against fTrue, the true fraction of the track at emission:
                            s = Covariance[fTrue, dThetaF] / Variance[fTrue];
-                         the error of a uniform emission is s (fTrue - f), uniform in fTrue from 0 to 1: its sd is
+                         the error of a uniform emission is s (fTrue - fracOfTrackPath), uniform in fTrue from 0 to 1: its sd is
                          |s|/Sqrt[12]. The mean of |s|/Sqrt[12] over the azimuths with 2 or more emission points. It does
-                         not depend on f. Split optics: by primary mirror, H and L
+                         not depend on fracOfTrackPath. Split optics: by primary mirror, H and L
      focusing error of doEvalOpticsPerformance
                          the counterpart of the line above: meanFocusingErrorAngleRing of doEvalOpticsPerformance
                          (allResults column 20; split optics: its H and L rows). For each azimuth i:
@@ -303,20 +307,20 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
                          the counterpart of the line above: pitch * 1000/Sqrt[12]/fEff (pitch: backTracePixelSize, mm;
                          fEff as above): the sd of a position uniform within a pixel, pitch/Sqrt[12] (mm), turned into an
                          angle through fEff
-     emission-point and pixel error, f assumed: sd over the photons of the run
+     emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run
                          sd of dThetaFPix: both errors (the emission part as in the "sd over the photons of the run"
                          above). No counterpart in doEvalOpticsPerformance
      split: other primary mirror, min |thetaC error|
-                         split optics: Min over the photons of |dTheta| with the other primary mirror (E at f, hit D)
+                         split optics: Min over the photons of |dTheta| with the other primary mirror (E at fracOfTrackPath, hit D)
      split: photons closer with the other primary mirror
                          split optics: the photons for which that |dTheta| is smaller than |dThetaF| *)
 backTraceTrackHeader = {"track number", "track thetaY (mrad)", "track thetaX (mrad)", "photons back-traced",
   "photons by primary mirror", "true thetaC: mean (mrad)", "true thetaC: sd = chromatic spread (mrad)",
   "check, true emission point and hit: max |thetaC error| (mrad)",
-  "emission-point error, f assumed: mean (mrad)", "emission-point error, f assumed: sd over the photons of the run (mrad)",
+  "emission-point error, fracOfTrackPath assumed: mean (mrad)", "emission-point error, fracOfTrackPath assumed: sd over the photons of the run (mrad)",
   "emission-point error, emission uniform along the track (mrad)", "focusing error of doEvalOpticsPerformance (mrad)",
   "pixel error, true emission point: sd (mrad)", "pixel error by the formula of doEvalOpticsPerformance, same pitch (mrad)",
-  "emission-point and pixel error, f assumed: sd over the photons of the run (mrad)",
+  "emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run (mrad)",
   "split: other primary mirror, min |thetaC error| (mrad)", "split: photons closer with the other primary mirror"};
 backTraceTrackRows[res_Association] := Map[Function[t, {
     t["track"], Round[1000*t["thetaY"]], Round[1000*t["thetaX"]], t["photons"], backTraceByMirror[t["byMirror"]],
@@ -337,19 +341,20 @@ backTraceTrackRows[res_Association] := Map[Function[t, {
 
 (* the lines of the run summary (also printed by backTracePrint) *)
 backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat},
-  line[label_, value_] := StringPadRight[label, 52] <> " " <> If[StringQ[value], value, ToString[value, InputForm]];
+  (* 2026-12-21: labels padded to 66 characters (52 before fracOfTrackPath; StringPadRight cuts a longer label) *)
+  line[label_, value_] := StringPadRight[label, 66] <> " " <> If[StringQ[value], value, ToString[value, InputForm]];
   (* None: the value is not shown *)
   stat[mean_, sd_, med_] := StringRiffle[{
       If[mean =!= None, "mean " <> ToString[backTraceMrad[mean]], Nothing], If[sd =!= None, "sd " <> ToString[backTraceMrad[sd]], Nothing],
       If[med =!= None, "median of the sd by track " <> ToString[backTraceMrad[med]], Nothing]}, ",  "] <> " mrad";
   Join[{
     line["optics", StringRiffle[ToString /@ res["optics"], " "]],
-    line["assumed emission point (fraction of the track path)", res["f"]],
+    line["assumed emission point: fracOfTrackPath", res["f"]],
     line["pixel size (mm), window correction rounds", {res["pixelSize"], res["windowRounds"]}],
     (* 2026-12-21: the emission-point matrix *)
     line["emission-point matrix: true x assumed points", With[{em = Lookup[res, "emissionMatrix", Missing["NotComputed"]]},
       If[AssociationQ[em], ToString[em["nTrue"]] <> " x " <> ToString[Length[em["fAssumed"]]] <> " (n1 = " <> ToString[em["n1"]] <>
-        "); assumed f " <> StringRiffle[ToString[N[Round[#, 0.001]]] & /@ em["fAssumed"], " "], "not computed"]]],
+        "); assumed fracOfTrackPath " <> StringRiffle[ToString[N[Round[#, 0.001]]] & /@ em["fAssumed"], " "], "not computed"]]],
     line["tracks, photons back-traced", {s["tracks"], s["photons"]}],
     line["photons by primary mirror", backTraceByMirror[s["byMirror"]]],
     line["counts", StringRiffle[KeyValueMap[#1 <> " " <> ToString[#2] &, res["counts"]], ", "]],
@@ -364,14 +369,14 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
      If[nEdge > 0, {line["  without the photons through the side of the window", backTraceSci[s["exactMaxAbsNoEdge"]] <>
        " rad (" <> ToString[nEdge] <> " photons: one refraction, at the back face; the plate correction does not apply)"]}, {}]],
    {
-    line["emission-point error (thetaC rec - true, f assumed)", stat[s["emissionMean"], s["emissionSD"], s["emissionSDTrackMedian"]]],
+    line["emission-point error (thetaC rec - true, fracOfTrackPath assumed)", stat[s["emissionMean"], s["emissionSD"], s["emissionSDTrackMedian"]]],
     line["  the same, emission uniform along the track", "median by track " <> ToString[backTraceMrad[s["emissionUniformTrackMedian"]]] <>
       " mrad (as the focusing error of doEvalOpticsPerformance)"],
     line["pixel error (true emission point, pixel centre)", stat[None, s["pixelSD"], s["pixelSDTrackMedian"]]],
     line["emission-point and pixel error", stat[None, s["totalSD"], s["totalSDTrackMedian"]]],
     line["chromatic spread of the true thetaC (by track)", stat[None, None, s["thetaCTrueSDTrackMedian"]]]},
    If[res["configuration"]["split"], {
-    line["other primary mirror (f assumed): |thetaC - true|", "min " <> ToString[backTraceMrad[s["otherMinAbs"]]] <>
+    line["other primary mirror (fracOfTrackPath assumed): |thetaC - true|", "min " <> ToString[backTraceMrad[s["otherMinAbs"]]] <>
       ",  median " <> ToString[backTraceMrad[s["otherMedianAbs"]]] <> " mrad"],
     line["other primary mirror closer than the true one", ToString[s["otherCloser"]] <> " of " <> ToString[s["photons"]] <> " photons"]}, {}],
    {line["time (s)", res["seconds"]], "",
@@ -383,17 +388,17 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
    (* 2026-12-21: the emission-point matrices, by track and primary mirror (RMS over the azimuths) *)
    With[{em = Lookup[res, "emissionMatrix", Missing["NotComputed"]]}, If[! AssociationQ[em], {},
      Join[{"", "emission-point matrix by track and primary mirror: RMS over the azimuths of the thetaC error (mrad); " <>
-         "rows: true f (the emission points of the source), columns: assumed f (azimuth by azimuth: backTracePrint)"},
+         "rows: true fracOfTrackPath (the emission points of the source), columns: assumed fracOfTrackPath (azimuth by azimuth: backTracePrint)"},
        Flatten[Map[Join[{backTraceMatrixTitle[#, "azimuths"]}, backTraceMatrixLines[#["fTrue"], #["fAssumed"], #["rms"]]] &, em["byTrack"]]]]]]]
 ];
 
-(* 2026-12-21: the emission-point matrix (qbtEmissionMatrices, qbtEmissionMatrixRMS): rows the true fractions f of the
-   track, columns the assumed fractions; values in mrad ("-": no photon). Printed as a table, written in the run
+(* 2026-12-21: the emission-point matrix (qbtEmissionMatrices, qbtEmissionMatrixRMS): rows the true fracOfTrackPath,
+   columns the assumed fracOfTrackPath; values in mrad ("-": no photon). Printed as a table, written in the run
    summary as tab-separated lines. The title of one matrix: its track, primary mirror and azimuth (or azimuths) *)
 backTraceMatrixForm[fRows_List, fCols_List, m_List] := TableForm[Map[backTraceMrad, m, {2}],
-  TableHeadings -> {("true f " <> ToString[N[Round[#, 0.001]]]) & /@ fRows, ToString[N[Round[#, 0.001]]] & /@ fCols}, TableAlignments -> Right];
+  TableHeadings -> {("true fracOfTrackPath " <> ToString[N[Round[#, 0.001]]]) & /@ fRows, ToString[N[Round[#, 0.001]]] & /@ fCols}, TableAlignments -> Right];
 backTraceMatrixLines[fRows_List, fCols_List, m_List] := Join[
-  {StringRiffle[Prepend[ToString[N[Round[#, 0.001]]] & /@ fCols, "true f \\ assumed f"], "\t"]},
+  {StringRiffle[Prepend[ToString[N[Round[#, 0.001]]] & /@ fCols, "true fracOfTrackPath \\ assumed fracOfTrackPath"], "\t"]},
   MapThread[StringRiffle[Prepend[ToString[backTraceMrad[#]] & /@ #2, ToString[N[Round[#1, 0.001]]]], "\t"] &, {fRows, m}]];
 backTraceMatrixTitle[a_Association, what_String] := "track number " <> ToString[a["track"]] <> ", primary mirror " <> a["pri"] <>
   If[what === "azimuths", ", " <> ToString[a["azimuths"]] <> " azimuths",
@@ -405,8 +410,8 @@ backTraceMatrixTitle[a_Association, what_String] := "track number " <> ToString[
    phiC), by heading:
      primary mirror, true phiC (rad)   the primary mirror and the true azimuth of the photons around the track
      photons             the photons of the azimuth
-     true emission fraction f of each photon   fTrue of each photon (sorted)
-     thetaC error, f assumed, of each photon   dThetaF of each photon, in the order of fTrue
+     true fracOfTrackPath of each photon   fTrue of each photon (sorted)
+     thetaC error, fracOfTrackPath assumed, of each photon   dThetaF of each photon, in the order of fTrue
      emission-point error, emission uniform along the track
                          |s|/Sqrt[12], s = Covariance[fTrue, dThetaF] / Variance[fTrue] (least squares): the error of an
                          emission uniform along the track for this azimuth; its mean over the azimuths is the value of
@@ -423,11 +428,11 @@ backTraceMatrixTitle[a_Association, what_String] := "track number " <> ToString[
      distance of the mean hits, back-tracing to doEvalOpticsPerformance (mm)
                          0 to the rounding of meanXY (0.1 mm) when both take the same photons
      thetaC error, pixel centre, of each photon   dThetaPix, in the order of fTrue
-     thetaC error, f assumed and pixel centre, of each photon   dThetaFPix, in the order of fTrue
+     thetaC error, fracOfTrackPath assumed and pixel centre, of each photon   dThetaFPix, in the order of fTrue
      split: other primary mirror, min |thetaC error|   split optics: Min |dTheta| with the other primary mirror
      photons through the quartz window
    One line per photon, sorted by mirror, phiC and fTrue, by heading:
-     primary mirror, true phiC (rad), true emission fraction f   as above
+     primary mirror, true phiC (rad), true fracOfTrackPath   as above
      wavelength tag of the Optica ray (nm)
                          the WaveLength of the ray: the wavelength plus k nm for the k-th emission point of the track
                          (backTraceReadPhotons joins the segments of a photon by it)
@@ -438,23 +443,23 @@ backTraceMatrixTitle[a_Association, what_String] := "track number " <> ToString[
      roots of the quartic in [0, Theta]   1 expected
      true thetaC (mrad)
      check, true emission point and hit: thetaC error (rad)   dThetaExact: rounding expected
-     thetaC error, f assumed / pixel centre / f assumed and pixel centre   dThetaF, dThetaPix, dThetaFPix
-     split: thetaC error with the other primary mirror   dTheta with the other primary mirror (E at f, hit D) *)
+     thetaC error, fracOfTrackPath assumed / pixel centre / fracOfTrackPath assumed and pixel centre   dThetaF, dThetaPix, dThetaFPix
+     split: thetaC error with the other primary mirror   dTheta with the other primary mirror (E at fracOfTrackPath, hit D) *)
 backTraceMatchTolerance = 1.;   (* mm *)
 (* a list of values in mrad on one line: "-0.207  0.  0.206" ("-" for a missing value) *)
 backTraceList[x_List] := StringRiffle[ToString[backTraceMrad[#]] & /@ x, "  "];
-(* 2026-12-21: what "thetaC error" and f mean, printed above the tables and written in the run summary *)
-backTraceLegend = "  thetaC error = thetaC back-traced - thetaC true; f = the fraction of the track path at the emission point " <>
+(* 2026-12-21: what "thetaC error" and fracOfTrackPath mean, printed above the tables and written in the run summary *)
+backTraceLegend = "  thetaC error = thetaC back-traced - thetaC true; fracOfTrackPath = the fraction of the track path at the emission point " <>
   "(0 at the track entrance, 1 on the primary mirror); split optics: H and L";
 (* 2026-12-21: a heading cut into lines of at most w characters (at spaces), for the narrow columns of the printed tables *)
 backTraceWrapHeading[s_String, w_Integer] := StringRiffle[Map[StringRiffle[#, " "] &,
     Fold[If[#1 =!= {} && StringLength[StringRiffle[Append[Last[#1], #2], " "]] <= w,
         Append[Most[#1], Append[Last[#1], #2]], Append[#1, {#2}]] &, {}, StringSplit[s]]], "\n"];
-backTraceAzimuthHeader = {"primary mirror", "true phiC (rad)", "photons", "true emission fraction f of each photon",
-  "thetaC error, f assumed, of each photon (mrad)", "emission-point error, emission uniform along the track (mrad)",
+backTraceAzimuthHeader = {"primary mirror", "true phiC (rad)", "photons", "true fracOfTrackPath of each photon",
+  "thetaC error, fracOfTrackPath assumed, of each photon (mrad)", "emission-point error, emission uniform along the track (mrad)",
   "focusing error of doEvalOpticsPerformance, same azimuth (mrad)", "azimuth of doEvalOpticsPerformance (rad)",
   "distance of the mean hits, back-tracing to doEvalOpticsPerformance (mm)", "thetaC error, pixel centre, of each photon (mrad)",
-  "thetaC error, f assumed and pixel centre, of each photon (mrad)", "split: other primary mirror, min |thetaC error| (mrad)",
+  "thetaC error, fracOfTrackPath assumed and pixel centre, of each photon (mrad)", "split: other primary mirror, min |thetaC error| (mrad)",
   "photons through the quartz window"};
 backTraceAzimuthRows[res_Association, i_Integer] := Module[{ex},
   ex = If[ListQ[res["existingAzimuths"]] && Length[res["existingAzimuths"]] >= i, res["existingAzimuths"][[i]], Missing["NotStored"]];
@@ -471,10 +476,10 @@ backTraceAzimuthRows[res_Association, i_Integer] := Module[{ex},
         If[MissingQ[best], "-", N[Round[best[[1]], 0.001]]], If[NumericQ[dist], N[Round[dist, 0.01]], "-"],
         backTraceList[a["dThetaPix"]], backTraceList[a["dThetaFPix"]], backTraceMrad[a["otherMinAbs"]], a["window"]}]],
     qbtAzimuthTable[Select[res["rows"], #["track"] == i &]]]];
-backTracePhotonHeader = {"primary mirror", "true phiC (rad)", "true emission fraction f", "wavelength tag of the Optica ray (nm)",
+backTracePhotonHeader = {"primary mirror", "true phiC (rad)", "true fracOfTrackPath", "wavelength tag of the Optica ray (nm)",
   "focal surface", "hit u, v on the focal surface (mm)", "through the quartz window", "roots of the quartic in [0, Theta]",
-  "true thetaC (mrad)", "check, true emission point and hit: thetaC error (rad)", "thetaC error, f assumed (mrad)",
-  "thetaC error, pixel centre (mrad)", "thetaC error, f assumed and pixel centre (mrad)",
+  "true thetaC (mrad)", "check, true emission point and hit: thetaC error (rad)", "thetaC error, fracOfTrackPath assumed (mrad)",
+  "thetaC error, pixel centre (mrad)", "thetaC error, fracOfTrackPath assumed and pixel centre (mrad)",
   "split: thetaC error with the other primary mirror (mrad)"};
 backTracePhotonRows[res_Association, i_Integer] := Map[Function[r, {
     r["pri"], N[Round[r["phiCTrue"], 0.001]], N[Round[r["fTrue"], 0.001]],
@@ -537,8 +542,8 @@ backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers,
   (* 2026-12-21: the emission-point matrices of the tracks, RMS over the azimuths (by primary mirror) *)
   em = Lookup[res, "emissionMatrix", Missing["NotComputed"]];
   If[AssociationQ[em],
-    Print[" emission-point matrix by track: RMS over the azimuths of the thetaC error (mrad); rows: true f (the emission ",
-      "points of the source), columns: assumed f (", Length[em["fAssumed"]], " points from the first to the last true f)"];
+    Print[" emission-point matrix by track: RMS over the azimuths of the thetaC error (mrad); rows: true fracOfTrackPath (the emission ",
+      "points of the source), columns: assumed fracOfTrackPath (", Length[em["fAssumed"]], " points from the first to the last true fracOfTrackPath)"];
     Scan[(Print[" ", backTraceMatrixTitle[#, "azimuths"]]; Print[backTraceMatrixForm[#["fTrue"], #["fAssumed"], #["rms"]]]) &,
       Select[em["byTrack"], MemberQ[sel, #["track"]] &]]];
   If[tables === "Tracks",
@@ -554,8 +559,8 @@ backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers,
         TableAlignments -> Right]];
       (* 2026-12-21: the emission-point matrix of each azimuth of the track *)
       If[AssociationQ[em],
-        Print[" emission-point matrix by azimuth: thetaC error (mrad) of the photon emitted at the true f (rows), ",
-          "back-traced from the assumed f (columns)"];
+        Print[" emission-point matrix by azimuth: thetaC error (mrad) of the photon emitted at the true fracOfTrackPath (rows), ",
+          "back-traced from the assumed fracOfTrackPath (columns)"];
         Scan[(Print[" ", backTraceMatrixTitle[#, "azimuth"]]; Print[backTraceMatrixForm[#["fTrue"], #["fAssumed"], #["matrix"]]]) &,
           Select[em["byAzimuth"], #["track"] == t["track"] &]]];
       If[tables === "TracksAzimuthsAndPhotons",

@@ -18493,18 +18493,20 @@ mirror gives the truth of each photon), the spherical mirrors and the window \
 from the definition file, the flat mirrors as the planes through the \
 reflection points of the run. For each photon: with its true emission point \
 (exact to rounding expected: a check of the geometry), with the emission \
-point assumed at the fraction backTraceF of the track (the emission-point \
-error), with its hit moved to the centre of its pixel (the pixel error), \
-both, and, in the split optics, with the other primary mirror (how far the \
-wrong hypothesis is). Per track they are compared with the focusing error of \
+point assumed at the fraction fracOfTrackPath = backTraceFracOfTrackPath of \
+the track path (the emission-point error; backTraceF until 2026-12-21), with \
+its hit moved to the centre of its pixel (the pixel error), both, and, in the \
+split optics, with the other primary mirror (how far the wrong hypothesis \
+is). Per track they are compared with the focusing error of \
 doEvalOpticsPerformance and its pixel error \
 (1000/Sqrt[12]/focalLengthEffective, scaled to the same pixel size). Gun and \
 chr sources only. The results go into the run summary (END).", "Text", 
             ExpressionUUID -> "5f78c479-8350-a04f-b8a2-6681902a98e3"], 
            Cell["(*2026-12-20: QUARTIC BACK-TRACING (docs/BACKTRACING.md, \
-step 4): parameters*)\nbackTraceF=0.5;(*the assumed emission point: the \
-fraction of the track path, 0 at the track entrance (z = zFrstEmission), 1 at \
-its end on the primary \
+step 4): parameters*)\nbackTraceFracOfTrackPath=0.5;(*2026-12-21: it was \
+backTraceF (owner: f renamed fracOfTrackPath). fracOfTrackPath, the assumed \
+emission point: the fraction of the track path, 0 at the track entrance (z = \
+zFrstEmission), 1 at its end on the primary \
 mirror*)\nbackTracePixelSize=If[NumericQ[pixelSize],N[pixelSize],3.];(*mm: \
 the pitch of the pixelized hits; pixelSize of the definition file (3 mm in \
 LHCb22Upg1 and FTDR RICH2; not set in the split files: 3 mm). The pixel error \
@@ -18518,16 +18520,17 @@ a RICH2 run)*)\nbackTracePrintTrackNumbers=All;(*2026-12-21: All, or a list \
 of track numbers (the row \"track number\" of the track table): the tracks \
 printed*)\nbackTraceEmissionMatrix=True;(*2026-12-21: the emission-point \
 matrix (docs/BACKTRACING.md): azimuth by azimuth, the thetaC error of the \
-photon emitted at each true f (rows: the emission points of the source) \
-back-traced from each assumed f (columns); and its RMS over the azimuths, \
-track by track. It costs nTrue + n1 more back-traces per photon: about 3 \
-times the back-tracing time with 7 + 6 (LHCb22Upg1 RICH1 headless: 44 s \
-instead of 14 s)*)\nbackTraceEmissionMatrixExtraPoints=0;(*2026-12-21: n1: \
-the assumed points are nTrue + n1, evenly from the first to the last true f \
-(the gun source keeps a small margin from both ends of the track: at f = 1, \
-on the primary mirror, the back-tracing degenerates). With n1 = nTrue - 1 the \
-true points are every second column, where the error is 0 (a check)*)", 
-            "Input", CellChangeTimes -> {{4.0068587886019382*^9, 
+photon emitted at each true fracOfTrackPath (rows: the emission points of the \
+source) back-traced from each assumed fracOfTrackPath (columns); and its RMS \
+over the azimuths, track by track. It costs nTrue + n1 more back-traces per \
+photon: about 3 times the back-tracing time with 7 + 6 (LHCb22Upg1 RICH1 \
+headless: 44 s instead of 14 \
+s)*)\nbackTraceEmissionMatrixExtraPoints=0;(*2026-12-21: n1: the assumed \
+points are nTrue + n1, evenly from the first to the last true fracOfTrackPath \
+(the gun source keeps a small margin from both ends of the track: at \
+fracOfTrackPath = 1, on the primary mirror, the back-tracing degenerates). \
+With n1 = nTrue - 1 the true points are every second column, where the error \
+is 0 (a check)*)", "Input", CellChangeTimes -> {{4.0068587886019382*^9, 
                4.0068587958613625*^9}, {4.006862267753479*^9, 
                4.006862268209057*^9}}, CellTags -> "RICHBackTrace", 
             ExpressionUUID -> "ded9118f-4729-0642-90c2-e6101a03c3d4"], 
@@ -18538,13 +18541,13 @@ to 2 min for its RICH2). Results in backTraceResults: one row per photon \
 (\"summary\"), the geometry used; exportRunSummary[] (END) writes them in the \
 run \
 summary*)\nIf[detectorFamily==\"LHCb\"&&TrueQ[propagateSystemYes],\nbackTrace\
-Results=backTraceOpticsRun[analyzedSystem,backTraceF,backTracePixelSize,backT\
-raceWindowRounds,If[TrueQ[backTraceEmissionMatrix],backTraceEmissionMatrixExt\
-raPoints,None]];\nbackTracePrint[backTraceResults,\"Tables\"->backTracePrintT\
-ables,\"TrackNumbers\"->backTracePrintTrackNumbers],\nPrint[\" QUARTIC \
-BACK-TRACING: LHCb optics with the ray trace (propagateSystemYes) only: \
-skipped\"]\n];", "Input", CellTags -> "RICHBackTrace", CellLabel -> 
-             "In[677]:=", ExpressionUUID -> 
+Results=backTraceOpticsRun[analyzedSystem,backTraceFracOfTrackPath,backTraceP\
+ixelSize,backTraceWindowRounds,If[TrueQ[backTraceEmissionMatrix],backTraceEmi\
+ssionMatrixExtraPoints,None]];\nbackTracePrint[backTraceResults,\"Tables\"->b\
+ackTracePrintTables,\"TrackNumbers\"->backTracePrintTrackNumbers],\nPrint[\" \
+QUARTIC BACK-TRACING: LHCb optics with the ray trace (propagateSystemYes) \
+only: skipped\"]\n];", "Input", CellTags -> "RICHBackTrace", 
+            CellLabel -> "In[677]:=", ExpressionUUID -> 
              "d198b4d3-3113-dc40-8dfd-6ddea7398660"]}, Closed]], 
         Cell[CellGroupData[{Cell["END", "Subsubtitle", ExpressionUUID -> 
              "8a4ccf91-222d-f44e-a067-5844fb2467f1"], Cell["\n(*FIX \

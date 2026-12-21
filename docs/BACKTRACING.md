@@ -132,10 +132,12 @@ photon), for all the current optics.
 
 ### Owner's decisions (2026-12-19)
 1. **Emission point: parametric.** Any point of the track from its entrance to its end on the surface of the primary
-   mirror, given by the fraction f of the path run at emission: E(f) = rEnt + f (rEnd − rEnt), 0 ≤ f ≤ 1.
+   mirror, given by fracOfTrackPath, the fraction of the path run at emission:
+   E = rEnt + fracOfTrackPath (rEnd − rEnt), 0 ≤ fracOfTrackPath ≤ 1. (Called f until 2026-12-21; in the code of
+   `quarticBackTrace.wl` it is still the argument f, and the keys fTrue, fAssumed, dThetaF, ... of the results.)
    These are the two points of `CherenkovPhotonsXYTrack`: rEnt is the track at z = `zFrstEmission` (the entrance),
    rEnd is where the track hits the primary mirror (`getTrackGeometry`). The chr source emits at
-   z_k = zStart + (k − 1) Δz, so the true f of a photon follows from its index k (in its wavelength tag, wl + k nm).
+   z_k = zStart + (k − 1) Δz, so the true fracOfTrackPath of a photon follows from its index k (in its wavelength tag, wl + k nm).
 2. **Split optics: both mirror hypotheses, both kept for study.** Solve the quartic for L (primary L, secondary L,
    tertiary) and for H (primary H, secondary H, tertiary); one of the two is likely to give an angle very far from the
    expected one. No choice yet: both θc are kept for each photon. In the Optica runs the true half is known (the
@@ -160,13 +162,13 @@ photon), for all the current optics.
     gave the azimuth of the plane normal, φc − π/2.
 - **2026-12-19: step 3 done**, in the same notebook (section STEP 3: run after `optics.nb`, in the same kernel). The
   check traces its own photons one by one through the optics of the run (`SingleRay` in the radiator gas,
-  `PropagateSystem`, then `ReadRays` of the segments): 16 azimuths at f = 0.02, 0.25, 0.5, 0.75, 0.98 of each gun track,
+  `PropagateSystem`, then `ReadRays` of the segments): 16 azimuths at fracOfTrackPath = 0.02, 0.25, 0.5, 0.75, 0.98 of each gun track,
   at the Cherenkov angle of the run. The segments give the truth of each photon (the primary mirror and V, the flat
   mirrors, the window, the hit), so the true emission point is known without decoding a wavelength tag. The mirrors are
   found from the rays (sphere: the reflection normals meet at the centre; flat mirror: its plane) and compared with the
   definition file; the window is taken from the definition file and compared with the rays.
 
-  | Optics | Photons | Mirrors from the rays | True E, window entry or hit | True E, hit behind the window | f = 0.5 assumed: sd (by track) |
+  | Optics | Photons | Mirrors from the rays | True E, window entry or hit | True E, hit behind the window | fracOfTrackPath = 0.5 assumed: sd (by track) |
   |---|---|---|---|---|---|
   | LHCb22Upg1 RICH1 | 480, all through the window | R 3650.000 mm; centre = definition to 4e-12 mm | 1e-14 rad | quartic alone −0.054 ± 0.040 mrad (max 0.165); with the correction 2e-14 rad | 0.77 mrad (0.38–1.12) |
   | LHCb22Upg1 RICH2 | 1600, 1560 through the window | R 8600.000 mm; centre to 5e-11 mm | 3e-14 rad, one photon 2.05 mrad (below) | quartic alone −0.016 ± 0.053 mrad (max 0.148); with the correction 3e-14 rad | 0.28 mrad (0.22–0.41) |
@@ -177,16 +179,16 @@ photon), for all the current optics.
   - One root in [0, Θ] for every photon, in every optics.
   - The split primary mirrors are `CustomMirror` ellipsoids with a = b = c = 1, i.e. spheres, as the fit confirms
     (radius spread 5e-12 mm). With other axes the quartic would be an approximation.
-  - Split RICH1, the two hypotheses (f = 0.5): the other primary mirror is never closer to the expected angle than the
+  - Split RICH1, the two hypotheses (fracOfTrackPath = 0.5): the other primary mirror is never closer to the expected angle than the
     true one (0 of 509 photons). It is within 0.5 mrad of it for 5 photons, all of one ring (track (0.25, 0.15),
     φc near 2.55 rad), within 5 mrad for 34; median 46 mrad.
   - Split RICH2 (2026-12-20, after its geometry fix: `docs/TODO.md` item 28). 12 tracks: L at thetaY 0.01–0.02,
     H at 0.03–0.07 (the thetaX of each track from 0 to 0.1). 960 photons were traced; the 870 that reach a focal
     surface (371 by L, 499 by H) come back exact (θc to 1.5e-14 rad), with one root in [0, Θ] for each.
-    - The two hypotheses (f = 0.5): the other primary mirror is never closer to the expected angle than the true
+    - The two hypotheses (fracOfTrackPath = 0.5): the other primary mirror is never closer to the expected angle than the true
       one (0 of 870). It is at least 18.9 mrad away (thetaY 0.07; the distance shrinks as thetaY grows), median 62 mrad.
     - The thetaY 0.02 rings cross the L/H seam: 8 and 2 of their photons are reflected by H, all emitted early on the
-      track (f = 0.02, 0.25). They are solved exactly with their own mirror; with f = 0.5 assumed they are 0.42 and
+      track (fracOfTrackPath = 0.02, 0.25). They are solved exactly with their own mirror; with fracOfTrackPath = 0.5 assumed they are 0.42 and
       0.58 mrad off on average, against 0.02 mrad for the photons of the same rings on L.
     - Run: `validation/results/r2check--LHCb-RICH2_LHCb35Upg2Split_Ale_qbt3--2026-12-20--1356` (git-ignored); the
       step-3 cells taken from the committed notebook, `qbtStep3` saved there as `qbt-step3.wxf`.
@@ -228,7 +230,7 @@ photon), for all the current optics.
     placement is not defined), the window. Checks printed in the summary: the reflection points of the run on these
     spheres and planes.
   - `optics.nb`: SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING, after `doEvalOpticsPerformance`: a
-    cell with the parameters (`backTraceF` = 0.5; `backTracePixelSize`: `pixelSize` of the definition file, 3 mm, 3 mm
+    cell with the parameters (`backTraceFracOfTrackPath` = 0.5 (`backTraceF` until 2026-12-21); `backTracePixelSize`: `pixelSize` of the definition file, 3 mm, 3 mm
     also where it is not set (split); `backTraceWindowRounds` = 4, 3 since 2026-12-21 (owner): 6e-12 rad
     after 3 rounds in check 1W, 9e-14 after 4) and a cell that calls `backTraceOpticsRun` (LHCb, with
     `propagateSystemYes`): results in `backTraceResults`, printed, and a QUARTIC BACK-TRACING block in the run summary.
@@ -245,14 +247,14 @@ photon), for all the current optics.
     - An unknown option name prints a warning with the valid ones (before, a misspelled name was ignored without a
       word).
     - In `optics.nb` the parameters cell sets them: `backTracePrintTables`, `backTracePrintTrackNumbers`.
-    - "thetaC error" in the headings is θc back-traced − θc true; f is the fraction of the track path at the emission
+    - "thetaC error" in the headings is θc back-traced − θc true; fracOfTrackPath is the fraction of the track path at the emission
       point. The headings of the run summary changed with them; the numbers did not (`results.wxf` keeps no headings).
-  - Per photon: θc back-traced with its true emission point (exact: a check), with E at f = 0.5 (the emission-point
+  - Per photon: θc back-traced with its true emission point (exact: a check), with E at fracOfTrackPath = 0.5 (the emission-point
     error), with the hit moved to the centre of its pixel (the pixel error), both, and in the split optics with the
     other primary mirror. Per track, next to the focusing error of `doEvalOpticsPerformance` and its pixel error
     (1000/√12/`focalLengthEffective`, scaled to the same pitch).
   - The emission-point error, two numbers. The sd of the photons of the run is not the sd of a uniform emission: the
-    gun source emits `numPhoAlongTrack` = 3 photons per azimuth (both ends of the track and the middle), so with f =
+    gun source emits `numPhoAlongTrack` = 3 photons per azimuth (both ends of the track and the middle), so with fracOfTrackPath =
     0.5 the errors of one azimuth are −a, 0, +a: their sd is about 1.6 to 1.7 times range/√12. `qbtEmissionUniform`
     gives the error of a uniform emission as `doEvalOpticsPerformance` gives its focusing error: per azimuth (and
     primary mirror), the slope s of the θc error against the true fraction of the track, |s|/√12, mean over the
@@ -274,7 +276,7 @@ photon), for all the current optics.
 
   - The pixel error agrees with that of `doEvalOpticsPerformance` scaled to 3 mm (for example RICH2 0.19 against 0.20
     mrad; FTDR 0.17 against 0.17).
-  - Split optics, the other primary mirror (f = 0.5): RICH1, closer to the true angle than the true mirror for 1 of 465
+  - Split optics, the other primary mirror (fracOfTrackPath = 0.5): RICH1, closer to the true angle than the true mirror for 1 of 465
     photons (track (250, 300) mrad, 0.36 mrad from the true angle), median 46 mrad; RICH2, never closer (0 of 671 and
     0 of 2026), at least 16 mrad away, median 52 and 59 mrad. RICH2 with the notebook's own scan (thetaY 0, 30 to 120
     mrad): no photon reaches L (thetaY 0: no hit on a focal surface); the L hypothesis is still tested on the H photons.
@@ -296,7 +298,7 @@ photon), for all the current optics.
     M[i, j] = θc back-traced − θc true. Rows: the true fractions, the emission points of the source along the track
     (nTrue = `numPhoAlongTrack`; with the chr source a cell is the mean over the wavelengths of that point). Columns:
     nTrue + n1 assumed fractions, evenly from the first to the last true one.
-  - Not up to f = 1, as first chosen: there the assumed point is on the primary mirror (q = R), the constant term of the
+  - Not up to fracOfTrackPath = 1, as first chosen: there the assumed point is on the primary mirror (q = R), the constant term of the
     quartic vanishes, and t = 0 is a root: V = E, no photon direction. The gun source keeps a small margin from the
     mirror for the same reason, and since 2026-12-21 (owner) also from the track entrance (`CherenkovPhotonsXYTrack`:
     w1, w2), with its points evenly spaced in between; so the grid runs from its first to its last point. With
@@ -312,7 +314,7 @@ photon), for all the current optics.
     `"byAzimuth"` and `"byTrack"`.
   - Printed by `backTracePrint`: with `"Tables" -> "Tracks"`, after the track table, the RMS over the azimuths, track
     by track; with `"TracksAndAzimuths"` (or more), also the matrix of each azimuth, after the azimuth table of its
-    track. The run summary gets the RMS matrices (tab-separated) and a line with nTrue × nAssumed and the assumed f.
+    track. The run summary gets the RMS matrices (tab-separated) and a line with nTrue × nAssumed and the assumed fracOfTrackPath.
   - `validation/RunOpticsCheck.wls` stores it in `results.wxf` as `BackTraceEmissionMatrix`, a key of its own, so that
     `BackTrace` keeps the keys of the baselines; `CompareOpticsRuns.wls` compares it when the reference has it (the
     baselines of 2026-12-20 do not). New argument `notebook=<path>`: a candidate copy of `optics.nb` instead of
@@ -325,17 +327,21 @@ photon), for all the current optics.
     photons, all through the window) and LHCb35Upg2Split RICH2 (5 tracks, 327 photons, L 35, H 292). Everything else
     agrees with the baselines exactly (`CompareOpticsRuns`: ALL AGREE). 7 × 13 matrices (n1 = 6), 0 at the true points
     (these runs predate the margin at the start of the track). The
-    error grows linearly with |f true − f assumed|; the RMS over the azimuths from one end of the track to the other
+    error grows linearly with |fracOfTrackPath true − fracOfTrackPath assumed|; the RMS over the azimuths from one end of the track to the other
     is 0.81 to 1.27 mrad in RICH1 (by track, both directions) and 0.34 to 0.77 mrad in split RICH2. Back-tracing time
     about 3 times longer (13 more back-traces per photon): 43.5 s instead of 14.1 s (RICH1), 15 s instead of 5 s
     (split RICH2).
   - 2026-12-21, owner's changes: `CherenkovPhotonsXYTrack` (`src/optics.wl`) keeps the same small margin after the
     track entrance as before the mirror (w1 = w2); in `optics.nb` n1 = 0 and `backTraceWindowRounds` = 3. Headless
-    runs (`--2026-12-21--1827`, `--1828`): true f from 0.001 to 0.999, evenly (the middle point at 0.5 exactly);
+    runs (`--2026-12-21--1827`, `--1828`): true fracOfTrackPath from 0.001 to 0.999, evenly (the middle point at 0.5 exactly);
     7 × 7 matrices, 0 on the diagonal; exact check 5e-13 rad (RICH1, through the window, 3 rounds) and 3e-13 rad
     (split RICH2). Against the baselines: hits and focusing errors 0.1 to 0.2 % smaller (the emission spans 0.998 of
     the track instead of 0.999), one rounded psfVariXY value flipped (0.3 to 0.2; 1.1 to 1.0), windowRounds 3: the
     baselines are to be regenerated.
+- **2026-12-21: f renamed fracOfTrackPath** (owner): in the printout of `backTracePrint`, the run summary, the comments
+  and this document; in `optics.nb` `backTraceF` became `backTraceFracOfTrackPath`. The code of the packages keeps f
+  (the argument) and fTrue, fAssumed, dThetaF, ... (the keys of the results, also in `results.wxf`). The labels of the
+  run summary are padded to 66 characters instead of 52, so that the longest fits.
 - Next: step 5, later.
 
 ### Steps
@@ -343,7 +349,7 @@ photon), for all the current optics.
    `quarticBackTrace[e, d, sphericalMirror, flatMirrors, trackDir]` → {θc, φc, V}, with the four roots for the checks:
    - plain Wolfram, a function of its arguments only (no globals), so that `optics.nb` and later the simulation can
      call it. A spherical mirror is given as {centre, radius} and a flat mirror as {point, normal}, from the
-     definition files. The emission point e comes from the fraction f (decision 1);
+     definition files. The emission point e comes from the fraction fracOfTrackPath (decision 1);
    - the images of D through the flat mirrors, the last one hit first (tertiary, then secondary);
    - the quartic with its coefficients written out (derived once and checked against the present `Solve`), its roots
      found numerically, and the physical root chosen by geometry (real, 0 ≤ α ≤ α + β, V on the reflecting side),
@@ -357,7 +363,7 @@ photon), for all the current optics.
    its own photons, so the truth comes from their segments, not from a wavelength tag; with the window correction.
    Split RICH2 done on 2026-12-20, after its geometry fix.)
 4. **`optics.nb`:** the code moves from the temporary notebook into `optics.nb`, after the single-track performance
-   section (decision 3). For each track, θc residuals with an assumed f give the emission-point error, and pixelized
+   section (decision 3). For each track, θc residuals with an assumed fracOfTrackPath give the emission-point error, and pixelized
    hits the pixel error. New lines in the run summary, then the headless baselines regenerated
    (`validation/RunOpticsCheck.ps1`). (Done 2026-12-20, see Progress: the code in `src/quarticBackTrace.wl` and
    `src/quarticBackTraceOptics.wl`, `optics.nb` calls it; the baselines regenerated with it.)

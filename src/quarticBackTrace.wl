@@ -52,6 +52,8 @@ Begin["`Private`"];
    Emission point at the fraction f of the track path (owner, 2026-12-19): f = 0 at the track entrance rEnt,
    f = 1 at the track end rEnd on the surface of the primary mirror. In optics.nb these are the rEnt and rEnd of
    CherenkovPhotonsXYTrack (rEnd from getTrackGeometry).
+   2026-12-21: called fracOfTrackPath in optics.nb (backTraceFracOfTrackPath), in the printout and in the docs (owner's
+   request); here it stays f, the argument of the functions, and fTrue, fAssumed, dThetaF, ... in the results.
    ------------------------------------------------------------------------------------------------------------ *)
 qbtEmissionPoint[rEnt_, rEnd_, f_] := rEnt + f*(rEnd - rEnt);
 (* the inverse: the fraction f of a point e of the track (its projection on the track, if e is a little off it) *)

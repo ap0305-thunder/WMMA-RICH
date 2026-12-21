@@ -189,7 +189,7 @@ writeOutputs[] := Module[{geometry, resultsOfRun, evaluated, report},
           "SurfaceMapResidual" -> Map[If[AssociationQ[#], #["Residual"], #] &, r["surfaceMaps"]],
           "Summary" -> r["summary"], "TrackTable" -> r["trackTable"], "Seconds" -> r["seconds"]|>,
         r]],
-    (* 2026-12-21: the emission-point matrix of the back-tracing (true f x assumed f; by azimuth, and its RMS over the
+    (* 2026-12-21: the emission-point matrix of the back-tracing (true fracOfTrackPath x assumed fracOfTrackPath; by azimuth, and its RMS over the
        azimuths by track): a key of its own, so that BackTrace keeps the keys of the baselines written before *)
     "BackTraceEmissionMatrix" -> With[{r = gv["backTraceResults"]},
       If[AssociationQ[r], Lookup[r, "emissionMatrix", Missing["NotComputed"]], r]],

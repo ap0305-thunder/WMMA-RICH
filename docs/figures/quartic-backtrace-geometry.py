@@ -112,7 +112,7 @@ text(D, "D", "pname", 10, 4)
 text(Dp, "D\u2032", "pname", -26, 4)
 
 legend = [
-  "E: assumed emission point on the track (fraction f of its path); D: hit on the focal surface;",
+  "E: assumed emission point on the track (fracOfTrackPath: the fraction of its path); D: hit on the focal surface;",
   "D\u2032: image of D through the flat mirror(s); V: reflection point on the sphere; \u03b3: incidence = reflection.",
   "q = |E \u2212 C|,  p = |D\u2032 \u2212 C|,  \u0398 = angle ECD\u2032,  \u03b1 = angle ECV,  \u03b2 = \u0398 \u2212 \u03b1.",
   "sin \u03b1 (R/p \u2212 cos \u03b2) = sin \u03b2 (R/q \u2212 cos \u03b1)  \u2192  quartic in t = tan(\u03b1/2). Angles exaggerated."]
