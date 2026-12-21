@@ -342,6 +342,9 @@ photon), for all the current optics.
   and this document; in `optics.nb` `backTraceF` became `backTraceFracOfTrackPath`. The code of the packages keeps f
   (the argument) and fTrue, fAssumed, dThetaF, ... (the keys of the results, also in `results.wxf`). The labels of the
   run summary are padded to 66 characters instead of 52, so that the longest fits.
+- **2026-12-21: numbers padded with zeros** (owner). The numbers of the tables and of the run summary are strings
+  with a fixed number of decimals (`backTraceFixed[x, d]`): 3 for mrad, fracOfTrackPath and phiC (rad), 2 for mm, 1
+  for the time; the residuals of the exact check stay in scientific notation (`results.wxf` keeps the numbers).
 - Next: step 5, later.
 
 ### Steps

@@ -26,7 +26,7 @@ ClearAll[backTraceRead, backTraceComponent, backTraceFlatSelectors, backTraceDef
   backTraceTrackHeader, backTracePrint, backTraceSummaryLines, backTraceSci, backTraceValues, backTraceByMirror,
   backTraceAllResultsRows, backTraceExistingAzimuths, backTraceList, backTraceMatchTolerance, backTraceAzimuthHeader,
   backTraceAzimuthRows, backTracePhotonHeader, backTracePhotonRows, backTraceLegend, backTraceWrapHeading,
-  backTracePrintTablesValues, backTraceMatrixForm, backTraceMatrixLines, backTraceMatrixTitle];
+  backTracePrintTablesValues, backTraceMatrixForm, backTraceMatrixLines, backTraceMatrixTitle, backTraceFixed];
 
 (* ReadRays of the segments that end on the components of the selector sel; only full rows are kept (a list of one row
    per segment, each with one value per key) *)
@@ -243,16 +243,22 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := M
     "seconds" -> N[Round[10*(AbsoluteTime[] - t0)]/10]|>
 ];
 
-(* rad -> mrad, to 0.001 mrad; "-" for a missing value *)
-backTraceMrad[x_] := If[NumericQ[x], N[Round[1000000*x]/1000], "-"];
+(* 2026-12-21: the numbers of the tables and of the run summary as strings with a fixed number of decimals d, padded
+   with zeros (owner's request: 0.5 -> "0.500", 0 -> "0.000", 1.1 -> "1.100"), so that the columns line up; never in
+   scientific notation; "-" for a missing value. Rounded to 10^-d as before *)
+backTraceFixed[x_, d_Integer] := If[NumericQ[x],
+  ToString[NumberForm[N[Round[x, 10^-d]], {Infinity, d}, ExponentFunction -> (Null &)]], "-"];
+(* rad -> mrad, to 0.001 mrad; "-" for a missing value. 2026-12-21: a string padded with zeros (backTraceFixed); it was
+   a number *)
+backTraceMrad[x_] := If[NumericQ[x], backTraceFixed[1000*x, 3], "-"];
 (* a small number on one line, 3 digits: 5.2e-13 (ToString of a machine number in scientific notation takes two lines) *)
 backTraceSci[x_] := If[NumericQ[x], ToString[ScientificForm[N[x], 3, NumberFormat -> (If[#3 === "", #1, #1 <> "e" <> #3] &)]], "-"];
 (* a value of doEvalOpticsPerformance for a track, to 0.001, from an Association half -> value: "0.276" (non-split), or
    "H 0.31, L 0.28" (split; "-" for a missing value) *)
 backTraceValues[v_] := Which[
   ! AssociationQ[v], "-",
-  Keys[v] === {"M"}, If[NumericQ[v["M"]], ToString[N[Round[1000*v["M"]]/1000]], "-"],
-  True, StringRiffle[KeyValueMap[#1 <> " " <> If[NumericQ[#2], ToString[N[Round[1000*#2]/1000]], "-"] &, v], ", "]];
+  Keys[v] === {"M"}, backTraceFixed[v["M"], 3],   (* 2026-12-21: padded with zeros (backTraceFixed) *)
+  True, StringRiffle[KeyValueMap[#1 <> " " <> backTraceFixed[#2, 3] &, v], ", "]];
 (* photons by mirror: "72" (non-split), "L 45, H 20" (split) *)
 backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], StringRiffle[KeyValueMap[#1 <> " " <> ToString[#2] &, c], ", "]];
 
@@ -349,12 +355,13 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
       If[med =!= None, "median of the sd by track " <> ToString[backTraceMrad[med]], Nothing]}, ",  "] <> " mrad";
   Join[{
     line["optics", StringRiffle[ToString /@ res["optics"], " "]],
-    line["assumed emission point: fracOfTrackPath", res["f"]],
+    (* 2026-12-21: numbers padded with zeros (backTraceFixed) *)
+    line["assumed emission point: fracOfTrackPath", backTraceFixed[res["f"], 3]],
     line["pixel size (mm), window correction rounds", {res["pixelSize"], res["windowRounds"]}],
     (* 2026-12-21: the emission-point matrix *)
     line["emission-point matrix: true x assumed points", With[{em = Lookup[res, "emissionMatrix", Missing["NotComputed"]]},
       If[AssociationQ[em], ToString[em["nTrue"]] <> " x " <> ToString[Length[em["fAssumed"]]] <> " (n1 = " <> ToString[em["n1"]] <>
-        "); assumed fracOfTrackPath " <> StringRiffle[ToString[N[Round[#, 0.001]]] & /@ em["fAssumed"], " "], "not computed"]]],
+        "); assumed fracOfTrackPath " <> StringRiffle[backTraceFixed[#, 3] & /@ em["fAssumed"], " "], "not computed"]]],
     line["tracks, photons back-traced", {s["tracks"], s["photons"]}],
     line["photons by primary mirror", backTraceByMirror[s["byMirror"]]],
     line["counts", StringRiffle[KeyValueMap[#1 <> " " <> ToString[#2] &, res["counts"]], ", "]],
@@ -379,7 +386,7 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
     line["other primary mirror (fracOfTrackPath assumed): |thetaC - true|", "min " <> ToString[backTraceMrad[s["otherMinAbs"]]] <>
       ",  median " <> ToString[backTraceMrad[s["otherMedianAbs"]]] <> " mrad"],
     line["other primary mirror closer than the true one", ToString[s["otherCloser"]] <> " of " <> ToString[s["photons"]] <> " photons"]}, {}],
-   {line["time (s)", res["seconds"]], "",
+   {line["time (s)", backTraceFixed[res["seconds"], 1]], "",
     (* 2026-12-21: the explanation of the headings, as printed by backTracePrint *)
     "by track (each error next to its counterpart in doEvalOpticsPerformance; formulas in src/quarticBackTraceOptics.wl):",
     backTraceLegend,
@@ -395,14 +402,15 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
 (* 2026-12-21: the emission-point matrix (qbtEmissionMatrices, qbtEmissionMatrixRMS): rows the true fracOfTrackPath,
    columns the assumed fracOfTrackPath; values in mrad ("-": no photon). Printed as a table, written in the run
    summary as tab-separated lines. The title of one matrix: its track, primary mirror and azimuth (or azimuths) *)
+(* 2026-12-21: numbers padded with zeros (backTraceFixed) *)
 backTraceMatrixForm[fRows_List, fCols_List, m_List] := TableForm[Map[backTraceMrad, m, {2}],
-  TableHeadings -> {("true fracOfTrackPath " <> ToString[N[Round[#, 0.001]]]) & /@ fRows, ToString[N[Round[#, 0.001]]] & /@ fCols}, TableAlignments -> Right];
+  TableHeadings -> {("true fracOfTrackPath " <> backTraceFixed[#, 3]) & /@ fRows, backTraceFixed[#, 3] & /@ fCols}, TableAlignments -> Right];
 backTraceMatrixLines[fRows_List, fCols_List, m_List] := Join[
-  {StringRiffle[Prepend[ToString[N[Round[#, 0.001]]] & /@ fCols, "true fracOfTrackPath \\ assumed fracOfTrackPath"], "\t"]},
-  MapThread[StringRiffle[Prepend[ToString[backTraceMrad[#]] & /@ #2, ToString[N[Round[#1, 0.001]]]], "\t"] &, {fRows, m}]];
+  {StringRiffle[Prepend[backTraceFixed[#, 3] & /@ fCols, "true fracOfTrackPath \\ assumed fracOfTrackPath"], "\t"]},
+  MapThread[StringRiffle[Prepend[backTraceMrad /@ #2, backTraceFixed[#1, 3]], "\t"] &, {fRows, m}]];
 backTraceMatrixTitle[a_Association, what_String] := "track number " <> ToString[a["track"]] <> ", primary mirror " <> a["pri"] <>
   If[what === "azimuths", ", " <> ToString[a["azimuths"]] <> " azimuths",
-    ", true phiC " <> ToString[N[Round[a["phiCTrue"], 0.001]]] <> " rad, " <> ToString[a["photons"]] <> " photons"];
+    ", true phiC " <> backTraceFixed[a["phiCTrue"], 3] <> " rad, " <> ToString[a["photons"]] <> " photons"];
 
 (* 2026-12-20: the azimuth and photon printout (owner's request), track by track; angles and errors as above.
    2026-12-21: the headings spelled out (owner's request); the names of the rows (dThetaF, ...) are those of the track
@@ -470,10 +478,11 @@ backTraceAzimuthRows[res_Association, i_Integer] := Module[{ex},
          LHCb22Upg1 and LHCb35Upg2Split RICH1 every azimuth matches to 0.07 mm (meanXY is rounded to 0.1 mm). *)
       best = If[cand === {} || ! VectorQ[a["uvMean"], NumericQ], Missing["NoMatch"], First[MinimalBy[cand, Norm[#[[3]] - Reverse[a["uvMean"]]] &]]];
       dist = If[MissingQ[best], Missing["NoMatch"], Norm[best[[3]] - Reverse[a["uvMean"]]]];
-      {a["pri"], N[Round[a["phiCTrue"], 0.001]], a["photons"], StringRiffle[ToString[N[Round[#, 0.001]]] & /@ a["fTrue"], "  "],
+      (* 2026-12-21: numbers padded with zeros (backTraceFixed) *)
+      {a["pri"], backTraceFixed[a["phiCTrue"], 3], a["photons"], StringRiffle[backTraceFixed[#, 3] & /@ a["fTrue"], "  "],
         backTraceList[a["dThetaF"]], backTraceMrad[a["emissionUniform"]],
-        If[NumericQ[dist] && dist < backTraceMatchTolerance && NumericQ[best[[2]]], N[Round[best[[2]], 0.001]], "-"],
-        If[MissingQ[best], "-", N[Round[best[[1]], 0.001]]], If[NumericQ[dist], N[Round[dist, 0.01]], "-"],
+        If[NumericQ[dist] && dist < backTraceMatchTolerance && NumericQ[best[[2]]], backTraceFixed[best[[2]], 3], "-"],
+        If[MissingQ[best], "-", backTraceFixed[best[[1]], 3]], backTraceFixed[dist, 2],
         backTraceList[a["dThetaPix"]], backTraceList[a["dThetaFPix"]], backTraceMrad[a["otherMinAbs"]], a["window"]}]],
     qbtAzimuthTable[Select[res["rows"], #["track"] == i &]]]];
 backTracePhotonHeader = {"primary mirror", "true phiC (rad)", "true fracOfTrackPath", "wavelength tag of the Optica ray (nm)",
@@ -481,10 +490,11 @@ backTracePhotonHeader = {"primary mirror", "true phiC (rad)", "true fracOfTrackP
   "true thetaC (mrad)", "check, true emission point and hit: thetaC error (rad)", "thetaC error, fracOfTrackPath assumed (mrad)",
   "thetaC error, pixel centre (mrad)", "thetaC error, fracOfTrackPath assumed and pixel centre (mrad)",
   "split: thetaC error with the other primary mirror (mrad)"};
+(* 2026-12-21: numbers padded with zeros (backTraceFixed) *)
 backTracePhotonRows[res_Association, i_Integer] := Map[Function[r, {
-    r["pri"], N[Round[r["phiCTrue"], 0.001]], N[Round[r["fTrue"], 0.001]],
+    r["pri"], backTraceFixed[r["phiCTrue"], 3], backTraceFixed[r["fTrue"], 3],
     If[NumericQ[r["wavelength"]], Round[1000*r["wavelength"]], "-"], r["fs"],
-    If[VectorQ[r["uv"], NumericQ], StringRiffle[ToString[N[Round[#, 0.01]]] & /@ r["uv"], ", "], "-"],
+    If[VectorQ[r["uv"], NumericQ], StringRiffle[backTraceFixed[#, 2] & /@ r["uv"], ", "], "-"],
     If[TrueQ[r["window"]], "yes", "no"], r["roots"],
     backTraceMrad[r["thetaCTrue"]], backTraceSci[r["dThetaExact"]],
     backTraceMrad[r["dThetaF"]], backTraceMrad[r["dThetaPix"]], backTraceMrad[r["dThetaFPix"]],
