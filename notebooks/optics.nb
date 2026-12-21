@@ -18335,7 +18335,18 @@ tables printed: \"Tracks\" (the summary and one column per track), \
 \"TracksAzimuthsAndPhotons\" (also one line per photon: hundreds of lines for \
 a RICH2 run)*)\nbackTracePrintTrackNumbers=All;(*2026-12-21: All, or a list \
 of track numbers (the row \"track number\" of the track table): the tracks \
-printed*)", "Input", CellTags -> {"RICHBackTrace"}], Cell["(*2026-12-20: the \
+printed*)\nbackTraceEmissionMatrix=True;(*2026-12-21: the emission-point \
+matrix (docs/BACKTRACING.md): azimuth by azimuth, the thetaC error of the \
+photon emitted at each true f (rows: the emission points of the source) \
+back-traced from each assumed f (columns); and its RMS over the azimuths, \
+track by track. It costs nTrue + n1 more back-traces per photon: about 3 \
+times the back-tracing time with 7 + 6 (LHCb22Upg1 RICH1 headless: 44 s \
+instead of 14 s)*)\nbackTraceEmissionMatrixExtraPoints=6;(*2026-12-21: n1: \
+the assumed points are nTrue + n1, evenly from the first to the last true f \
+(0 to 0.999 with the gun source: at f = 1, on the primary mirror, the \
+back-tracing degenerates). With n1 = nTrue - 1 the true points are every \
+second column, where the error is 0 (a check)*)", "Input", 
+            CellTags -> {"RICHBackTrace"}], Cell["(*2026-12-20: the \
 back-tracing of this run (about 10 ms per photon, 50 to 70 ms through the \
 quartz window: 20 s for LHCb22Upg1 RICH1, 1 to 2 min for its RICH2). Results \
 in backTraceResults: one row per photon (\"rows\"), one per track \
@@ -18343,8 +18354,9 @@ in backTraceResults: one row per photon (\"rows\"), one per track \
 exportRunSummary[] (END) writes them in the run \
 summary*)\nIf[detectorFamily==\"LHCb\"&&TrueQ[propagateSystemYes],\nbackTrace\
 Results=backTraceOpticsRun[analyzedSystem,backTraceF,backTracePixelSize,backT\
-raceWindowRounds];\nbackTracePrint[backTraceResults,\"Tables\"->backTracePrin\
-tTables,\"TrackNumbers\"->backTracePrintTrackNumbers],\nPrint[\" QUARTIC \
+raceWindowRounds,If[TrueQ[backTraceEmissionMatrix],backTraceEmissionMatrixExt\
+raPoints,None]];\nbackTracePrint[backTraceResults,\"Tables\"->backTracePrintT\
+ables,\"TrackNumbers\"->backTracePrintTrackNumbers],\nPrint[\" QUARTIC \
 BACK-TRACING: LHCb optics with the ray trace (propagateSystemYes) only: \
 skipped\"]\n];", "Input", CellTags -> {"RICHBackTrace"}]}, Open]], 
         Cell[CellGroupData[{Cell["END", "Subsubtitle", ExpressionUUID -> 

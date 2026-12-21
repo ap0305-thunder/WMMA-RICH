@@ -169,3 +169,7 @@ History:
   of the QUARTIC BACK-TRACING block; a new run writes the new ones and one more line (the legend), with the same
   numbers. `results.wxf` keeps no headings: the comparison is not affected. `notebooks/optics.nb` now prints the tables
   by azimuth and by photon too (`backTracePrintTables`), so its run log is longer.
+- 2026-12-21: `results.wxf` gains `BackTraceEmissionMatrix`, the emission-point matrix of the back-tracing
+  (docs/BACKTRACING.md), a key of its own: these baselines have none, so `CompareOpticsRuns.wls` does not compare it
+  until they are regenerated; `BackTrace` is unchanged. `RunOpticsCheck.wls` takes `notebook=<path>` (a candidate copy
+  of `optics.nb`). LHCb22Upg1 RICH1 and LHCb35Upg2Split RICH2 run with the matrix on: ALL AGREE with these baselines.

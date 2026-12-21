@@ -193,3 +193,61 @@ VerificationTest[
   {5, {"H", "H", "L", "L", "L"}, {0.3, 1.2, -2.0, -0.7, 2.9}, {3, 3, 3, 1, 3}, True, True, True, True, True, True},
   TestID -> "backtrace-azimuth-table"
 ]
+
+(* 2026-12-21: the emission-point matrix (qbtTrueFractions, qbtAssumedFractions, qbtEmissionMatrices,
+   qbtEmissionMatrixRMS). Photons traced forward at 4 true fractions f = 0.999 k/3 (as the gun source of optics.nb: the
+   last point 1/1000 before the mirror) and 3 azimuths, on track 1 without the plate and on track 2 through it; one
+   photon left out (track 1, second azimuth, third fraction). Assumed: 4 + 3 fractions from 0 to 0.999, so the true
+   ones are every second column. Checked: the true fractions, the assumed ones, the shape and order of the matrices,
+   each cell against the photon back-traced here from the assumed point (quarticBackTrace, or quarticBackTraceWindow
+   behind the plate), 0 at the true fractions, the row of the missing photon, the RMS and the mean over the azimuths. *)
+btTestForward[g_, f_, th_, ph_, withPlate_] := Module[{e, u, v, uu, r},
+  e = qbtEmissionPoint[g["rEnt"], g["rEnd"], f];
+  u = Cos[th]*g["axes"][[1]] + Sin[th]*(Cos[ph]*g["axes"][[2]] + Sin[ph]*g["axes"][[3]]);
+  v = btTestSphereHit[e, u, g["mirror"][[1]], g["mirror"][[2]]];
+  uu = btTestReflect[u, (v - g["mirror"][[1]])/g["mirror"][[2]]];
+  r = btTestPlaneHit[v, uu, g["flats"][[1]]];
+  If[r =!= $Failed, uu = btTestReflect[uu, Normalize[g["flats"][[1, 2]]]]];
+  If[withPlate && r =!= $Failed, r = btTestPlate[r, uu, g["plate"]]];
+  {e, v, If[r === $Failed, $Failed, btTestPlaneHit[r, uu, g["screen"]]]}
+];
+VerificationTest[
+  If[! btTestReady[], "package not loaded",
+  Module[{g = btTestGeometry, fs = 0.999*Range[0, 3]/3, phis = {-1.8, 0.4, 2.1}, th = 0.03, lost = {1, 2, 3}, s0, a1, a2, uvOf,
+      tracks, ph, photons, hyps, maps, trueF, fA, rows, ms, byTrack, expected, numeric},
+    s0 = g["screen"][[1]]; a1 = Normalize[Cross[g["screen"][[2]], {0., 0., 1.}]]; a2 = Cross[g["screen"][[2]], a1];
+    uvOf[d_] := {(d - s0) . a1, (d - s0) . a2};
+    tracks = ConstantArray[<|"thetaY" -> 0.10, "thetaX" -> 0.05, "rEnt" -> g["rEnt"], "rEnd" -> g["rEnd"], "trackDir" -> g["trackDir"]|>, 2];
+    (* ph[[k, m, i]] = {E, V, D}: track k (2: through the plate), azimuth m, true fraction i *)
+    ph = Table[btTestForward[g, fs[[i]], th, phis[[m]], k == 2], {k, 2}, {m, 3}, {i, 4}];
+    photons = Flatten[Table[If[{k, m, i} === lost, Nothing,
+        <|"track" -> k, "E" -> ph[[k, m, i, 1]], "V" -> ph[[k, m, i, 2]], "pri" -> "L", "D" -> ph[[k, m, i, 3]],
+          "uv" -> uvOf[ph[[k, m, i, 3]]], "fs" -> 5, "window" -> If[k == 2, btTestWindow[g], Missing["NoWindow"]], "wavelength" -> 0.4|>],
+      {k, 2}, {m, 3}, {i, 4}]];
+    hyps = <|"L" -> <|"mirror" -> g["mirror"], "flats" -> {g["flats"][[1]]}|>|>;
+    maps = <|5 -> qbtSurfaceMap[photons[[All, "uv"]], photons[[All, "D"]]]|>;
+    trueF = qbtTrueFractions[photons, tracks];
+    fA = qbtAssumedFractions[Min[Flatten[trueF]], Max[Flatten[trueF]], Max[Length /@ trueF] + 3];
+    rows = qbtAnalysePhotons[photons, tracks, hyps, maps, 0.5, 3., 4, fA];
+    ms = qbtEmissionMatrices[rows, trueF, fA];
+    byTrack = qbtEmissionMatrixRMS[ms];
+    (* the cell expected: the photon back-traced here from the assumed point, minus its true thetaC *)
+    expected = Table[If[{k, m, i} === lost, Missing["NoPhoton"], With[{e = qbtEmissionPoint[g["rEnt"], g["rEnd"], fA[[j]]]},
+        If[k == 1, quarticBackTrace[e, ph[[k, m, i, 3]], g["mirror"], g["flats"], g["trackDir"]],
+          quarticBackTraceWindow[e, ph[[k, m, i, 3]], g["mirror"], g["flats"], btTestWindow[g], g["trackDir"], 4]][[1]] - th]],
+      {k, 2}, {m, 3}, {i, 4}, {j, Length[fA]}];
+    numeric[x_] := Select[Flatten[x], NumericQ];
+    {Max[Abs[Flatten[trueF] - Join[fs, fs]]] < 1.*^-6, Max[Abs[fA - Subdivide[0., 0.999, 6]]] < 1.*^-6,
+     ms[[All, "track"]], Union[Dimensions[#["matrix"]] & /@ ms], Max[Abs[ms[[All, "phiCTrue"]] - Join[phis, phis]]] < 1.*^-9,
+     ms[[All, "photons"]],
+     Max[Abs[numeric[ms[[All, "matrix"]]] - numeric[Flatten[expected, 1]]]] < 1.*^-9,
+     Max[Abs[numeric[Table[ms[[n, "matrix", i, 2 i - 1]], {n, 6}, {i, 4}]]]] < 1.*^-9,
+     Max[Abs[numeric[ms[[All, "matrix"]]]]] > 1.*^-4,
+     AllTrue[ms[[2, "matrix", 3]], MissingQ], Count[Flatten[ms[[All, "matrix"]]], _Missing],
+     byTrack[[All, "azimuths"]],
+     Max[Table[Abs[byTrack[[k, "rms", i, j]] - Sqrt[Mean[numeric[expected[[k, All, i, j]]]^2]]], {k, 2}, {i, 4}, {j, 7}]] < 1.*^-9,
+     Max[Table[Abs[byTrack[[k, "mean", i, j]] - Mean[numeric[expected[[k, All, i, j]]]]], {k, 2}, {i, 4}, {j, 7}]] < 1.*^-9,
+     Union[Length /@ rows[[All, "dThetaFAssumed"]]], qbtAnalysePhotons[Take[photons, 1], tracks, hyps, maps, 0.5, 3., 4][[1, "dThetaFAssumed"]]}]],
+  {True, True, {1, 1, 1, 2, 2, 2}, {{4, 7}}, True, {4, 3, 4, 4, 4, 4}, True, True, True, True, 7, {3, 3}, True, True, {7}, {}},
+  TestID -> "backtrace-emission-matrix"
+]

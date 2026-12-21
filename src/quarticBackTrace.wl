@@ -36,7 +36,11 @@ qbtSurfaceMap::usage = "qbtSurfaceMap[uv, xyz] is the map from the 2D coordinate
 qbtSurfacePoint::usage = "qbtSurfacePoint[map, {a, b}] is the 3D point of the 2D surface coordinates {a, b}, with a map of qbtSurfaceMap.";
 qbtPixelCentre::usage = "qbtPixelCentre[{a, b}, pitch] is the centre of the square pixel of side pitch that holds the 2D point {a, b}: pitch Floor[{a, b}/pitch] + pitch/2 (the rule of digitize in src/optics.wl).";
 qbtBackTraceHit::usage = "qbtBackTraceHit[e, d, hypothesis, window, trackDir, nIter] back-traces the hit d from e with one mirror hypothesis <|\"mirror\" -> {c, radius}, \"flats\" -> {...}|>, through the window if it is not Missing.";
-qbtAnalysePhotons::usage = "qbtAnalysePhotons[photons, tracks, hypotheses, surfaceMaps, f, pitch, nIter] back-traces each photon of a run: with its true emission point (exact expected), with the emission point at the fraction f (emission-point error), with its pixelized hit (pixel error), both, and with the other mirror hypotheses. One Association per photon (with its hit in the 2D coordinates of the focal surface, \"uv\").";
+qbtAnalysePhotons::usage = "qbtAnalysePhotons[photons, tracks, hypotheses, surfaceMaps, f, pitch, nIter] back-traces each photon of a run: with its true emission point (exact expected), with the emission point at the fraction f (emission-point error), with its pixelized hit (pixel error), both, and with the other mirror hypotheses. One Association per photon (with its hit in the 2D coordinates of the focal surface, \"uv\"). qbtAnalysePhotons[..., nIter, fAssumed] also back-traces each photon from the emission points at the fractions of the list fAssumed (\"dThetaFAssumed\": one error per fraction).";
+qbtTrueFractions::usage = "qbtTrueFractions[photons, tracks] gives, track by track, the true emission fractions f of its photons (sorted, rounded to 10^-6): the emission points of the source along the track.";
+qbtAssumedFractions::usage = "qbtAssumedFractions[fFirst, fLast, nPoints] gives nPoints assumed emission fractions, evenly from fFirst to fLast: Subdivide[fFirst, fLast, nPoints - 1].";
+qbtEmissionMatrices::usage = "qbtEmissionMatrices[rows, trueFractions, fAssumed] gives, for each track, primary mirror and azimuth, the matrix of the thetaC error (back-traced - true; rad): rows the true emission fractions of the track, columns the assumed fractions fAssumed (the rows of qbtAnalysePhotons with fAssumed).";
+qbtEmissionMatrixRMS::usage = "qbtEmissionMatrixRMS[matrices] gives, for each track and primary mirror, the RMS and the mean over the azimuths of each cell of the matrices of qbtEmissionMatrices.";
 qbtTrackTable::usage = "qbtTrackTable[rows, tracks] gives the statistics of the rows of qbtAnalysePhotons, track by track: one Association per track.";
 qbtEmissionUniform::usage = "qbtEmissionUniform[rows] gives the emission-point error for an emission uniform along the track, as doEvalOpticsPerformance gives its focusing error: the mean over the azimuths (and primary mirrors) of |d dThetaF / d fTrue| / Sqrt[12] (rad).";
 qbtAzimuthTable::usage = "qbtAzimuthTable[rows] gives the rows of qbtAnalysePhotons azimuth by azimuth: one Association per track, primary mirror and azimuth (true phiC), with the photons in the order of fTrue, the slope of dThetaF against fTrue and the error of an emission uniform along the track |slope|/Sqrt[12] (the groups of qbtEmissionUniform).";
@@ -255,7 +259,11 @@ qbtBackTraceHit[e_, d_, hyp_Association, window_, trackDir_, nIter_Integer] :=
      FPix   E at f, centre of the pixel of D      (both)
      Other  E at f, D, with each other hypothesis (split optics: how far the wrong mirror is)
    A back-trace without solution gives Missing. *)
-qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f_, pitch_, nIter_Integer] := Module[
+(* 2026-12-21: fAssumed (owner's request): a list of assumed fractions; each photon is also back-traced from the emission
+   point at each of them, with its own primary mirror and its true hit D (the emission-point error alone, no pixel):
+     dThetaFAssumed   {thetaC back-traced - thetaC true, for each fraction of fAssumed} ({} when fAssumed is {})
+   qbtEmissionMatrices puts them, azimuth by azimuth, into the matrix true fraction x assumed fraction. *)
+qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f_, pitch_, nIter_Integer, fAssumed_List] := Module[
   {tr, tdir, truth, eF, own, win, map, dPix, bt, dTh, exact},
   tr = tracks[[ph["track"]]];
   tdir = tr["trackDir"];
@@ -281,10 +289,50 @@ qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f
     "dThetaF" -> dTh[bt[eF, ph["D"], own]],
     "dThetaPix" -> dTh[bt[ph["E"], dPix, own]],
     "dThetaFPix" -> dTh[bt[eF, dPix, own]],
-    "dThetaOther" -> Association[KeyValueMap[Function[{k, h}, k -> dTh[bt[eF, ph["D"], h]]], KeyDrop[hyps, {ph["pri"]}]]]|>
+    "dThetaOther" -> Association[KeyValueMap[Function[{k, h}, k -> dTh[bt[eF, ph["D"], h]]], KeyDrop[hyps, {ph["pri"]}]]],
+    "dThetaFAssumed" -> Map[dTh[bt[qbtEmissionPoint[tr["rEnt"], tr["rEnd"], #], ph["D"], own]] &, fAssumed]|>
 ];
-qbtAnalysePhotons[photons_List, tracks_List, hyps_Association, maps_Association, f_?NumericQ, pitch_, nIter_Integer] :=
-  Map[qbtAnalyseOne[#, tracks, hyps, maps, f, pitch, nIter] &, photons];
+qbtAnalysePhotons[photons_List, tracks_List, hyps_Association, maps_Association, f_?NumericQ, pitch_, nIter_Integer, fAssumed_List : {}] :=
+  Map[qbtAnalyseOne[#, tracks, hyps, maps, f, pitch, nIter, fAssumed] &, photons];
+
+(* ------------------------------------------------------------------------------------------------------------
+   2026-12-21: the emission-point matrix (owner's request). At a fixed azimuth, the photons emitted at the true
+   fractions f_i of the track (the emission points of the source) are back-traced from each assumed fraction g_j:
+     M[i, j] = thetaC back-traced (emission point at g_j) - thetaC true      (rad; true hit D, own primary mirror)
+   One matrix per track, primary mirror and azimuth (the photons with the same true phiC: the groups of
+   qbtAzimuthTable). Rows: the true fractions of the track (all azimuths together, so that the matrices of a track
+   have the same rows); columns: the assumed fractions, nTrue + n1 of them evenly from the first to the last true
+   fraction. With the chr source a cell holds the mean over the wavelengths of that emission point. A row without
+   photons (lost, or on the other primary mirror of the split optics) is Missing.
+   Why not up to f = 1: there the assumed point is on the primary mirror (q = R), the constant term of the quartic
+   vanishes and t = 0 is a root: V = E, no photon direction. The gun source of optics.nb emits at f = 0.999 k/(n - 1),
+   k = 0 .. n - 1 (the last point 1/1000 of the path before the mirror, for the same reason): the grid is 0 to 0.999.
+   With n1 = nTrue - 1 the true points are every second column, and there the error is 0 to rounding (a check).
+   ------------------------------------------------------------------------------------------------------------ *)
+qbtTrueFractions[photons_List, tracks_List] := Map[Function[i,
+    Union[Map[Round[qbtTrackFraction[tracks[[i, "rEnt"]], tracks[[i, "rEnd"]], #["E"]], 10.^-6] &, Select[photons, #["track"] == i &]]]],
+  Range[Length[tracks]]];
+qbtAssumedFractions[fFirst_?NumericQ, fLast_?NumericQ, nPoints_Integer] /; nPoints >= 2 := Subdivide[N[fFirst], N[fLast], nPoints - 1];
+(* one Association per track, primary mirror and azimuth, sorted as qbtAzimuthTable:
+     track, pri, phiCTrue, fTrue (the rows: trueFractions of the track), fAssumed (the columns),
+     photons (photons of the azimuth), matrix (Length[fTrue] x Length[fAssumed], rad; Missing where no photon) *)
+qbtEmissionMatrices[rows_List, trueFractions_List, fAssumed_List] := SortBy[
+  KeyValueMap[Function[{key, g}, Module[{fRows = trueFractions[[key[[1]]]], cell},
+      (* the photons of the group at the true fraction fi: the mean of their errors for the j-th assumed fraction *)
+      cell[fi_, j_] := qbtMean[Map[#["dThetaFAssumed"][[j]] &, Select[g, Abs[#["fTrue"] - fi] < 10.^-6 &]]];
+      <|"track" -> key[[1]], "pri" -> key[[2]], "phiCTrue" -> g[[1, "phiCTrue"]], "fTrue" -> fRows, "fAssumed" -> fAssumed,
+        "photons" -> Length[g], "matrix" -> Table[cell[fi, j], {fi, fRows}, {j, Length[fAssumed]}]|>]],
+    GroupBy[Select[rows, ListQ[#["dThetaFAssumed"]] && Length[#["dThetaFAssumed"]] == Length[fAssumed] &], Prepend[qbtAzimuthKey[#], #["track"]] &]],
+  {#["track"], #["pri"], #["phiCTrue"]} &];
+(* the matrices of one track and one primary mirror together: in each cell the RMS (Sqrt[Mean[x^2]]) and the mean of
+   the azimuths with a value; Missing where no azimuth has one:
+     track, pri, fTrue, fAssumed, azimuths (matrices of the track and mirror), rms, mean (rad) *)
+qbtEmissionMatrixRMS[matrices_List] := KeyValueMap[Function[{key, ms}, Module[{cells},
+    cells[i_, j_] := Select[ms[[All, "matrix"]][[All, i, j]], NumericQ];
+    <|"track" -> key[[1]], "pri" -> key[[2]], "fTrue" -> ms[[1, "fTrue"]], "fAssumed" -> ms[[1, "fAssumed"]], "azimuths" -> Length[ms],
+      "rms" -> Table[With[{v = cells[i, j]}, If[v === {}, Missing["NoValues"], Sqrt[Mean[v^2]]]], {i, Length[ms[[1, "fTrue"]]]}, {j, Length[ms[[1, "fAssumed"]]]}],
+      "mean" -> Table[qbtMean[cells[i, j]], {i, Length[ms[[1, "fTrue"]]]}, {j, Length[ms[[1, "fAssumed"]]]}]|>]],
+  GroupBy[matrices, {#["track"], #["pri"]} &]];
 
 (* statistics of a list, missing values dropped: Missing if too few values *)
 qbtMean[x_List] := With[{v = Select[x, NumericQ]}, If[v === {}, Missing["NoValues"], Mean[v]]];

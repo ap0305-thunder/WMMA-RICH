@@ -287,6 +287,44 @@ photon), for all the current optics.
     (flat mirror, quartz plate, pixel map, two mirror hypotheses, the uniform emission).
   - The headless baselines regenerated (2026-12-20, `tests/reference/optics/`, see its README): `results.wxf` holds
     the back-tracing (`BackTrace`), compared by `validation/CompareOpticsRuns.wls`.
+- **2026-12-21: the emission-point matrix** (owner: "reconstruct assuming different emission points, i.e. f becomes a
+  vector, and then build a matrix of uncertainties of size (num true emission points)(num assumed emission points)
+  ... (num assumed emission points)=(num true emission points)+n1"; then: "work at fixed azimuth").
+  - At a fixed azimuth (one track, one primary mirror, one true φc), the photon emitted at the true fraction f_i is
+    back-traced from each assumed fraction g_j, with its true hit and its own primary mirror (no pixel):
+    M[i, j] = θc back-traced − θc true. Rows: the true fractions, the emission points of the source along the track
+    (nTrue = `numPhoAlongTrack`; with the chr source a cell is the mean over the wavelengths of that point). Columns:
+    nTrue + n1 assumed fractions, evenly from the first to the last true one.
+  - Not up to f = 1, as first chosen: there the assumed point is on the primary mirror (q = R), the constant term of the
+    quartic vanishes, and t = 0 is a root: V = E, no photon direction. The gun source stops 1/1000 of the path before
+    the mirror for the same reason (`CherenkovPhotonsXYTrack`: f = 0.999 k/(n − 1)), so the grid is 0 to 0.999. With
+    n1 = nTrue − 1 (6 for 7 points, the default) the true points are every second column, where M is 0 to rounding:
+    a check in every run.
+  - Package (`src/quarticBackTrace.wl`): `qbtAnalysePhotons[..., fAssumed]` (an optional list: one more back-trace per
+    assumed point and photon, row key `"dThetaFAssumed"`), `qbtTrueFractions`, `qbtAssumedFractions`,
+    `qbtEmissionMatrices` (the matrix of each azimuth), `qbtEmissionMatrixRMS` (by track and primary mirror, the RMS
+    and the mean over the azimuths of each cell).
+  - `optics.nb`: `backTraceEmissionMatrix` (True) and `backTraceEmissionMatrixExtraPoints` (n1 = 6) in the parameters
+    cell; `backTraceOpticsRun[..., n1]` (n1 = None: not computed). In `backTraceResults["emissionMatrix"]`:
+    `"byAzimuth"` and `"byTrack"`.
+  - Printed by `backTracePrint`: with `"Tables" -> "Tracks"`, after the track table, the RMS over the azimuths, track
+    by track; with `"TracksAndAzimuths"` (or more), also the matrix of each azimuth, after the azimuth table of its
+    track. The run summary gets the RMS matrices (tab-separated) and a line with nTrue × nAssumed and the assumed f.
+  - `validation/RunOpticsCheck.wls` stores it in `results.wxf` as `BackTraceEmissionMatrix`, a key of its own, so that
+    `BackTrace` keeps the keys of the baselines; `CompareOpticsRuns.wls` compares it when the reference has it (the
+    baselines of 2026-12-20 do not). New argument `notebook=<path>`: a candidate copy of `optics.nb` instead of
+    `notebooks/optics.nb`, to check a notebook before it is placed.
+  - Test: `backtrace-emission-matrix` in `tests/BackTraceTests.wlt` (exact forward traces: 4 true points, as the gun
+    source, 3 azimuths, with and without the quartz plate, one photon missing; each cell against the photon
+    back-traced in the test from the assumed point, 0 at the true points, the RMS and the mean).
+  - Headless runs of the edited notebook (`notebook=`; `validation/results/optics-run-check--*--2026-12-21--1203` and
+    `--1204`, git-ignored), gun source of the baselines (7 points, 12 azimuths): LHCb22Upg1 RICH1 (3 tracks, 222
+    photons, all through the window) and LHCb35Upg2Split RICH2 (5 tracks, 327 photons, L 35, H 292). Everything else
+    agrees with the baselines exactly (`CompareOpticsRuns`: ALL AGREE). 7 × 13 matrices, 0 at the true points. The
+    error grows linearly with |f true − f assumed|; the RMS over the azimuths from one end of the track to the other
+    is 0.81 to 1.27 mrad in RICH1 (by track, both directions) and 0.34 to 0.77 mrad in split RICH2. Back-tracing time
+    about 3 times longer (13 more back-traces per photon): 43.5 s instead of 14.1 s (RICH1), 15 s instead of 5 s
+    (split RICH2).
 - Next: step 5, later.
 
 ### Steps

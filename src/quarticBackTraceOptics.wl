@@ -26,7 +26,7 @@ ClearAll[backTraceRead, backTraceComponent, backTraceFlatSelectors, backTraceDef
   backTraceTrackHeader, backTracePrint, backTraceSummaryLines, backTraceSci, backTraceValues, backTraceByMirror,
   backTraceAllResultsRows, backTraceExistingAzimuths, backTraceList, backTraceMatchTolerance, backTraceAzimuthHeader,
   backTraceAzimuthRows, backTracePhotonHeader, backTracePhotonRows, backTraceLegend, backTraceWrapHeading,
-  backTracePrintTablesValues];
+  backTracePrintTablesValues, backTraceMatrixForm, backTraceMatrixLines, backTraceMatrixTitle];
 
 (* ReadRays of the segments that end on the components of the selector sel; only full rows are kept (a list of one row
    per segment, each with one value per key) *)
@@ -180,8 +180,13 @@ backTraceExistingAzimuths[tr_Association, halves_List] := Module[{rows, cols},
    ("trackTable") and the statistics of the run ("summary"); "runStamp" is thisTimeStamp, for exportRunSummary[].
    2026-12-20: "existingAzimuths", by track: the azimuths of doEvalOpticsPerformance (backTraceExistingAzimuths), for the
    azimuth printout; kept apart from trackTable, so that the results of the headless runs keep their form. *)
-backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer] := Module[
-  {t0 = AbsoluteTime[], conf, tracks, read, flatSels, flatPlanes, hyps, maps, rows, table, summary, sphere},
+(* 2026-12-21: n1 (optional; owner's request): the emission-point matrix. Each photon is also back-traced from
+   nTrue + n1 assumed emission points, evenly from the first to the last emission point of the source along the track
+   (nTrue of them; f = 0 to 0.999 with the gun source: not up to 1, where the back-tracing degenerates), and the errors are put azimuth by azimuth into matrices true f x assumed f (qbtEmissionMatrices), with their
+   RMS over the azimuths by track and primary mirror (qbtEmissionMatrixRMS): "emissionMatrix" of the results. None
+   (default): not computed. It costs nTrue + n1 more back-traces per photon (with 7 + 6: about 3 times the time). *)
+backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := Module[
+  {t0 = AbsoluteTime[], conf, tracks, read, flatSels, flatPlanes, hyps, maps, rows, table, summary, sphere, trueF, nTrue, fAssumed, matrix},
   If[! (ListQ[trackAngles] && ListQ[allREnd] && trackAngles =!= {} && Length[trackAngles] == Length[allREnd]),
     Print[" QUARTIC BACK-TRACING: no tracks in this run (trackAngles, allREnd: gun and chr sources only): skipped"];
     Return[Missing["NoTracks"]]];
@@ -205,7 +210,15 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer] := Module[
   (* the 2D coordinates of each focal surface mapped to 3D, for the pixels *)
   maps = Association[Map[Function[c, c -> With[{rs = Select[read["fsRows"], Round[#[[3]]] == c &]},
       qbtSurfaceMap[rs[[All, 2]], rs[[All, 1]]]]], Union[Round[read["fsRows"][[All, 3]]]]]];
-  rows = qbtAnalysePhotons[read["photons"], tracks, hyps, maps, f, pitch, nIter];
+  trueF = qbtTrueFractions[read["photons"], tracks];
+  nTrue = Max[Length /@ trueF, 0];
+  If[n1 =!= None && ! (IntegerQ[n1] && n1 >= 0),
+    Print[" QUARTIC BACK-TRACING: the extra assumed emission points n1 is None or an integer >= 0, not ", ToString[n1, InputForm],
+      ": no emission-point matrix"]];
+  fAssumed = If[IntegerQ[n1] && n1 >= 0 && nTrue + n1 >= 2, qbtAssumedFractions[Min[Flatten[trueF]], Max[Flatten[trueF]], nTrue + n1], {}];
+  rows = qbtAnalysePhotons[read["photons"], tracks, hyps, maps, f, pitch, nIter, fAssumed];
+  matrix = If[fAssumed === {}, Missing["NotComputed"], With[{ms = qbtEmissionMatrices[rows, trueF, fAssumed]},
+    <|"n1" -> n1, "nTrue" -> nTrue, "fAssumed" -> fAssumed, "byAzimuth" -> ms, "byTrack" -> qbtEmissionMatrixRMS[ms]|>]];
   table = MapThread[Join[#1, <|"existing" -> backTraceExistingErrors[#2, If[conf["split"], {"H", "L"}, {"M"}]]|>] &,
     {qbtTrackTable[rows, tracks], tracks}];
   summary = qbtRunSummary[rows, table];
@@ -221,6 +234,7 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer] := Module[
     "hypotheses" -> hyps, "flatPlanes" -> flatPlanes, "surfaceMaps" -> maps, "sphereCheck" -> sphere,
     "counts" -> read["counts"], "rows" -> rows, "trackTable" -> table, "summary" -> summary,
     "existingAzimuths" -> Map[backTraceExistingAzimuths[#, If[conf["split"], {"H", "L"}, {"M"}]] &, tracks],
+    "emissionMatrix" -> matrix,
     "seconds" -> N[Round[10*(AbsoluteTime[] - t0)]/10]|>
 ];
 
@@ -331,6 +345,10 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
     line["optics", StringRiffle[ToString /@ res["optics"], " "]],
     line["assumed emission point (fraction of the track path)", res["f"]],
     line["pixel size (mm), window correction rounds", {res["pixelSize"], res["windowRounds"]}],
+    (* 2026-12-21: the emission-point matrix *)
+    line["emission-point matrix: true x assumed points", With[{em = Lookup[res, "emissionMatrix", Missing["NotComputed"]]},
+      If[AssociationQ[em], ToString[em["nTrue"]] <> " x " <> ToString[Length[em["fAssumed"]]] <> " (n1 = " <> ToString[em["n1"]] <>
+        "); assumed f " <> StringRiffle[ToString[N[Round[#, 0.001]]] & /@ em["fAssumed"], " "], "not computed"]]],
     line["tracks, photons back-traced", {s["tracks"], s["photons"]}],
     line["photons by primary mirror", backTraceByMirror[s["byMirror"]]],
     line["counts", StringRiffle[KeyValueMap[#1 <> " " <> ToString[#2] &, res["counts"]], ", "]],
@@ -360,8 +378,25 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
     "by track (each error next to its counterpart in doEvalOpticsPerformance; formulas in src/quarticBackTraceOptics.wl):",
     backTraceLegend,
     StringRiffle[backTraceTrackHeader, "\t"]},
-   StringRiffle[If[StringQ[#], #, ToString[#, InputForm]] & /@ #, "\t"] & /@ backTraceTrackRows[res]]
+   StringRiffle[If[StringQ[#], #, ToString[#, InputForm]] & /@ #, "\t"] & /@ backTraceTrackRows[res],
+   (* 2026-12-21: the emission-point matrices, by track and primary mirror (RMS over the azimuths) *)
+   With[{em = Lookup[res, "emissionMatrix", Missing["NotComputed"]]}, If[! AssociationQ[em], {},
+     Join[{"", "emission-point matrix by track and primary mirror: RMS over the azimuths of the thetaC error (mrad); " <>
+         "rows: true f (the emission points of the source), columns: assumed f (azimuth by azimuth: backTracePrint)"},
+       Flatten[Map[Join[{backTraceMatrixTitle[#, "azimuths"]}, backTraceMatrixLines[#["fTrue"], #["fAssumed"], #["rms"]]] &, em["byTrack"]]]]]]]
 ];
+
+(* 2026-12-21: the emission-point matrix (qbtEmissionMatrices, qbtEmissionMatrixRMS): rows the true fractions f of the
+   track, columns the assumed fractions; values in mrad ("-": no photon). Printed as a table, written in the run
+   summary as tab-separated lines. The title of one matrix: its track, primary mirror and azimuth (or azimuths) *)
+backTraceMatrixForm[fRows_List, fCols_List, m_List] := TableForm[Map[backTraceMrad, m, {2}],
+  TableHeadings -> {("true f " <> ToString[N[Round[#, 0.001]]]) & /@ fRows, ToString[N[Round[#, 0.001]]] & /@ fCols}, TableAlignments -> Right];
+backTraceMatrixLines[fRows_List, fCols_List, m_List] := Join[
+  {StringRiffle[Prepend[ToString[N[Round[#, 0.001]]] & /@ fCols, "true f \\ assumed f"], "\t"]},
+  MapThread[StringRiffle[Prepend[ToString[backTraceMrad[#]] & /@ #2, ToString[N[Round[#1, 0.001]]]], "\t"] &, {fRows, m}]];
+backTraceMatrixTitle[a_Association, what_String] := "track number " <> ToString[a["track"]] <> ", primary mirror " <> a["pri"] <>
+  If[what === "azimuths", ", " <> ToString[a["azimuths"]] <> " azimuths",
+    ", true phiC " <> ToString[N[Round[a["phiCTrue"], 0.001]]] <> " rad, " <> ToString[a["photons"]] <> " photons"];
 
 (* 2026-12-20: the azimuth and photon printout (owner's request), track by track; angles and errors as above.
    2026-12-21: the headings spelled out (owner's request); the names of the rows (dThetaF, ...) are those of the track
@@ -459,10 +494,12 @@ backTracePhotonRows[res_Association, i_Integer] := Map[Function[r, {
                for a big run: 571 photons in LHCb22Upg1 RICH2 with the gun source of 2026-12-20;
      "TrackNumbers" -> All, or a list of the numbers of the tracks (row "track number"): the tracks of all the
                tables, the track table included (before 2026-12-21 it showed every track).
+   2026-12-21: when the run computed the emission-point matrix (backTraceOpticsRun with n1), "Tracks" prints after the
+   track table its RMS over the azimuths, track by track, and "TracksAndAzimuths" also the matrix of each azimuth.
    An option name that is not one of these two prints a warning (before, a misspelled name was silently ignored). *)
 backTracePrintTablesValues = {"Tracks", "TracksAndAzimuths", "TracksAzimuthsAndPhotons"};
 Options[backTracePrint] = {"Tables" -> "Tracks", "TrackNumbers" -> All};
-backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers, unknown, lines, rows, runNumbers, sel},
+backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers, unknown, lines, rows, runNumbers, sel, em},
   If[! AssociationQ[res], Print[" QUARTIC BACK-TRACING: no results (", res, ")"]; Return[Null]];
   (* the options by name (a string or a symbol: "Tables" or Tables), the given ones over the defaults; not OptionValue,
      which adds its own message (OptionValue::nodef) for an unknown name *)
@@ -496,8 +533,16 @@ backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers,
   (* 2026-12-21: the row headings on one line each, the first column as wide as the longest (owner's request; they were
      wrapped at 48 characters). The wrap stays for the narrow columns of the azimuth and photon tables *)
   Print[TableForm[Transpose[rows], TableHeadings -> {backTraceTrackHeader, None}, TableAlignments -> Right]];
+  (* 2026-12-21: the emission-point matrices of the tracks, RMS over the azimuths (by primary mirror) *)
+  em = Lookup[res, "emissionMatrix", Missing["NotComputed"]];
+  If[AssociationQ[em],
+    Print[" emission-point matrix by track: RMS over the azimuths of the thetaC error (mrad); rows: true f (the emission ",
+      "points of the source), columns: assumed f (", Length[em["fAssumed"]], " points from the first to the last true f)"];
+    Scan[(Print[" ", backTraceMatrixTitle[#, "azimuths"]]; Print[backTraceMatrixForm[#["fTrue"], #["fAssumed"], #["rms"]]]) &,
+      Select[em["byTrack"], MemberQ[sel, #["track"]] &]]];
   If[tables === "Tracks",
-    Print[" tables by azimuth and by photon: backTracePrint[backTraceResults, \"Tables\" -> \"TracksAndAzimuths\" or ",
+    Print[" tables by azimuth and by photon", If[AssociationQ[em], " (and the emission-point matrix of each azimuth)", ""],
+      ": backTracePrint[backTraceResults, \"Tables\" -> \"TracksAndAzimuths\" or ",
       "\"TracksAzimuthsAndPhotons\", \"TrackNumbers\" -> {1, 3}]"];
     Return[Null]];
   Print[" by azimuth", If[tables === "TracksAzimuthsAndPhotons", " and by photon", ""], ", track by track"];
@@ -506,6 +551,12 @@ backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers,
         t["photons"], " photons (", backTraceByMirror[t["byMirror"]], ")"];
       Print[TableForm[backTraceAzimuthRows[res, t["track"]], TableHeadings -> {None, backTraceWrapHeading[#, 16] & /@ backTraceAzimuthHeader},
         TableAlignments -> Right]];
+      (* 2026-12-21: the emission-point matrix of each azimuth of the track *)
+      If[AssociationQ[em],
+        Print[" emission-point matrix by azimuth: thetaC error (mrad) of the photon emitted at the true f (rows), ",
+          "back-traced from the assumed f (columns)"];
+        Scan[(Print[" ", backTraceMatrixTitle[#, "azimuth"]]; Print[backTraceMatrixForm[#["fTrue"], #["fAssumed"], #["matrix"]]]) &,
+          Select[em["byAzimuth"], #["track"] == t["track"] &]]];
       If[tables === "TracksAzimuthsAndPhotons",
         Print[TableForm[backTracePhotonRows[res, t["track"]], TableHeadings -> {None, backTraceWrapHeading[#, 16] & /@ backTracePhotonHeader},
           TableAlignments -> Right]]]],

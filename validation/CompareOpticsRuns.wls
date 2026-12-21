@@ -52,6 +52,10 @@ items = {
   If[KeyExistsQ[ref, "BackTrace"],
     {"BackTrace (time excluded)", If[AssociationQ[ref["BackTrace"]], KeyDrop[ref["BackTrace"], "Seconds"], ref["BackTrace"]],
       If[AssociationQ[run["BackTrace"]], KeyDrop[run["BackTrace"], "Seconds"], Lookup[run, "BackTrace", Missing["KeyAbsent"]]]},
+    Nothing],
+  (* 2026-12-21: the emission-point matrix of the back-tracing; a reference written before has none: not compared *)
+  If[KeyExistsQ[ref, "BackTraceEmissionMatrix"],
+    {"BackTraceEmissionMatrix", ref["BackTraceEmissionMatrix"], Lookup[run, "BackTraceEmissionMatrix", Missing["KeyAbsent"]]},
     Nothing]};
 (* 2026-12-20: a difference on one line, 3 digits: 3.e-13 (NumberForm of a small number takes two lines) *)
 sci[x_] := If[x == 0, "0.", ToString[ScientificForm[N[x], 3, NumberFormat -> (If[#3 === "", #1, #1 <> "e" <> #3] &)]]];
