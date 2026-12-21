@@ -195,10 +195,10 @@ VerificationTest[
 ]
 
 (* 2026-12-21: the emission-point matrix (qbtTrueFractions, qbtAssumedFractions, qbtEmissionMatrices,
-   qbtEmissionMatrixRMS). Photons traced forward at 4 true fractions f = 0.999 k/3 (as the gun source of optics.nb: the
-   last point 1/1000 before the mirror) and 3 azimuths, on track 1 without the plate and on track 2 through it; one
-   photon left out (track 1, second azimuth, third fraction). Assumed: 4 + 3 fractions from 0 to 0.999, so the true
-   ones are every second column. Checked: the true fractions, the assumed ones, the shape and order of the matrices,
+   qbtEmissionMatrixRMS). Photons traced forward at 4 true fractions, evenly spaced with a small margin from both ends of
+   the track (as the gun source of optics.nb), and 3 azimuths, on track 1 without the plate and on track 2 through it;
+   one photon left out (track 1, second azimuth, third fraction). Assumed: 4 + 3 fractions from the first to the last
+   true one, so the true ones are every second column. (2026-12-21: the margin at the start too, as the source.) Checked: the true fractions, the assumed ones, the shape and order of the matrices,
    each cell against the photon back-traced here from the assumed point (quarticBackTrace, or quarticBackTraceWindow
    behind the plate), 0 at the true fractions, the row of the missing photon, the RMS and the mean over the azimuths. *)
 btTestForward[g_, f_, th_, ph_, withPlate_] := Module[{e, u, v, uu, r},
@@ -213,8 +213,9 @@ btTestForward[g_, f_, th_, ph_, withPlate_] := Module[{e, u, v, uu, r},
 ];
 VerificationTest[
   If[! btTestReady[], "package not loaded",
-  Module[{g = btTestGeometry, fs = 0.999*Range[0, 3]/3, phis = {-1.8, 0.4, 2.1}, th = 0.03, lost = {1, 2, 3}, s0, a1, a2, uvOf,
+  Module[{g = btTestGeometry, margin = 0.01, fs, phis = {-1.8, 0.4, 2.1}, th = 0.03, lost = {1, 2, 3}, s0, a1, a2, uvOf,
       tracks, ph, photons, hyps, maps, trueF, fA, rows, ms, byTrack, expected, numeric},
+    fs = margin + (1 - 2*margin)*Range[0, 3]/3;
     s0 = g["screen"][[1]]; a1 = Normalize[Cross[g["screen"][[2]], {0., 0., 1.}]]; a2 = Cross[g["screen"][[2]], a1];
     uvOf[d_] := {(d - s0) . a1, (d - s0) . a2};
     tracks = ConstantArray[<|"thetaY" -> 0.10, "thetaX" -> 0.05, "rEnt" -> g["rEnt"], "rEnd" -> g["rEnd"], "trackDir" -> g["trackDir"]|>, 2];
@@ -237,7 +238,7 @@ VerificationTest[
           quarticBackTraceWindow[e, ph[[k, m, i, 3]], g["mirror"], g["flats"], btTestWindow[g], g["trackDir"], 4]][[1]] - th]],
       {k, 2}, {m, 3}, {i, 4}, {j, Length[fA]}];
     numeric[x_] := Select[Flatten[x], NumericQ];
-    {Max[Abs[Flatten[trueF] - Join[fs, fs]]] < 1.*^-6, Max[Abs[fA - Subdivide[0., 0.999, 6]]] < 1.*^-6,
+    {Max[Abs[Flatten[trueF] - Join[fs, fs]]] < 1.*^-6, Max[Abs[fA - Subdivide[margin, 1 - margin, 6]]] < 1.*^-6,
      ms[[All, "track"]], Union[Dimensions[#["matrix"]] & /@ ms], Max[Abs[ms[[All, "phiCTrue"]] - Join[phis, phis]]] < 1.*^-9,
      ms[[All, "photons"]],
      Max[Abs[numeric[ms[[All, "matrix"]]] - numeric[Flatten[expected, 1]]]] < 1.*^-9,

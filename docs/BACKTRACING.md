@@ -229,7 +229,8 @@ photon), for all the current optics.
     spheres and planes.
   - `optics.nb`: SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING, after `doEvalOpticsPerformance`: a
     cell with the parameters (`backTraceF` = 0.5; `backTracePixelSize`: `pixelSize` of the definition file, 3 mm, 3 mm
-    also where it is not set (split); `backTraceWindowRounds` = 4) and a cell that calls `backTraceOpticsRun` (LHCb, with
+    also where it is not set (split); `backTraceWindowRounds` = 4, 3 since 2026-12-21 (owner): 6e-12 rad
+    after 3 rounds in check 1W, 9e-14 after 4) and a cell that calls `backTraceOpticsRun` (LHCb, with
     `propagateSystemYes`): results in `backTraceResults`, printed, and a QUARTIC BACK-TRACING block in the run summary.
   - The printout (`backTracePrint`): the summary and one column per track, each error of the back-tracing next to its
     counterpart in `doEvalOpticsPerformance`; the formulas of every column are in the comments of
@@ -296,16 +297,18 @@ photon), for all the current optics.
     (nTrue = `numPhoAlongTrack`; with the chr source a cell is the mean over the wavelengths of that point). Columns:
     nTrue + n1 assumed fractions, evenly from the first to the last true one.
   - Not up to f = 1, as first chosen: there the assumed point is on the primary mirror (q = R), the constant term of the
-    quartic vanishes, and t = 0 is a root: V = E, no photon direction. The gun source stops 1/1000 of the path before
-    the mirror for the same reason (`CherenkovPhotonsXYTrack`: f = 0.999 k/(n − 1)), so the grid is 0 to 0.999. With
-    n1 = nTrue − 1 (6 for 7 points, the default) the true points are every second column, where M is 0 to rounding:
-    a check in every run.
+    quartic vanishes, and t = 0 is a root: V = E, no photon direction. The gun source keeps a small margin from the
+    mirror for the same reason, and since 2026-12-21 (owner) also from the track entrance (`CherenkovPhotonsXYTrack`:
+    w1, w2), with its points evenly spaced in between; so the grid runs from its first to its last point. With
+    n1 = 0 the assumed points are the true ones (the default in `optics.nb` since 2026-12-21, owner); with
+    n1 = nTrue − 1 the true points are every second column. Either way M is 0 to rounding at the true points: a check in
+    every run.
   - Package (`src/quarticBackTrace.wl`): `qbtAnalysePhotons[..., fAssumed]` (an optional list: one more back-trace per
     assumed point and photon, row key `"dThetaFAssumed"`), `qbtTrueFractions`, `qbtAssumedFractions`,
     `qbtEmissionMatrices` (the matrix of each azimuth), `qbtEmissionMatrixRMS` (by track and primary mirror, the RMS
     and the mean over the azimuths of each cell).
-  - `optics.nb`: `backTraceEmissionMatrix` (True) and `backTraceEmissionMatrixExtraPoints` (n1 = 6) in the parameters
-    cell; `backTraceOpticsRun[..., n1]` (n1 = None: not computed). In `backTraceResults["emissionMatrix"]`:
+  - `optics.nb`: `backTraceEmissionMatrix` (True) and `backTraceEmissionMatrixExtraPoints` (n1; 6 at first, 0 since
+    2026-12-21, owner) in the parameters cell; `backTraceOpticsRun[..., n1]` (n1 = None: not computed). In `backTraceResults["emissionMatrix"]`:
     `"byAzimuth"` and `"byTrack"`.
   - Printed by `backTracePrint`: with `"Tables" -> "Tracks"`, after the track table, the RMS over the azimuths, track
     by track; with `"TracksAndAzimuths"` (or more), also the matrix of each azimuth, after the azimuth table of its
@@ -320,11 +323,19 @@ photon), for all the current optics.
   - Headless runs of the edited notebook (`notebook=`; `validation/results/optics-run-check--*--2026-12-21--1203` and
     `--1204`, git-ignored), gun source of the baselines (7 points, 12 azimuths): LHCb22Upg1 RICH1 (3 tracks, 222
     photons, all through the window) and LHCb35Upg2Split RICH2 (5 tracks, 327 photons, L 35, H 292). Everything else
-    agrees with the baselines exactly (`CompareOpticsRuns`: ALL AGREE). 7 × 13 matrices, 0 at the true points. The
+    agrees with the baselines exactly (`CompareOpticsRuns`: ALL AGREE). 7 × 13 matrices (n1 = 6), 0 at the true points
+    (these runs predate the margin at the start of the track). The
     error grows linearly with |f true − f assumed|; the RMS over the azimuths from one end of the track to the other
     is 0.81 to 1.27 mrad in RICH1 (by track, both directions) and 0.34 to 0.77 mrad in split RICH2. Back-tracing time
     about 3 times longer (13 more back-traces per photon): 43.5 s instead of 14.1 s (RICH1), 15 s instead of 5 s
     (split RICH2).
+  - 2026-12-21, owner's changes: `CherenkovPhotonsXYTrack` (`src/optics.wl`) keeps the same small margin after the
+    track entrance as before the mirror (w1 = w2); in `optics.nb` n1 = 0 and `backTraceWindowRounds` = 3. Headless
+    runs (`--2026-12-21--1827`, `--1828`): true f from 0.001 to 0.999, evenly (the middle point at 0.5 exactly);
+    7 × 7 matrices, 0 on the diagonal; exact check 5e-13 rad (RICH1, through the window, 3 rounds) and 3e-13 rad
+    (split RICH2). Against the baselines: hits and focusing errors 0.1 to 0.2 % smaller (the emission spans 0.998 of
+    the track instead of 0.999), one rounded psfVariXY value flipped (0.3 to 0.2; 1.1 to 1.0), windowRounds 3: the
+    baselines are to be regenerated.
 - Next: step 5, later.
 
 ### Steps

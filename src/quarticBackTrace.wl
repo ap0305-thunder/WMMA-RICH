@@ -305,8 +305,9 @@ qbtAnalysePhotons[photons_List, tracks_List, hyps_Association, maps_Association,
    fraction. With the chr source a cell holds the mean over the wavelengths of that emission point. A row without
    photons (lost, or on the other primary mirror of the split optics) is Missing.
    Why not up to f = 1: there the assumed point is on the primary mirror (q = R), the constant term of the quartic
-   vanishes and t = 0 is a root: V = E, no photon direction. The gun source of optics.nb emits at f = 0.999 k/(n - 1),
-   k = 0 .. n - 1 (the last point 1/1000 of the path before the mirror, for the same reason): the grid is 0 to 0.999.
+   vanishes and t = 0 is a root: V = E, no photon direction. The gun source of optics.nb (CherenkovPhotonsXYTrack)
+   keeps a small margin from the mirror, for the same reason, and (2026-12-21, owner) one from the track entrance; its
+   points are evenly spaced in between. So the grid runs from the first to the last true point, not from 0 to 1.
    With n1 = nTrue - 1 the true points are every second column, and there the error is 0 to rounding (a check).
    ------------------------------------------------------------------------------------------------------------ *)
 qbtTrueFractions[photons_List, tracks_List] := Map[Function[i,

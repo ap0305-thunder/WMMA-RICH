@@ -1808,7 +1808,7 @@ IntrinsicMedium->radiatorGasOptica
 (* ::Input::Initialization::"Tags"-><|"UnusedVariable" -> <|"Module" -> <||>|>|>:: *)
 (**************************************************************************************************)
 ClearAll[CherenkovPhotonsXYTrack];
-CherenkovPhotonsXYTrack[halfOpenAngle_,numPhoAlongTrack_,numPhoInAzimuth_,thetaY_,thetaX_,startSrc_:0,endSrc_:1,twist_:0,wl_:defaultWavLen,id0_:1234567890]:=Module[{deltaZ,rEnt,rOFS,rStr,rMid,rEnd,w,y,zStart,theLastZ,id},
+CherenkovPhotonsXYTrack[halfOpenAngle_,numPhoAlongTrack_,numPhoInAzimuth_,thetaY_,thetaX_,startSrc_:0,endSrc_:1,twist_:0,wl_:defaultWavLen,id0_:1234567890]:=Module[{deltaZ,rEnt,rOFS,rStr,rMid,rEnd,w1,w2,y,zStart,theFirstZ,theLastZ,id},
 (* Photons are emitted inside the full box. Some photon is emitted after the optics: no way because I would need to put surfaces here! *)
 If[(startSrc<0||startSrc>1)||(endSrc<0||endSrc>1)||(startSrc>endSrc),
 Print[" ERROR in CherenkovPhotonsXYTrack - parameters "];
@@ -1842,26 +1842,35 @@ AssociateTo[trackImprintOnTheFS2D,Round[id]->y[[4]]];
 AppendTo[trackPathLength,Norm[rEnt-rEnd]];
 AppendTo[trackMidPath,rMid];
 AppendTo[allREnd,rEnd];
-(* w: a little margin to emit just before the end which is on the mirror...*)
-w=(rEnd[[1]]-zStart)/1000;
-theLastZ=zStart+(k-1) deltaZ/. k->numPhoAlongTrack;
+(* w1,w2: a little margin to emit just after the entrance and before the end which is on the mirror...*)
+(* 2026-12-21 (owner): w1 added, the margin after the entrance (before, w: the margin before the end only). The
+   emission points are zStart + w1 + (k-1) deltaZ, k = 1 .. numPhoAlongTrack: from zStart + w1 to rEnd[[1]] - w2,
+   evenly; with one point, the middle of the track. *)
+w1=(rEnd[[1]]-zStart)/1000;
+w2=(rEnd[[1]]-zStart)/1000;
 If[numPhoAlongTrack>1,
-deltaZ=(rEnd[[1]]-w-zStart)/(numPhoAlongTrack-1)
+	deltaZ=(rEnd[[1]]-(w1+w2)-zStart)/(numPhoAlongTrack-1)
 ];
 If[numPhoAlongTrack==1,
-deltaZ=(rEnd[[1]]-w-zStart)/2;
-zStart=zFrstEmission+deltaZ
+	deltaZ=(rEnd[[1]]-(w1+w2)-zStart)/2;
+	zStart=zFrstEmission+deltaZ
 ];
-(*If[debugPrintEnabledFlag==True,
+(* 2026-12-21: the first and the last emission z (for the debug printout; not used elsewhere). Local, and written
+   without "/. k->": a global k with a value would have spoiled it; theLastZ was computed before deltaZ was set *)
+theFirstZ=w1+zStart;
+theLastZ=w1+zStart+(numPhoAlongTrack-1)*deltaZ;
+(* 2026-12-21 (owner): the debug printout back on (only with debugPrintEnabledFlag, False by default) *)
+If[debugPrintEnabledFlag==True,
 Print[" r Str     = ",rStr];
 Print[" r Ent     = ",rEnt];
 Print[" r Mid     = ",rMid];
 Print[" r End     = ",rEnd];
-Print[" r OFS     = ",rOFS]
-];*)
+Print[" r OFS     = ",rOFS];
+Print[" first, last emission z = ",N[{theFirstZ,theLastZ}]]
+];
 Table[
 chrPhoXYAtZ[halfOpenAngle,thetaX,thetaY,
-zStart+(k-1)*deltaZ,
+w1+zStart+(k-1)*deltaZ,
 numPhoInAzimuth,startSrc,endSrc,twist,wl+k/1000,id](*Add a tiny 0.1 wl to every successive emission point to mark emission point in the results*)
 ,{k,1,numPhoAlongTrack}
 ]

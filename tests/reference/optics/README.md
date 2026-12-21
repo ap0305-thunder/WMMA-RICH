@@ -173,3 +173,7 @@ History:
   (docs/BACKTRACING.md), a key of its own: these baselines have none, so `CompareOpticsRuns.wls` does not compare it
   until they are regenerated; `BackTrace` is unchanged. `RunOpticsCheck.wls` takes `notebook=<path>` (a candidate copy
   of `optics.nb`). LHCb22Upg1 RICH1 and LHCb35Upg2Split RICH2 run with the matrix on: ALL AGREE with these baselines.
+- 2026-12-21, later: the owner's source change (`CherenkovPhotonsXYTrack`: a margin after the track entrance too, as
+  before the mirror) and `backTraceWindowRounds` = 3 make every baseline above outdated. LHCb22Upg1 RICH1 and
+  LHCb35Upg2Split RICH2 runs differ as expected: hits and focusing errors by 0.1 to 0.2 %, rounded PSF values at their
+  last digit, BackTrace by its windowRounds parameter (exact residuals still 1e-13 rad). To be regenerated.

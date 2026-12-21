@@ -182,7 +182,8 @@ backTraceExistingAzimuths[tr_Association, halves_List] := Module[{rows, cols},
    azimuth printout; kept apart from trackTable, so that the results of the headless runs keep their form. *)
 (* 2026-12-21: n1 (optional; owner's request): the emission-point matrix. Each photon is also back-traced from
    nTrue + n1 assumed emission points, evenly from the first to the last emission point of the source along the track
-   (nTrue of them; f = 0 to 0.999 with the gun source: not up to 1, where the back-tracing degenerates), and the errors are put azimuth by azimuth into matrices true f x assumed f (qbtEmissionMatrices), with their
+   (nTrue of them; the gun source keeps a small margin from both ends of the track: not up to f = 1, on the
+   mirror, where the back-tracing degenerates), and the errors are put azimuth by azimuth into matrices true f x assumed f (qbtEmissionMatrices), with their
    RMS over the azimuths by track and primary mirror (qbtEmissionMatrixRMS): "emissionMatrix" of the results. None
    (default): not computed. It costs nTrue + n1 more back-traces per photon (with 7 + 6: about 3 times the time). *)
 backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := Module[
