@@ -217,10 +217,19 @@ photon), for all the current optics.
     `propagateSystemYes`): results in `backTraceResults`, printed, and a QUARTIC BACK-TRACING block in the run summary.
   - The printout (`backTracePrint`): the summary and one column per track, each error of the back-tracing next to its
     counterpart in `doEvalOpticsPerformance`; the formulas of every column are in the comments of
-    `src/quarticBackTraceOptics.wl`. 2026-12-20: `backTracePrint[backTraceResults, "Level" -> "Azimuth"]` adds, track by
-    track, one line per azimuth (`qbtAzimuthTable`: the errors of its photons, its own uniform-emission error, and the
-    focusing error of `doEvalOpticsPerformance` for the same azimuth, matched by the mean hit on the focal surface);
-    `"Level" -> "Photon"` also one line per photon; `"Tracks" -> {1, 3}` restricts them to some tracks.
+    `src/quarticBackTraceOptics.wl`. 2026-12-20: tables by azimuth and by photon. 2026-12-21: the options and the
+    headings renamed with explicit names (they were `"Level"` and `"Tracks"`):
+    - `"Tables" -> "TracksAndAzimuths"` adds, track by track, one line per azimuth (`qbtAzimuthTable`: the errors of
+      its photons, its own uniform-emission error, and the focusing error of `doEvalOpticsPerformance` for the same
+      azimuth, matched by the mean hit on the focal surface); `"TracksAzimuthsAndPhotons"` also one line per photon;
+      `"Tracks"` (the default) only the summary and the track table.
+    - `"TrackNumbers" -> {1, 3}` restricts every table, the track table included, to those tracks (the row "track
+      number"); `All` is the default.
+    - An unknown option name prints a warning with the valid ones (before, a misspelled name was ignored without a
+      word).
+    - In `optics.nb` the parameters cell sets them: `backTracePrintTables`, `backTracePrintTrackNumbers`.
+    - "thetaC error" in the headings is θc back-traced − θc true; f is the fraction of the track path at the emission
+      point. The headings of the run summary changed with them; the numbers did not (`results.wxf` keeps no headings).
   - Per photon: θc back-traced with its true emission point (exact: a check), with E at f = 0.5 (the emission-point
     error), with the hit moved to the centre of its pixel (the pixel error), both, and in the split optics with the
     other primary mirror. Per track, next to the focusing error of `doEvalOpticsPerformance` and its pixel error

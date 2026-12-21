@@ -159,8 +159,13 @@ History:
   - Back-tracing: exact with the true emission point in every run (at most 7e-13 rad); in LHCb22Upg1 RICH2 no photon
     enters the window through its side with this source (3 did before). The emission-point error of a uniform
     emission (median by track) agrees with the focusing error of `doEvalOpticsPerformance` to a few per cent; the sd of
-    the photons of the run is 1.2 to 1.6 times it with 7 points (1.6 to 1.7 with 3).
+    the photons of the run is 1.2 to 1.6 times it with 7 points (1.5 to 1.7 with 3).
   - Also in these runs, the back-tracing printout of 2026-12-20 (`src/quarticBackTraceOptics.wl`): the per-track lines
     of the run summary gain the column "track" and put each error next to its counterpart in
     `doEvalOpticsPerformance`; the photon rows keep the 2D hit. `results.wxf` keeps its form (`BackTrace` unchanged:
     the azimuths of `doEvalOpticsPerformance` are kept apart from the per-track table).
+- 2026-12-21: the headings of the back-tracing tables spelled out and the options of `backTracePrint` renamed
+  (`src/quarticBackTraceOptics.wl`, docs/BACKTRACING.md). The run summaries of the baselines above keep the old headings
+  of the QUARTIC BACK-TRACING block; a new run writes the new ones and one more line (the legend), with the same
+  numbers. `results.wxf` keeps no headings: the comparison is not affected. `notebooks/optics.nb` now prints the tables
+  by azimuth and by photon too (`backTracePrintTables`), so its run log is longer.

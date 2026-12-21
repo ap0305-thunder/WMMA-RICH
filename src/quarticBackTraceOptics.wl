@@ -25,7 +25,8 @@ ClearAll[backTraceRead, backTraceComponent, backTraceFlatSelectors, backTraceDef
   backTraceReadPhotons, backTraceExistingErrors, backTraceOpticsRun, backTraceMrad, backTraceTrackRows,
   backTraceTrackHeader, backTracePrint, backTraceSummaryLines, backTraceSci, backTraceValues, backTraceByMirror,
   backTraceAllResultsRows, backTraceExistingAzimuths, backTraceList, backTraceMatchTolerance, backTraceAzimuthHeader,
-  backTraceAzimuthRows, backTracePhotonHeader, backTracePhotonRows];
+  backTraceAzimuthRows, backTracePhotonHeader, backTracePhotonRows, backTraceLegend, backTraceWrapHeading,
+  backTracePrintTablesValues];
 
 (* ReadRays of the segments that end on the components of the selector sel; only full rows are kept (a list of one row
    per segment, each with one value per key) *)
@@ -247,27 +248,31 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
      dThetaPix     E true                                            the centre of the pixel of D (pitch backTracePixelSize)
      dThetaFPix    E at f                                            the centre of the pixel of D
    sd = StandardDeviation over the photons of the track (n - 1 in the denominator), missing values dropped.
-   The columns:
-     track               the number of the track (the option "Tracks" of backTracePrint)
-     thetaY, thetaX      the angles of the track
-     photons, by mirror  the photons back-traced (split optics: by primary mirror)
-     thetaC true         Mean of the true thetaC
-     sd chromatic        sd of the true thetaC: the chromatic spread (0 with one wavelength)
-     max |exact|         Max |dThetaExact|: a check of the geometry (rounding expected, about 1e-13 rad)
-     emission mean       Mean[dThetaF]: the bias of the assumed f
-     emission sd         sd of dThetaF over the photons of the run. The gun source emits numPhoAlongTrack photons per
-                         azimuth at fixed points of the track (3: both ends and the middle), not uniformly: with f = 0.5
-                         the errors of one azimuth are about -a, 0, +a, so this is 1.4 to 1.7 times the error of a
-                         uniform emission. No doEval counterpart
-     emission uniform    qbtEmissionUniform: the emission-point error for an emission uniform along the track. For each
-                         azimuth (the photons with the same true phiC and primary mirror), the least-squares slope of
-                         dThetaF against fTrue, the true fraction of the track at emission:
+   2026-12-21: the headings spelled out (owner's request: the short ones were hard to remember); "thetaC error" is dTheta.
+   The columns, by heading:
+     track number        the number of the track (the option "TrackNumbers" of backTracePrint)
+     track thetaY, track thetaX (mrad)   the angles of the track
+     photons back-traced, photons by primary mirror   (split optics: by primary mirror, H and L)
+     true thetaC: mean   Mean of the true thetaC
+     true thetaC: sd = chromatic spread   sd of the true thetaC (0 with one wavelength)
+     check, true emission point and hit: max |thetaC error|
+                         Max |dThetaExact|: a check of the geometry (rounding expected, about 1e-13 rad: 0. in mrad)
+     emission-point error, f assumed: mean   Mean[dThetaF]: the bias of the assumed f
+     emission-point error, f assumed: sd over the photons of the run
+                         sd of dThetaF. The gun source emits numPhoAlongTrack photons per azimuth at fixed points of the
+                         track (both ends and equal steps between them), not uniformly: with f = 0.5 the errors of one
+                         azimuth are symmetric about 0, so this is larger than the error of a uniform emission: for one
+                         azimuth Sqrt[3] = 1.73 times with 3 points, 1.25 times with 7; by track 1.2 to 1.6 with 7 points
+                         (baselines of 2026-12-20). No counterpart in doEvalOpticsPerformance
+     emission-point error, emission uniform along the track
+                         qbtEmissionUniform. For each azimuth (the photons with the same true phiC and primary mirror),
+                         the least-squares slope of dThetaF against fTrue, the true fraction of the track at emission:
                            s = Covariance[fTrue, dThetaF] / Variance[fTrue];
                          the error of a uniform emission is s (fTrue - f), uniform in fTrue from 0 to 1: its sd is
                          |s|/Sqrt[12]. The mean of |s|/Sqrt[12] over the azimuths with 2 or more emission points. It does
                          not depend on f. Split optics: by primary mirror, H and L
-     focusing error (doEval)
-                         the counterpart of "emission uniform": meanFocusingErrorAngleRing of doEvalOpticsPerformance
+     focusing error of doEvalOpticsPerformance
+                         the counterpart of the line above: meanFocusingErrorAngleRing of doEvalOpticsPerformance
                          (allResults column 20; split optics: its H and L rows). For each azimuth i:
                            focErrCoeff * (1000/fEff) * |rFirst - rLast| / Sqrt[12]
                          rFirst, rLast: the distance from the fitted ring centre (ringCenterFitUV) of the first and the
@@ -276,20 +281,28 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
                          (exact when the lost hits are at an end of the track);
                          fEff = ringRadiusFit / Tan[Median[thetaC sim]]: the effective focal length (mm, allResults
                          column 7), from the radius of the ring fitted on the focal surface;
-                         the mean over the azimuths. The same range/Sqrt[12] as "emission uniform", from the ring radius
-                         on the focal surface through fEff instead of the thetaC back-traced
-     pixel sd            sd of dThetaPix: the pixel error, with the true emission point
-     pixel error (doEval, same pitch)
-                         the counterpart of "pixel sd": pitch * 1000/Sqrt[12]/fEff (pitch: backTracePixelSize, mm; fEff as
-                         above): the sd of a position uniform within a pixel, pitch/Sqrt[12] (mm), turned into an angle
-                         through fEff
-     emission+pixel sd   sd of dThetaFPix: both errors, with the photons of the run (the emission part as in
-                         "emission sd"). No doEval counterpart
-     other: min |.|      split optics: Min over the photons of |dTheta| with the other primary mirror (E at f, hit D)
-     other closer        split optics: the photons for which that |dTheta| is smaller than |dThetaF| *)
-backTraceTrackHeader = {"track", "thetaY", "thetaX", "photons", "by mirror", "thetaC true", "sd chromatic", "max |exact|",
-  "emission mean", "emission sd", "emission uniform", "focusing error (doEval)", "pixel sd", "pixel error (doEval, same pitch)",
-  "emission+pixel sd", "other: min |.|", "other closer"};
+                         the mean over the azimuths. The same range/Sqrt[12] as the line above, from the ring radius on
+                         the focal surface through fEff instead of the thetaC back-traced
+     pixel error, true emission point: sd   sd of dThetaPix
+     pixel error by the formula of doEvalOpticsPerformance, same pitch
+                         the counterpart of the line above: pitch * 1000/Sqrt[12]/fEff (pitch: backTracePixelSize, mm;
+                         fEff as above): the sd of a position uniform within a pixel, pitch/Sqrt[12] (mm), turned into an
+                         angle through fEff
+     emission-point and pixel error, f assumed: sd over the photons of the run
+                         sd of dThetaFPix: both errors (the emission part as in the "sd over the photons of the run"
+                         above). No counterpart in doEvalOpticsPerformance
+     split: other primary mirror, min |thetaC error|
+                         split optics: Min over the photons of |dTheta| with the other primary mirror (E at f, hit D)
+     split: photons closer with the other primary mirror
+                         split optics: the photons for which that |dTheta| is smaller than |dThetaF| *)
+backTraceTrackHeader = {"track number", "track thetaY (mrad)", "track thetaX (mrad)", "photons back-traced",
+  "photons by primary mirror", "true thetaC: mean (mrad)", "true thetaC: sd = chromatic spread (mrad)",
+  "check, true emission point and hit: max |thetaC error| (mrad)",
+  "emission-point error, f assumed: mean (mrad)", "emission-point error, f assumed: sd over the photons of the run (mrad)",
+  "emission-point error, emission uniform along the track (mrad)", "focusing error of doEvalOpticsPerformance (mrad)",
+  "pixel error, true emission point: sd (mrad)", "pixel error by the formula of doEvalOpticsPerformance, same pitch (mrad)",
+  "emission-point and pixel error, f assumed: sd over the photons of the run (mrad)",
+  "split: other primary mirror, min |thetaC error| (mrad)", "split: photons closer with the other primary mirror"};
 backTraceTrackRows[res_Association] := Map[Function[t, {
     t["track"], Round[1000*t["thetaY"]], Round[1000*t["thetaX"]], t["photons"], backTraceByMirror[t["byMirror"]],
     backTraceMrad[t["thetaCTrueMean"]], backTraceMrad[t["thetaCTrueSD"]], backTraceMrad[t["exactMaxAbs"]],
@@ -343,21 +356,26 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
       ",  median " <> ToString[backTraceMrad[s["otherMedianAbs"]]] <> " mrad"],
     line["other primary mirror closer than the true one", ToString[s["otherCloser"]] <> " of " <> ToString[s["photons"]] <> " photons"]}, {}],
    {line["time (s)", res["seconds"]], "",
-    "by track (angles and errors in mrad; doEval = doEvalOpticsPerformance; each error next to its doEval counterpart, formulas",
-    "  in quarticBackTraceOptics.wl; emission sd: the photons of the run; doEval pixel error: the same pitch; split: H and L):",
+    (* 2026-12-21: the explanation of the headings, as printed by backTracePrint *)
+    "by track (each error next to its counterpart in doEvalOpticsPerformance; formulas in src/quarticBackTraceOptics.wl):",
+    backTraceLegend,
     StringRiffle[backTraceTrackHeader, "\t"]},
    StringRiffle[If[StringQ[#], #, ToString[#, InputForm]] & /@ #, "\t"] & /@ backTraceTrackRows[res]]
 ];
 
 (* 2026-12-20: the azimuth and photon printout (owner's request), track by track; angles and errors as above.
-   One line per azimuth (qbtAzimuthTable: the photons of the track with the same primary mirror and true phiC):
-     mirror, phiC true   the primary mirror and the true azimuth of the photons around the track (rad)
-     photons, fTrue      the photons of the azimuth and the true fraction of the track at their emission, in order
-     dThetaF             dThetaF of each photon, in the order of fTrue
-     emission uniform    |s|/Sqrt[12], s = Covariance[fTrue, dThetaF] / Variance[fTrue] (least squares): the error of an
-                         emission uniform along the track for this azimuth; its mean over the azimuths is the
-                         "emission uniform" of the track
-     focusing error (doEval)
+   2026-12-21: the headings spelled out (owner's request); the names of the rows (dThetaF, ...) are those of the track
+   table above. One line per azimuth (qbtAzimuthTable: the photons of the track with the same primary mirror and true
+   phiC), by heading:
+     primary mirror, true phiC (rad)   the primary mirror and the true azimuth of the photons around the track
+     photons             the photons of the azimuth
+     true emission fraction f of each photon   fTrue of each photon (sorted)
+     thetaC error, f assumed, of each photon   dThetaF of each photon, in the order of fTrue
+     emission-point error, emission uniform along the track
+                         |s|/Sqrt[12], s = Covariance[fTrue, dThetaF] / Variance[fTrue] (least squares): the error of an
+                         emission uniform along the track for this azimuth; its mean over the azimuths is the value of
+                         the track table
+     focusing error of doEvalOpticsPerformance, same azimuth
                          focusingErrorAngleRing of doEvalOpticsPerformance for the same azimuth:
                            focErrCoeff * (1000/fEff) * |rFirst - rLast| / Sqrt[12]
                          (as in the track table, before the mean over the azimuths). Its azimuths are the angles of the
@@ -365,29 +383,43 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
                          surface (meanXY) is the closest to the mean hit of these photons ("uv" of the rows, with u and v
                          swapped, as doEvalOpticsPerformance takes them); "-" when it is farther than
                          backTraceMatchTolerance (mm)
-     doEval azimuth      that azimuth of doEvalOpticsPerformance (rad)
-     doEval match        the distance of the two mean hits (mm): 0 to the rounding of meanXY (0.1 mm) when both take the
-                         same photons
-     dThetaPix, dThetaFPix   of each photon, in the order of fTrue
-     other: min |.|      split optics: Min |dTheta| with the other primary mirror
-     window              the photons through the quartz window
-   One line per photon, sorted by mirror, phiC and fTrue:
-     mirror, phiC true, fTrue   as above
-     wavelength tag      the WaveLength of the Optica ray (nm): the wavelength plus k nm for the k-th emission point of
-                         the track (backTraceReadPhotons joins the segments of a photon by it)
-     focal surface, hit u, v    the focal surface hit and the 2D coordinates of the hit on it (mm): SurfaceCoordinates of
-                         Optica (doEvalOpticsPerformance takes them swapped: v, u)
-     window              whether the photon crossed the quartz window
-     roots               the roots of the quartic in [0, Theta] (1 expected)
-     thetaC true         the true thetaC (mrad)
-     exact               dThetaExact (rad): rounding expected
-     dThetaF, dThetaPix, dThetaFPix   as in the track table, for this photon
-     other mirror        split optics: dTheta with the other primary mirror (E at f, hit D) *)
+     azimuth of doEvalOpticsPerformance (rad)   that azimuth
+     distance of the mean hits, back-tracing to doEvalOpticsPerformance (mm)
+                         0 to the rounding of meanXY (0.1 mm) when both take the same photons
+     thetaC error, pixel centre, of each photon   dThetaPix, in the order of fTrue
+     thetaC error, f assumed and pixel centre, of each photon   dThetaFPix, in the order of fTrue
+     split: other primary mirror, min |thetaC error|   split optics: Min |dTheta| with the other primary mirror
+     photons through the quartz window
+   One line per photon, sorted by mirror, phiC and fTrue, by heading:
+     primary mirror, true phiC (rad), true emission fraction f   as above
+     wavelength tag of the Optica ray (nm)
+                         the WaveLength of the ray: the wavelength plus k nm for the k-th emission point of the track
+                         (backTraceReadPhotons joins the segments of a photon by it)
+     focal surface, hit u, v on the focal surface (mm)
+                         the focal surface hit and the 2D coordinates of the hit on it: SurfaceCoordinates of Optica
+                         (doEvalOpticsPerformance takes them swapped: v, u)
+     through the quartz window
+     roots of the quartic in [0, Theta]   1 expected
+     true thetaC (mrad)
+     check, true emission point and hit: thetaC error (rad)   dThetaExact: rounding expected
+     thetaC error, f assumed / pixel centre / f assumed and pixel centre   dThetaF, dThetaPix, dThetaFPix
+     split: thetaC error with the other primary mirror   dTheta with the other primary mirror (E at f, hit D) *)
 backTraceMatchTolerance = 1.;   (* mm *)
 (* a list of values in mrad on one line: "-0.207  0.  0.206" ("-" for a missing value) *)
 backTraceList[x_List] := StringRiffle[ToString[backTraceMrad[#]] & /@ x, "  "];
-backTraceAzimuthHeader = {"mirror", "phiC true", "photons", "fTrue", "dThetaF", "emission uniform", "focusing error (doEval)",
-  "doEval azimuth", "doEval match (mm)", "dThetaPix", "dThetaFPix", "other: min |.|", "window"};
+(* 2026-12-21: what "thetaC error" and f mean, printed above the tables and written in the run summary *)
+backTraceLegend = "  thetaC error = thetaC back-traced - thetaC true; f = the fraction of the track path at the emission point " <>
+  "(0 at the track entrance, 1 on the primary mirror); split optics: H and L";
+(* 2026-12-21: a heading cut into lines of at most w characters (at spaces), for the narrow columns of the printed tables *)
+backTraceWrapHeading[s_String, w_Integer] := StringRiffle[Map[StringRiffle[#, " "] &,
+    Fold[If[#1 =!= {} && StringLength[StringRiffle[Append[Last[#1], #2], " "]] <= w,
+        Append[Most[#1], Append[Last[#1], #2]], Append[#1, {#2}]] &, {}, StringSplit[s]]], "\n"];
+backTraceAzimuthHeader = {"primary mirror", "true phiC (rad)", "photons", "true emission fraction f of each photon",
+  "thetaC error, f assumed, of each photon (mrad)", "emission-point error, emission uniform along the track (mrad)",
+  "focusing error of doEvalOpticsPerformance, same azimuth (mrad)", "azimuth of doEvalOpticsPerformance (rad)",
+  "distance of the mean hits, back-tracing to doEvalOpticsPerformance (mm)", "thetaC error, pixel centre, of each photon (mrad)",
+  "thetaC error, f assumed and pixel centre, of each photon (mrad)", "split: other primary mirror, min |thetaC error| (mrad)",
+  "photons through the quartz window"};
 backTraceAzimuthRows[res_Association, i_Integer] := Module[{ex},
   ex = If[ListQ[res["existingAzimuths"]] && Length[res["existingAzimuths"]] >= i, res["existingAzimuths"][[i]], Missing["NotStored"]];
   Map[Function[a, Module[{half = If[TrueQ[res["configuration"]["split"]], a["pri"], "M"], cand, best, dist},
@@ -403,8 +435,11 @@ backTraceAzimuthRows[res_Association, i_Integer] := Module[{ex},
         If[MissingQ[best], "-", N[Round[best[[1]], 0.001]]], If[NumericQ[dist], N[Round[dist, 0.01]], "-"],
         backTraceList[a["dThetaPix"]], backTraceList[a["dThetaFPix"]], backTraceMrad[a["otherMinAbs"]], a["window"]}]],
     qbtAzimuthTable[Select[res["rows"], #["track"] == i &]]]];
-backTracePhotonHeader = {"mirror", "phiC true", "fTrue", "wavelength tag (nm)", "focal surface", "hit u, v (mm)", "window",
-  "roots", "thetaC true", "exact (rad)", "dThetaF", "dThetaPix", "dThetaFPix", "other mirror"};
+backTracePhotonHeader = {"primary mirror", "true phiC (rad)", "true emission fraction f", "wavelength tag of the Optica ray (nm)",
+  "focal surface", "hit u, v on the focal surface (mm)", "through the quartz window", "roots of the quartic in [0, Theta]",
+  "true thetaC (mrad)", "check, true emission point and hit: thetaC error (rad)", "thetaC error, f assumed (mrad)",
+  "thetaC error, pixel centre (mrad)", "thetaC error, f assumed and pixel centre (mrad)",
+  "split: thetaC error with the other primary mirror (mrad)"};
 backTracePhotonRows[res_Association, i_Integer] := Map[Function[r, {
     r["pri"], N[Round[r["phiCTrue"], 0.001]], N[Round[r["fTrue"], 0.001]],
     If[NumericQ[r["wavelength"]], Round[1000*r["wavelength"]], "-"], r["fs"],
@@ -418,31 +453,60 @@ backTracePhotonRows[res_Association, i_Integer] := Map[Function[r, {
 
 (* 2026-12-20: the track table is printed transposed (owner's request): one row per quantity, one column per track;
    the run summary file keeps one line per track (tab-separated).
-   2026-12-20: options (owner's request): "Level" -> "Track" (default: the summary and the track table), "Azimuth" (also
-   one table per track, one line per azimuth), "Photon" (also one line per photon); "Tracks" -> All, or the numbers of
-   the tracks (row "track") for the azimuth and photon tables. One line per photon is long for a big run: 1440 photons in
-   LHCb22Upg1 RICH2. *)
-Options[backTracePrint] = {"Level" -> "Track", "Tracks" -> All};
-backTracePrint[res_, OptionsPattern[]] := Module[{level = OptionValue["Level"], tracksOpt = OptionValue["Tracks"], lines, rows, sel},
+   2026-12-21: the options renamed (owner's request: explicit names; they were "Level" and "Tracks"):
+     "Tables" -> "Tracks" (default: the summary and the track table), "TracksAndAzimuths" (also, for each track, one
+               line per azimuth), "TracksAzimuthsAndPhotons" (also one line per photon). One line per photon is long
+               for a big run: 571 photons in LHCb22Upg1 RICH2 with the gun source of 2026-12-20;
+     "TrackNumbers" -> All, or a list of the numbers of the tracks (row "track number"): the tracks of all the
+               tables, the track table included (before 2026-12-21 it showed every track).
+   An option name that is not one of these two prints a warning (before, a misspelled name was silently ignored). *)
+backTracePrintTablesValues = {"Tracks", "TracksAndAzimuths", "TracksAzimuthsAndPhotons"};
+Options[backTracePrint] = {"Tables" -> "Tracks", "TrackNumbers" -> All};
+backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers, unknown, lines, rows, runNumbers, sel},
   If[! AssociationQ[res], Print[" QUARTIC BACK-TRACING: no results (", res, ")"]; Return[Null]];
-  If[! MemberQ[{"Track", "Azimuth", "Photon"}, level],
-    Print[" backTracePrint: \"Level\" is \"Track\", \"Azimuth\" or \"Photon\", not ", level, ": \"Track\" taken"]; level = "Track"];
+  (* the options by name (a string or a symbol: "Tables" or Tables), the given ones over the defaults; not OptionValue,
+     which adds its own message (OptionValue::nodef) for an unknown name *)
+  given = Join[Association[(ToString[First[#]] -> Last[#]) & /@ Options[backTracePrint]],
+    Association[(ToString[First[#]] -> Last[#]) & /@ Flatten[{opts}]]];
+  tables = given["Tables"]; numbers = given["TrackNumbers"];
+  unknown = Select[Keys[Flatten[{opts}]], ! MemberQ[{"Tables", "TrackNumbers"}, ToString[#]] &];
+  If[unknown =!= {},
+    Print[" backTracePrint: unknown option ", StringRiffle[ToString[#, InputForm] & /@ unknown, ", "], ", left out. The options: ",
+      "\"Tables\" -> ", StringRiffle[ToString[#, InputForm] & /@ backTracePrintTablesValues, " or "],
+      "; \"TrackNumbers\" -> All or a list of track numbers"]];
+  If[! MemberQ[backTracePrintTablesValues, tables],
+    Print[" backTracePrint: \"Tables\" is ", StringRiffle[ToString[#, InputForm] & /@ backTracePrintTablesValues, ", "],
+      ", not ", ToString[tables, InputForm], ": \"Tracks\" taken"]; tables = "Tracks"];
+  (* the numbers of the tracks with photons in this run, and those asked for *)
+  runNumbers = #["track"] & /@ Select[res["trackTable"], #["photons"] > 0 &];
+  sel = Which[numbers === All, runNumbers,
+    VectorQ[Flatten[{numbers}], IntegerQ], Select[runNumbers, MemberQ[Flatten[{numbers}], #] &],
+    True, Print[" backTracePrint: \"TrackNumbers\" is All or a list of track numbers, not ", ToString[numbers, InputForm],
+      ": all taken"]; runNumbers];
+  If[numbers =!= All && VectorQ[Flatten[{numbers}], IntegerQ] && Complement[Flatten[{numbers}], runNumbers] =!= {},
+    Print[" backTracePrint: no track with photons numbered ", Complement[Flatten[{numbers}], runNumbers],
+      "; the tracks with photons of this run: ", runNumbers]];
   lines = backTraceSummaryLines[res];
   Print[Column[Take[lines, LengthWhile[lines, # =!= "" &]]]];
-  rows = backTraceTrackRows[res];
-  If[rows === {}, Print[" QUARTIC BACK-TRACING: no track with photons"]; Return[Null]];
-  Print[TableForm[Transpose[rows], TableHeadings -> {backTraceTrackHeader, None}, TableAlignments -> Right]];
-  If[level === "Track",
-    Print[" azimuth and photon tables: backTracePrint[backTraceResults, \"Level\" -> \"Azimuth\" or \"Photon\", \"Tracks\" -> {track numbers}]"];
+  rows = Select[backTraceTrackRows[res], MemberQ[sel, First[#]] &];
+  If[rows === {}, Print[" QUARTIC BACK-TRACING: no track with photons", If[numbers === All, "", " among those asked for"]]; Return[Null]];
+  Print[" by track", If[numbers === All, "", " (tracks " <> ToString[sel] <> " of " <> ToString[runNumbers] <> ")"],
+    ": each error next to its counterpart in doEvalOpticsPerformance (formulas in src/quarticBackTraceOptics.wl)"];
+  Print[backTraceLegend];
+  Print[TableForm[Transpose[rows], TableHeadings -> {backTraceWrapHeading[#, 48] & /@ backTraceTrackHeader, None},
+    TableAlignments -> Right]];
+  If[tables === "Tracks",
+    Print[" tables by azimuth and by photon: backTracePrint[backTraceResults, \"Tables\" -> \"TracksAndAzimuths\" or ",
+      "\"TracksAzimuthsAndPhotons\", \"TrackNumbers\" -> {1, 3}]"];
     Return[Null]];
-  sel = Select[res["trackTable"], #["photons"] > 0 && (tracksOpt === All || MemberQ[Flatten[{tracksOpt}], #["track"]]) &];
-  Print[" by azimuth", If[level === "Photon", " and by photon", ""], ": thetaC and errors in mrad, phiC and the doEval azimuth in rad",
-    " (formulas in src/quarticBackTraceOptics.wl)"];
+  Print[" by azimuth", If[tables === "TracksAzimuthsAndPhotons", " and by photon", ""], ", track by track"];
   Scan[Function[t,
-      Print["---- track ", t["track"], ": thetaY ", Round[1000*t["thetaY"]], ", thetaX ", Round[1000*t["thetaX"]], " mrad; ",
+      Print["---- track number ", t["track"], ": thetaY ", Round[1000*t["thetaY"]], ", thetaX ", Round[1000*t["thetaX"]], " mrad; ",
         t["photons"], " photons (", backTraceByMirror[t["byMirror"]], ")"];
-      Print[TableForm[backTraceAzimuthRows[res, t["track"]], TableHeadings -> {None, backTraceAzimuthHeader}, TableAlignments -> Right]];
-      If[level === "Photon",
-        Print[TableForm[backTracePhotonRows[res, t["track"]], TableHeadings -> {None, backTracePhotonHeader}, TableAlignments -> Right]]]],
-    sel];
+      Print[TableForm[backTraceAzimuthRows[res, t["track"]], TableHeadings -> {None, backTraceWrapHeading[#, 16] & /@ backTraceAzimuthHeader},
+        TableAlignments -> Right]];
+      If[tables === "TracksAzimuthsAndPhotons",
+        Print[TableForm[backTracePhotonRows[res, t["track"]], TableHeadings -> {None, backTraceWrapHeading[#, 16] & /@ backTracePhotonHeader},
+          TableAlignments -> Right]]]],
+    Select[res["trackTable"], MemberQ[sel, #["track"]] &]];
   Null];
