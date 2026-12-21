@@ -13,7 +13,8 @@
      the pixelized hits through the 2D -> 3D map of the screen, the second mirror hypothesis far from the truth;
    - the table by track and the summary of the run.
    The optics.nb side (src/quarticBackTraceOptics.wl: reading the rays of a run) needs Optica: it is checked by the
-   headless optics.nb runs (validation/RunOpticsCheck.ps1). *)
+   headless optics.nb runs (validation/RunOpticsCheck.ps1). 2026-12-21: one function of it that needs no Optica,
+   backTraceMatrixSums, is tested here on a matrix written in the test. *)
 
 Get[FileNameJoin[{DirectoryName[$InputFileName], "RegressionHelpers.wl"}]];
 
@@ -251,4 +252,30 @@ VerificationTest[
      Union[Length /@ rows[[All, "dThetaFAssumed"]]], qbtAnalysePhotons[Take[photons, 1], tracks, hyps, maps, 0.5, 3., 4][[1, "dThetaFAssumed"]]}]],
   {True, True, {1, 1, 1, 2, 2, 2}, {{4, 7}}, True, {4, 3, 4, 4, 4, 4}, True, True, True, True, 7, {3, 3}, True, True, {7}, {}},
   TestID -> "backtrace-emission-matrix"
+]
+
+(* 2026-12-21: backTraceMatrixSums (src/quarticBackTraceOptics.wl: Global`, no Optica needed for this function) on
+   results written here: one track, 2 true x 3 assumed points, one empty cell. RMS over the azimuths (rad) with #^2 &:
+   cells in mrad {0, 1, 2}, {3, -, 0}: squares {0, 1, 4}, {9, -, 0}, row sums {5, 9}, column sums {9, 1, 4}, total 14.
+   One azimuth (phiC typed as printed, -2.619 for -2.6188) with Abs: {0, 1, 2}, {1, -, 0}: rows {3, 1}, columns
+   {1, 1, 2}, total 4. A track that is not there, and results without the matrix: Missing, with a printed message.
+   The primary mirror Automatic: the first of the track ("M" here); "H": not there. *)
+VerificationTest[
+  Get[FileNameJoin[{RICHRegression`$ProjectRoot, "src", "quarticBackTraceOptics.wl"}]];
+  Module[{res, a, b, near},
+    res = <|"emissionMatrix" -> <|
+      "byTrack" -> {<|"track" -> 1, "pri" -> "M", "fTrue" -> {0.1, 0.9}, "fAssumed" -> {0.1, 0.5, 0.9}, "azimuths" -> 2,
+        "rms" -> {{0., 0.001, 0.002}, {0.003, Missing["NoPhoton"], 0.}}, "mean" -> {{0., 0., 0.}, {0., Missing["NoPhoton"], 0.}}|>},
+      "byAzimuth" -> {<|"track" -> 1, "pri" -> "M", "phiCTrue" -> -2.6188, "fTrue" -> {0.1, 0.9}, "fAssumed" -> {0.1, 0.5, 0.9},
+        "photons" -> 5, "matrix" -> {{0., -0.001, 0.002}, {0.001, Missing["NoPhoton"], 0.}}|>}|>|>;
+    near[u_, v_] := Max[Abs[Flatten[{u}] - Flatten[{v}]]] < 1.*^-9;
+    Block[{Print = Null &},
+      a = backTraceMatrixSums[res, 1, "M", #^2 &];
+      b = backTraceMatrixSums[res, 1, "M", Abs, -2.619];
+      {near[a["rowSums"], {5, 9}], near[a["columnSums"], {9, 1, 4}], near[a["total"], 14], MissingQ[a["cells"][[2, 2]]],
+        near[b["rowSums"], {3, 1}], near[b["columnSums"], {1, 1, 2}], near[b["total"], 4], b["phiC"],
+        backTraceMatrixSums[res, 2, "M", #^2 &], backTraceMatrixSums[<||>, 1, "M", #^2 &],
+        backTraceMatrixSums[res, 1, Automatic, #^2 &]["total"] == a["total"], backTraceMatrixSums[res, 1, "H", #^2 &]}]],
+  {True, True, True, True, True, True, True, -2.6188, Missing["NotFound"], Missing["NotComputed"], True, Missing["NotFound"]},
+  TestID -> "backtrace-matrix-sums"
 ]

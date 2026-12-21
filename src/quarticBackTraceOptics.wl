@@ -26,7 +26,8 @@ ClearAll[backTraceRead, backTraceComponent, backTraceFlatSelectors, backTraceDef
   backTraceTrackHeader, backTracePrint, backTraceSummaryLines, backTraceSci, backTraceValues, backTraceByMirror,
   backTraceAllResultsRows, backTraceExistingAzimuths, backTraceList, backTraceMatchTolerance, backTraceAzimuthHeader,
   backTraceAzimuthRows, backTracePhotonHeader, backTracePhotonRows, backTraceLegend, backTraceWrapHeading,
-  backTracePrintTablesValues, backTraceMatrixForm, backTraceMatrixLines, backTraceMatrixTitle, backTraceFixed];
+  backTracePrintTablesValues, backTraceMatrixForm, backTraceMatrixLines, backTraceMatrixTitle, backTraceFixed,
+  backTraceMatrixSums];
 
 (* ReadRays of the segments that end on the components of the selector sel; only full rows are kept (a list of one row
    per segment, each with one value per key) *)
@@ -411,6 +412,52 @@ backTraceMatrixLines[fRows_List, fCols_List, m_List] := Join[
 backTraceMatrixTitle[a_Association, what_String] := "track number " <> ToString[a["track"]] <> ", primary mirror " <> a["pri"] <>
   If[what === "azimuths", ", " <> ToString[a["azimuths"]] <> " azimuths",
     ", true phiC " <> backTraceFixed[a["phiCTrue"], 3] <> " rad, " <> ToString[a["photons"]] <> " photons"];
+
+(* 2026-12-21: the emission-point matrix of one track and primary mirror, with a function g applied to each cell (the
+   cell in mrad), and the sums of each row and of each column (owner's request).
+     res     the results of backTraceOpticsRun (backTraceResults in optics.nb), with the matrix computed
+             (backTraceEmissionMatrix = True)
+     track   the track number; pri: the primary mirror, "M" (non-split) or "H", "L" (split); Automatic: the first
+             primary mirror of the track with a matrix ("M" in the non-split optics)
+     g       the function applied to each cell, for example #^2 & (squares), Abs, Identity
+     phiC    All (default): the matrix of the RMS over the azimuths ("byTrack", "rms", as printed by backTracePrint
+             after the track table); a number: the matrix of the azimuth with that true phiC (rad, as printed, to 0.001:
+             "byAzimuth", "matrix")
+   It prints the table of g of each cell, with a "sum" column (the sum of each row) and a "sum" row (the sum of each
+   column; in the corner the total). An empty cell ("-": no photon) is left out of the sums; a row or a column with no
+   photon has "-". It returns the numbers: <|"track", "pri", "phiC", "fTrue", "fAssumed", "cells", "rowSums",
+   "columnSums", "total"|> (end the call with ; so that they are not shown). Examples:
+     backTraceMatrixSums[backTraceResults, 1, "M", #^2 &];          the sums of the squares (mrad^2)
+     Sqrt[backTraceMatrixSums[backTraceResults, 1, "M", #^2 &]["rowSums"]]   the sums in quadrature (mrad)
+     backTraceMatrixSums[backTraceResults, 1, "M", Abs, -2.619];    one azimuth *)
+backTraceMatrixSums[res_Association, track_Integer, pri : (_String | Automatic), g_, phiC_ : All] := Module[
+  {em = Lookup[res, "emissionMatrix", Missing["NotComputed"]], candidates, m, x, sumOf, rowSums, colSums, total},
+  If[! AssociationQ[em],
+    Print["backTraceMatrixSums: these results have no emission-point matrix (backTraceEmissionMatrix = True computes it)"];
+    Return[Missing["NotComputed"]]];
+  candidates = If[phiC === All, em["byTrack"], Select[em["byAzimuth"], NumericQ[phiC] && Abs[#["phiCTrue"] - phiC] < 0.001 &]];
+  m = SelectFirst[candidates, #["track"] == track && (pri === Automatic || #["pri"] == pri) &, Missing["NotFound"]];
+  If[MissingQ[m],
+    Print["backTraceMatrixSums: no matrix for track number ", track, If[pri === Automatic, "", ", primary mirror " <> pri],
+      If[phiC === All, "", ", true phiC " <> ToString[phiC]], ". Tracks and primary mirrors with a matrix: ",
+      StringRiffle[Map[ToString[#["track"]] <> " " <> #["pri"] &, em["byTrack"]], ", "]];
+    Return[Missing["NotFound"]]];
+  (* g of each cell, the cell in mrad; Missing for an empty cell *)
+  x = Map[If[NumericQ[#], g[1000*#], Missing["NoPhoton"]] &, If[phiC === All, m["rms"], m["matrix"]], {2}];
+  sumOf[v_List] := With[{n = Select[v, NumericQ]}, If[n === {}, Missing["NoPhoton"], Total[n]]];
+  rowSums = sumOf /@ x;
+  colSums = sumOf /@ Transpose[x];
+  total = sumOf[Flatten[x]];
+  Print[backTraceMatrixTitle[m, If[phiC === All, "azimuths", "azimuth"]], ": ", StringTrim[ToString[g, InputForm]],
+    " of each cell (the cell in mrad), with the sum of each row and of each column"];
+  Print[TableForm[
+    Append[MapThread[Append, {Map[backTraceFixed[#, 3] &, x, {2}], backTraceFixed[#, 3] & /@ rowSums}],
+      Append[backTraceFixed[#, 3] & /@ colSums, backTraceFixed[total, 3]]],
+    TableHeadings -> {Append[("true fracOfTrackPath " <> backTraceFixed[#, 3]) & /@ m["fTrue"], "sum"],
+      Append[backTraceFixed[#, 3] & /@ m["fAssumed"], "sum"]},
+    TableAlignments -> Right]];
+  <|"track" -> track, "pri" -> m["pri"], "phiC" -> If[phiC === All, All, m["phiCTrue"]], "fTrue" -> m["fTrue"],
+    "fAssumed" -> m["fAssumed"], "cells" -> x, "rowSums" -> rowSums, "columnSums" -> colSums, "total" -> total|>];
 
 (* 2026-12-20: the azimuth and photon printout (owner's request), track by track; angles and errors as above.
    2026-12-21: the headings spelled out (owner's request); the names of the rows (dThetaF, ...) are those of the track

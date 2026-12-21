@@ -18558,7 +18558,47 @@ ackTracePrintTables,\"TrackNumbers\"->backTracePrintTrackNumbers],\nPrint[\" \
 QUARTIC BACK-TRACING: LHCb optics with the ray trace (propagateSystemYes) \
 only: skipped\"]\n];", "Input", CellTags -> "RICHBackTrace", 
             CellLabel -> "In[677]:=", ExpressionUUID -> 
-             "d198b4d3-3113-dc40-8dfd-6ddea7398660"]}, Closed]], 
+             "d198b4d3-3113-dc40-8dfd-6ddea7398660"], 
+           Cell[BoxData[{RowBox[{"(*", RowBox[{RowBox[{RowBox[
+                     {RowBox[{"2026", "-", "12", "-", "21"}], ":", " ", 
+                      RowBox[{RowBox[{"the", " ", "emission"}], "-", 
+                        RowBox[{"point", " ", "matrix", " ", "of", " ", 
+                          "track", " ", "1", " ", RowBox[{"(", RowBox[{"the", 
+                          " ", "RMS", " ", "over", " ", "its", " ", 
+                          "azimuths"}], ")"}], " ", "with", " ", "g"}]}]}], 
+                    " ", "=", " ", RowBox[{RowBox[{RowBox[{"#", "^", "2"}], 
+                        " ", "&"}], " ", "applied", " ", "to", " ", "each", 
+                      " ", "cell", " ", RowBox[{"(", "mrad", ")"}]}]}], ",", 
+                  " ", RowBox[{"and", " ", "the", " ", "sum", " ", "of", " ", 
+                    "each", " ", "row", " ", "and", " ", "of", " ", "each", 
+                    " ", "column", " ", RowBox[{RowBox[{"(", RowBox[
+                         {"backTraceMatrixSums", ",", " ", RowBox[{RowBox[
+                          {"src", "/", RowBox[{"quarticBackTraceOptics", ".", 
+                          "wl"}]}], ";", " ", RowBox[{RowBox[{"owner", "'"}], 
+                          "s", " ", "request"}]}]}], ")"}], ".", " ", 
+                      RowBox[{"Arguments", ":", " ", RowBox[{"the", " ", 
+                          "results"}]}]}]}], ",", " ", RowBox[{"the", " ", 
+                    "track", " ", "number"}], ",", " ", RowBox[{"the", " ", 
+                    "primary", " ", "mirror", " ", RowBox[{"(", RowBox[
+                       {RowBox[{RowBox[{"Automatic", ":", " ", RowBox[{"the", 
+                          " ", "first", " ", "of", " ", "the", " ", 
+                          "track"}]}], ";", " ", "\"M\""}], ",", " ", 
+                        RowBox[{"or", " ", "\"H\""}], ",", " ", RowBox[
+                         {"\"L\"", " ", "in", " ", "the", " ", "split", " ", 
+                          "optics"}]}], ")"}]}], ",", " ", RowBox[{"g", ";", 
+                    " ", RowBox[{"a", " ", "fifth", " ", "argument"}]}], ",", 
+                  " ", RowBox[{"a", " ", "true", " ", "phiC", " ", 
+                    RowBox[{"(", RowBox[{"rad", ",", " ", RowBox[{"as", " ", 
+                          "printed"}]}], ")"}]}], ",", " ", RowBox[
+                   {RowBox[{"for", " ", "the", " ", "matrix", " ", "of", " ", 
+                      "that", " ", RowBox[{"azimuth", ".", " ", "It"}], " ", 
+                      "returns", " ", "the", " ", RowBox[{"numbers", ":", 
+                        " ", "the"}]}], " ", ";", " ", RowBox[{"at", " ", 
+                      "the", " ", "end", " ", "hides", " ", "them"}]}]}], 
+                "*)"}], "\n", RowBox[{RowBox[{"backTraceMatrixSums", "[", 
+                  RowBox[{"backTraceResults", ",", "1", ",", "Automatic", 
+                    ",", RowBox[{RowBox[{"#", "^", "2"}], "&"}]}], "]"}], 
+                ";"}]}], "Input", CellTags -> "RICHBackTrace"]}, Closed]], 
         Cell[CellGroupData[{Cell["END", "Subsubtitle", ExpressionUUID -> 
              "8a4ccf91-222d-f44e-a067-5844fb2467f1"], Cell["\n(*FIX \
 2026-11-08: write the summary of this run (run options, optics definition \

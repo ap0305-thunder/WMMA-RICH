@@ -349,6 +349,13 @@ photon), for all the current optics.
   `optics.nb` (it was 7), so 17 × 17 emission-point matrices. Headless runs (`--2026-12-21--2114`, `--2115`):
   LHCb22Upg1 RICH1 534 photons, back-tracing 138 s (28 s with 7 points), the whole run about 5 min (2 min);
   LHCb35Upg2Split RICH2 797 photons (L 85, H 712), back-tracing 61 s; exact check 3e-13 to 4e-13 rad.
+- **2026-12-21: the sums of an emission-point matrix** (owner). `backTraceMatrixSums[backTraceResults, track, pri, g]`
+  prints the emission-point matrix of one track and primary mirror (the RMS over the azimuths; with a fifth argument
+  phiC, the matrix of that azimuth) with the function g applied to each cell (in mrad), a "sum" column (each row) and
+  a "sum" row (each column, the total in the corner); it returns the numbers. For example
+  `backTraceMatrixSums[backTraceResults, 1, "M", #^2 &];` (pri `Automatic`: the first primary mirror of the track, for
+  the split optics). `optics.nb` calls it for track 1 after the back-tracing cell (owner: it replaces the snippet cell
+  of the test copy). Test: `backtrace-matrix-sums` in `tests/BackTraceTests.wlt`.
 - Next: step 5, later.
 
 ### Steps
