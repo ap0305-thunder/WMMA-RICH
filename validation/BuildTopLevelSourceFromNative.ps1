@@ -256,6 +256,12 @@ $expectedText = $expectedText.TrimEnd() +
     [string]::Join([Environment]::NewLine, $caseConfiguration.FooterLines) +
     [Environment]::NewLine
 
+# 2026-12-21: one line ending, CRLF, as .gitattributes sets for *.wl (eol=crlf). The regex replacements above end
+# their patterns with \r?$: in multiline mode $ stops before the \n, so on a CRLF text each of them took the \r and
+# left a bare LF (3 lines of src\calculator.wl, the version line of src\geometricalOptics.wl), and -Check failed
+# although the text was the same.
+$expectedText = [regex]::Replace($expectedText, '\r?\n', "`r`n")
+
 foreach ($head in $caseConfiguration.ForbiddenFullFormHeads) {
     if ($expectedText.Contains($head + "[")) {
         throw "FullForm spelling remains in derived $($caseConfiguration.DestinationRelativePath): $head["
