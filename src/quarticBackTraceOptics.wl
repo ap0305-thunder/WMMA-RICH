@@ -493,8 +493,9 @@ backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers,
   Print[" by track", If[numbers === All, "", " (tracks " <> ToString[sel] <> " of " <> ToString[runNumbers] <> ")"],
     ": each error next to its counterpart in doEvalOpticsPerformance (formulas in src/quarticBackTraceOptics.wl)"];
   Print[backTraceLegend];
-  Print[TableForm[Transpose[rows], TableHeadings -> {backTraceWrapHeading[#, 48] & /@ backTraceTrackHeader, None},
-    TableAlignments -> Right]];
+  (* 2026-12-21: the row headings on one line each, the first column as wide as the longest (owner's request; they were
+     wrapped at 48 characters). The wrap stays for the narrow columns of the azimuth and photon tables *)
+  Print[TableForm[Transpose[rows], TableHeadings -> {backTraceTrackHeader, None}, TableAlignments -> Right]];
   If[tables === "Tracks",
     Print[" tables by azimuth and by photon: backTracePrint[backTraceResults, \"Tables\" -> \"TracksAndAzimuths\" or ",
       "\"TracksAzimuthsAndPhotons\", \"TrackNumbers\" -> {1, 3}]"];
