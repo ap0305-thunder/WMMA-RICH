@@ -170,3 +170,26 @@ VerificationTest[
   {True, True, True, True, True},
   TestID -> "backtrace-emission-uniform"
 ]
+
+(* 2026-12-20: the azimuth table (qbtAzimuthTable), on the rows of the test above, given in reverse order: one group per
+   track, primary mirror and azimuth, sorted by mirror and phiC; the photons of a group in the order of fTrue; the slope
+   of each azimuth and |slope|/Sqrt[12]; the group with a single emission point has no slope; the mean of the azimuths
+   is qbtEmissionUniform; the mean hit uv of a group. *)
+VerificationTest[
+  If[! btTestReady[], "package not loaded",
+  Module[{slopes = {0.002, -0.001, 0.0005, 0.003}, phis = {0.3, 1.2, -2.0, 2.9}, pri = {"H", "H", "L", "L"}, rows, extra, az},
+    rows = Flatten[Table[<|"track" -> 1, "pri" -> pri[[i]], "phiCTrue" -> phis[[i]], "fTrue" -> f, "uv" -> {10. i, f},
+        "dThetaF" -> slopes[[i]] (f - 0.5), "thetaCTrue" -> 0.05, "dThetaExact" -> 0., "dThetaPix" -> 0., "dThetaFPix" -> 0.,
+        "dThetaOther" -> <||>, "fs" -> 5, "window" -> False|>, {i, 4}, {f, {0., 0.5, 1.}}]];
+    extra = <|"track" -> 1, "pri" -> "L", "phiCTrue" -> -0.7, "fTrue" -> 0.5, "dThetaF" -> 0.01, "thetaCTrue" -> 0.05,
+      "dThetaExact" -> 0., "dThetaPix" -> 0., "dThetaFPix" -> 0., "dThetaOther" -> <||>, "fs" -> 5, "window" -> False|>;
+    az = qbtAzimuthTable[Reverse[Append[rows, extra]]];
+    {Length[az], az[[All, "pri"]], az[[All, "phiCTrue"]], az[[All, "photons"]],
+     AllTrue[az[[All, "fTrue"]], OrderedQ], Max[Abs[az[[{1, 2, 3, 5}, "emissionSlope"]] - slopes[[{1, 2, 3, 4}]]]] < 1.*^-15,
+     Max[Abs[az[[{1, 2, 3, 5}, "emissionUniform"]] - Abs[slopes]/Sqrt[12.]]] < 1.*^-15,
+     MissingQ[az[[4, "emissionSlope"]]] && MissingQ[az[[4, "emissionUniform"]]] && MissingQ[az[[4, "uvMean"]]],
+     Abs[Mean[Select[az[[All, "emissionUniform"]], NumericQ]] - qbtEmissionUniform[Append[rows, extra]]] < 1.*^-15,
+     az[[1, "uvMean"]] == {10., 0.5}}]],
+  {5, {"H", "H", "L", "L", "L"}, {0.3, 1.2, -2.0, -0.7, 2.9}, {3, 3, 3, 1, 3}, True, True, True, True, True, True},
+  TestID -> "backtrace-azimuth-table"
+]

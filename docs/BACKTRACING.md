@@ -215,6 +215,12 @@ photon), for all the current optics.
     cell with the parameters (`backTraceF` = 0.5; `backTracePixelSize`: `pixelSize` of the definition file, 3 mm, 3 mm
     also where it is not set (split); `backTraceWindowRounds` = 4) and a cell that calls `backTraceOpticsRun` (LHCb, with
     `propagateSystemYes`): results in `backTraceResults`, printed, and a QUARTIC BACK-TRACING block in the run summary.
+  - The printout (`backTracePrint`): the summary and one column per track, each error of the back-tracing next to its
+    counterpart in `doEvalOpticsPerformance`; the formulas of every column are in the comments of
+    `src/quarticBackTraceOptics.wl`. 2026-12-20: `backTracePrint[backTraceResults, "Level" -> "Azimuth"]` adds, track by
+    track, one line per azimuth (`qbtAzimuthTable`: the errors of its photons, its own uniform-emission error, and the
+    focusing error of `doEvalOpticsPerformance` for the same azimuth, matched by the mean hit on the focal surface);
+    `"Level" -> "Photon"` also one line per photon; `"Tracks" -> {1, 3}` restricts them to some tracks.
   - Per photon: θc back-traced with its true emission point (exact: a check), with E at f = 0.5 (the emission-point
     error), with the hit moved to the centre of its pixel (the pixel error), both, and in the split optics with the
     other primary mirror. Per track, next to the focusing error of `doEvalOpticsPerformance` and its pixel error
