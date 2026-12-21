@@ -785,7 +785,7 @@ repairGeneratedSourceText[text_String, destinationPath_String] := Module[
     "StyleDefinitions->\"myStyle.nb\"" ->
       "StyleDefinitions->If[StringQ[Global`$RICHProjectStyleDefinitions],Global`$RICHProjectStyleDefinitions,FileNameJoin[{ParentDirectory[NotebookDirectory[]],\"myStyle.nb\"}]]",
     "WindowTitle->StringJoin[\" ------- \",nbFileName]" ->
-      "WindowTitle->StringJoin[\" ------- \",myNotebookInit`safeNotebookBaseName[]]",
+      "WindowTitle->myNotebookInit`safeNotebookWindowTitle[]",   (* 2026-12-21: the file name and its folder *)
     "myNotebookInit`loadMyFile[\"cellStyleDataRules.m\"]" ->
       "If[TrueQ[Global`$RICHProjectManagedLoad], Null, myNotebookInit`loadMyFile[\"cellStyleDataRules.wl\", DirectoryName[$InputFileName]]]",
     "myNotebookInit`loadMyFile[\"cellStyleDataRules.wl\"]" ->

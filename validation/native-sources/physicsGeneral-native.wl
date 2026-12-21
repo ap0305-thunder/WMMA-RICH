@@ -33,7 +33,7 @@ SetOptions[EvaluationNotebook[],OutputSizeLimit->1000000];
 SetOptions[EvaluationNotebook[],PrivateNotebookOptions->{"FileOutlineCache"->False,"SafeFileOpen"->"IgnoreCache"}];SetOptions[EvaluationNotebook[],ShowCellLabel->False];SetOptions[EvaluationNotebook[],WindowMargins->{{0,Automatic},{Automatic,0}}];
 (*SetOptions[EvaluationNotebook[],WindowSize\[Rule]Full]*)
 SetOptions[EvaluationNotebook[],WindowSize->{Scaled[3/4],Scaled[1.0]}];
-SetOptions[EvaluationNotebook[],WindowTitle->StringJoin[" ------- ",myNotebookInit`safeNotebookBaseName[]]];
+SetOptions[EvaluationNotebook[],WindowTitle->myNotebookInit`safeNotebookWindowTitle[]];(* 2026-12-21: the file name and its folder; was " ------- " <> the base name *)
 (**)
 SetOptions[EvaluationNotebook[],"DynamicUpdating"->True];(* It looks ok, even if it does not affect the tick in the Evaluation Menu ??? *)
 (**)

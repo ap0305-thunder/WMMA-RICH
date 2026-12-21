@@ -60,6 +60,7 @@ reportNotebookPaths::usage = "reportNotebookPaths[] prints the evaluation notebo
 safeNotebookBaseName::usage = "safeNotebookBaseName[] returns FileBaseName of the evaluation notebook when its filename is a String, otherwise \"UnsavedNotebook\".";
 safeNotebookDirectory::usage = "safeNotebookDirectory[] returns DirectoryName of the evaluation notebook when its filename is a String, otherwise $HomeDirectory.";
 safeNotebookFileName::usage = "safeNotebookFileName[] quietly returns NotebookFileName[EvaluationNotebook[]]; for an unsaved or unavailable notebook the front end's failure result is returned.";
+safeNotebookWindowTitle::usage = "safeNotebookWindowTitle[] returns the window title of the project notebooks: \" ------- name.nb   (folder)\", computed by the front end from where the file is (so a copy in another folder shows its own folder), or \" ------- UnsavedNotebook\" for an unsaved notebook.";
 saveAsPdfAllOutputCells::usage = "saveAsPdfAllOutputCells[dir:Automatic, imageSize:Scaled[.8]] exports every Output cell in the evaluation notebook to sequentially named PDF files and returns their full paths. Automatic uses the configured RICH output/notebook-cells directory.";
 saveAsPngAllOutputCells::usage = "saveAsPngAllOutputCells[dir:Automatic, imageSize:Scaled[.8]] exports every Output cell in the evaluation notebook to sequentially named PNG files and returns their full paths. Automatic uses the configured RICH output/notebook-cells directory.";
 saveLoadLog::usage = "saveLoadLog[path:Automatic] exports the package's external-load log and prints the resolved path. Automatic uses load_log.wdx in safeNotebookDirectory[]; the current implementation returns Null after a successful print.";
@@ -1041,10 +1042,9 @@ $settingActions = <|
   |>,
   
   "title" -> <|
-    "apply" :> With[{n = nb[], name = safeNotebookBaseName[]},
-      If[StringQ[name],
-        SetOptions[n, WindowTitle -> StringJoin[" ------- ", name]]
-      ]
+    "apply" :> With[{n = nb[]},
+      (* 2026-12-21: the file name and its folder (safeNotebookWindowTitle); was " ------- " <> the base name *)
+      SetOptions[n, WindowTitle -> safeNotebookWindowTitle[]]
     ],
     "remove" :> With[{n = nb[]},
       SetOptions[n, WindowTitle -> Inherited]
@@ -1185,7 +1185,7 @@ removeSettings[names_List] := (Scan[removeOneSetting, DeleteDuplicates @ names];
    ============================================================ *)
 
 ClearAll[nb, safeNotebookFileName, safeNotebookDirectory,
-         safeNotebookBaseName, nbFileName, nbFileDirectory, nbFileBaseName];
+         safeNotebookBaseName, nbFileName, nbFileDirectory, nbFileBaseName, safeNotebookWindowTitle];
 
 nb[] := EvaluationNotebook[];
 
@@ -1198,6 +1198,16 @@ safeNotebookDirectory[] := Module[{fn = safeNotebookFileName[]},
 safeNotebookBaseName[] := Module[{fn = safeNotebookFileName[]},
   If[StringQ[fn], FileBaseName[fn], "UnsavedNotebook"]
 ];
+
+(* 2026-12-21: the window title with the folder (owner's request: the title had the file name only, so the copies in
+   the project and in the test environment looked the same). A Dynamic evaluated by the front end alone
+   (Evaluator -> None, no kernel): it is saved in the notebook as an expression, not as a fixed string, so a copy of the
+   file in another folder (the sync of the test environment) shows its own folder as soon as it is opened, before
+   SETUP runs. The file name first: Windows cuts long titles at the end. *)
+safeNotebookWindowTitle[] := If[StringQ[safeNotebookFileName[]],
+  Dynamic[StringJoin[" ------- ", CurrentValue[EvaluationNotebook[], "NotebookFileName"], "   (",
+    CurrentValue[EvaluationNotebook[], "NotebookDirectory"], ")"], Evaluator -> None],
+  " ------- UnsavedNotebook"];
 
 (* backward-compatible symbol aliases (delayed so they re-evaluate each time) *)
 nbFileName      := safeNotebookFileName[];

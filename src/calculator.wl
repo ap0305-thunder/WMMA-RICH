@@ -113,7 +113,7 @@ SetOptions[EvaluationNotebook[],Background->LightGreen];
 SetOptions[EvaluationNotebook[],Magnification->3/4];
 SetOptions[EvaluationNotebook[],WindowMargins->{{0,Automatic},{Automatic,0}}];
 SetOptions[EvaluationNotebook[],WindowSize->{Scaled[3/4],Scaled[1.0]}];
-SetOptions[EvaluationNotebook[],WindowTitle->StringJoin[" ------- ",myNotebookInit`safeNotebookBaseName[]]];
+SetOptions[EvaluationNotebook[],WindowTitle->myNotebookInit`safeNotebookWindowTitle[]];(* 2026-12-21: the file name and its folder; was " ------- " <> the base name *)
 SetOptions[EvaluationNotebook[],StyleDefinitions->If[StringQ[Global`$RICHProjectStyleDefinitions],Global`$RICHProjectStyleDefinitions,FileNameJoin[{ParentDirectory[NotebookDirectory[]],"myStyle.nb"}]]];
 
 
