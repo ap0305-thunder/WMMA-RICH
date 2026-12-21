@@ -4140,52 +4140,64 @@ rceCells];\nmySource=Values[arcSources];\nPrint[\" ARC source: cells \
            Cell[CellGroupData[{Cell["PARTICLE GUNS - several types", 
                "Section", ExpressionUUID -> 
                 "7b0791a8-d3fc-084e-9cff-f976097f6726"], Cell[BoxData[
-                RowBox[{RowBox[{"(*", "FIX 2026-12-19: \
-Position[list,_?crit,{1},Heads->False] instead of \
-ResourceFunction[SelectPositions][list,crit], the same positions; the \
-resource function is loaded from the Wolfram Function Repository over the \
-network, and once stalled for 14 min (owner's request)", "*)"}], "\n", 
-                  RowBox[{RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**"}], "******)"}], 
-                    RowBox[{"(*", " ", RowBox[{"Particle", " ", "GUNs"}], 
-                      " ", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
-                      RowBox[{"**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**"}], "******)"}], "\[IndentingNewLine]", 
-                    RowBox[{"(*", RowBox[{RowBox[{"track", " ", "image"}], 
-                        " ", "//", " ", RowBox[{"always", " ", "use", " ", 
-                          "the", " ", "same", " ", "number", " ", "of", " ", 
-                          "azimuth", " ", "photons", " ", "in", " ", "the", 
-                          " ", "same", " ", "track", " ", "or", " ", 
-                          "groupbyazimuth", " ", "will", " ", "not", " ", 
-                          "work"}]}], "*)"}], "\[IndentingNewLine]", 
-                    RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**"}], "******)"}], 
-                    "\[IndentingNewLine]", "\[IndentingNewLine]", RowBox[
-                     {RowBox[{"If", "[", RowBox[{RowBox[{RowBox[
-                          {"sourceType", "==", "\"gun\""}], "&&", RowBox[
-                          {"detectorFamily", "==", "\"LHCb\""}]}], ",", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"Clear", 
-                          "[", RowBox[{"mySource", ",", 
-                          "\[IndentingNewLine]", "mySourceFakeTheBeamLine", 
+                RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[{"FIX", 
+                          " ", "2026"}], "-", "12", "-", "19"}], ":", " ", 
+                        RowBox[{RowBox[{"Position", "[", RowBox[{"list", ",", 
+                          RowBox[{"_", "?", "crit"}], ",", RowBox[{"{", "1", 
+                          "}"}], ",", RowBox[{"Heads", "->", "False"}]}], 
+                          "]"}], " ", "instead", " ", "of", " ", RowBox[
+                          {RowBox[{"ResourceFunction", "[", 
+                          "SelectPositions", "]"}], "[", RowBox[{"list", ",", 
+                          "crit"}], "]"}]}]}], ",", " ", RowBox[
+                       {RowBox[{"the", " ", "same", " ", "positions"}], ";", 
+                        " ", RowBox[{"the", " ", "resource", " ", "function", 
+                          " ", "is", " ", "loaded", " ", "from", " ", "the", 
+                          " ", "Wolfram", " ", "Function", " ", "Repository", 
+                          " ", "over", " ", "the", " ", "network"}]}], ",", 
+                      " ", RowBox[{"and", " ", "once", " ", "stalled", " ", 
+                        "for", " ", "14", " ", "min", " ", RowBox[{"(", 
+                          RowBox[{RowBox[{"owner", "'"}], "s", " ", 
+                          "request"}], ")"}]}]}], "*)"}], "\n", RowBox[
+                   {"(*", RowBox[{"**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**"}], "******)"}], RowBox[{"(*", " ", 
+                    RowBox[{"Particle", " ", "GUNs"}], " ", "*)"}], 
+                  "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**"}], 
+                    "******)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                    RowBox[{RowBox[{"track", " ", "image"}], " ", "//", " ", 
+                      RowBox[{"always", " ", "use", " ", "the", " ", "same", 
+                        " ", "number", " ", "of", " ", "azimuth", " ", 
+                        "photons", " ", "in", " ", "the", " ", "same", " ", 
+                        "track", " ", "or", " ", "groupbyazimuth", " ", 
+                        "will", " ", "not", " ", "work"}]}], "*)"}], 
+                  "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                      "**", "**", "**", "**", "**", "**", "**", "**"}], 
+                    "******)"}], "\[IndentingNewLine]", 
+                  "\[IndentingNewLine]", RowBox[{RowBox[{"If", "[", 
+                      RowBox[{RowBox[{RowBox[{"sourceType", "==", 
+                          "\"gun\""}], "&&", RowBox[{"detectorFamily", "==", 
+                          "\"LHCb\""}]}], ",", "\[IndentingNewLine]", 
+                        RowBox[{RowBox[{"Clear", "[", RowBox[{"mySource", 
                           ",", "\[IndentingNewLine]", 
-                          "mySourceRadPathLengthScan", ",", 
-                          "\[IndentingNewLine]", "mySourceFocusSpread", ",", 
-                          "\[IndentingNewLine]", 
+                          "mySourceFakeTheBeamLine", ",", 
+                          "\[IndentingNewLine]", "mySourceRadPathLengthScan", 
+                          ",", "\[IndentingNewLine]", "mySourceFocusSpread", 
+                          ",", "\[IndentingNewLine]", 
                           "mySourceChromFocusSpread"}], 
                           "\[IndentingNewLine]", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
@@ -4310,30 +4322,34 @@ network, and once stalled for 14 min (owner's request)", "*)"}], "\n",
                           RGBColor[0.88, 1, 0.88]], StyleBox[
                           "\[IndentingNewLine]", Background -> RGBColor[0.88, 
                           1, 0.88]], "\[IndentingNewLine]", RowBox[
-                          {"theThetaBaseThrdDim", "=", RowBox[{"Table", "[", 
-                          RowBox[{"k", ",", RowBox[{"{", RowBox[{"k", ",", 
-                          "0", ",", RowBox[{"1000", "*", "maxThrdDim"}], ",", 
-                          RowBox[{"1000", "*", RowBox[{"maxThrdDim", "/", 
-                          "numStepsThrdDim"}]}]}], "}"}]}], "]"}]}], ";", 
+                          {"theThetaBaseThrdDim", "=", RowBox[{RowBox[{"(", 
+                          RowBox[{"1000", "*", RowBox[{"minAcc", "/", 
+                          "10"}]}], ")"}], "+", RowBox[{"Table", "[", RowBox[
+                          {"k", ",", RowBox[{"{", RowBox[{"k", ",", "0", ",", 
+                          RowBox[{"1000", "*", "maxThrdDim"}], ",", RowBox[
+                          {"1000", "*", RowBox[{"maxThrdDim", "/", 
+                          "numStepsThrdDim"}]}]}], "}"}]}], "]"}]}]}], ";", 
                           RowBox[{"(*", RowBox[{RowBox[{"HOR", "//", 
                           "graphics"}], "=", "OK"}], "*)"}], 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          RowBox[{"theThetaBaseTrnsvrs", "=", RowBox[
-                          {"Table", "[", RowBox[{"k", ",", RowBox[{"{", 
-                          RowBox[{"k", ",", "0", ",", RowBox[{"1000", "*", 
-                          "maxTrnsvrs"}], ",", RowBox[{"1000", "*", RowBox[
-                          {"maxTrnsvrs", "/", "numStepsTrnsvrs"}]}]}], 
-                          "}"}]}], "]"}]}], ";"}]}], "\[IndentingNewLine]", 
-                          RowBox[{"(*", RowBox[{RowBox[{"VER", "//", 
-                          "graphics"}], "=", "OK"}], "*)"}], 
-                          "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          "]"}], ";", "\[IndentingNewLine]", RowBox[{"If", 
-                          "[", RowBox[{RowBox[{"iRICH", "==", "2"}], ",", 
-                          RowBox[{"(*", " ", RowBox[{"??", RowBox[{RowBox[
-                          {"?", " ", RowBox[{"use", " ", "max", " ", "XY", 
-                          " ", "acceptance"}]}], ",", " ", RowBox[{"most", 
-                          " ", "elab", " ", "work", " ", "selecting", " ", 
-                          "in", " ", "acceptance"}]}]}], " ", "*)"}], 
+                          RowBox[{"theThetaBaseTrnsvrs", "=", RowBox[{RowBox[
+                          {"(", RowBox[{"1000", "*", RowBox[{"minAcc", "/", 
+                          "10"}]}], ")"}], "+", RowBox[{"Table", "[", RowBox[
+                          {"k", ",", RowBox[{"{", RowBox[{"k", ",", "0", ",", 
+                          RowBox[{"1000", "*", "maxTrnsvrs"}], ",", RowBox[
+                          {"1000", "*", RowBox[{"maxTrnsvrs", "/", 
+                          "numStepsTrnsvrs"}]}]}], "}"}]}], "]"}]}]}], 
+                          ";"}]}], "\[IndentingNewLine]", RowBox[{"(*", 
+                          RowBox[{RowBox[{"VER", "//", "graphics"}], "=", 
+                          "OK"}], "*)"}], "\[IndentingNewLine]", 
+                          "\[IndentingNewLine]", "]"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
+                          {RowBox[{"iRICH", "==", "2"}], ",", RowBox[{"(*", 
+                          " ", RowBox[{"??", RowBox[{RowBox[{"?", " ", RowBox[
+                          {"use", " ", "max", " ", "XY", " ", 
+                          "acceptance"}]}], ",", " ", RowBox[{"most", " ", 
+                          "elab", " ", "work", " ", "selecting", " ", "in", 
+                          " ", "acceptance"}]}]}], " ", "*)"}], 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
                           RowBox[{RowBox[{"minAcc", "=", "0.020"}], ";", 
                           RowBox[{"(*", RowBox[{RowBox[{"minAcc", "=", 
@@ -4342,7 +4358,7 @@ network, and once stalled for 14 min (owner's request)", "*)"}], "\n",
                           "approximate", " ", "common", " ", RowBox[{"RICH1", 
                           "/", "RICH2"}], " ", "value"}], "*)"}], 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          RowBox[{"numStepsThrdDim", "=", "4"}], ";", 
+                          RowBox[{"numStepsThrdDim", "=", "2"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"minThrdDim", "=", 
                           "0"}], ";", "\[IndentingNewLine]", RowBox[
                           {"maxThrdDim", "=", ".100"}], ";", StyleBox[RowBox[
@@ -4371,22 +4387,26 @@ network, and once stalled for 14 min (owner's request)", "*)"}], "\n",
                           RGBColor[0.88, 1, 0.88]], StyleBox[
                           "\[IndentingNewLine]", Background -> RGBColor[0.88, 
                           1, 0.88]], RowBox[{"theThetaBaseThrdDim", "=", 
-                          RowBox[{"Table", "[", RowBox[{"k", ",", RowBox[
-                          {"{", RowBox[{"k", ",", "0", ",", RowBox[{"1000", 
-                          "*", "maxThrdDim"}], ",", RowBox[{"1000", "*", 
-                          RowBox[{"maxThrdDim", "/", "numStepsThrdDim"}]}]}], 
-                          "}"}]}], "]"}]}], ";", RowBox[{"(*", RowBox[
+                          RowBox[{RowBox[{"(", RowBox[{"1000", "*", RowBox[
+                          {"minAcc", "/", "10"}]}], ")"}], "+", RowBox[
+                          {"Table", "[", RowBox[{"k", ",", RowBox[{"{", 
+                          RowBox[{"k", ",", "0", ",", RowBox[{"1000", "*", 
+                          "maxThrdDim"}], ",", RowBox[{"1000", "*", RowBox[
+                          {"maxThrdDim", "/", "numStepsThrdDim"}]}]}], 
+                          "}"}]}], "]"}]}]}], ";", RowBox[{"(*", RowBox[
                           {RowBox[{RowBox[{"check", "  ", "HOR"}], "//", 
                           "graphics"}], "=", "OK"}], "*)"}], 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          RowBox[{"theThetaBaseTrnsvrs", "=", RowBox[
-                          {"Table", "[", RowBox[{"k", ",", RowBox[{"{", 
-                          RowBox[{"k", ",", "0", ",", RowBox[{"1000", "*", 
-                          "maxTrnsvrs"}], ",", RowBox[{"1000", "*", RowBox[
-                          {"maxTrnsvrs", "/", "numStepsTrnsvrs"}]}]}], 
-                          "}"}]}], "]"}]}], ";"}]}], "\[IndentingNewLine]", 
-                          RowBox[{"(*", RowBox[{RowBox[{RowBox[{"check", " ", 
-                          "VER"}], "//", "graphics"}], "=", "OK"}], "*)"}], 
+                          RowBox[{"theThetaBaseTrnsvrs", "=", RowBox[{RowBox[
+                          {"(", RowBox[{"1000", "*", RowBox[{"minAcc", "/", 
+                          "10"}]}], ")"}], "+", RowBox[{"Table", "[", RowBox[
+                          {"k", ",", RowBox[{"{", RowBox[{"k", ",", "0", ",", 
+                          RowBox[{"1000", "*", "maxTrnsvrs"}], ",", RowBox[
+                          {"1000", "*", RowBox[{"maxTrnsvrs", "/", 
+                          "numStepsTrnsvrs"}]}]}], "}"}]}], "]"}]}]}], 
+                          ";"}]}], "\[IndentingNewLine]", RowBox[{"(*", 
+                          RowBox[{RowBox[{RowBox[{"check", " ", "VER"}], 
+                          "//", "graphics"}], "=", "OK"}], "*)"}], 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
                           "]"}], ";", "\[IndentingNewLine]", 
                           "\[IndentingNewLine]", RowBox[{"printD", "@", 
@@ -4478,16 +4498,16 @@ network, and once stalled for 14 min (owner's request)", "*)"}], "\n",
                           "tmp1"}], "]"}], ";", "\[IndentingNewLine]", 
                           RowBox[{"theThetas", "=", RowBox[{"N", "[", RowBox[
                           {"Delete", "[", RowBox[{"theThetas", ",", "tmp1"}], 
-                          "]"}], "]"}]}], ";", "\[IndentingNewLine]", RowBox[
-                          {"theThetas", "=", RowBox[{"Sort", "[", RowBox[
-                          {RowBox[{"Sort", "[", RowBox[{"theThetas", ",", 
-                          RowBox[{RowBox[{"(", RowBox[{RowBox[{"#1", "[", 
-                          RowBox[{"[", "2", "]"}], "]"}], ">", RowBox[{"#2", 
-                          "[", RowBox[{"[", "2", "]"}], "]"}]}], ")"}], 
-                          "&"}]}], "]"}], ",", RowBox[{RowBox[{"(", RowBox[
-                          {RowBox[{"#1", "[", RowBox[{"[", "1", "]"}], "]"}], 
-                          "<", RowBox[{"#2", "[", RowBox[{"[", "1", "]"}], 
-                          "]"}]}], ")"}], "&"}]}], "]"}]}], ";", 
+                          "]"}], "]"}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"theThetas", "=", RowBox[{"Sort", "[", 
+                          RowBox[{RowBox[{"Sort", "[", RowBox[{"theThetas", 
+                          ",", RowBox[{RowBox[{"(", RowBox[{RowBox[{"#1", 
+                          "[", RowBox[{"[", "2", "]"}], "]"}], ">", RowBox[
+                          {"#2", "[", RowBox[{"[", "2", "]"}], "]"}]}], 
+                          ")"}], "&"}]}], "]"}], ",", RowBox[{RowBox[{"(", 
+                          RowBox[{RowBox[{"#1", "[", RowBox[{"[", "1", "]"}], 
+                          "]"}], "<", RowBox[{"#2", "[", RowBox[{"[", "1", 
+                          "]"}], "]"}]}], ")"}], "&"}]}], "]"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{"printD", "@", 
                           RowBox[{"TableForm", "@", RowBox[{"nf3", "@", 
                           "theThetas"}]}]}], ";", "\[IndentingNewLine]", 
@@ -4536,7 +4556,7 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**"}], "******)"}], 
                           "\[IndentingNewLine]", StyleBox[RowBox[
-                          {"numPhoAlongTrack", "=", "3"}], FontColor -> 
+                          {"numPhoAlongTrack", "=", "7"}], FontColor -> 
                           RGBColor[0., 0.7333333333333333, 0.]], StyleBox[
                           ";", FontColor -> RGBColor[0., 0.7333333333333333, 
                           0.]], StyleBox["\[IndentingNewLine]", FontColor -> 
@@ -4547,7 +4567,7 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           RGBColor[0., 0.7333333333333333, 0.]], StyleBox[
                           "\[IndentingNewLine]", FontColor -> RGBColor[0., 
                           0.7333333333333333, 0.]], StyleBox[RowBox[
-                          {"numPhoInAzimuth", "=", "24"}], FontColor -> 
+                          {"numPhoInAzimuth", "=", "12"}], FontColor -> 
                           RGBColor[0., 0.7333333333333333, 0.]], StyleBox[
                           ";", FontColor -> RGBColor[0., 0.7333333333333333, 
                           0.]], RowBox[{"(*", RowBox[{"always", " ", "use", 
@@ -4572,13 +4592,13 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           {"mySourceFakeTheBeamLine", ":=", RowBox[{"{", 
                           "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {"always", " ", "appende", " ", "to", " ", "the", 
-                          " ", "end"}], "*)"}], "\[IndentingNewLine]", RowBox[
-                          {"(*", RowBox[{RowBox[{"Use", " ", "srcNum"}], "=", 
-                          RowBox[{"wl", "=", RowBox[{"999", ":", " ", RowBox[
-                          {"it", " ", "is", " ", "not", " ", "a", " ", 
-                          "real", " ", "photon", " ", "and", " ", "wl", " ", 
-                          "is", " ", "only", " ", "relevant", " ", "for", 
-                          " ", "the", " ", "quartz"}]}]}]}], "*)"}], 
+                          " ", "end"}], "*)"}], "\[IndentingNewLine]", 
+                          RowBox[{"(*", RowBox[{RowBox[{"Use", " ", 
+                          "srcNum"}], "=", RowBox[{"wl", "=", RowBox[{"999", 
+                          ":", " ", RowBox[{"it", " ", "is", " ", "not", " ", 
+                          "a", " ", "real", " ", "photon", " ", "and", " ", 
+                          "wl", " ", "is", " ", "only", " ", "relevant", " ", 
+                          "for", " ", "the", " ", "quartz"}]}]}]}], "*)"}], 
                           "\[IndentingNewLine]", RowBox[{RowBox[
                           {"chrPhoXYAtZ", "[", RowBox[{RowBox[{"N", "[", 
                           RowBox[{"minAcc", "/", "Degree"}], "]"}], ",", "0", 
@@ -4992,8 +5012,8 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           "numPhoAlongTrack", ",", "numPhoInAzimuth", ",", 
                           "0.025", ",", "0.025", ",", "0", ",", "1", ",", 
                           "azimuthAngleTwist"}], "]"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{
-                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          "\[IndentingNewLine]", RowBox[
+                          {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
                           {"0.030", "/", "Degree"}], ",", "numPhoAlongTrack", 
                           ",", "numPhoInAzimuth", ",", "0.025", ",", "0.025", 
                           ",", "0", ",", "1", ",", "azimuthAngleTwist"}], 
@@ -5028,8 +5048,8 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           {"trkAE", "[", "0.025", "]"}], ",", RowBox[
                           {"trkAE", "[", "0.025", "]"}], ",", "333"}], 
                           "]"}]}], "]"}], "\[IndentingNewLine]", ",", 
-                          "\[IndentingNewLine]", RowBox[{
-                          "CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
+                          "\[IndentingNewLine]", RowBox[
+                          {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
                           {"0.052", "/", "Degree"}], ",", "numPhoAlongTrack", 
                           ",", "numPhoInAzimuth", ",", "0.250", ",", "0.250", 
                           ",", "0", ",", "1", ",", "azimuthAngleTwist", ",", 
@@ -5160,9 +5180,14 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           RowBox[{RowBox[{"TableForm", "@", RowBox[
                           {"Flatten", "@", RowBox[{"N", "@", 
                           "mySource"}]}]}], ",", "6", ",", "5"}], "]"}]}], 
-                          "]"}]}]}], "\[IndentingNewLine]", "]"}], 
-                      ";"}]}]}]], "Input", Evaluatable -> True, CellLabel -> 
-                "11/13/26 20:10:34 In[1659]:=", ExpressionUUID -> 
+                          "]"}]}]}], "\[IndentingNewLine]", "]"}], ";"}]}]], 
+               "Input", Evaluatable -> True, CellChangeTimes -> 
+                {{4.006777987866699*^9, 4.006778021159832*^9}, 
+                 {4.006778104375576*^9, 4.00677812023781*^9}, 
+                 {4.0067781760128937*^9, 4.0067782015145874*^9}, 
+                 {4.0067782434841766*^9, 4.00677824913369*^9}, 
+                 {4.0067794481913223*^9, 4.006779452260847*^9}}, CellLabel -> 
+                "In[939]:=", ExpressionUUID -> 
                 "7b71fbdf-b147-4b4e-8b5b-7630e2b3da8f"], Cell[BoxData[
                 "trackImprintOnTheFS"], "Input", CellLabel -> 
                 "11/13/26 20:10:34 In[1660]:=", ExpressionUUID -> 
@@ -21298,8 +21323,8 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
  FrontEndVersion -> "15.0 for Microsoft Windows (64-bit) (July 2, 2026)", 
  StyleDefinitions -> FrontEnd`FileName[{ParentDirectory}, "myStyle.nb"], 
  ExpressionUUID -> "818e69fb-2ae7-3c49-bb19-15df418a6f96", 
- WindowSize -> {Scaled[3/4], Scaled[1.]}, 
- TaggingRules -> <|"RICHRunOptions" -> <|"usePanel" -> True, "iRICH" -> 1, 
+ WindowSize -> {960, 508}, TaggingRules -> 
+  <|"RICHRunOptions" -> <|"usePanel" -> True, "iRICH" -> 1, 
      "whichOptics" -> "LHCb22Upg1", "opticsVersion" -> "Ale", 
      "sourceType" -> "gun", "theSensor" -> "MAPMT22", "resonate" -> False, 
      "propagateSystemYes" -> True, "turboTraceYes" -> False, 

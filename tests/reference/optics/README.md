@@ -21,16 +21,16 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 | LHCb-RICH2, LHCb35Upg2Split, Ale | completed, but see below | 2 | 3 |
 
 The table above is the first version; the history at the end says what changed since. Current baselines
-(2026-12-20, `notebooks/optics.nb` MD5 `717dc6dfd3ede11ec5e75c937e62109c`):
+(2026-12-20, `notebooks/optics.nb` MD5 `80ec10af2f3ca41dcab981862dbc19e2`, the gun source of the owner of 2026-12-20):
 
 | Configuration | Run | Gun tracks (with hits) | Focal-surface hits | Back-tracing: photons, time |
 |---|---|---|---|---|
-| LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 432 | 432, 20 s |
-| LHCb-RICH2, LHCb22Upg1, Ale | completed | 24 (20) | 1440 | 1440, 104 s |
-| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed (first design of 2026-12-20) | 8 (8) | 516 | 516, 6 s |
-| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed | 24 (24) | 1640 | 1640, 20 s |
-| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 465 | 465, 7 s |
-| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 24 (10) | 671 | 671, 9 s |
+| LHCb-RICH1, LHCb22Upg1, Ale | completed | 3 (3) | 222 | 222, 14 s |
+| LHCb-RICH2, LHCb22Upg1, Ale | completed | 7 (7) | 571 | 571, 28 s |
+| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed (first design of 2026-12-20) | 3 (3) | 219 | 219, 2 s |
+| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 7 (7) | 572 | 572, 6 s |
+| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 3 (3) | 201 | 201, 3 s |
+| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 7 (5) | 327 | 327, 5 s |
 
 Files: `<configuration>.wxf` is the `results.wxf` of the run (run options, optics file, geometry, calcRICHYield
 results, source, hits on the focal surface, per-track performance table `allResults`, focusing error, ellipse fits;
@@ -145,3 +145,22 @@ History:
     RICH1: 0.533, 6 tracks); back-tracing exact (3.8e-13 rad). No cell message (the RUN CONTROL PANEL cell aborts, as in every headless run).
   - 3.2 min, peak 1.0 GB. Identical in every section to the scratch run that checked the design
     (`validation/results/r2check--LHCb-RICH1_LHCb35Upg2FTDR_Ale_ftdr1--2026-12-20--1706`); the other five baselines unchanged.
+- 2026-12-20: all six regenerated with the owner's new gun source (`notebooks/optics.nb` MD5
+  `80ec10af2f3ca41dcab981862dbc19e2`; the previous one, `5b70c3cabc92b3cb3d82a1ed8b66820a`, is in `notebooks/_save/`).
+  - The source cell (the one with `numPhoAlongTrack`): 7 emission points along each track (was 3), 12 azimuths (was
+    24), `numStepsThrdDim` 2 in its second block (was 4), the angle grids shifted by `1000*minAcc/10` (2 mrad). Gun
+    tracks (`theThetas` of the source, mrad): RICH1 {2, 127}, {152, 2}, {152, 127}; RICH2 {2, 32}, {2, 62}, {2, 92},
+    {52, 2}, {52, 32}, {52, 62}, {52, 92} ({2, 2} left out in both). So the baselines cover fewer track angles than
+    before (3 and 7 tracks, against 8 and 24), with more photons per track.
+  - Run in parallel, one kernel each: 3.1 to 4.9 min, peak 1.1 GB. Every run completed; no cell message but one, in
+    FTDR RICH2: `Power::infy` in the cell EllipseFit of `doEvalOpticsPerformance`, present in every FTDR RICH2 run
+    since 2026-12-18 (also in the previous baseline): the histogram of the semimajor axis has the bins `{0, 135, 3}`
+    mm and the 7 values are 148 to 150 mm, so it is empty (`displayHistoStats`, "Probability"). Not fixed here.
+  - Back-tracing: exact with the true emission point in every run (at most 7e-13 rad); in LHCb22Upg1 RICH2 no photon
+    enters the window through its side with this source (3 did before). The emission-point error of a uniform
+    emission (median by track) agrees with the focusing error of `doEvalOpticsPerformance` to a few per cent; the sd of
+    the photons of the run is 1.2 to 1.6 times it with 7 points (1.6 to 1.7 with 3).
+  - Also in these runs, the back-tracing printout of 2026-12-20 (`src/quarticBackTraceOptics.wl`): the per-track lines
+    of the run summary gain the column "track" and put each error next to its counterpart in
+    `doEvalOpticsPerformance`; the photon rows keep the 2D hit. `results.wxf` keeps its form (`BackTrace` unchanged:
+    the azimuths of `doEvalOpticsPerformance` are kept apart from the per-track table).
