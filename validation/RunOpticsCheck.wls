@@ -10,6 +10,8 @@
    seed: SeedRandom value set before the first cell (default 20261216);
    source: gun, chr, grd or line, the sourceType of the run (default: the one of the notebook, gun). With a source,
    the run folder name ends with _<source>. (2026-12-17: source added.)
+   notebook=<path>: run this copy of optics.nb instead of notebooks/optics.nb, to check a notebook before it is
+   placed (2026-12-21); the path has no spaces or commas (RunOpticsCheck.ps1 splits the configuration at commas).
 
    1. Starts a helper front end and loads the project as the notebook bootstrap does (LoadProject.wl, case "optics").
    2. Evaluates in this kernel, cell by cell and in notebook order, every evaluatable Input/Code cell of
@@ -37,10 +39,11 @@ If[Length[args] < 3,
   Print["usage: wolframscript -file validation\\RunOpticsCheck.wls <detector> <optics> <version> [seed]"]; Exit[2]];
 {cfgDetector, cfgOptics, cfgVersion} = Take[args, 3];
 (* 2026-12-17: after the first three, a number is the seed and gun, chr, grd or line the source type, in any order *)
-cfgSeed = 20261216; cfgSource = None;
+cfgSeed = 20261216; cfgSource = None; cfgNotebook = None;
 Do[Which[
     StringMatchQ[a, DigitCharacter ..], cfgSeed = ToExpression[a],
-    MemberQ[{"gun", "chr", "grd", "line"}, a], cfgSource = a],
+    MemberQ[{"gun", "chr", "grd", "line"}, a], cfgSource = a,
+    StringStartsQ[a, "notebook="], cfgNotebook = StringDrop[a, 9]],   (* 2026-12-21: a candidate copy of optics.nb *)
   {a, Drop[args, 3]}];
 
 root = DirectoryName[$InputFileName, 2];
@@ -54,7 +57,7 @@ logStream = OpenWrite[FileNameJoin[{outDir, "progress.log"}], CharacterEncoding 
 $Output = {logStream}; $Messages = {logStream};   (* cell prints and messages go to progress.log *)
 logLine[s__] := (WriteString[logStream, "\n##### " <> DateString[{"Hour", ":", "Minute", ":", "Second"}] <> "  " <>
     StringJoin[ToString /@ {s}] <> "\n"]; Flush[logStream]);
-nbFile = FileNameJoin[{root, "notebooks", "optics.nb"}];
+nbFile = If[StringQ[cfgNotebook], cfgNotebook, FileNameJoin[{root, "notebooks", "optics.nb"}]];   (* 2026-12-21: notebook= *)
 logLine["optics run check started; configuration ", cfgDetector, " ", cfgOptics, " ", cfgVersion, "; seed ", cfgSeed,
   "; kernel ", $Version, "; notebook MD5 ", FileHash[nbFile, "MD5", All, "HexString"]];
 
@@ -162,7 +165,7 @@ writeOutputs[] := Module[{geometry, resultsOfRun, evaluated, report},
   resultsOfRun = <|
     "Configuration" -> <|"Detector" -> cfgDetector, "Optics" -> cfgOptics, "Version" -> cfgVersion, "Seed" -> cfgSeed|>,
     "Stopped" -> stopMessage, "ConfigurationApplied" -> configApplied,
-    "Notebook" -> <|"File" -> "notebooks/optics.nb", "MD5" -> FileHash[nbFile, "MD5", All, "HexString"]|>,
+    "Notebook" -> <|"File" -> If[StringQ[cfgNotebook], cfgNotebook, "notebooks/optics.nb"], "MD5" -> FileHash[nbFile, "MD5", All, "HexString"]|>,
     "Kernel" -> $Version, "Written" -> DateString[], "Seconds" -> Round[AbsoluteTime[] - t0run],
     "RunOptions" -> AssociationMap[gv, {"whichDetector", "iRICH", "detectorFamily", "whichOptics", "opticsVersion", "sourceType",
       "theSensor", "resonate", "propagateSystemYes", "turboTraceYes", "simulateCherenkovLightYield", "numQuantiles", "tagString"}],
@@ -192,7 +195,7 @@ writeOutputs[] := Module[{geometry, resultsOfRun, evaluated, report},
   Export[FileNameJoin[{outDir, "cells.json"}], records, "RawJSON", "Compact" -> False];
   evaluated = Select[records, #["skipped"] === Null &];
   report = StringRiffle[Flatten[{
-    "Running check of notebooks/optics.nb (cells before OPTICS OPTIMIZATION)  " <> DateString[],
+    "Running check of " <> If[StringQ[cfgNotebook], cfgNotebook, "notebooks/optics.nb"] <> " (cells before OPTICS OPTIMIZATION)  " <> DateString[],
     "Configuration: " <> cfgDetector <> "  " <> cfgOptics <> "  " <> cfgVersion <> "   seed " <> ToString[cfgSeed] <>
       "   (applied: " <> ToString[configApplied] <> ")",
     "Kernel: " <> $Version,

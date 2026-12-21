@@ -4,6 +4,8 @@
 #   .\validation\RunOpticsCheck.ps1                                   # the six LHCb baseline configurations
 #   .\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb22Upg1,Ale"
 #   .\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb35Upg2Split,Ale,chr"   # 2026-12-17: optional source
+#   .\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb22Upg1,Ale,notebook=C:/path/optics.nb"
+#        # 2026-12-21: a candidate copy of optics.nb instead of notebooks/optics.nb (no spaces or commas in the path)
 #
 # Each configuration runs in a fresh kernel (wolfram.exe -script; optics.nb keeps its state in globals). Every 10 s
 # the watchdog adds up the working set of the kernel and of the processes it started (the helper front end): above
