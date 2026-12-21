@@ -345,6 +345,10 @@ photon), for all the current optics.
 - **2026-12-21: numbers padded with zeros** (owner). The numbers of the tables and of the run summary are strings
   with a fixed number of decimals (`backTraceFixed[x, d]`): 3 for mrad, fracOfTrackPath and phiC (rad), 2 for mm, 1
   for the time; the residuals of the exact check stay in scientific notation (`results.wxf` keeps the numbers).
+- **2026-12-21: 17 emission points along each track** (owner): `numPhoAlongTrack` = 17 in the gun source of
+  `optics.nb` (it was 7), so 17 × 17 emission-point matrices. Headless runs (`--2026-12-21--2114`, `--2115`):
+  LHCb22Upg1 RICH1 534 photons, back-tracing 138 s (28 s with 7 points), the whole run about 5 min (2 min);
+  LHCb35Upg2Split RICH2 797 photons (L 85, H 712), back-tracing 61 s; exact check 3e-13 to 4e-13 rad.
 - Next: step 5, later.
 
 ### Steps

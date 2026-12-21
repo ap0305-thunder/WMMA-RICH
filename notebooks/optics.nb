@@ -4588,13 +4588,23 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           "**", "**", "**", "**", "**", "**", "**", "**", 
                           "**", "**", "**", "**", "**", "**"}], "******)"}], 
                           "\[IndentingNewLine]", StyleBox[RowBox[
-                          {"numPhoAlongTrack", "=", "7"}], FontColor -> 
+                          {"numPhoAlongTrack", "=", "17"}], FontColor -> 
                           RGBColor[0., 0.7333333333333333, 0.]], StyleBox[
                           ";", FontColor -> RGBColor[0., 0.7333333333333333, 
-                          0.]], StyleBox["\[IndentingNewLine]", FontColor -> 
-                          RGBColor[0., 0.7333333333333333, 0.]], StyleBox[
-                          RowBox[{"(*", RowBox[{RowBox[{"change", " ", RowBox[
-                          {"name", ":", " ", "numPhoInAzimuth"}]}], "->", 
+                          0.]], RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2026", 
+                          "-", "12", "-", RowBox[{"21", " ", RowBox[{"(", 
+                          "owner", ")"}]}]}], ":", " ", RowBox[{"17", " ", 
+                          "points", " ", "along", " ", "each", " ", 
+                          "track"}]}], ",", " ", RowBox[{RowBox[{"it", " ", 
+                          "was", " ", "7"}], ":", " ", RowBox[{RowBox[{"17", 
+                          " ", "x", " ", "17", " ", "emission"}], "-", RowBox[
+                          {"point", " ", "matrices"}]}]}], ",", " ", RowBox[
+                          {"about", " ", "2.4", " ", "times", " ", "the", 
+                          " ", "photons"}]}], "*)"}], StyleBox[
+                          "\[IndentingNewLine]", FontColor -> RGBColor[0., 
+                          0.7333333333333333, 0.]], StyleBox[RowBox[{"(*", 
+                          RowBox[{RowBox[{"change", " ", RowBox[{"name", ":", 
+                          " ", "numPhoInAzimuth"}]}], "->", 
                           "numBunchesOfPhoInAzimuth"}], "*)"}], FontColor -> 
                           RGBColor[0., 0.7333333333333333, 0.]], StyleBox[
                           "\[IndentingNewLine]", FontColor -> RGBColor[0., 

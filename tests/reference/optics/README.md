@@ -177,3 +177,5 @@ History:
   before the mirror) and `backTraceWindowRounds` = 3 make every baseline above outdated. LHCb22Upg1 RICH1 and
   LHCb35Upg2Split RICH2 runs differ as expected: hits and focusing errors by 0.1 to 0.2 %, rounded PSF values at their
   last digit, BackTrace by its windowRounds parameter (exact residuals still 1e-13 rad). To be regenerated.
+- 2026-12-21, later: `numPhoAlongTrack` = 17 in `optics.nb` (owner; it was 7): the gun source traces 17 points per
+  track, so every baseline differs in its photons and hits as well. To be regenerated with it.
