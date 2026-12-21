@@ -31,6 +31,22 @@ neither `notebooks/optics.nb` nor `legacy-original/optics.nb` (which holds only 
 Inputs: the assumed emission point E, the hit D on the focal surface, the centre C and the radius R of the spherical
 (primary) mirror.
 
+![Geometry of the quartic back-tracing](figures/quartic-backtrace-geometry.svg)
+
+*Figure (2026-12-21, owner's request).* The photon goes from E on the track to V on the sphere, then to the flat mirror
+and D. Without the flat mirror it would reach D′, the image of D through the flat plane. C, E, D′ and V lie in one
+plane; the normal at V passes through C, and the two angles γ (incidence and reflection) are equal. With
+q = |E − C|, p = |D′ − C|, Θ = angle ECD′ and α = angle ECV (β = Θ − α), the law of reflection
+sin α (R/p − cos β) = sin β (R/q − cos α) becomes, with t = tan(α/2), the quartic solved by `qbtReflectionPoint`
+(`src/quarticBackTrace.wl`):
+
+    (b + sin Θ) t⁴ + (2a + 4 cos Θ) t³ − 6 sin Θ t² + (2a − 4 cos Θ) t + (sin Θ − b) = 0,
+    a = R (1/p + cos Θ / q),   b = (R/q) sin Θ
+
+The physical root has 0 ≤ α ≤ Θ; then V = C + R (cos α ê + sin α ê₃), with ê = (E − C)/q and ê₃ the unit vector of
+the plane perpendicular to ê, towards D′. The drawing is computed (`figures/quartic-backtrace-geometry.py`, which
+checks the law of reflection and the quartic on it); its angles are exaggerated (θc 14°).
+
 1. **Flat mirrors.** A flat mirror is replaced by the mirror image of D through its plane:
    D' = D − 2((D − P)·n) n, with P a point of the plane and n its unit normal. The photon then goes from E to the
    spherical mirror and straight on to D'. The code did this for the secondary mirror with

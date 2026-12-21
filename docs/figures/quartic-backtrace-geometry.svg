@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="570" viewBox="0 0 920 570">
+<!-- 2026-12-21: schematic of the quartic back-tracing (docs/BACKTRACING.md, section 2). Computed geometry: the
+     photon obeys the law of reflection at V and at the flat mirror; angles exaggerated (thetaC 14 degrees). -->
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+</defs>
+<style>
+  .mirror { stroke: #1f4e79; stroke-width: 4; fill: none; }
+  .flat { stroke: #1f4e79; stroke-width: 4; }
+  .pd { stroke: #555; stroke-width: 3; stroke-dasharray: 2 3; }
+  .track { stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+  .aux { stroke: #888; stroke-width: 1.1; stroke-dasharray: 5 4; }
+  .photon { stroke: #c0392b; stroke-width: 2; }
+  .photonArrow { stroke: #c0392b; stroke-width: 2; marker-end: url(#arrowRed); }
+  .image { stroke: #c0392b; stroke-width: 1.4; stroke-dasharray: 6 4; opacity: 0.8; }
+  .ang { stroke: #2e7d32; stroke-width: 1.4; fill: none; }
+  .angTheta { stroke: #2e7d32; stroke-width: 1.0; fill: none; stroke-dasharray: 3 3; }
+  .pt { fill: #000; }
+  .ptImage { fill: #fff; stroke: #c0392b; stroke-width: 1.6; }
+  text { font-family: 'Segoe UI', Arial, sans-serif; }
+  .lab { font-size: 13px; fill: #333; }
+  .sym { font-size: 16px; fill: #2e7d32; font-style: italic; }
+  .pname { font-size: 16px; font-weight: bold; fill: #000; }
+  .cap { font-size: 12.5px; fill: #333; }
+</style>
+<rect x="0" y="0" width="920" height="570" fill="#fff"/>
+<path d="M 766.5,480.9 A 620.0 620.0 0 0 0 722.9,28.5" class="mirror"/>
+<text x="712.9" y="18.5" class="lab" text-anchor="end">spherical (primary) mirror: centre C, radius R</text>
+<line x1="46.5" y1="403.0" x2="778.1" y2="403.0" class="track"/>
+<text x="774.1" y="421.0" class="lab" text-anchor="end">track  t̂</text>
+<line x1="170.5" y1="310.0" x2="372.0" y2="403.0" class="aux"/>
+<line x1="170.5" y1="310.0" x2="790.4" y2="298.7" class="aux"/>
+<line x1="170.5" y1="310.0" x2="479.5" y2="233.1" class="aux"/>
+<text x="273.2" y="374.5" class="sym" text-anchor="start">q</text>
+<text x="358.1" y="254.3" class="sym" text-anchor="start">p</text>
+<text x="530.0" y="296.4" class="sym" text-anchor="start">R</text>
+<path d="M 269.0,355.5 A 108.5 108.5 0 0 0 279.0,308.0" class="ang"/>
+<text x="290.8" y="340.9" class="sym" text-anchor="start">α</text>
+<path d="M 279.0,308.0 A 108.5 108.5 0 0 0 275.8,283.8" class="ang"/>
+<text x="292.4" y="300.2" class="sym" text-anchor="start">β</text>
+<path d="M 328.1,382.7 A 173.6 173.6 0 0 0 339.0,268.1" class="angTheta"/>
+<text x="370.2" y="348.4" class="sym" text-anchor="start">Θ = α + β</text>
+<line x1="372.0" y1="403.0" x2="790.4" y2="298.7" class="photon"/>
+<line x1="790.4" y1="298.7" x2="608.4" y2="260.3" class="photon"/>
+<line x1="608.4" y1="260.3" x2="631.7" y2="130.6" class="photonArrow"/>
+<line x1="608.4" y1="260.3" x2="479.5" y2="233.1" class="image"/>
+<path d="M 452.6,403.0 A 80.6 80.6 0 0 0 450.2,383.5" class="ang"/>
+<text x="466.3" y="397.7" class="sym" text-anchor="start">θc</text>
+<path d="M 720.6,284.0 A 71.3 71.3 0 0 0 719.1,300.0" class="ang"/>
+<path d="M 709.8,300.2 A 80.6 80.6 0 0 0 712.2,318.2" class="ang"/>
+<text x="687.8" y="291.9" class="sym" text-anchor="start">γ</text>
+<text x="679.0" y="322.1" class="sym" text-anchor="start">γ</text>
+<text x="800.4" y="298.7" class="pname" text-anchor="start">V</text>
+<line x1="649.9" y1="322.0" x2="566.9" y2="198.6" class="flat"/>
+<text x="558.9" y="198.6" class="lab" text-anchor="end">flat (secondary) mirror</text>
+<line x1="723.3" y1="147.1" x2="540.2" y2="114.2" class="pd"/>
+<text x="534.2" y="106.2" class="lab" text-anchor="end">photodetector plane</text>
+<circle cx="170.5" cy="310.0" r="3.6" class="pt"/>
+<circle cx="372.0" cy="403.0" r="3.6" class="pt"/>
+<circle cx="790.4" cy="298.7" r="3.6" class="pt"/>
+<circle cx="631.7" cy="130.6" r="3.6" class="pt"/>
+<circle cx="479.5" cy="233.1" r="3.6" class="ptImage"/>
+<text x="152.5" y="315.0" class="pname" text-anchor="start">C</text>
+<text x="366.0" y="423.0" class="pname" text-anchor="start">E</text>
+<text x="641.7" y="134.6" class="pname" text-anchor="start">D</text>
+<text x="453.5" y="237.1" class="pname" text-anchor="start">D′</text>
+<text x="14" y="498" class="cap">E: assumed emission point on the track (fraction f of its path); D: hit on the focal surface;</text>
+<text x="14" y="516" class="cap">D′: image of D through the flat mirror(s); V: reflection point on the sphere; γ: incidence = reflection.</text>
+<text x="14" y="534" class="cap">q = |E − C|,  p = |D′ − C|,  Θ = angle ECD′,  α = angle ECV,  β = Θ − α.</text>
+<text x="14" y="552" class="cap">sin α (R/p − cos β) = sin β (R/q − cos α)  →  quartic in t = tan(α/2). Angles exaggerated.</text>
+</svg>
