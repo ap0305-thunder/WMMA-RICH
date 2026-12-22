@@ -40,18 +40,20 @@ If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
 (*=========================================================================*)
 (* GEOMETRY OF THE FTDR (Upgrade II) RICH2 - design *)
 (*=========================================================================*)
+(* 2026-12-22: the flat mirror is inside the acceptance (x from 131 mm), as in the FTDR RICH1: part of the photons cross it on their way
+   to the primary mirror and in reality would hit its back (about 1 in 4 of those of the gun source). Optica does not see that: the
+   primary mirror is the first component of the list, so the photons reach it first, and the photon counts are too high. *)
 (**)
 (*=========================================================================*)
 (* BOUNDARY AND ACCEPTANCE *)
 (*=========================================================================*)
 (*the values in this section are those of the RICH2 of LHCb 2002-009 (the same as in optics-def-LHCb22Upg1-rich2.wl): checked, they are valid also for the FTDR RICH2 (2026-11-08)*)
-theSensorPitch=1;(* mm *)
+(* 2026-12-22, clean-up (no result changes): taken out theSensorPitch, minZ, maxZ, thrdDimMinAcc, trnsvrsMinAcc, minThetaTrsvrsTrack
+   (not used, or set to the same value by setExternalParameters of optics.nb, called above) and theTrackOrigin (not used) *)
 pixelSize=3;
-minZ=9450;(*ok with LHCb-PUB-2016-XXX EDMS 1685891 13th May 2016*)
-maxZ=11900;(*ok with LHCb-PUB-2016-XXX EDMS 1685891 13th May 2016*)
 (* 2026-12-22 (owner): the RICH2 gas box is this one, 9578 to 11705, now also in setExternalParameters of optics.nb, which builds
-   the traced box (myBoundary). Two parts of this optics stick out of it: the flat mirror (from z 9562, 16 mm) and the PDA
-   (to z 11792, 87 mm); to be considered in the next tuning of the geometry *)
+   the traced box (myBoundary). Three parts of this optics stick out of it: the flat mirror (from z 9562, 16 mm), the PDA
+   (to z 11792, 87 mm) and the primary mirror (its centre at z 11735, 30 mm); to be considered in the next tuning of the geometry *)
 zBoxMin=9578.0;
 zBoxMax=11705.0;
 (*+/- 120 mrad acceptance real-HOR*)
@@ -60,13 +62,8 @@ trnsvrsAcc=120/1000.0;
 minAcc=15.0/1000.0;maxXAcc:=trnsvrsAcc;(*X<->Y swapped between the two riches*)
 maxYAcc:=thrdDimAcc;(*X<->Y swapped between the two riches*)
 
-minThetaTrsvrsTrack=0.030;
-(*use 2000mm path length*)
-l000z=(11245-9450);
-l000:=l000z;
-l120z=(11705-9450);
-l120:=l120z/Cos[.12];
-halfOpenAngle=0.0313*(180/\[Pi]);
+(* 2026-12-22, clean-up: taken out l000z, l000, l120z, l120 (not used) and halfOpenAngle, set here in degrees while the old
+   back-tracing functions of optics.wl read it in radians *)
 (**)
 (*=========================================================================*)
 (* SIZE TRNSVRS DIM *)
@@ -264,7 +261,6 @@ onTheQuartzPlateFron:={ComponentNumber->quartzPlateNumber};
 onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber};
 onTheFS:={ComponentNumber->focalSurfaceNumber};
 onTheBox:={ComponentNumber->boxNumber};
-theTrackOrigin:={ComponentNumber->priMirrorNumber};
 (**)
 myOptics:=
 (*Resonate[ *)(* !@#$% NOT SURE WHETHER IT IS BETTER TO RESONATE THE WHOLE OR NOT... *)
@@ -307,7 +303,6 @@ onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber,SurfaceNumber->quartzP
 onTheFS:={ComponentNumber->focalSurfaceNumber,SurfaceNumber->focalSurfaceSurfNumber};
 onTheBox:={ComponentNumber->boxNumber};
 (**)
-theTrackOrigin:={ComponentNumber->priMirrorNumber,SurfaceNumber->1};
 ];
 (**)
 Protect[onThePriMirror,onTheSecMirror,onTheTerMirror,onTheQuartzPlateFron,onTheQuartzPlateBack,onTheFS,onTheBox];

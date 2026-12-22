@@ -47,10 +47,9 @@ If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
 (*=========================================================================*)
 (* BOUNDARY AND ACCEPTANCE *)
 (*=========================================================================*)
-theSensorPitch=1;(* mm *)
+(* 2026-12-22, clean-up (no result changes): taken out theSensorPitch, minZ, maxZ, thrdDimMinAcc, trnsvrsMinAcc, minThetaTrsvrsTrack
+   (not used, or set to the same value by setExternalParameters of optics.nb, called above) and theTrackOrigin (not used) *)
 pixelSize=3;
-minZ=985.0;
-maxZ=2170.0;
 zBoxMin=985;
 zBoxMax=2245;
 (*+/- 300 mrad acceptance real-HOR*)
@@ -61,13 +60,10 @@ trnsvrsAcc=0.250;
 
 minAcc=0.025;
 
-thrdDimMinAcc=minAcc;
 
-trnsvrsMinAcc=minAcc;
 
 maxYAcc:=trnsvrsAcc;(*X<->Y swapped between the two riches*)
 maxXAcc:=thrdDimAcc;(*X<->Y swapped between the two riches*)
-minThetaTrsvrsTrack=0.050;(*use 1000mm path length*)
 (*=========================================================================*)
 (*=========================================================================*)
 (**)
@@ -313,7 +309,6 @@ onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber,SurfaceNumber->quartzP
 onTheFS:={ComponentNumber->focalSurfaceNumber,SurfaceNumber->focalSurfaceSurfNumber};
 onTheBox:={ComponentNumber->boxNumber};
 (**)
-theTrackOrigin:={ComponentNumber->priMirrorNumber,SurfaceNumber->1};
 ,
 (*==================================================================================================*)
 (* resonate == False: the same for every non-split optics *)
@@ -340,7 +335,6 @@ onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber,SurfaceNumber->quartzP
 onTheFS:={ComponentNumber->focalSurfaceNumber,SurfaceNumber->focalSurfaceSurfNumber};
 onTheBox:={ComponentNumber->boxNumber};
 (**)
-theTrackOrigin:={ComponentNumber->priMirrorNumber,SurfaceNumber->1};
 ];
 (**)
 Protect[onThePriMirror,onTheSecMirror,onTheTerMirror,onTheQuartzPlateFron,onTheQuartzPlateBack,onTheFS,onTheBox];

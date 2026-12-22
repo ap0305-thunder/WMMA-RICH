@@ -15,13 +15,16 @@ fullBackMirror=True;
 (**************************************************************************************************)(**************************************************************************************************)
 checkNewCreatedSymbols[];
 miniBanner["TO ADD CONSISTENTlY THE QUARTZ PLATE"];
+(* 2026-12-22: the list is the one of myOptics for resonate == False, plus the box; TER-MIR and QUA-PLA taken out (not in this optics) *)
+useQuartzPlate=False;(*no quartz plate in this optics yet; set here, so that the value of the optics loaded before is not kept*)
 miniBanner["\n",
-"  component #  ==>>  ","PRI-MIR","\n",
-"  component #  ==>>  ","SEC-MIR","\n",
-"  component #  ==>>  ","TER-MIR","\n",
-"  component #  ==>>  ","QUA-PLA","\n",
-"  component #  ==>>  ","PD","\n",
-"  component #  ==>>  ","BOX"
+"  component 1  ==>>  ","PRI-MIR-L","\n",
+"  component 2  ==>>  ","PRI-MIR-H","\n",
+"  component 3  ==>>  ","SEC-MIR-L","\n",
+"  component 4  ==>>  ","SEC-MIR-H","\n",
+"  component 5  ==>>  ","PDA-L","\n",
+"  component 6  ==>>  ","PDA-H","\n",
+"  component 7  ==>>  ","BOX"
 ];
 
 
@@ -75,15 +78,8 @@ sizeThrdDimScreenL:=sizeThrdDimScreen0;
 sizeThrdDimScreenH:=sizeThrdDimScreen0;
 sizeThrdDimScreenT:=sizeThrdDimScreen0;
 (**)
-(*=======================================================================*)
-(*roll*)
-(*=======================================================================*)
-rollPriMirL=0 Degree;
-rollPriMirH=0 Degree;
-rollSecMirL=0 Degree;
-rollSecMirH=0 Degree;
-rollScreenL=0 Degree;
-rollScreenH=0 Degree;
+(* 2026-12-22, clean-up (no result changes): taken out roll... (6), yPriMirL/H, ySecMirL/H, theTrackOrigin: not used;
+   thetaMinPriMirL: only printed by the run summary, now "(not defined)" there as thetaMinPriMirH always was *)
 (**)
 (*=======================================================================*)
 (*tilt*)
@@ -114,20 +110,16 @@ tiltScreenT:=tiltScreenTDegree Degree;
 (**)
 zPriMirL=11609.;
 xPriMirL=0.;
-yPriMirL=0.;
 zPriMirH=11559.;
 xPriMirH=0.;
-yPriMirH=0.;
 zSecMirL=9730.;
 xSecMirL=300.;
-ySecMirL=0.;
 (* 2026-12-20: SEC-MIR-H moved by 250 mm along its own plane, towards the beam (split RICH2 checks A to D2):
    {9750, 1600} - 250*{-Sin[18 Degree], Cos[18 Degree]}. At x 1600 most H rings missed it (1 gun track reached PDA-H).
    Fine tuning still to do: the rings at thetaY 0.06-0.08 fall partly beyond its far edge, and its beam-side edge
    is met directly by tracks above thetaY ~0.11. *)
 zSecMirH=9827.25;(* 2026-12-20: was 9750 *)
 xSecMirH=1362.24;(* 2026-12-20: was 1600 *)
-ySecMirH=0.;
 (**)
 zScreenL0=11340.;
 xScreenL0=3100.;
@@ -158,7 +150,6 @@ edgeParaFSNear={0.,0.};
 edgeParaFSAway={0.,0.};
 edgeParaFSNearRefl={0.,0.};
 edgeParaFSAwayRefl={0.,0.};
-thetaMinPriMirL=0.;
 (**)
 (*=========================================================================*)
 (*radii*)
@@ -341,6 +332,9 @@ FrontSurface->True],
 ];
 (**)
 (*=========================================================================*)
+(* 2026-12-22: terMirror (TER-MIR) and thePDAT (PDA-T, the optional top plane) are options, not in myOptics. To switch one on:
+   put it in myOptics with its component number and give the values not set here: sizeTrnsvrsTerMir, zTerMir, xTerMir for
+   terMirror, and sizeTrnsvrsScreenT, zScreenT0, xScreenT0 for thePDAT *)
 terMirror:=Move[
 SphericalMirror[{radiusTerMirVar,0.},
 {sizeTrnsvrsTerMir,sizeThrdDimTerMir},
@@ -405,6 +399,7 @@ secMirrorNumber=2;
 terMirrorNumber=0;
 focalSurfaceNumber=3;
 boxNumber=4;
+quartzPlateNumber=0;(*2026-12-22: no quartz plate in this optics*)
 priMirrorSurfNumber=0;
 secMirrorSurfNumber=0;
 quartzPlateSurfNumberFron=0;
@@ -421,7 +416,6 @@ onTheQuartzPlateFron:={ComponentNumber->quartzPlateNumber};
 onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber};
 onTheFS:={ComponentNumber->focalSurfaceNumber};
 onTheBox:={ComponentNumber->boxNumber};
-theTrackOrigin:={ComponentNumber->priMirrorNumber};
 (**)
 myOptics:=
 (*Resonate[ *)(* !@#$% NOT SURE WHETHER IT IS BETTER TO RESONATE THE WHOLE OR NOT... *)
@@ -447,6 +441,7 @@ secMirrorNumber=3;
 terMirrorNumber=0;
 focalSurfaceNumber=5;
 boxNumber=7;
+quartzPlateNumber=0;(*2026-12-22: no quartz plate in this optics*)
 priMirrorSurfNumber=1;
 secMirrorSurfNumber=1;
 quartzPlateSurfNumberFron=0;
@@ -487,6 +482,7 @@ dirVectToReflectOnSecMirL=dirVect[zSecMirLMin-zSecMirLMax,xSecMirLMin-xSecMirLMa
 reflect0[centerPriMirL[[1]],centerPriMirL[[2]],dirVectToReflectOnSecMirL,zSecMirL,xSecMirL];
 centerPriMirLRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
 centerPriMirLRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
+centerPriMirReflL=centerPriMirLRefl;(*2026-12-22: the same point with the name read by the run summary of optics.nb*)
 (**)
 reflect0[edgeParaFSNear[[1]],edgeParaFSNear[[2]],dirVectToReflectOnSecMirL,zSecMirL,xSecMirL];
 edgeParaFSNearRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
@@ -519,6 +515,7 @@ dirVectToReflectOnSecMirH=dirVect[zSecMirHMin-zSecMirHMax,xSecMirHMin-xSecMirHMa
 reflect0[centerPriMirH[[1]],centerPriMirH[[2]],dirVectToReflectOnSecMirH,zSecMirH,xSecMirH];
 centerPriMirHRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
 centerPriMirHRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
+centerPriMirReflH=centerPriMirHRefl;(*2026-12-22: the same point with the name read by the run summary of optics.nb*)
 (**)
 reflect0[edgeParaFSNear[[1]],edgeParaFSNear[[2]],dirVectToReflectOnSecMirH,zSecMirH,xSecMirH];
 edgeParaFSNearRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)

@@ -46,10 +46,9 @@ If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
 (*=========================================================================*)
 (* BOUNDARY AND ACCEPTANCE *)
 (*=========================================================================*)
-theSensorPitch=1;(* mm *)
+(* 2026-12-22, clean-up (no result changes): taken out theSensorPitch, minZ, maxZ, thrdDimMinAcc, trnsvrsMinAcc, minThetaTrsvrsTrack
+   (not used, or set to the same value by setExternalParameters of optics.nb, called above) and theTrackOrigin (not used) *)
 pixelSize=3;
-minZ=9450;(*ok with LHCb-PUB-2016-XXX EDMS 1685891 13th May 2016*)
-maxZ=11900;(*ok with LHCb-PUB-2016-XXX EDMS 1685891 13th May 2016*)
 zBoxMin=9578.0;
 zBoxMax=11705.0;
 (*+/- 120 mrad acceptance real-HOR*)
@@ -57,13 +56,10 @@ thrdDimAcc=100/1000.0;
 trnsvrsAcc=120/1000.0;
 minAcc=15.0/1000.0;
 
-thrdDimMinAcc=minAcc;
 
-trnsvrsMinAcc=minAcc;
 
 maxXAcc:=trnsvrsAcc;(*X<->Y swapped between the two riches*)
 maxYAcc:=thrdDimAcc;(*X<->Y swapped between the two riches*)
-minThetaTrsvrsTrack=0.030;(*use 2000mm path length*)
 (*=========================================================================*)
 (*=========================================================================*)
 
@@ -319,7 +315,6 @@ onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber,SurfaceNumber->quartzP
 onTheFS:={ComponentNumber->focalSurfaceNumber,SurfaceNumber->focalSurfaceSurfNumber};
 onTheBox:={ComponentNumber->boxNumber};
 (**)
-theTrackOrigin:={ComponentNumber->priMirrorNumber,SurfaceNumber->1};
 ,
 (*==================================================================================================*)
 (* resonate == False: the same for every non-split optics *)
@@ -346,7 +341,6 @@ onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber,SurfaceNumber->quartzP
 onTheFS:={ComponentNumber->focalSurfaceNumber,SurfaceNumber->focalSurfaceSurfNumber};
 onTheBox:={ComponentNumber->boxNumber};
 (**)
-theTrackOrigin:={ComponentNumber->priMirrorNumber,SurfaceNumber->1};
 ];
 (**)
 Protect[onThePriMirror,onTheSecMirror,onTheTerMirror,onTheQuartzPlateFron,onTheQuartzPlateBack,onTheFS,onTheBox];

@@ -55,21 +55,17 @@ If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
 (* BOUNDARY AND ACCEPTANCE *)
 (*=========================================================================*)
 (*the values in this section are those of the RICH1 of Upgrade I (optics-def-LHCb22Upg1-rich1.wl)*)
-theSensorPitch=1;(* mm *)
+(* 2026-12-22, clean-up (no result changes): taken out theSensorPitch, minZ, maxZ, thrdDimMinAcc, trnsvrsMinAcc, minThetaTrsvrsTrack
+   (not used, or set to the same value by setExternalParameters of optics.nb, called above) and theTrackOrigin (not used) *)
 pixelSize=3;
-minZ=985.0;
-maxZ=2170.0;
 zBoxMin=985;
 zBoxMax=2245;
 (*+/- 300 mrad acceptance real-HOR*)
 thrdDimAcc=0.300;
 trnsvrsAcc=0.250;
 minAcc=0.025;
-thrdDimMinAcc=minAcc;
-trnsvrsMinAcc=minAcc;
 maxYAcc:=trnsvrsAcc;(*X<->Y swapped between the two riches*)
 maxXAcc:=thrdDimAcc;(*X<->Y swapped between the two riches*)
-minThetaTrsvrsTrack=0.050;(*use 1000mm path length*)
 (**)
 (*=========================================================================*)
 (* SIZE TRNSVRS DIM *)
@@ -267,7 +263,6 @@ onTheQuartzPlateFron:={ComponentNumber->quartzPlateNumber};
 onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber};
 onTheFS:={ComponentNumber->focalSurfaceNumber};
 onTheBox:={ComponentNumber->boxNumber};
-theTrackOrigin:={ComponentNumber->priMirrorNumber};
 (**)
 myOptics:=
 (*Resonate[ *)(* !@#$% NOT SURE WHETHER IT IS BETTER TO RESONATE THE WHOLE OR NOT... *)
@@ -310,7 +305,6 @@ onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber,SurfaceNumber->quartzP
 onTheFS:={ComponentNumber->focalSurfaceNumber,SurfaceNumber->focalSurfaceSurfNumber};
 onTheBox:={ComponentNumber->boxNumber};
 (**)
-theTrackOrigin:={ComponentNumber->priMirrorNumber,SurfaceNumber->1};
 ];
 (**)
 Protect[onThePriMirror,onTheSecMirror,onTheTerMirror,onTheQuartzPlateFron,onTheQuartzPlateBack,onTheFS,onTheBox];
