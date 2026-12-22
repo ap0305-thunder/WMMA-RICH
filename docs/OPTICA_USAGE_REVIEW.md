@@ -307,14 +307,18 @@ owner's judgement.
   3. the component labels ("PRI-MIR", ...): `ReplacePart::partw`, harmless, from inside `ManipulateSystem`.
 - **Fix:**
   - `CherenkovPhotonsXYTrack` (src/optics.wl) returns Nothing for a skipped track;
-  - the cell takes any other Null out of `mySource`, uses only the sliders whose variables are in `myOptics`, and lists
-    the source first and `myBoundary` last;
+  - the cell takes any other Null out of `mySource`, and lists the source first and `myBoundary` last;
+  - the slider names are read from the optics definition in use (`myOptics`: every variable `...Var`) and printed;
+    `slidersOf`, at the top of the cell, chooses them by a part of the name (`{"Screen"}`, `{"PriMir", "tiltScreen"}`,
+    `{""}` for all);
   - `ReplacePart::partw` is silenced with `Quiet` for that call only.
 - **Source:** the panel uses `mySource`. Above `maxRaysManipulate` (2000) rays the cell prints a warning; to make the
   panel lighter, change `mySource` itself.
 - **Tested** in a script kernel, with the full gun source (612 rays in RICH1, 1020 in the split RICH2): no message when the
   panel is built, at its first update, or with each slider moved; the rays follow each slider. Time: 12 to 16 s to build
   and 0.6 s for an update; with 2400 to 4000 rays, 23 to 34 s and 2 s.
+- **All the sliders** (14 in RICH1, 20 in the split RICH2) move the rays with no message, except `radiusSecMir...Var`:
+  the secondary mirrors are flat (radius 0), and their radius slider changes nothing.
 
 ### E2. The focus scan of OPTICS OPTIMIZATION (tested; open, TODO 35)
 - `FindFocus` gives a focus also when no photon reaches the PDA: split RICH2, track (0.0675, 0) rad, azimuth 180 degrees,
