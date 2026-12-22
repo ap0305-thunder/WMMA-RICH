@@ -49,6 +49,9 @@ theSensorPitch=1;(* mm *)
 pixelSize=3;
 minZ=9450;(*ok with LHCb-PUB-2016-XXX EDMS 1685891 13th May 2016*)
 maxZ=11900;(*ok with LHCb-PUB-2016-XXX EDMS 1685891 13th May 2016*)
+(* 2026-12-22 (owner): the RICH2 gas box is this one, 9578 to 11705, now also in setExternalParameters of optics.nb, which builds
+   the traced box (myBoundary). Two parts of this optics stick out of it: the flat mirror (from z 9562, 16 mm) and the PDA
+   (to z 11792, 87 mm); to be considered in the next tuning of the geometry *)
 zBoxMin=9578.0;
 zBoxMax=11705.0;
 (*+/- 120 mrad acceptance real-HOR*)

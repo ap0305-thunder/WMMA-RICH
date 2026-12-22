@@ -255,7 +255,7 @@ owner's judgement.
     (`optics-def-LHCb35Upg2Split-rich2.wl:251-257, 308`), so they miss it.
   - The L chain accepts only about 3 to 22 mrad.
   - This fits the baseline (hits for 2 of 24 gun tracks) and is the likely cause of TODO item 28.
-- **RICH1 Split, PD shift:**
+- **RICH1 Split, PD shift (fixed 2026-12-22: shifts 0, azH 0, applied once; `docs/TODO.md`, Done):**
   - `theShiftOfThePDAL = -20` and `...H = -1` are applied at once (`optics-def-LHCb35Upg2Split-rich1.wl:155-159`).
   - The later `= 0.` with "WRONG IMPLEMENTATION: TO FIX" (lines 228-229) comes after the positions are computed, so it
     changes nothing. The baseline positions include the shift.
@@ -320,14 +320,27 @@ owner's judgement.
 - **All the sliders** (14 in RICH1, 20 in the split RICH2) move the rays with no message, except `radiusSecMir...Var`:
   the secondary mirrors are flat (radius 0), and their radius slider changes nothing.
 
-### E2. The focus scan of OPTICS OPTIMIZATION (tested; open, TODO 35)
+### E2. The focus scan of OPTICS OPTIMIZATION (tested; open for the split optics only, TODO 35)
+**Checked again on 2026-12-22** with the owner's run (RICH1 LHCb22Upg1, 20 tracks x 24 azimuths): **the scan is correct**.
+All its 3360 photons reach the PDA, and its 480 foci agree within 0.022 mm with an independent tracer (tested against the
+Optica gun traces of the six optics: 5709 of 5712 rays with the same path). No photon is lost in the other three
+non-split optics either. The first and the fourth point below matter only for the split optics:
+
+| Split optics | cases | all 7 photons on one PDA | part | none | tracks that miss the primaries |
+|---|---|---|---|---|---|
+| RICH1 | 480 | 440 | 23 | 17 | 0 of 20 |
+| RICH2 | 336 | 261 | 3 | 72 | 21 of 35 |
+
+In RICH2 the scan starts at 0.05 rad, where all the light goes to PDA-H: the "L" fit (tracks 1 to 4) uses H foci only.
+
 - `FindFocus` gives a focus also when no photon reaches the PDA: split RICH2, track (0.0675, 0) rad, azimuth 180 degrees,
   a focus with a 21.5 mm spot and no message. A skipped track leaves no source, and `FindFocus` then fails with many
   messages. The scan should keep only the cases where all the photons are on the PDA.
-- `allTracedTracks` is filled with `tracedTrack`; the trace of the loop is `traced`.
+- `allTracedTracks` is filled with `tracedTrack`; the trace of the loop is `traced`. Only its size is printed: no effect.
 - `allResults`, `numPhoAlongTrack` and `numPhoInAzimuth` of the main run are overwritten.
 - The L and H fits use fixed track ranges (`[[1;;4]]`, `[[9;;]]`), not the plane that was hit.
-- `usedTrackAngles` is {thrdDim, trnsvrs} in the test loop and {trnsvrs, thrdDim} in the scan.
+- `usedTrackAngles` is {thrdDim, trnsvrs} in the test loop and {trnsvrs, thrdDim} in the scan. The test loop also shows
+  another grid (24 tracks, thrdDim 0 to 0.3; the scan has 20, 0 to 0.25 in RICH1). The scan itself is not affected.
 - "OPTIMIZE - to be fixed": `system /. focus` changes nothing, because the system does not contain `FocalPoint`.
 - **Correct:** where all the photons reach the PDA, `FindFocus` agrees with a least-squares focus within 0.0015 mm (80
   cases, RICH1 LHCb22Upg1).

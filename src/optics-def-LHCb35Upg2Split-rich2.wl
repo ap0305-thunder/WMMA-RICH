@@ -60,7 +60,7 @@ sizeTrnsvrsScreenH=900(*670.*);
 (* SIZE THIRD DIM // MANY RELATIVIZED *)
 (*=========================================================================*)
 (**)
-sizeThrdDimPriMir0=2000.;(* according to aperture this is half-size by def. *)
+sizeThrdDimPriMir0=1250.;(* according to aperture this is half-size by def. *)(* 2026-12-22 (owner): it was 2000, a mix-up between half and full length: primaries and secondaries were 4000 mm long, now 2500 mm, as the primaries of RICH2 Upgrade I and FTDR. At 2000 mm the tracks above about 85 mrad in the third dimension missed the primaries (acceptance 100 mrad) *)
 sizeThrdDimPriMirL:=sizeThrdDimPriMir0;(* apertPriMirL: this is half-size by def. *)
 sizeThrdDimPriMirH:=sizeThrdDimPriMir0;(* apertPriMirH: this is half-size by def. *)
 (**)
@@ -194,10 +194,14 @@ delta1PriMirHThrdDim:=2.*sizeThrdDimPriMirH/3;
 (* shiftThePDAL[d_]:={zScreenL=N[zScreenL+d*Cos[tiltScreenL]],xScreenL=N[xScreenL+d*Sin[tiltScreenL]]};*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
 (* shiftThePDAH[d_]:={zScreenH=N[zScreenH+d*Cos[tiltScreenH]],xScreenH=N[xScreenH+d*Sin[tiltScreenH]]};*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
 (**)
-theShiftOfThePDAL=0.(*-20*);(*WRONG IMPLEMENTATION: TO FIX*)
-theShiftOfThePDAH=0.(*-1*);(*WRONG IMPLEMENTATION: TO FIX*)
-shiftThePDAL[d_]={N[zScreenL+d*Cos[tiltScreenL]],N[xScreenL+d*Sin[tiltScreenL]]};
-shiftThePDAH[d_]={N[zScreenH+d*Cos[tiltScreenH]],N[xScreenH+d*Sin[tiltScreenH]]};
+(* 2026-12-22: nothing is shifted here any more. The PDA shift is set and applied once, above, by shiftAlongTilt (checked: it moves
+   the PDA by d along its own normal, d > 0 towards larger z and x). The lines commented out here set the two shifts back to 0
+   after they had been applied, so the run reported a shift of 0 whatever its value; shiftThePDAL/H did the same as shiftAlongTilt,
+   were not used, and would have shifted the PDA a second time. *)
+(*theShiftOfThePDAL=0.;*)
+(*theShiftOfThePDAH=0.;*)
+(*shiftThePDAL[d_]={N[zScreenL+d*Cos[tiltScreenL]],N[xScreenL+d*Sin[tiltScreenL]]};*)
+(*shiftThePDAH[d_]={N[zScreenH+d*Cos[tiltScreenH]],N[xScreenH+d*Sin[tiltScreenH]]};*)
 (**)
 (*=========================================================================*)
 (* TESTING CHANGES : temporary modifying values already defined above *)

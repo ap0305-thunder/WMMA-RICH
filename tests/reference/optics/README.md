@@ -179,3 +179,5 @@ History:
   last digit, BackTrace by its windowRounds parameter (exact residuals still 1e-13 rad). To be regenerated.
 - 2026-12-21, later: `numPhoAlongTrack` = 17 in `optics.nb` (owner; it was 7): the gun source traces 17 points per
   track, so every baseline differs in its photons and hits as well. To be regenerated with it.
+- 2026-12-22: RICH1 Split (PDA shifts back to 0), RICH2 Split (primaries and secondaries 2500 mm long) and the RICH2 gas box
+  (9578 to 11705) changed (docs/TODO.md, Done). To be regenerated with the above.

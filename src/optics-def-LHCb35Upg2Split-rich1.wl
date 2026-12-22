@@ -35,7 +35,7 @@ miniBanner["\n",
 (*=======================================================================*)
 azL=0 Degree;
 (*LOW in z-x plane*)
-azH=90 Degree;(*HIGH in z-y plane*)
+azH=0 Degree;(* 2026-12-22: HIGH in the z-x plane too, as in RICH2; it was 90 Degree (z-y plane), right only for the butterfly version: the x part of a PDA-H shift went into y, which is not used here *)
 tiltVectorFromAzimuth[az_,tilt_]:=Normalize[{Cos[tilt],Sin[tilt] Cos[az],Sin[tilt] Sin[az]}];
 shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,tilt]];
 
@@ -153,8 +153,10 @@ yScreenH0=0;
 If[!ValueQ[zScreenT0],zScreenT0=2065];
 If[!ValueQ[xScreenT0],xScreenT0=0];
 If[!ValueQ[yScreenT0],yScreenT0=1500];
-theShiftOfThePDAL=-20;
-theShiftOfThePDAH=-1;
+(* shift of each PDA along its own normal, in mm, from {zScreen0,xScreen0}: applied here, once.
+   2026-12-22 (owner): back to 0, as on 2026-08-14; they were -20 and -1, applied but reported as 0 *)
+theShiftOfThePDAL=0.;
+theShiftOfThePDAH=0.;
 If[!ValueQ[theShiftOfThePDAT],theShiftOfThePDAT=0];
 {zScreenL,xScreenL,yScreenL}=shiftAlongTilt[{zScreenL0,xScreenL0,yScreenL0},theShiftOfThePDAL,azL,tiltScreenL];
 {zScreenH,xScreenH,yScreenH}=shiftAlongTilt[{zScreenH0,xScreenH0,yScreenH0},theShiftOfThePDAH,azH,tiltScreenH];
@@ -225,10 +227,14 @@ delta1PriMirHThrdDim:=2.*sizeThrdDimPriMirH/3;
 (* shiftThePDAL[d_]:={zScreenL=N[zScreenL+d*Cos[tiltScreenL]],xScreenL=N[xScreenL+d*Sin[tiltScreenL]]};*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
 (* shiftThePDAH[d_]:={zScreenH=N[zScreenH+d*Cos[tiltScreenH]],xScreenH=N[xScreenH+d*Sin[tiltScreenH]]};*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
 (**)
-theShiftOfThePDAL=0.(*-20*);(*WRONG IMPLEMENTATION: TO FIX*)
-theShiftOfThePDAH=0.(*-1*);(*WRONG IMPLEMENTATION: TO FIX*)
-shiftThePDAL[d_]={N[zScreenL+d*Cos[tiltScreenL]],N[xScreenL+d*Sin[tiltScreenL]]};
-shiftThePDAH[d_]={N[zScreenH+d*Cos[tiltScreenH]],N[xScreenH+d*Sin[tiltScreenH]]};
+(* 2026-12-22: nothing is shifted here any more. The PDA shift is set and applied once, above, by shiftAlongTilt (checked: it moves
+   the PDA by d along its own normal, d > 0 towards larger z and x). The lines commented out here set the two shifts back to 0
+   after they had been applied, so the run reported a shift of 0 whatever its value; shiftThePDAL/H did the same as shiftAlongTilt,
+   were not used, and would have shifted the PDA a second time. *)
+(*theShiftOfThePDAL=0.;*)
+(*theShiftOfThePDAH=0.;*)
+(*shiftThePDAL[d_]={N[zScreenL+d*Cos[tiltScreenL]],N[xScreenL+d*Sin[tiltScreenL]]};*)
+(*shiftThePDAH[d_]={N[zScreenH+d*Cos[tiltScreenH]],N[xScreenH+d*Sin[tiltScreenH]]};*)
 (**)
 (*=========================================================================*)
 (* TESTING CHANGES : temporary modifying values already defined above *)
