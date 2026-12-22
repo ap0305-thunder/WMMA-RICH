@@ -21,16 +21,16 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 | LHCb-RICH2, LHCb35Upg2Split, Ale | completed, but see below | 2 | 3 |
 
 The table above is the first version; the history at the end says what changed since. Current baselines
-(2026-12-20, `notebooks/optics.nb` MD5 `80ec10af2f3ca41dcab981862dbc19e2`, the gun source of the owner of 2026-12-20):
+(2026-12-22, `notebooks/optics.nb` MD5 `9f9af4b0d8560c5069679dcddbe95061`, 17 emission points along each gun track):
 
 | Configuration | Run | Gun tracks (with hits) | Focal-surface hits | Back-tracing: photons, time |
 |---|---|---|---|---|
-| LHCb-RICH1, LHCb22Upg1, Ale | completed | 3 (3) | 222 | 222, 14 s |
-| LHCb-RICH2, LHCb22Upg1, Ale | completed | 7 (7) | 571 | 571, 28 s |
-| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed (first design of 2026-12-20) | 3 (3) | 219 | 219, 2 s |
-| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 7 (7) | 572 | 572, 6 s |
-| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 3 (3) | 201 | 201, 3 s |
-| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 7 (5) | 327 | 327, 5 s |
+| LHCb-RICH1, LHCb22Upg1, Ale | completed | 3 (3) | 534 | 534, 106 s |
+| LHCb-RICH2, LHCb22Upg1, Ale | completed | 7 (7) | 1386 | 1386, 407 s |
+| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed (first design of 2026-12-20) | 3 (3) | 533 | 533, 38 s |
+| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 7 (7) | 1387 | 1387, 72 s |
+| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 3 (3) | 487 | 487, 24 s |
+| LHCb-RICH2, LHCb35Upg2Split, Ale | completed (geometry of 2026-12-22) | 7 (7) | 1309 | 1309, 80 s |
 
 Files: `<configuration>.wxf` is the `results.wxf` of the run (run options, optics file, geometry, calcRICHYield
 results, source, hits on the focal surface, per-track performance table `allResults`, focusing error, ellipse fits;
@@ -182,3 +182,18 @@ History:
 - 2026-12-22: RICH1 Split (PDA shifts back to 0), RICH2 Split (primaries and secondaries 2500 mm long; then the H half
   extended to 120 mrad: PRI-MIR-H, SEC-MIR-H, PDA-H, PDA-L) and the RICH2 gas box
   (9578 to 11705) changed (docs/TODO.md, Done). To be regenerated with the above.
+- 2026-12-22, later: all six regenerated, for the changes of 2026-12-21 and 2026-12-22 above (`notebooks/optics.nb` MD5
+  `9f9af4b0d8560c5069679dcddbe95061`, `src/` of commit `3787a3f`). Five kernels at a time: 4.4 to 8.5 min each, LHCb22Upg1
+  RICH2 16.1 min; peak 1.3 GB. Every run completed; no cell message but the known `Power::infy` in FTDR RICH2 (EllipseFit).
+  - Hits: 222, 571, 219, 572, 201, 327 before (order of the table), with 7 emission points along each track; now 17.
+    The hits of the six runs are the same in number as in separate traces of the gun source made on the same day.
+  - The four non-split optics: same geometry and calcRICHYield results; focusing errors within 0.3 %, but for the RICH1 track
+    {152, 2} (LHCb22Upg1 0.216 -> 0.188 mrad, FTDR 0.078 -> 0.067): it depends on the emission points of the source.
+  - RICH1 Split (PDA shifts back to 0): focusing error of the L rings 0.06-0.07 -> 0.02-0.04 mrad, of the H rings unchanged
+    (0.16-0.22). RICH2 Split (H half extended): the 92 mrad tracks now have hits; 32, 62, 92 mrad: 0.10, 0.08, 0.07 mrad
+    (0.19, 0.09, none before). Two runs of RICH2 Split: ALL AGREE.
+    One WARNING on track geometry is left there, of the track (2, 52) mrad: its reflection reaches no PDA. As in the baseline
+    before; its photons are kept, and the split optics do not use that ring centre. The two warnings of the 92 mrad tracks are gone.
+  - Back-tracing: exact with the true emission point in every run (at most 8e-13 rad). `results.wxf` now has
+    `BackTraceEmissionMatrix` (17 x 17 points), so `CompareOpticsRuns.wls` compares it. The matrix makes the back-tracing
+    cell longer, most of all with the quartz window (LHCb22Upg1 RICH2: 407 s).

@@ -1,10 +1,10 @@
 RICH OPTICS RUN SUMMARY
 notebook                                     optics.nb
-written                                      2026-12-20  21:19:24
+written                                      2026-12-22  16:04:41
 tagString                                    RICH1_gun_LHCb35Upg2FTDR_Ale_validation
-run time stamp (thisTimeStamp)               --2026-12-20--211742
+run time stamp (thisTimeStamp)               --2026-12-22--160145
 run options from                             cell *** DEFINE RUN OPTIONS
-output folder                                <project>\validation\results\optics-run-check--LHCb-RICH1_LHCb35Upg2FTDR_Ale--2026-12-20--2116\exports
+output folder                                <project>\validation\results\optics-run-check--LHCb-RICH1_LHCb35Upg2FTDR_Ale--2026-12-22--1600\exports
 Wolfram Language                             15.0.1 for Microsoft Windows (64-bit) (July 2, 2026)
 
 ==== RUN OPTIONS =============================================================
@@ -24,7 +24,7 @@ debugPrintEnabledFlag                        False
 ==== OPTICS DEFINITION =======================================================
 optics definition file                       optics-def-LHCb35Upg2FTDR-rich1.wl
 path                                         <project>\src\optics-def-LHCb35Upg2FTDR-rich1.wl
-file last modified                           2026-12-20  17:10:10
+file last modified                           2026-12-22  15:18:31
 useQuartzPlate                               False
 number of entries of myOptics                3
 priMirrorNumber                              1
@@ -166,7 +166,7 @@ maxThrdDim                                   0.3
 numStepsTrnsvrs                              2
 minTrnsvrs                                   0
 maxTrnsvrs                                   0.25
-numPhoAlongTrack                             7
+numPhoAlongTrack                             17
 numPhoInAzimuth                              12
 azimuthAngleTwist                            135.
 minWavLenSim                                 0.2
@@ -183,45 +183,105 @@ listOfThetaCSim                              {53.5, 53.1, 52.300000000000004, 51
 ==== RESULTS =================================================================
 number of tracks                             3
 
-focusing error (mrad), all tracks            N = 3   mean = 0.0939084   median = 0.0845925   sd = 0.0220502   min = 0.0780452   max = 0.119088
+focusing error (mrad), all tracks            N = 3   mean = 0.0903026   median = 0.0845161   sd = 0.0262657   min = 0.0674126   max = 0.118979
 focusing error (mrad), central region        no values
-focusing error (mrad), L angles only         N = 1   mean = 0.0780452   median = 0.0780452   min = 0.0780452   max = 0.0780452
-focusing error (mrad), H angles only         N = 2   mean = 0.10184   median = 0.10184   sd = 0.0243917   min = 0.0845925   max = 0.119088
-effective local focal length (mm)            N = 3   mean = 1839.12   median = 1839.3   sd = 10.1527   min = 1828.88   max = 1849.19
-pixel error (mrad), L                        N = 3   mean = 0.156967   median = 0.156948   sd = 0.000866659   min = 0.156109   max = 0.157842
-pixel error (mrad), H                        N = 3   mean = 0.156967   median = 0.156948   sd = 0.000866659   min = 0.156109   max = 0.157842
-ellipse fit: semi-major axis                 N = 3   mean = 95.0657   median = 95.0724   sd = 0.115853   min = 94.9467   max = 95.1781
-ellipse fit: eccentricity                    N = 3   mean = 0.137192   median = 0.146048   sd = 0.0349962   min = 0.098619   max = 0.16691
-ellipse fit: rotation angle (mrad)           N = 3   mean = -1306.25   median = -1297.74   sd = 248.051   min = -1558.45   max = -1062.56
+focusing error (mrad), L angles only         N = 1   mean = 0.0674126   median = 0.0674126   min = 0.0674126   max = 0.0674126
+focusing error (mrad), H angles only         N = 2   mean = 0.101748   median = 0.101748   sd = 0.024369   min = 0.0845161   max = 0.118979
+effective local focal length (mm)            N = 3   mean = 1839.25   median = 1839.29   sd = 9.9336   min = 1829.3   max = 1849.17
+pixel error (mrad), L                        N = 3   mean = 0.156955   median = 0.15695   sd = 0.000847733   min = 0.156111   max = 0.157806
+pixel error (mrad), H                        N = 3   mean = 0.156955   median = 0.15695   sd = 0.000847733   min = 0.156111   max = 0.157806
+ellipse fit: semi-major axis                 N = 3   mean = 95.067   median = 95.0786   sd = 0.116061   min = 94.9456   max = 95.1769
+ellipse fit: eccentricity                    N = 3   mean = 0.13726   median = 0.146031   sd = 0.0351934   min = 0.0985101   max = 0.167238
+ellipse fit: rotation angle (mrad)           N = 3   mean = -1306.72   median = -1299.34   sd = 248.075   min = -1558.4   max = -1062.42
 
 per-track results (numeric columns of doEvalOpticsPerformance; -1 or missing = not available):
 trackId	srcNum	thetaY	thetaX	focalLengthEffective	oneMmToMrad	oneMradToMm	maxSigma2D	meanSigma2D	medianSigma2D	maxEffectivePSFAngle	meanEffectivePSFAngle	medianEffectivePSFAngle	meanFocusingErrorAngleRing	meanAnisotropicAngleToDistanceMagnification	focalLengthNominal
-1000002127	0	127	2	1849.1855412514512	0.5407786172301791	1.8491855412514513	0.7154552030222653	0.32415820554492464	0.2214556949254601	0.38690287538051765	0.17529782615840053	0.1197585044795387	0.1190875741308316	0.2646356048280947	1825
-1000152002	0	2	152	1828.8825416340626	0.5467819705395208	1.8288825416340626	0	0	0	0.	0.	0.	0.07804515846807679	0.14631773266810508	1825
-1000152127	0	127	152	1839.3043328062672	0.5436838168451862	1.8393043328062673	0.5600845847249619	0.2798146746336832	0.21191743081933045	0.3045089247794184	0.1521307103141348	0.11521607764387928	0.08459248233236677	0.2282573893371436	1825
+1000002127	0	127	2	1849.1715642676065	0.5407827047113747	1.8491715642676065	0.6264896582166444	0.28380638777589695	0.19381122612295187	0.33879477184410167	0.1534775859958148	0.10480975906619776	0.11897911164404718	0.26438684460393874	1825
+1000152002	0	2	152	1829.3044344881223	0.5466558661023642	1.8293044344881224	0.3328286938945928	0.16142687494266958	0.1659627369309188	0.18194275792466727	0.08824494813398306	0.09072450369769024	0.0674125823106459	0.14878316524650168	1825
+1000152127	0	127	152	1839.2858728243737	0.5436892735246307	1.8392858728243737	0.4904212420535131	0.244993414232074	0.18558965200177363	0.2666367688131216	0.13320029140215522	0.10090310307053331	0.0845161421022838	0.22804415605964065	1825
 
 ==== QUARTIC BACK-TRACING ====================================================
-optics                                               LHCb-RICH1 LHCb35Upg2FTDR Ale
-assumed emission point (fraction of the track path)  0.5
-pixel size (mm), window correction rounds            {3., 4}
-tracks, photons back-traced                          {3, 219}
-photons by primary mirror                            219
-counts                                               hits on the focal surfaces 219, photons back-traced 219, hits without a primary-mirror segment 0, hits not on a track 0, hits with an ambiguous key 0, photons through the window 0, photons through the side of the window 0
-true mirror points on the definition sphere (mm)     M: 1.36e-12
-flat mirrors: reflection points off the plane (mm)   zSecMir (definition, 227 points): 2.13e-13
-focal surfaces, 2D -> 3D map residual (mm)           3: 1.61e-12
-roots in [0, Theta] {number, photons}                {{1, 219}}
-true emission point: max |thetaC rec - true|         1.39e-13 rad (max |phiC| 3.06e-12 rad, max |V| 1.38e-12 mm)
-emission-point error (thetaC rec - true, f assumed)  mean 0.004,  sd 0.146,  median of the sd by track 0.132 mrad
-  the same, emission uniform along the track         median by track 0.084 mrad (as the focusing error of doEvalOpticsPerformance)
-pixel error (true emission point, pixel centre)      sd 0.482,  median of the sd by track 0.452 mrad
-emission-point and pixel error                       sd 0.511,  median of the sd by track 0.503 mrad
-chromatic spread of the true thetaC (by track)       median of the sd by track 0. mrad
-time (s)                                             2.2
+optics                                                             LHCb-RICH1 LHCb35Upg2FTDR Ale
+assumed emission point: fracOfTrackPath                            0.500
+pixel size (mm), window correction rounds                          {3., 3}
+emission-point matrix: true x assumed points                       17 x 17 (n1 = 0); assumed fracOfTrackPath 0.001 0.063 0.126 0.188 0.250 0.313 0.375 0.438 0.500 0.562 0.625 0.687 0.749 0.812 0.874 0.937 0.999
+tracks, photons back-traced                                        {3, 533}
+photons by primary mirror                                          533
+counts                                                             hits on the focal surfaces 533, photons back-traced 533, hits without a primary-mirror segment 0, hits not on a track 0, hits with an ambiguous key 0, photons through the window 0, photons through the side of the window 0
+true mirror points on the definition sphere (mm)                   M: 1.82e-12
+flat mirrors: reflection points off the plane (mm)                 zSecMir (definition, 543 points): 2.13e-13
+focal surfaces, 2D -> 3D map residual (mm)                         3: 1.17e-12
+roots in [0, Theta] {number, photons}                              {{1, 533}}
+true emission point: max |thetaC rec - true|                       1.1e-13 rad (max |phiC| 3.06e-12 rad, max |V| 1.85e-12 mm)
+emission-point error (thetaC rec - true, fracOfTrackPath assumed)  mean 0.003,  sd 0.134,  median of the sd by track 0.121 mrad
+  the same, emission uniform along the track                       median by track 0.084 mrad (as the focusing error of doEvalOpticsPerformance)
+pixel error (true emission point, pixel centre)                    sd 0.480,  median of the sd by track 0.449 mrad
+emission-point and pixel error                                     sd 0.507,  median of the sd by track 0.494 mrad
+chromatic spread of the true thetaC (by track)                     median of the sd by track 0.000 mrad
+time (s)                                                           38.4
 
-by track (angles and errors in mrad; doEval = doEvalOpticsPerformance; each error next to its doEval counterpart, formulas
-  in quarticBackTraceOptics.wl; emission sd: the photons of the run; doEval pixel error: the same pitch; split: H and L):
-track	thetaY	thetaX	photons	by mirror	thetaC true	sd chromatic	max |exact|	emission mean	emission sd	emission uniform	focusing error (doEval)	pixel sd	pixel error (doEval, same pitch)	emission+pixel sd	other: min |.|	other closer
-1	127	2	84	84	51.295	0.	0.	0.003	0.176	0.118	0.119	0.439	0.468	0.503	-	0
-2	2	152	51	51	51.295	0.	0.	0.004	0.113	0.077	0.078	0.514	0.474	0.555	-	0
-3	127	152	84	84	51.295	0.	0.	0.003	0.132	0.084	0.085	0.452	0.471	0.442	-	0
+by track (each error next to its counterpart in doEvalOpticsPerformance; formulas in src/quarticBackTraceOptics.wl):
+  thetaC error = thetaC back-traced - thetaC true; fracOfTrackPath = the fraction of the track path at the emission point (0 at the track entrance, 1 on the primary mirror); split optics: H and L
+track number	track thetaY (mrad)	track thetaX (mrad)	photons back-traced	photons by primary mirror	true thetaC: mean (mrad)	true thetaC: sd = chromatic spread (mrad)	check, true emission point and hit: max |thetaC error| (mrad)	emission-point error, fracOfTrackPath assumed: mean (mrad)	emission-point error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	emission-point error, emission uniform along the track (mrad)	focusing error of doEvalOpticsPerformance (mrad)	pixel error, true emission point: sd (mrad)	pixel error by the formula of doEvalOpticsPerformance, same pitch (mrad)	emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	split: other primary mirror, min |thetaC error| (mrad)	split: photons closer with the other primary mirror
+1	127	2	204	204	51.295	0.000	0.000	0.003	0.161	0.118	0.119	0.436	0.468	0.494	-	0
+2	2	152	125	125	51.295	0.000	0.000	0.003	0.103	0.067	0.067	0.505	0.473	0.541	-	0
+3	127	152	204	204	51.295	0.000	0.000	0.003	0.121	0.084	0.085	0.449	0.471	0.440	-	0
+
+emission-point matrix by track and primary mirror: RMS over the azimuths of the thetaC error (mrad); rows: true fracOfTrackPath (the emission points of the source), columns: assumed fracOfTrackPath (azimuth by azimuth: backTracePrint)
+track number 1, primary mirror M, 12 azimuths
+true fracOfTrackPath \ assumed fracOfTrackPath	0.001	0.063	0.126	0.188	0.250	0.313	0.375	0.438	0.500	0.562	0.625	0.687	0.749	0.812	0.874	0.937	0.999
+0.001	0.000	0.030	0.060	0.090	0.121	0.152	0.184	0.215	0.247	0.280	0.312	0.345	0.379	0.413	0.447	0.481	0.516
+0.063	0.030	0.000	0.030	0.061	0.091	0.123	0.154	0.186	0.218	0.250	0.283	0.316	0.350	0.383	0.418	0.452	0.487
+0.126	0.060	0.030	0.000	0.031	0.061	0.093	0.124	0.156	0.188	0.220	0.253	0.286	0.320	0.354	0.388	0.423	0.458
+0.188	0.091	0.061	0.031	0.000	0.031	0.062	0.094	0.126	0.158	0.190	0.223	0.256	0.290	0.324	0.358	0.393	0.428
+0.250	0.122	0.092	0.062	0.031	0.000	0.031	0.063	0.095	0.127	0.160	0.193	0.226	0.260	0.294	0.328	0.363	0.398
+0.313	0.153	0.123	0.093	0.062	0.031	0.000	0.032	0.064	0.096	0.129	0.162	0.195	0.229	0.263	0.297	0.332	0.367
+0.375	0.185	0.155	0.125	0.094	0.063	0.032	0.000	0.032	0.064	0.097	0.130	0.164	0.197	0.232	0.266	0.301	0.336
+0.438	0.218	0.187	0.157	0.126	0.095	0.064	0.032	0.000	0.032	0.065	0.098	0.132	0.166	0.200	0.234	0.269	0.305
+0.500	0.250	0.220	0.190	0.159	0.128	0.096	0.065	0.032	0.000	0.033	0.066	0.100	0.133	0.168	0.202	0.237	0.273
+0.562	0.284	0.253	0.223	0.192	0.161	0.129	0.098	0.065	0.033	0.000	0.033	0.067	0.101	0.135	0.170	0.205	0.240
+0.625	0.317	0.287	0.257	0.226	0.195	0.163	0.131	0.099	0.066	0.033	0.000	0.034	0.068	0.102	0.137	0.172	0.207
+0.687	0.352	0.321	0.291	0.260	0.229	0.197	0.165	0.133	0.100	0.067	0.034	0.000	0.034	0.069	0.103	0.139	0.174
+0.749	0.386	0.356	0.325	0.294	0.263	0.232	0.200	0.167	0.134	0.101	0.068	0.034	0.000	0.035	0.069	0.105	0.140
+0.812	0.422	0.391	0.361	0.330	0.298	0.267	0.234	0.202	0.169	0.136	0.103	0.069	0.035	0.000	0.035	0.070	0.106
+0.874	0.457	0.427	0.396	0.365	0.334	0.302	0.270	0.237	0.205	0.171	0.138	0.104	0.070	0.035	0.000	0.035	0.071
+0.937	0.493	0.463	0.432	0.401	0.370	0.338	0.306	0.273	0.240	0.207	0.174	0.140	0.105	0.071	0.035	0.000	0.036
+0.999	0.530	0.500	0.469	0.438	0.406	0.375	0.342	0.310	0.277	0.244	0.210	0.176	0.141	0.107	0.071	0.036	0.000
+track number 2, primary mirror M, 9 azimuths
+true fracOfTrackPath \ assumed fracOfTrackPath	0.001	0.063	0.126	0.188	0.250	0.313	0.375	0.438	0.500	0.562	0.625	0.687	0.749	0.812	0.874	0.937	0.999
+0.001	0.000	0.017	0.035	0.054	0.072	0.091	0.111	0.131	0.152	0.173	0.195	0.217	0.239	0.262	0.286	0.310	0.334
+0.063	0.017	0.000	0.018	0.036	0.055	0.074	0.094	0.114	0.135	0.156	0.177	0.199	0.222	0.245	0.269	0.293	0.317
+0.126	0.035	0.018	0.000	0.018	0.037	0.056	0.076	0.096	0.117	0.138	0.160	0.182	0.204	0.227	0.251	0.275	0.300
+0.188	0.054	0.036	0.018	0.000	0.019	0.038	0.058	0.078	0.099	0.120	0.142	0.164	0.186	0.209	0.233	0.257	0.282
+0.250	0.073	0.055	0.037	0.019	0.000	0.019	0.039	0.059	0.080	0.101	0.123	0.145	0.168	0.191	0.214	0.239	0.263
+0.313	0.092	0.074	0.057	0.038	0.019	0.000	0.020	0.040	0.061	0.082	0.104	0.126	0.149	0.172	0.195	0.220	0.244
+0.375	0.112	0.094	0.076	0.058	0.039	0.020	0.000	0.020	0.041	0.062	0.084	0.106	0.129	0.152	0.176	0.200	0.225
+0.438	0.132	0.115	0.097	0.078	0.060	0.040	0.020	0.000	0.021	0.042	0.064	0.086	0.109	0.132	0.156	0.180	0.205
+0.500	0.153	0.136	0.118	0.099	0.080	0.061	0.041	0.021	0.000	0.021	0.043	0.065	0.088	0.111	0.135	0.159	0.184
+0.562	0.175	0.157	0.139	0.121	0.102	0.082	0.063	0.042	0.021	0.000	0.022	0.044	0.067	0.090	0.114	0.138	0.163
+0.625	0.197	0.179	0.161	0.143	0.124	0.104	0.084	0.064	0.043	0.022	0.000	0.022	0.045	0.068	0.092	0.117	0.141
+0.687	0.219	0.202	0.184	0.165	0.146	0.127	0.107	0.087	0.066	0.044	0.022	0.000	0.023	0.046	0.070	0.094	0.119
+0.749	0.243	0.225	0.207	0.188	0.169	0.150	0.130	0.109	0.089	0.067	0.045	0.023	0.000	0.023	0.047	0.072	0.096
+0.812	0.266	0.249	0.231	0.212	0.193	0.173	0.154	0.133	0.112	0.091	0.069	0.046	0.023	0.000	0.024	0.048	0.073
+0.874	0.266	0.249	0.232	0.215	0.198	0.180	0.161	0.142	0.123	0.104	0.084	0.063	0.043	0.022	0.000	0.022	0.044
+0.937	0.288	0.271	0.255	0.237	0.220	0.202	0.183	0.165	0.145	0.126	0.106	0.086	0.065	0.044	0.022	0.000	0.022
+0.999	0.311	0.294	0.277	0.260	0.242	0.224	0.206	0.187	0.168	0.149	0.129	0.108	0.087	0.066	0.044	0.022	0.000
+track number 3, primary mirror M, 12 azimuths
+true fracOfTrackPath \ assumed fracOfTrackPath	0.001	0.063	0.126	0.188	0.250	0.313	0.375	0.438	0.500	0.562	0.625	0.687	0.749	0.812	0.874	0.937	0.999
+0.001	0.000	0.022	0.043	0.066	0.088	0.111	0.134	0.158	0.182	0.206	0.231	0.256	0.281	0.307	0.333	0.360	0.387
+0.063	0.022	0.000	0.022	0.044	0.067	0.090	0.113	0.136	0.160	0.185	0.210	0.235	0.260	0.286	0.312	0.339	0.366
+0.126	0.043	0.022	0.000	0.022	0.045	0.068	0.091	0.115	0.139	0.163	0.188	0.213	0.239	0.265	0.291	0.318	0.345
+0.188	0.066	0.044	0.022	0.000	0.023	0.046	0.069	0.093	0.117	0.141	0.166	0.191	0.217	0.243	0.269	0.296	0.323
+0.250	0.088	0.067	0.045	0.023	0.000	0.023	0.046	0.070	0.094	0.119	0.144	0.169	0.195	0.221	0.247	0.274	0.301
+0.313	0.112	0.090	0.068	0.046	0.023	0.000	0.023	0.047	0.071	0.096	0.121	0.146	0.172	0.198	0.225	0.251	0.279
+0.375	0.135	0.114	0.092	0.069	0.047	0.023	0.000	0.024	0.048	0.073	0.098	0.123	0.149	0.175	0.201	0.228	0.256
+0.438	0.159	0.138	0.116	0.093	0.070	0.047	0.024	0.000	0.024	0.049	0.074	0.099	0.125	0.151	0.178	0.205	0.232
+0.500	0.184	0.162	0.140	0.118	0.095	0.072	0.048	0.024	0.000	0.025	0.050	0.075	0.101	0.127	0.154	0.181	0.209
+0.562	0.208	0.187	0.165	0.142	0.120	0.096	0.073	0.049	0.025	0.000	0.025	0.051	0.077	0.103	0.130	0.157	0.184
+0.625	0.234	0.212	0.190	0.168	0.145	0.122	0.098	0.074	0.050	0.025	0.000	0.026	0.051	0.078	0.105	0.132	0.159
+0.687	0.260	0.238	0.216	0.193	0.171	0.147	0.124	0.100	0.076	0.051	0.026	0.000	0.026	0.052	0.079	0.106	0.134
+0.749	0.286	0.264	0.242	0.220	0.197	0.174	0.150	0.126	0.102	0.077	0.052	0.026	0.000	0.026	0.053	0.081	0.108
+0.812	0.313	0.291	0.269	0.247	0.224	0.200	0.177	0.153	0.128	0.103	0.078	0.053	0.026	0.000	0.027	0.054	0.082
+0.874	0.340	0.318	0.296	0.274	0.251	0.228	0.204	0.180	0.155	0.131	0.105	0.080	0.053	0.027	0.000	0.027	0.055
+0.937	0.368	0.346	0.324	0.302	0.279	0.255	0.232	0.208	0.183	0.158	0.133	0.107	0.081	0.054	0.027	0.000	0.028
+0.999	0.396	0.374	0.352	0.330	0.307	0.284	0.260	0.236	0.211	0.186	0.161	0.135	0.109	0.082	0.055	0.028	0.000
