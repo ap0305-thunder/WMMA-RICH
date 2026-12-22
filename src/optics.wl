@@ -1517,7 +1517,10 @@ id=id0
 y=getTrackGeometry[thetaY,thetaX];
 (*debugPrint[" get track geometry output ",y];*)
 (* FIX 2026-12-18 (A3): getTrackGeometry returns Null for a track it skips. Length@Flatten@Null is 1 (Flatten[Null] stays unevaluated), so the old test let the track through: Part::partd on Null[[1]], ..., and some photons from a wrong geometry. *)
-If[!ListQ[y]||Length@Flatten@y<1,Print[" ERROR in CherenkovPhotonsXYTrack - geometry - RETURN "];Return[]];
+(* 2026-12-22: a skipped track returns Nothing, not Null: it leaves no entry in the source. The Null left in mySource gave
+   tens of messages in ManipulateSystem (docs/OPTICA_USAGE_REVIEW.md). The traced rays are the same (tested: Optica
+   ignored the Null). *)
+If[!ListQ[y]||Length@Flatten@y<1,Print[" ERROR in CherenkovPhotonsXYTrack - geometry - RETURN "];Return[Nothing]];
 (*If[Length@Flatten@y<1,Print[" ERROR in CherenkovPhotonsXYTrack - geometry - RETURN "];Return[]];*)
 zStart=zFrstEmission;
 rStr=y[[1]];
@@ -1582,8 +1585,8 @@ ClearAll[getTrackGeometry];
    - the segments of the track are read in one ReadRays call, in order along the ray, so that the quantities stay aligned:
      {start point, end point, 2D coordinates on the surface where the segment ends, number of that component};
    - the first segment must end on a primary mirror. If it does not, the emission points would be spread up to a wrong
-     point: the track is skipped (WARNING printed). The function returns Null, as for its other errors; the source
-     cells drop it (DeleteCases ... Null), and Optica ignores a Null left inside a source (tested);
+     point: the track is skipped (WARNING printed). The function returns Null, as for its other errors, and
+     CherenkovPhotonsXYTrack then returns Nothing, so the track leaves no entry in the source (2026-12-22);
    - the FS point is the end of the segment that ends on a focal surface (the PDA absorbs, so it is the last segment when
      the track reaches it). If no segment does, the track is kept, because its photons may still reach the PDA, but there
      is no ring centre from the track: the FS points are returned as {} and Missing["NotOnTheFS"] (WARNING printed), and

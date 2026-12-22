@@ -76,8 +76,9 @@ Nothing in the project was changed.
 - The segments of the track are read in one `ReadRays` call, `{RayStart, RayEnd, SurfaceCoordinates, ComponentNumber}`,
   in order along the ray.
 - **Track end:** the first segment must end on a primary mirror. If it does not, the track is skipped, with the message
-  `getTrackGeometry::notOnPriMirror`. The function returns Null, as for its other errors. The source cells drop it, and
-  Optica ignores a Null left inside a source (tested).
+  `getTrackGeometry::notOnPriMirror`. The function returns Null, as for its other errors, and
+  `CherenkovPhotonsXYTrack` leaves no entry in the source (2026-12-22; before, a Null, which Optica's traces ignore but
+  `ManipulateSystem` does not: section E).
 - **Focal-surface point:** the end of the segment that ends on a focal surface. If no segment does, the track is kept,
   because its photons may still reach the PDA, but it has no ring centre: message `getTrackGeometry::notOnFS`.
   `doEvalOpticsPerformance` then skips the track in the non-split optics, the only place that uses this centre; its
@@ -295,6 +296,37 @@ owner's judgement.
 - **ARC:** the `Transpose` before `Rotate` in `ARCBarrelOptica.wl` is right (Optica transposes the matrix it is given).
   The intersection hooks return the form Optica expects, and the ARC lens uses `ComponentMedium`, the correct option
   (unlike A1).
+
+## E. ManipulateSystem and the focus scan (review of 2026-12-22)
+
+### E1. The ManipulateSystem cell gave many messages (tested; fixed 2026-12-22)
+- **Messages of the old cell:** 91 in the split RICH2, 82 in RICH1 LHCb22Upg1. The panel worked. Causes:
+  1. a Null in `mySource` for each track that `getTrackGeometry` skips (2 of 7 in the split RICH2). The traces ignore it;
+     `ManipulateSystem` reads it as a component;
+  2. the slider names were the H and L ones, which exist only in the split optics;
+  3. the component labels ("PRI-MIR", ...): `ReplacePart::partw`, harmless, from inside `ManipulateSystem`.
+- **Fix:**
+  - `CherenkovPhotonsXYTrack` (src/optics.wl) returns Nothing for a skipped track;
+  - the cell takes any other Null out of `mySource`, uses only the sliders whose variables are in `myOptics`, and lists
+    the source first and `myBoundary` last;
+  - `ReplacePart::partw` is silenced with `Quiet` for that call only.
+- **Source:** the panel uses `mySource`. Above `maxRaysManipulate` (2000) rays the cell prints a warning; to make the
+  panel lighter, change `mySource` itself.
+- **Tested** in a script kernel, with the full gun source (612 rays in RICH1, 1020 in the split RICH2): no message when the
+  panel is built, at its first update, or with each slider moved; the rays follow each slider. Time: 12 to 16 s to build
+  and 0.6 s for an update; with 2400 to 4000 rays, 23 to 34 s and 2 s.
+
+### E2. The focus scan of OPTICS OPTIMIZATION (tested; open, TODO 35)
+- `FindFocus` gives a focus also when no photon reaches the PDA: split RICH2, track (0.0675, 0) rad, azimuth 180 degrees,
+  a focus with a 21.5 mm spot and no message. A skipped track leaves no source, and `FindFocus` then fails with many
+  messages. The scan should keep only the cases where all the photons are on the PDA.
+- `allTracedTracks` is filled with `tracedTrack`; the trace of the loop is `traced`.
+- `allResults`, `numPhoAlongTrack` and `numPhoInAzimuth` of the main run are overwritten.
+- The L and H fits use fixed track ranges (`[[1;;4]]`, `[[9;;]]`), not the plane that was hit.
+- `usedTrackAngles` is {thrdDim, trnsvrs} in the test loop and {trnsvrs, thrdDim} in the scan.
+- "OPTIMIZE - to be fixed": `system /. focus` changes nothing, because the system does not contain `FocalPoint`.
+- **Correct:** where all the photons reach the PDA, `FindFocus` agrees with a least-squares focus within 0.0015 mm (80
+  cases, RICH1 LHCb22Upg1).
 
 ## Suggested order
 

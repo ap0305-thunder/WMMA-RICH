@@ -244,7 +244,7 @@ ateSystemYes,resonate,theSensor,simulateCherenkovLightYield,sourceType,tagStr\
 ing,turboTraceYes,whichOptics,opticsVersion,whichDetector,detectorFamily(*,de\
 bugPrintEnabledFlag*)];\n(**)\nprintD@tagString;\n(**)", "Input", CellTags -> 
                 {"RICHDefineRunOptions", "FIX-2026-11-13"}, CellLabel -> 
-                "In[11]:=", ExpressionUUID -> 
+                "In[779]:=", ExpressionUUID -> 
                 "e3024152-1aa0-2b45-abcf-c4fffd051af8"], Cell["(*FIX \
 2026-11-08: RUN CONTROL PANEL (Title \"RUN CONTROL PANEL\" at the top of the \
 notebook): when \"use panel values\" is ticked there, the values chosen in \
@@ -254,16 +254,16 @@ RICHApplyRunPanelOptions[] in src/detectors.wl; it also sets the detector \
 (whichDetector), derives iRICH from it, and prints the optics file and the \
 warnings of the detector list*)\nRICHApplyRunPanelOptions[];", "Input", 
                CellTags -> {"RICHDefineRunOptions", "FIX-2026-11-08", 
-                 "FIX-2026-11-13"}, CellLabel -> "In[97]:=", 
+                 "FIX-2026-11-13"}, CellLabel -> "In[865]:=", 
                ExpressionUUID -> "8af36f0e-9b5d-5041-95a7-1f65292bc6f2"], 
               Cell["myNotebookInit`$exportGraphicsToPDFMode=\"Immediate\";(*F\
 IX 2026-11-08: exportGraphicsToPDF writes the PDF files directly to $dirOut \
 (the default \"Button\" only printed a button that exports when clicked)*)", 
                "Input", CellTags -> "FIX-2026-11-08", CellLabel -> 
-                "In[100]:=", ExpressionUUID -> 
+                "In[868]:=", ExpressionUUID -> 
                 "97d9c009-3139-4b42-b1fd-ab92a750b797"], Cell[BoxData[
                 RowBox[{"checkNewCreatedSymbols", "[", "]"}]], "Input", 
-               Evaluatable -> True, CellLabel -> "In[101]:=", 
+               Evaluatable -> True, CellLabel -> "In[869]:=", 
                ExpressionUUID -> "8426a12a-2db9-8348-9575-7d12dd0ad514"]}, 
              Closed]], Cell[CellGroupData[
              {Cell["set thisTimeStamp TAG for output file names", "Section", 
@@ -276,7 +276,7 @@ IX 2026-11-08: exportGraphicsToPDF writes the PDF files directly to $dirOut \
                          {"\" thisTimeStamp tag for this run \"", ",", 
                           "thisTimeStamp"}], "]"}], ";"}], 
                     "\[IndentingNewLine]", RowBox[{"(*", "*)"}]}]}]], 
-               "Input", Evaluatable -> True, CellLabel -> "In[102]:=", 
+               "Input", Evaluatable -> True, CellLabel -> "In[870]:=", 
                ExpressionUUID -> "99ab7a33-aac0-1848-ab6d-4428ec74132c"]}, 
              Closed]], Cell[CellGroupData[{Cell["variables management ", 
                "Section", CellChangeTimes -> {3.945862080410919*^9, 
@@ -848,7 +848,7 @@ IX 2026-11-08: exportGraphicsToPDF writes the PDF files directly to $dirOut \
                     {3.988034338143915*^9, 3.9880343656258125*^9}, 
                     {3.988369373258066*^9, 3.9883693826713524*^9}, 
                     {3.988369428964794*^9, 3.9883694469178963*^9}}, 
-                  CellLabel -> "In[104]:=", ExpressionUUID -> 
+                  CellLabel -> "In[872]:=", ExpressionUUID -> 
                    "9428a506-4373-1747-92e2-f951b6b35a9e"], Cell[BoxData[
                    RowBox[{"\t", RowBox[{RowBox[{RowBox[{"Unprotect", "[", 
                           "onTheFSH", "]"}], ";"}], "\n", "\t", RowBox[
@@ -859,7 +859,7 @@ IX 2026-11-08: exportGraphicsToPDF writes the PDF files directly to $dirOut \
                           {"superClearSet", "[", "onTheFSL", "]"}], ";"}], 
                        "\n", "\t", RowBox[{RowBox[{"superClearSet", "[", 
                           "onTheFS", "]"}], ";"}]}]}]], "Input", CellLabel -> 
-                   "In[110]:=", ExpressionUUID -> 
+                   "In[878]:=", ExpressionUUID -> 
                    "eb8f080f-6300-dc4b-87d8-1677a4302111"]}, Closed]], 
               Cell[CellGroupData[{Cell["utilities for variables", 
                   "Subsection", CellChangeTimes -> {3.945862080410919*^9, 
@@ -1086,7 +1086,7 @@ IX 2026-11-08: exportGraphicsToPDF writes the PDF files directly to $dirOut \
                     {3.983369779570057*^9, 3.9833697846355343*^9}, 
                     {3.983372542517679*^9, 3.9833725586450367*^9}, 
                     {3.9834233397016716*^9, 3.9834233635996704*^9}}, 
-                  CellLabel -> "In[115]:=", ExpressionUUID -> 
+                  CellLabel -> "In[883]:=", ExpressionUUID -> 
                    "b53b4b45-93ad-8e45-a8cf-c98e5a56527b"], Cell[
                   CellGroupData[{Cell["(*FIX 2026-11-07 (review 2-4): load an \
 optics definition file from src/ and stop the evaluation if the file is \
@@ -1113,7 +1113,7 @@ FILE DEFINES NO OPTICAL SYSTEM (stub, or wrong detector/whichOptics): \
 \"<>file]\n];\nlastOpticsDefinition=<|\"file\"->file,\"whichDetector\"->which\
 Detector,\"iRICH\"->iRICH,\"whichOptics\"->whichOptics,\"opticsVersion\"->opt\
 icsVersion|>;\nres\n];", "Input", CellTags -> {"FIX-2026-11-07", 
-                       "FIX-2026-11-13"}, CellLabel -> "In[116]:=", 
+                       "FIX-2026-11-13"}, CellLabel -> "In[884]:=", 
                      ExpressionUUID -> 
                       "59a34279-7a09-1d49-b616-4edb790587db"], Cell[
                      CellGroupData[{Cell[BoxData[RowBox[{"(*", 
@@ -1171,7 +1171,7 @@ icsVersion|>;\nres\n];", "Input", CellTags -> {"FIX-2026-11-07",
                           {3.983177246631441*^9, 3.983177250102394*^9}, 
                           {3.9831777587008*^9, 3.9831777662333927*^9}, 
                           3.983178100166237*^9, 3.9831793366083508*^9, 
-                          3.9832862715100937*^9}, CellLabel -> "In[120]:=", 
+                          3.9832862715100937*^9}, CellLabel -> "In[888]:=", 
                         ExpressionUUID -> 
                          "6091d8d6-5e24-1443-b1c6-0c3359f28d23"], Cell[
                         BoxData[RowBox[{"(*", RowBox[{"doResetAllVariables", 
@@ -1188,7 +1188,7 @@ icsVersion|>;\nres\n];", "Input", CellTags -> {"FIX-2026-11-07",
                           {3.9831777587008*^9, 3.9831777662333927*^9}, 
                           3.983178100166237*^9, 3.9831793366083508*^9, 
                           {3.9832862715100937*^9, 3.9832862969075985*^9}, 
-                          3.983286423079132*^9}, CellLabel -> "In[121]:=", 
+                          3.983286423079132*^9}, CellLabel -> "In[889]:=", 
                         ExpressionUUID -> 
                          "84cf2c7b-c2c5-8841-9c82-16f96c1fe2ae"], Cell[
                         BoxData[RowBox[{RowBox[{"allAllAllVariables", " ", 
@@ -1280,7 +1280,7 @@ icsVersion|>;\nres\n];", "Input", CellTags -> {"FIX-2026-11-07",
                           {3.983176085331604*^9, 3.9831761298023148*^9}, 
                           {3.983176300447262*^9, 3.983176334604433*^9}, 
                           3.983178087829361*^9, 3.9831793366083508*^9}, 
-                        CellLabel -> "In[122]:=", ExpressionUUID -> 
+                        CellLabel -> "In[890]:=", ExpressionUUID -> 
                          "2e83b53a-faf3-4b4f-bf06-6509b5ceba7a"], Cell[
                         BoxData[RowBox[{RowBox[{RowBox[{"allUsedVariables", 
                           ":=", RowBox[{"Sort", "@", RowBox[
@@ -1301,7 +1301,7 @@ icsVersion|>;\nres\n];", "Input", CellTags -> {"FIX-2026-11-07",
                           {3.983176085331604*^9, 3.9831761298023148*^9}, 
                           {3.983176300447262*^9, 3.983176334604433*^9}, 
                           3.983178087829361*^9, 3.9831793366083508*^9}, 
-                        CellLabel -> "In[123]:=", ExpressionUUID -> 
+                        CellLabel -> "In[891]:=", ExpressionUUID -> 
                          "6e45f0fd-1b18-a24f-9fcc-17410dc2cfd0"]}, Closed]]}, 
                    Closed]]}, Closed]], Cell[CellGroupData[
                 {Cell["definitions of derived variables", "Subsection", 
@@ -1318,7 +1318,7 @@ icsVersion|>;\nres\n];", "Input", CellTags -> {"FIX-2026-11-07",
                        {"vrtxSecMir", ":=", RowBox[{"{", RowBox[
                           {"zVrtxSecMir", ",", "xVrtxSecMir"}], "}"}]}], 
                       ";"}]}], "Input", Evaluatable -> True, CellLabel -> 
-                   "In[124]:=", ExpressionUUID -> 
+                   "In[892]:=", ExpressionUUID -> 
                    "01c0900c-9916-44af-abf5-d68b975cc485"]}, Closed]]}, 
              Closed]], Cell[CellGroupData[
              {Cell["groups of optics variables - to be cleaned/fixed", 
@@ -1334,7 +1334,7 @@ icsVersion|>;\nres\n];", "Input", CellTags -> {"FIX-2026-11-07",
 *****************************************************************************\
 )"}]}], FontColor -> RGBColor[0.5, 0, 0.5], Background -> RGBColor[1., 
                    0.4823529411764706, 1.]]], "Input", Evaluatable -> True, 
-               CellLabel -> "In[127]:=", ExpressionUUID -> 
+               CellLabel -> "In[895]:=", ExpressionUUID -> 
                 "2173d430-9d90-2444-b0e2-ffe33f64d3fc"], Cell[BoxData[
                 {RowBox[{RowBox[{RowBox[{"miniBanner", "[", 
                        "\"full RICH description data set\"", "]"}], ";"}], 
@@ -1378,15 +1378,15 @@ icsVersion|>;\nres\n];", "Input", CellTags -> {"FIX-2026-11-07",
                      "@", RowBox[{"Column", "[", RowBox[{"systemResults", 
                          ",", RowBox[{"Alignment", "->", "Right"}]}], 
                        "]"}]}], ";"}]}], "Input", Evaluatable -> True, 
-               CellLabel -> "In[128]:=", ExpressionUUID -> 
+               CellLabel -> "In[896]:=", ExpressionUUID -> 
                 "f85250d4-3238-0c48-899b-ed4c83ebe229"], Cell[BoxData[
                 {RowBox[{RowBox[{RowBox[{"miniBanner", "[", 
                        "\"full optics description data set // to update for \
-split\"", "]"}], ";"}], "\[IndentingNewLine]", "\n", StyleBox[RowBox[
-                     {"(*", "************************************************\
-*************************************************)"}], FontColor -> 
-                     RGBColor[0.5, 0, 0.5], Background -> RGBColor[1., 
-                      0.4823529411764706, 1.]]}], "\[IndentingNewLine]", 
+split\"", "]"}], ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                   StyleBox[RowBox[{"(*", "**********************************\
+***************************************************************)"}], 
+                    FontColor -> RGBColor[0.5, 0, 0.5], Background -> 
+                     RGBColor[1., 0.4823529411764706, 1.]]}], "\n", 
                  RowBox[{RowBox[{"opticalSystemDesignData", ":=", RowBox[
                       {"Chop", "@", RowBox[{"{", "\[IndentingNewLine]", 
                          RowBox[{"radiusPriMir", ",", "radiusSecMir", ",", 
@@ -1400,7 +1400,7 @@ split\"", "]"}], ";"}], "\[IndentingNewLine]", "\n", StyleBox[RowBox[
                      RowBox[{"Column", "[", RowBox[
                         {"opticalSystemDesignData", ",", RowBox[{"Alignment", 
                           "->", "Right"}]}], "]"}]}], ";"}]}], "Input", 
-               Evaluatable -> True, CellLabel -> "In[131]:=", 
+               Evaluatable -> True, CellLabel -> "In[899]:=", 
                ExpressionUUID -> "22a648a4-bdf8-1c48-9179-95dfc21ebe38"], 
               Cell[BoxData[{RowBox[{RowBox[{"tentativeListOfOpticsVariables", 
                      "=", "\[IndentingNewLine]", RowBox[{"Complement", "[", 
@@ -1435,7 +1435,7 @@ split\"", "]"}], ";"}], "\[IndentingNewLine]", "\n", StyleBox[RowBox[
                  "\[IndentingNewLine]", RowBox[{"Head", "/@", RowBox[
                     {"(", RowBox[{"Symbol", "/@", 
                        "tentativeListOfOpticsVariables"}], ")"}]}]}], 
-               "Input", Evaluatable -> True, CellLabel -> "In[134]:=", 
+               "Input", Evaluatable -> True, CellLabel -> "In[902]:=", 
                ExpressionUUID -> "720f7d6a-afe7-44d1-947f-620e272d964e"], 
               Cell[BoxData[RowBox[{RowBox[{"Flatten", "[", RowBox[{"Sort", 
                       "@", RowBox[{"DeleteDuplicates", "[", RowBox[
@@ -1444,7 +1444,7 @@ split\"", "]"}], ";"}], "\[IndentingNewLine]", "\n", StyleBox[RowBox[
                           "]"}], "]"}], "&"}], "/@", 
                           "tentativeListOfOpticsVariables"}], "]"}]}], "]"}], 
                   "//", "Column"}]], "Input", Evaluatable -> True, 
-               CellLabel -> "In[138]:=", ExpressionUUID -> 
+               CellLabel -> "In[906]:=", ExpressionUUID -> 
                 "eaa06a80-f3f6-e64c-9a88-89d689a80872"]}, Closed]], 
            Cell[CellGroupData[{Cell["*** DEFINE GLOBAL GEOMETRY PARAMETERS", 
                "Section", CellChangeTimes -> {3.945862080410919*^9, 
@@ -1459,7 +1459,7 @@ split\"", "]"}], ";"}], "\[IndentingNewLine]", "\n", StyleBox[RowBox[
                          {"{", RowBox[{"mySource", ",", "myOptics", ",", 
                           "myBoundary"}], "}"}]}], ";"}], 
                     "\[IndentingNewLine]", RowBox[{"(*", "*)"}]}]}]], 
-               "Input", Evaluatable -> True, CellLabel -> "In[139]:=", 
+               "Input", Evaluatable -> True, CellLabel -> "In[907]:=", 
                ExpressionUUID -> "b8da3c7e-c150-42c2-85fc-12a01be30d6d"], 
               Cell[BoxData[{RowBox[{RowBox[{RowBox[{RowBox[
                         {"setExternalParameters", "[", "]"}], ":=", RowBox[
@@ -1798,7 +1798,7 @@ split\"", "]"}], ";"}], "\[IndentingNewLine]", "\n", StyleBox[RowBox[
                          "]"}]}], ";"}], "\[IndentingNewLine]", RowBox[
                     {"(*", "*)"}]}], "\[IndentingNewLine]", RowBox[
                   {"setExternalParameters", "[", "]"}]}], "Input", 
-               Evaluatable -> True, CellLabel -> "In[142]:=", 
+               Evaluatable -> True, CellLabel -> "In[910]:=", 
                ExpressionUUID -> "9b8ee392-1b27-e24d-866f-b466c83d6043"], 
               Cell[BoxData[RowBox[{StyleBox[RowBox[{"(*", "******************\
 *****************************************************************************\
@@ -1816,7 +1816,7 @@ split\"", "]"}], ";"}], "\[IndentingNewLine]", "\n", StyleBox[RowBox[
                         "@", "listOfWavLenSlices"}], ";"}], 
                     "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
                         "listQuantiles"}], ";"}]}]}]], "Input", 
-               Evaluatable -> True, CellLabel -> "In[144]:=", 
+               Evaluatable -> True, CellLabel -> "In[912]:=", 
                ExpressionUUID -> "1073a112-6d15-9946-b38b-fff9b3997732"]}, 
              Closed]], Cell[CellGroupData[{Cell["Cherenkov", "Section", 
                ExpressionUUID -> "61730c9c-6678-4f6f-82f1-543a0a2ab9d0"], 
@@ -1869,20 +1869,19 @@ split\"", "]"}], ";"}], "\[IndentingNewLine]", "\n", StyleBox[RowBox[
                      {"photSpeed0", ":=", RowBox[{"thePhotonSpeed", "[", 
                         "theWavLen", "]"}]}], "\[IndentingNewLine]", 
                     RowBox[{"photSpeed", ":=", RowBox[{"photSpeed0", "*", 
-                        "speedOfLight"}]}], StyleBox["\[IndentingNewLine]", 
-                     FontColor -> RGBColor[0.5, 0, 0.5], Background -> 
-                      RGBColor[1., 0.4823529411764706, 1.]], StyleBox[
+                        "speedOfLight"}]}], "\[IndentingNewLine]", StyleBox[
                      RowBox[{"(*", "*****************************************\
 ********************************************************)"}], FontColor -> 
                       RGBColor[0.5, 0, 0.5], Background -> RGBColor[1., 
+                       0.4823529411764706, 1.]], StyleBox[
+                     "\[IndentingNewLine]", FontColor -> RGBColor[0.5, 0, 
+                       0.5], Background -> RGBColor[1., 0.4823529411764706, 
+                       1.]], StyleBox[RowBox[{"(*", "************************\
+*************************************************************************)"}]\
+, FontColor -> RGBColor[0.5, 0, 0.5], Background -> RGBColor[1., 
                        0.4823529411764706, 1.]], "\[IndentingNewLine]", 
-                    StyleBox[RowBox[{"(*", "*********************************\
-****************************************************************)"}], 
-                     FontColor -> RGBColor[0.5, 0, 0.5], Background -> 
-                      RGBColor[1., 0.4823529411764706, 1.]], 
-                    "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
-                        RowBox[{
-                          "\" which RICH                               = \"", 
+                    RowBox[{RowBox[{"Print", "[", RowBox[
+                         {"\" which RICH                               = \"", 
                           ",", "iRICH"}], "]"}], ";"}], "\n", RowBox[
                      {RowBox[{"Print", "[", 
                         "\" ***=== All particles Data \"", "]"}], ";"}], 
@@ -1998,7 +1997,7 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                           "photSpeed0", ",", "photSpeed"}], "}"}]}]}], "]"}], 
                       ";"}], "\[IndentingNewLine]", RowBox[{"(*", 
                       "*)"}]}]}]], "Input", Evaluatable -> True, CellLabel -> 
-                "In[148]:=", ExpressionUUID -> 
+                "In[916]:=", ExpressionUUID -> 
                 "96722b49-fe1d-469e-a064-82946c3dd9fa"]}, Closed]], 
            Cell[CellGroupData[{Cell["full dataset", "Section", 
                ExpressionUUID -> "644076ef-4c10-5a40-adcc-71073b9a5159"], 
@@ -2131,17 +2130,17 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                           "opticalSystemDefVarsH"}], "]"}]}], "]"}], ",", 
                          "\[IndentingNewLine]", "opticalSystemDefVarsBase"}], 
                        "\[IndentingNewLine]", "]"}]}], ";"}]}], "Input", 
-               Evaluatable -> True, CellLabel -> "In[185]:=", 
+               Evaluatable -> True, CellLabel -> "In[953]:=", 
                ExpressionUUID -> "382110a1-99a4-f944-822d-589c2ab28a8c"], 
               Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"Print", 
                         "@", "opticalSystemDefVars"}], ";"}], "*)"}], 
                   "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "@", 
                       RowBox[{"showOpticalSystemData", "[", 
                         "opticalSystemDefVars", "]"}]}], ";"}]}]], "Input", 
-               Evaluatable -> True, CellLabel -> "In[193]:=", 
+               Evaluatable -> True, CellLabel -> "In[961]:=", 
                ExpressionUUID -> "bc084503-ec90-454b-bc17-66be6faaef10"], 
               Cell[BoxData["\[IndentingNewLine]"], "Input", Evaluatable -> 
-                True, CellLabel -> "In[194]:=", ExpressionUUID -> 
+                True, CellLabel -> "In[962]:=", ExpressionUUID -> 
                 "d7ebbe39-8051-c74e-86f7-6d5b03327567"]}, Closed]]}, 
           Closed]], Cell[CellGroupData[{Cell["OPTICS", "Subsubtitle", 
             CellChangeTimes -> {3.753249642691557*^9, 3.7532499806001596*^9, 
@@ -2158,7 +2157,7 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                        "stop"}], "]"}], ";"}]}], "Input", Evaluatable -> 
                 True, CellChangeTimes -> {3.945862080410919*^9, 
                  3.9468070237038136*^9, {3.9830288490924263*^9, 
-                  3.983028877416113*^9}}, CellLabel -> "In[195]:=", 
+                  3.983028877416113*^9}}, CellLabel -> "In[963]:=", 
                ExpressionUUID -> "6c2e0729-f27d-7a4a-9cb3-69da3ece43e6"], 
               Cell[BoxData[{RowBox[{RowBox[{"bigBox", "=", "100000"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"maxAccR1Ver", "=", 
@@ -2170,7 +2169,7 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                  "\[IndentingNewLine]", RowBox[{RowBox[{"maxAccR2HorSplit", 
                      "=", "0.0"}], ";"}], "\[IndentingNewLine]", 
                  RowBox[{RowBox[{"maxAccR2Hor", "=", "0.120"}], ";"}]}], 
-               "Input", Evaluatable -> True, CellLabel -> "In[197]:=", 
+               "Input", Evaluatable -> True, CellLabel -> "In[965]:=", 
                ExpressionUUID -> "62ea5346-d603-b64d-b420-9640114de282"]}, 
              Closed]], Cell[CellGroupData[{Cell["CUSTOM SURFACES", "Section", 
                CellChangeTimes -> {3.945862080410919*^9, 
@@ -2196,7 +2195,7 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                      0.4823529411764706, 1.]]}]], "Input", Evaluatable -> 
                 True, CellChangeTimes -> {3.945862080410919*^9, 
                  3.9468070237038136*^9, {3.983028849097561*^9, 
-                  3.983028877416113*^9}}, CellLabel -> "In[204]:=", 
+                  3.983028877416113*^9}}, CellLabel -> "In[972]:=", 
                ExpressionUUID -> "13ca17e4-6f1f-4184-b71f-a0aeae00e406"], 
               Cell[BoxData[RowBox[{StyleBox[RowBox[{"(*", "******************\
 *****************************************************************************\
@@ -2240,7 +2239,7 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                     RowBox[{"(*", "*)"}]}]}]], "Input", Evaluatable -> True, 
                CellChangeTimes -> {3.945862080410919*^9, 
                  3.9468070237038136*^9, {3.983028849097561*^9, 
-                  3.983028877416113*^9}}, CellLabel -> "In[205]:=", 
+                  3.983028877416113*^9}}, CellLabel -> "In[973]:=", 
                ExpressionUUID -> "74eea053-434a-43e2-a851-38fc1eba3c68"], 
               Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"===", "===", "===", 
                       "===", "===", "===", "===", "===", "===", "===", "===", 
@@ -2362,7 +2361,7 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                     "*)"}]}]], "Input", Evaluatable -> True, 
                CellChangeTimes -> {3.945862080410919*^9, 
                  3.9468070237038136*^9, {3.983028849097561*^9, 
-                  3.983028877416113*^9}}, CellLabel -> "In[209]:=", 
+                  3.983028877416113*^9}}, CellLabel -> "In[977]:=", 
                ExpressionUUID -> "b9791d3b-70f6-481b-a670-19831924c43b"]}, 
              Closed]], Cell[CellGroupData[{Cell["OLD", "Section", Editable -> 
                 False, CellOpen -> False, CellChangeTimes -> 
@@ -3160,7 +3159,7 @@ OPTICS (including LS2/RUN3 OPTICS @ 2022)", "Section", CellChangeTimes ->
 \"LHCb22Upg1\", iRICH 1, opticsVersion \"Ale\"). Every optics definition file \
 is now loaded by ONE cell, SPLIT optics > LOAD THE OPTICS DEFINITION FILE, \
 from the detector list src/detectors.wl*)", "Input", CellTags -> 
-                      "FIX-2026-11-13", CellLabel -> "In[210]:=", 
+                      "FIX-2026-11-13", CellLabel -> "In[978]:=", 
                      ExpressionUUID -> 
                       "ff0c4633-2389-d44a-8ab3-4d950e627eb5"]}, Closed]], 
                  Cell[CellGroupData[{Cell["rich2", "Subsubsection", 
@@ -3172,7 +3171,7 @@ from the detector list src/detectors.wl*)", "Input", CellTags ->
 \"LHCb22Upg1\", iRICH 2, opticsVersion \"Ale\"). Every optics definition file \
 is now loaded by ONE cell, SPLIT optics > LOAD THE OPTICS DEFINITION FILE, \
 from the detector list src/detectors.wl*)", "Input", CellTags -> 
-                      "FIX-2026-11-13", CellLabel -> "In[211]:=", 
+                      "FIX-2026-11-13", CellLabel -> "In[979]:=", 
                      ExpressionUUID -> 
                       "1a67f7e9-7eaa-584c-a9d4-406dc0158591"]}, Closed]]}, 
                 Closed]], Cell[CellGroupData[{Cell["FTDR optics", 
@@ -3188,7 +3187,7 @@ from the detector list src/detectors.wl*)", "Input", CellTags ->
 \"LHCb35Upg2FTDR\", iRICH 1, every opticsVersion; still a stub). Every optics \
 definition file is now loaded by ONE cell, SPLIT optics > LOAD THE OPTICS \
 DEFINITION FILE, from the detector list src/detectors.wl*)", "Input", 
-                     CellTags -> "FIX-2026-11-13", CellLabel -> "In[212]:=", 
+                     CellTags -> "FIX-2026-11-13", CellLabel -> "In[980]:=", 
                      ExpressionUUID -> 
                       "d41b58de-17b2-5343-8f68-466462a3a2e3"]}, Closed]], 
                  Cell[CellGroupData[{Cell["rich2", "Subsubsection", 
@@ -3200,7 +3199,7 @@ DEFINITION FILE, from the detector list src/detectors.wl*)", "Input",
 \"LHCb35Upg2FTDR\", iRICH 2, every opticsVersion). Every optics definition \
 file is now loaded by ONE cell, SPLIT optics > LOAD THE OPTICS DEFINITION \
 FILE, from the detector list src/detectors.wl*)", "Input", CellTags -> 
-                      "FIX-2026-11-13", CellLabel -> "In[213]:=", 
+                      "FIX-2026-11-13", CellLabel -> "In[981]:=", 
                      ExpressionUUID -> 
                       "9bd61568-4420-164f-ad5b-579dd2e39ae0"]}, Closed]]}, 
                 Closed]]}, Closed]], Cell[CellGroupData[
@@ -3263,7 +3262,7 @@ FILE, from the detector list src/detectors.wl*)", "Input", CellTags ->
                      3.9830024043295536*^9}, {3.983028849097561*^9, 
                      3.983028877416113*^9}, {3.9831929855459194*^9, 
                      3.98319306496418*^9}, {3.983193112909897*^9, 
-                     3.9831931197520084*^9}}, CellLabel -> "In[214]:=", 
+                     3.9831931197520084*^9}}, CellLabel -> "In[982]:=", 
                   ExpressionUUID -> "d994a418-6754-ea4f-8d09-b440e76bba6f"]}, 
                 Closed]], Cell[CellGroupData[{Cell["LOAD THE OPTICS \
 DEFINITION FILE (every detector, from the detector list src/detectors.wl; \
@@ -3288,7 +3287,7 @@ OPTICS DEFINITION FILE for detector = \
 \"<>ToString[opticsVersion]<>\" (detector list src/detectors.wl) -- \
 stopping\"]\n]\n];\ncheckNewCreatedSymbols[]", "Input", CellChangeTimes -> 
                    {{4.0067751919100437*^9, 4.0067752060349464*^9}}, 
-                  CellTags -> "FIX-2026-11-13", CellLabel -> "In[215]:=", 
+                  CellTags -> "FIX-2026-11-13", CellLabel -> "In[983]:=", 
                   ExpressionUUID -> "1a506b0a-31eb-6d4a-b242-05c978dcd3c6"]}, 
                 Closed]], Cell[CellGroupData[{Cell["CHECK THAT AN OPTICS \
 DEFINITION WAS LOADED (2026-11-13, was: rich2)", "Subsection", 
@@ -3301,7 +3300,7 @@ optics-def-LHCb35Upg2Split-rich2_E-v8-09-1.wl (whichOptics \
 \"LHCb35Upg2Split\", iRICH 2, opticsVersion \"Ale\" or \"Eli\"). Every optics \
 definition file is now loaded by ONE cell, SPLIT optics > LOAD THE OPTICS \
 DEFINITION FILE, from the detector list src/detectors.wl*)", "Input", 
-                  CellTags -> "FIX-2026-11-13", CellLabel -> "In[219]:=", 
+                  CellTags -> "FIX-2026-11-13", CellLabel -> "In[987]:=", 
                   ExpressionUUID -> "6f0cd780-9fb0-2d40-8d2a-90e0763b15ac"], 
                  Cell["(*FIX 2026-11-07 (review 2-4): stop here if no optics \
 definition file was loaded for the current iRICH/whichOptics/opticsVersion \
@@ -3317,7 +3316,7 @@ whichOptics = \"<>ToString[whichOptics]<>\", opticsVersion = \
 \"<>ToString[opticsVersion]<>\" -- stopping\"]\n,\nPrint[\" optics definition \
 in use: \",lastOpticsDefinition[\"file\"]]\n];", "Input", CellTags -> 
                    {"FIX-2026-11-07", "FIX-2026-11-13"}, CellLabel -> 
-                   "In[220]:=", ExpressionUUID -> 
+                   "In[988]:=", ExpressionUUID -> 
                    "73a5c998-7887-2b4e-a012-4a4696ea4907"]}, Closed]]}, 
              Closed]], Cell[CellGroupData[
              {Cell["full tests test - non evaluatable by default", "Section", 
@@ -3471,7 +3470,7 @@ in use: \",lastOpticsDefinition[\"file\"]]\n];", "Input", CellTags ->
                       "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                       "**", "**", "**", "**", "**", "**", "**", "**"}], 
                     "******)"}]}]], "Input", Evaluatable -> True, 
-               CellLabel -> "In[223]:=", ExpressionUUID -> 
+               CellLabel -> "In[991]:=", ExpressionUUID -> 
                 "73c4d5b7-1a15-4c8c-9e30-652cba3ae1c1"], Cell[BoxData[
                 RowBox[{RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", 
                       "**", "**", "**", "**", "**", "**", "**", "**", "**", 
@@ -3664,9 +3663,9 @@ in use: \",lastOpticsDefinition[\"file\"]]\n];", "Input", CellTags ->
                     RowBox[{RowBox[{"allTracks", "=", RowBox[{"{", "}"}]}], 
                       ";"}]}]}]], "Input", Evaluatable -> True, 
                CellChangeTimes -> {{4.006859596324543*^9, 
-                  4.0068596342535076*^9}}, ExpressionUUID -> 
-                "b018c81a-a0c7-d048-8191-6fb4831c0a73"]}, Closed]], 
-           Cell[CellGroupData[
+                  4.0068596342535076*^9}}, CellLabel -> "In[992]:=", 
+               ExpressionUUID -> "b018c81a-a0c7-d048-8191-6fb4831c0a73"]}, 
+             Closed]], Cell[CellGroupData[
              {Cell["SOURCE CHECK (every detector, 2026-11-13)", "Section", 
                CellTags -> "FIX-2026-11-13", ExpressionUUID -> 
                 "457204d2-d9ff-124d-9bcb-7c686df3be1a"], Cell["The \
@@ -3686,7 +3685,7 @@ stopping\"]\n];\nIf[!MemberQ[RICHSourceChoices[whichDetector],sourceType],\nR\
 ICHStopRun[\"SOURCE \"<>ToString[sourceType]<>\" IS NOT AVAILABLE FOR \
 \"<>RICHDetectorLabel[whichDetector]<>\" (detector list src/detectors.wl) -- \
 stopping\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel -> 
-                "In[253]:=", ExpressionUUID -> 
+                "In[1021]:=", ExpressionUUID -> 
                 "7370f96a-cd40-764f-b7cb-c267713d380a"]}, Closed]], 
            Cell[CellGroupData[{Cell["SINGLE PARTICLE CHERENKOV EMISSION", 
                "Section", ExpressionUUID -> 
@@ -4165,7 +4164,7 @@ stopping\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                Evaluatable -> True, CellChangeTimes -> {3.945862080410919*^9, 
                  3.9468070237038136*^9, {3.988033744200485*^9, 
                   3.9880338090697384*^9}, {3.9880338414165516*^9, 
-                  3.9880338415775146*^9}}, CellLabel -> "In[258]:=", 
+                  3.9880338415775146*^9}}, CellLabel -> "In[1026]:=", 
                ExpressionUUID -> "4d303dd9-5102-42d9-bb99-68a2f2c77f8f"], 
               Cell["chr - ARC (2026-11-13, from arc.nb > Test 1, traceCell): \
 evaluated only when detectorFamily == \"ARC\". The cell above (chr - LHCb) is \
@@ -4196,18 +4195,18 @@ rceCells];\nmySource=Values[arcSources];\nPrint[\" ARC source: cells \
 \",arcSourceCells,\" of row \",arcRow,\", \",arcNumPhot,\" photons each at R \
 = \",arcEmissionRadius,\" mm, \",arcWavLen,\" nm, Cherenkov angle = \
 \",Round[1000 arcThetaC,0.01],\" mrad\"];\n];", "Input", CellTags -> 
-                "FIX-2026-11-13", CellLabel -> "In[259]:=", ExpressionUUID -> 
-                "13feff79-acdc-9f44-9a97-ebdaa64257aa"]}, Closed]], 
-           Cell[CellGroupData[{Cell["PARTICLE GUNS - several types", 
-               "Section", ExpressionUUID -> 
-                "7b0791a8-d3fc-084e-9cff-f976097f6726"], Cell[BoxData[
-                RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[{"FIX", 
-                          " ", "2026"}], "-", "12", "-", "19"}], ":", " ", 
-                        RowBox[{RowBox[{"Position", "[", RowBox[{"list", ",", 
-                          RowBox[{"_", "?", "crit"}], ",", RowBox[{"{", "1", 
-                          "}"}], ",", RowBox[{"Heads", "->", "False"}]}], 
-                          "]"}], " ", "instead", " ", "of", " ", RowBox[
-                          {RowBox[{"ResourceFunction", "[", 
+                "FIX-2026-11-13", CellLabel -> "In[1027]:=", 
+               ExpressionUUID -> "13feff79-acdc-9f44-9a97-ebdaa64257aa"]}, 
+             Closed]], Cell[CellGroupData[
+             {Cell["PARTICLE GUNS - several types", "Section", 
+               ExpressionUUID -> "7b0791a8-d3fc-084e-9cff-f976097f6726"], 
+              Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                       {RowBox[{RowBox[{"FIX", " ", "2026"}], "-", "12", "-", 
+                          "19"}], ":", " ", RowBox[{RowBox[{"Position", "[", 
+                          RowBox[{"list", ",", RowBox[{"_", "?", "crit"}], 
+                          ",", RowBox[{"{", "1", "}"}], ",", RowBox[{"Heads", 
+                          "->", "False"}]}], "]"}], " ", "instead", " ", 
+                          "of", " ", RowBox[{RowBox[{"ResourceFunction", "[", 
                           "SelectPositions", "]"}], "[", RowBox[{"list", ",", 
                           "crit"}], "]"}]}]}], ",", " ", RowBox[
                        {RowBox[{"the", " ", "same", " ", "positions"}], ";", 
@@ -5231,11 +5230,12 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                  {4.0067794481913223*^9, 4.006779452260847*^9}, 
                  4.00685988783585*^9, {4.006859969017687*^9, 
                   4.0068600033327312*^9}, {4.0068600450973835*^9, 
-                  4.006860045935835*^9}}, ExpressionUUID -> 
-                "7b71fbdf-b147-4b4e-8b5b-7630e2b3da8f"], Cell[BoxData[
-                "trackImprintOnTheFS"], "Input", CellLabel -> "In[268]:=", 
-               ExpressionUUID -> "279a4d92-50db-b14a-92f9-ca493a803a01"]}, 
-             Closed]], Cell[CellGroupData[
+                  4.006860045935835*^9}}, CellLabel -> "In[1035]:=", 
+               ExpressionUUID -> "7b71fbdf-b147-4b4e-8b5b-7630e2b3da8f"], 
+              Cell[BoxData["trackImprintOnTheFS"], "Input", CellLabel -> 
+                "In[1036]:=", ExpressionUUID -> 
+                "279a4d92-50db-b14a-92f9-ca493a803a01"]}, Closed]], 
+           Cell[CellGroupData[
              {Cell["LINE SOURCE AS FOR PER RAYLEIGH SCATTERING", "Section", 
                ExpressionUUID -> "431310ee-8a82-477c-9dce-847ae825b5d2"], 
               Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"**", "**", "**", 
@@ -5360,7 +5360,7 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           {"opticalSystemLHCbRICH", ":=", 
                           "opticalSystemLHCbRICHLine"}], ";"}]}], 
                       "\[IndentingNewLine]", "]"}], ";"}]}]], "Input", 
-               Evaluatable -> True, CellLabel -> "In[269]:=", 
+               Evaluatable -> True, CellLabel -> "In[1037]:=", 
                ExpressionUUID -> "d46dd06a-e97f-4742-93e7-e713ff8b58e5"]}, 
              Closed]], Cell[CellGroupData[{Cell["RECTANGULAR GRID", 
                "Section", ExpressionUUID -> 
@@ -5448,7 +5448,7 @@ angles (mrad) \\n ascissa: ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \
                           "opticalSystemLHCbRICHGrid"}], ";"}]}], 
                         "\[IndentingNewLine]", "]"}], ";"}], 
                     "\[IndentingNewLine]", RowBox[{"(*", "*)"}]}]}]], 
-               "Input", Evaluatable -> True, CellLabel -> "In[270]:=", 
+               "Input", Evaluatable -> True, CellLabel -> "In[1038]:=", 
                ExpressionUUID -> "6afdc6a9-9e70-4374-8611-2d4d7003ad32"]}, 
              Closed]], Cell[CellGroupData[{Cell["SOURCE - OLD - CORRUPTED - \
 TO CHECK IF SOME SOURCES ARE WORTH COPYING.....", "Section", Editable -> 
@@ -5648,7 +5648,7 @@ aTList}\n];\n,{j3,1,Length@theta3List}\n];\n*)", "Text", Editable -> False,
                3.983028877416113*^9}, {3.983175032504904*^9, 
                3.9831750457239017*^9}, 3.9831760295230103*^9, 
               {3.9831937734784985*^9, 3.9831937750183067*^9}}, 
-            CellLabel -> "In[271]:=", ExpressionUUID -> 
+            CellLabel -> "In[1039]:=", ExpressionUUID -> 
              "a40f449c-476c-2b47-970d-b8a502273601"], Cell["\n(*FIX \
 2026-11-08: ONE text file with all the summary parameters of the run: run \
 options, optics definition file, geometry, radiator/Cherenkov/sensor data, \
@@ -5808,7 +5808,7 @@ BACK-TRACING)\"}]]];\nlines];\nexportRunSummary[]:=Module[{file=FileNameJoin[\
 p,timeStamp]<>\".txt\"}]},\nExport[file,StringRiffle[runSummaryText[],\"\\n\"\
 ],\"Text\"];\nPrint[\" run summary written to \",file];\nfile];", "Input", 
             CellTags -> {"RICHRunSummary", "FIX-2026-11-08"}, 
-            CellLabel -> "In[273]:=", ExpressionUUID -> 
+            CellLabel -> "In[1041]:=", ExpressionUUID -> 
              "e00bcd1d-a9f7-734a-b0fb-88fac170a5d6"]}, Closed]], 
         Cell[CellGroupData[{Cell["RayTracing DEBUG", "Subsubtitle", 
             ExpressionUUID -> "073d882b-db90-6340-bf21-677cae58d071"], 
@@ -5860,7 +5860,7 @@ p,timeStamp]<>\".txt\"}]},\nExport[file,StringRiffle[runSummaryText[],\"\\n\"\
                           "\[IndentingNewLine]", "}"}]}]}], "]"}]}]}]}]}], 
                        "\[IndentingNewLine]", "]"}]}], ";"}], 
                  "\[IndentingNewLine]"}]}]], "Input", Evaluatable -> True, 
-            CellLabel -> "In[289]:=", ExpressionUUID -> 
+            CellLabel -> "In[1057]:=", ExpressionUUID -> 
              "4fb5b985-592d-3446-a6dd-b60d5b086856"]}, Closed]]}, Closed]], 
      Cell[CellGroupData[{Cell["System pre - processing", "Subtitle", 
          ExpressionUUID -> "34126d04-eaa8-499f-babd-3e72029d40d7"], 
@@ -5871,8 +5871,8 @@ p,timeStamp]<>\".txt\"}]},\nExport[file,StringRiffle[runSummaryText[],\"\\n\"\
                      RowBox[{"Solve", "::", "nongen"}], "]"}], ";"}], "*)"}], 
                "\[IndentingNewLine]", RowBox[{RowBox[{"On", "[", RowBox[
                     {"General", "::", "stop"}], "]"}], ";"}]}]], "Input", 
-            Evaluatable -> True, CellLabel -> "In[291]:=", ExpressionUUID -> 
-             "f18925ce-2fa6-854c-8b81-cca2dc8d7950"], 
+            Evaluatable -> True, CellLabel -> "In[1059]:=", 
+            ExpressionUUID -> "f18925ce-2fa6-854c-8b81-cca2dc8d7950"], 
            Cell[CellGroupData[{Cell[BoxData[{RowBox[{RowBox[{"bigBanner", 
                      "[", "\" SUMMARY \"", "]"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
@@ -5923,7 +5923,7 @@ p,timeStamp]<>\".txt\"}]},\nExport[file,StringRiffle[runSummaryText[],\"\\n\"\
                           ",", "myOptics"}], "}"}]}], "]"}], ";"}], "\n", 
                  RowBox[{RowBox[{"Print", "[", RowBox[{"TableForm", "@", 
                        "infoSys"}], "]"}], ";"}]}], "Input", Evaluatable -> 
-                True, CellLabel -> "In[292]:=", ExpressionUUID -> 
+                True, CellLabel -> "In[1060]:=", ExpressionUUID -> 
                 "1d77eb48-d8c2-497e-900f-88ba26ad61ee"], Cell[CellGroupData[
                 {Cell[BoxData[RowBox[{RowBox[{"(*", "*)"}], 
                      "\[IndentingNewLine]", RowBox[{"(*", RowBox[
@@ -5934,7 +5934,7 @@ p,timeStamp]<>\".txt\"}]},\nExport[file,StringRiffle[runSummaryText[],\"\\n\"\
                        "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
                        "*)"}]}]], "Input", Evaluatable -> True, 
                   CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-                  CellLabel -> "In[309]:=", ExpressionUUID -> 
+                  CellLabel -> "In[1077]:=", ExpressionUUID -> 
                    "9d486772-02ba-4a59-ba8f-d96544079adc"], Cell[BoxData[
                    RowBox[{RowBox[{"(*", RowBox[{RowBox[{"Print", "[", 
                           "opticalSystemLHCbRICH", "]"}], ";"}], "*)"}], 
@@ -5951,7 +5951,7 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                           "7", ",", "3", ",", "5"}], "]"}]}]}], "]"}], 
                           ";"}]}]}], "]"}]}]], "Input", Evaluatable -> True, 
                   CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-                  CellLabel -> "In[310]:=", ExpressionUUID -> 
+                  CellLabel -> "In[1078]:=", ExpressionUUID -> 
                    "b2d01dca-6021-5546-b7e2-f34d40b51ee8"], Cell[BoxData[
                    {RowBox[{RowBox[{"Clear", "[", 
                         "opticalSystemLHCbRICHSave", "]"}], ";"}], 
@@ -5965,7 +5965,7 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                         "opticalSystemLHCbRICH"}], ";"}], 
                     "\[IndentingNewLine]"}], "Input", Evaluatable -> True, 
                   CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-                  CellLabel -> "In[311]:=", ExpressionUUID -> 
+                  CellLabel -> "In[1079]:=", ExpressionUUID -> 
                    "8513bafb-df82-2c40-8e2c-24150a30909f"], Cell[BoxData[
                    RowBox[{RowBox[{"(*", " ", "BARE", " ", "*)"}], 
                      "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
@@ -5977,7 +5977,7 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                           {"PlotLabel", "\[Rule]", "\"BARE SYSTEM\""}]}], 
                           "]"}], ";"}]}], "]"}]}]], "Input", Evaluatable -> 
                    True, CellGroupingRules -> {"GroupTogetherGrouping", 
-                    10000.}, CellLabel -> "In[315]:=", ExpressionUUID -> 
+                    10000.}, CellLabel -> "In[1083]:=", ExpressionUUID -> 
                    "391dbc8d-f068-0f49-b79c-66beeb5fb9bc"], Cell[BoxData[
                    RowBox[{"(*", "\[IndentingNewLine]", RowBox[
                       {RowBox[{"opticalSystemLHCbRICHGrid", "=", 
@@ -6006,7 +6006,7 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                           "]"}]}]}]}]}]}], "\[IndentingNewLine]", "*)"}]], 
                   "Input", Evaluatable -> True, CellGroupingRules -> 
                    {"GroupTogetherGrouping", 10000.}, CellLabel -> 
-                   "In[316]:=", ExpressionUUID -> 
+                   "In[1084]:=", ExpressionUUID -> 
                    "67689234-d3e4-4b7a-88ac-37f79b74e93b"], Cell[BoxData[
                    RowBox[{RowBox[{"(*", "\[IndentingNewLine]", RowBox[
                         {RowBox[{"mySource", "=", RowBox[{"DeleteCases", "[", 
@@ -6036,7 +6036,7 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                           "tracedTrack", "]"}]}], ";"}], "*)"}]}]], "Input", 
                   Evaluatable -> True, CellGroupingRules -> 
                    {"GroupTogetherGrouping", 10000.}, CellLabel -> 
-                   "In[317]:=", ExpressionUUID -> 
+                   "In[1085]:=", ExpressionUUID -> 
                    "c50ac7b6-81e3-4053-82b8-21cb9c03df6d"], Cell[BoxData[
                    {RowBox[{RowBox[{"printD", "@", RowBox[{"Length", "[", 
                           "opticalSystemLHCbRICH", "]"}]}], ";"}], 
@@ -6046,34 +6046,33 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                     "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"printD", 
                           "@", RowBox[{"Dimensions", "@", RowBox[
                           {"opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
-                          "]"}], "]"}]}]}], ";"}], "\n", RowBox[{"(*", 
-                        RowBox[{RowBox[{RowBox[{RowBox[{"FIX", " ", "2026"}], 
-                          "-", "12", "-", "18"}], ":", " ", RowBox[{"the", 
-                          " ", "source", " ", "is", " ", "not", " ", 
-                          "printed", " ", "in", " ", "full"}], ":", " ", 
-                          RowBox[{RowBox[{"in", " ", "the", " ", "chr", " ", 
-                          "run", " ", "of", " ", "2026"}], "-", "12", "-", 
-                          RowBox[{"17", " ", "this", " ", "printout", " ", 
-                          "was", " ", "9.8", " ", "MB", " ", "of", " ", 
-                          "text", " ", RowBox[{"(", RowBox[{RowBox[{"and", 
-                          " ", "9.5", " ", "MB", " ", "the", " ", "one", " ", 
-                          "in", " ", "RAY"}], "-", "TRACING"}], ")"}]}]}]}], 
-                          ",", " ", RowBox[{RowBox[{"and", " ", "it", " ", 
-                          "grows", " ", "with", " ", "the", " ", "number", 
-                          " ", "of", " ", RowBox[{"photons", ".", " ", 
-                          "One"}], " ", "line", " ", "with", " ", "the", " ", 
-                          "numbers", " ", "of", " ", "cones", " ", "and", 
-                          " ", "rays", " ", "instead"}], ";", " ", RowBox[
-                          {"the", " ", "old", " ", "line", " ", "is", " ", 
-                          "kept"}]}], ",", " ", RowBox[{"commented", " ", 
-                          "out"}]}], "*)"}], "\n", RowBox[{"(*", RowBox[
-                         {RowBox[{"printD", "@", RowBox[{"TableForm", "@", 
-                          RowBox[{"nf1", "@", RowBox[{
-                          "opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
-                          "]"}], "]"}]}]}]}], ";"}], "*)"}]}], 
-                    "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
-                        RowBox[{
-                          "\"opticalSystemLHCbRICH[[1]], the source: \"", 
+                          "]"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+                      RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[{"FIX", 
+                          " ", "2026"}], "-", "12", "-", "18"}], ":", " ", 
+                          RowBox[{"the", " ", "source", " ", "is", " ", 
+                          "not", " ", "printed", " ", "in", " ", "full"}], 
+                          ":", " ", RowBox[{RowBox[{"in", " ", "the", " ", 
+                          "chr", " ", "run", " ", "of", " ", "2026"}], "-", 
+                          "12", "-", RowBox[{"17", " ", "this", " ", 
+                          "printout", " ", "was", " ", "9.8", " ", "MB", " ", 
+                          "of", " ", "text", " ", RowBox[{"(", RowBox[
+                          {RowBox[{"and", " ", "9.5", " ", "MB", " ", "the", 
+                          " ", "one", " ", "in", " ", "RAY"}], "-", 
+                          "TRACING"}], ")"}]}]}]}], ",", " ", RowBox[
+                          {RowBox[{"and", " ", "it", " ", "grows", " ", 
+                          "with", " ", "the", " ", "number", " ", "of", " ", 
+                          RowBox[{"photons", ".", " ", "One"}], " ", "line", 
+                          " ", "with", " ", "the", " ", "numbers", " ", "of", 
+                          " ", "cones", " ", "and", " ", "rays", " ", 
+                          "instead"}], ";", " ", RowBox[{"the", " ", "old", 
+                          " ", "line", " ", "is", " ", "kept"}]}], ",", " ", 
+                          RowBox[{"commented", " ", "out"}]}], "*)"}], "\n", 
+                      RowBox[{"(*", RowBox[{RowBox[{"printD", "@", RowBox[
+                          {"TableForm", "@", RowBox[{"nf1", "@", RowBox[
+                          {"opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
+                          "]"}], "]"}]}]}]}], ";"}], "*)"}]}], "\n", 
+                    RowBox[{RowBox[{"Print", "[", RowBox[
+                         {"\"opticalSystemLHCbRICH[[1]], the source: \"", 
                           ",", RowBox[{"Count", "[", RowBox[{RowBox[
                           {"opticalSystemLHCbRICH", "[", RowBox[{"[", "1", 
                           "]"}], "]"}], ",", "_ConeOfRays", ",", 
@@ -6095,7 +6094,7 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                           "]"}], "]"}]}]}]}], ";"}]}], "Input", 
                   Evaluatable -> True, CellGroupingRules -> 
                    {"GroupTogetherGrouping", 10000.}, CellLabel -> 
-                   "In[318]:=", ExpressionUUID -> 
+                   "In[1086]:=", ExpressionUUID -> 
                    "47d2f068-270d-8646-9a14-97e69ae571cf"], Cell[BoxData[
                    {RowBox[{"TableForm", "[", RowBox[{RowBox[{"Transpose", 
                           "[", RowBox[{"{", RowBox[{"opticalSystemDefVars", 
@@ -6109,13 +6108,13 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                         ",", RowBox[{"Frame", "->", "All"}]}], "]"}], 
                     "\[IndentingNewLine]"}], "Input", Evaluatable -> True, 
                   CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-                  CellLabel -> "In[324]:=", ExpressionUUID -> 
+                  CellLabel -> "In[1092]:=", ExpressionUUID -> 
                    "2ceb2dbd-da3c-1b44-a356-206e8e432902"]}, Closed]]}, 
              Closed]]}, Closed]], Cell[CellGroupData[
           {Cell["END", "Subsubtitle", ExpressionUUID -> 
              "27a5bf6d-ef89-d64c-97fd-978f4bbc61fa"], 
            Cell[BoxData[RowBox[{RowBox[{"endEvalPrintOut", "[", "]"}], 
-               ";"}]], "Input", CellLabel -> "In[326]:=", ExpressionUUID -> 
+               ";"}]], "Input", CellLabel -> "In[1094]:=", ExpressionUUID -> 
              "71ca2e71-f9f3-ce4f-9ec1-89d238e7b197"]}, Closed]]}, Closed]]}, 
     Closed]], Cell[CellGroupData[{Cell["OPTICS ANALYSIS", "Title", 
       Background -> RGBColor[0.88, 1, 0.88], CellTags -> "RICHRunChapter", 
@@ -6259,8 +6258,8 @@ it is NOT the number of sources !!! : Length@mySource=\"", ",", RowBox[
                         " ", "compiled", " ", "functions", " ", "are", " ", 
                         "then", " ", "used"}], "..."}], " ", "ignored", " ", 
                     "it", " ", "so", " ", "far"}], "*)"}]}]}], "Input", 
-            Evaluatable -> True, CellLabel -> "In[327]:=", ExpressionUUID -> 
-             "7056560b-25a1-1a40-9986-3739365747ff"], 
+            Evaluatable -> True, CellLabel -> "In[1095]:=", 
+            ExpressionUUID -> "7056560b-25a1-1a40-9986-3739365747ff"], 
            Cell[BoxData[{RowBox[{RowBox[{"printD", "@", 
                   "propagateSystemYes"}], ";"}], "\[IndentingNewLine]", 
               RowBox[{RowBox[{"printD", "@", "turboTraceYes"}], ";"}], 
@@ -6332,7 +6331,7 @@ plot to show extrapolated rays to visualize focusing \"", "]"}], ";",
               {3.9882842034906025*^9, 3.9882842765159054*^9}, 
               {3.9882845011526985*^9, 3.9882845066972656*^9}, 
               {3.9882845580847015*^9, 3.988284583352764*^9}}, 
-            CellLabel -> "In[341]:=", ExpressionUUID -> 
+            CellLabel -> "In[1112]:=", ExpressionUUID -> 
              "426490fc-ba8a-d743-8b3f-17ddd45f601c"], 
            Cell[BoxData[RowBox[{RowBox[{RowBox[{"Clear", "[", RowBox[
                     {"analyzedSystem", ",", "turboTracedSystem", ",", 
@@ -6978,11 +6977,15 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                    "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                    "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                    "**"}], "*****)"}], "\[IndentingNewLine]", RowBox[
-                {"(*", "*)"}], "\[IndentingNewLine]", RowBox[
-                {RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{"turboTraceYes", 
-                         "==", "True"}], ",", "\[IndentingNewLine]", 
-                       RowBox[{"turboTracedSystem", "=", RowBox[{"TurboPlot", 
-                          "[", RowBox[{"opticalSystemLHCbRICH", ",", 
+                {"(*", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                 RowBox[{"turboTraceYes", "=", "True"}], "*)"}], RowBox[
+                {"(*", RowBox[{"UNCOMMENT", " ", "IFOIF", " ", "TO", " ", 
+                   "DEBUG", " ", "TurboTrace"}], "*)"}], 
+               "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"If", "[", 
+                     RowBox[{RowBox[{"turboTraceYes", "==", "True"}], ",", 
+                       "\[IndentingNewLine]", RowBox[{"turboTracedSystem", 
+                         "=", RowBox[{"TurboPlot", "[", RowBox[
+                          {"opticalSystemLHCbRICH", ",", 
                           "\[IndentingNewLine]", RowBox[{"ScoutRays", "->", 
                           "True"}], ",", "\[IndentingNewLine]", RowBox[
                           {"ScoutTrace", " ", "->", " ", "True"}], ",", 
@@ -7020,11 +7023,12 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           "\[IndentingNewLine]", "]"}]}]}], 
                      "\[IndentingNewLine]", "]"}], ";"}], 
                  "\[IndentingNewLine]"}]}]], "Input", Evaluatable -> True, 
-            CellTags -> "ANALYZE OPTICS", CellLabel -> "In[380]:=", 
-            ExpressionUUID -> "0ae74b67-aa8b-4881-8007-de126aa954ef"]}, 
-          Closed]], Cell[CellGroupData[{Cell["SYSTEM GRAPHICS", 
-            "Subsubtitle", ExpressionUUID -> 
-             "4ba25a50-0f23-48ad-bf6f-439052609b33"], 
+            CellChangeTimes -> {{4.006921139132059*^9, 
+               4.006921174553545*^9}}, CellTags -> "ANALYZE OPTICS", 
+            CellLabel -> "In[689]:=", ExpressionUUID -> 
+             "0ae74b67-aa8b-4881-8007-de126aa954ef"]}, Closed]], 
+        Cell[CellGroupData[{Cell["SYSTEM GRAPHICS", "Subsubtitle", 
+            ExpressionUUID -> "4ba25a50-0f23-48ad-bf6f-439052609b33"], 
            Cell[CellGroupData[
              {Cell["NEW --- SIDE VIEW WITH GRID - ALL OPTICS", "Section", 
                CellTags -> "ANALYZE OPTICS", ExpressionUUID -> 
@@ -7083,7 +7087,8 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           "detailedSideViewEpilog", ",", 
                           "plotDetailedSideView", ",", 
                           "exportDetailedSideView"}], "]"}], ";"}], 
-                       "\[IndentingNewLine]", "\n", RowBox[{"(*", RowBox[
+                       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                       RowBox[{"(*", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
@@ -7093,7 +7098,6 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
 }]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {"Symbol", " ", "handling"}], "*)"}], 
@@ -7109,8 +7113,8 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                       RowBox[{RowBox[{RowBox[{"optSym", "[", RowBox[
+}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\n", RowBox[
+                        {RowBox[{RowBox[{"optSym", "[", RowBox[
                           {"name_String", ",", RowBox[{"suffix_String", ":", 
                           "\"\""}]}], "]"}], ":=", RowBox[{"ToExpression", 
                           "[", RowBox[{"name", "<>", "suffix"}], "]"}]}], 
@@ -7144,11 +7148,9 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {"Per", "-", RowBox[{"set", " ", "screen", " ", 
-                          "geometry"}]}], "*)"}], "\[IndentingNewLine]", 
-                       RowBox[{"(*", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+}]}]}]}]}]}]}]}]}]}], "*)"}], "\n", RowBox[{"(*", RowBox[{"Per", "-", RowBox[
+                          {"set", " ", "screen", " ", "geometry"}]}], "*)"}], 
+                       "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
@@ -7157,9 +7159,11 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}], "*)"}], "\n", "\[IndentingNewLine]", RowBox[
-                        {RowBox[{RowBox[{"screenPoints", "[", RowBox[
+}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                       RowBox[{RowBox[{RowBox[{"screenPoints", "[", RowBox[
                           {"suffix_String", ":", "\"\""}], "]"}], ":=", 
                           RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[
                           {"zScreen", ",", "xScreen", ",", 
@@ -7327,7 +7331,7 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           RowBox[{RowBox[{"\"Parallel\"", "->", "para"}], 
                           ",", RowBox[{"\"Perpendicular\"", "->", "perp"}]}], 
                           "|>"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
-                       "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"--", 
+                       "\n", RowBox[{"(*", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
@@ -7337,11 +7341,12 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", 
+                          {"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
 }]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {"Per", "-", "optics", "-", RowBox[{"set", " ", 
-                          "epilog"}]}], "*)"}], "\n", RowBox[{"(*", RowBox[
+                          "epilog"}]}], "*)"}], "\[IndentingNewLine]", 
+                       RowBox[{"(*", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
@@ -7351,7 +7356,6 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
 }]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
                        RowBox[{RowBox[{RowBox[{"oneOpticsSetEpilog", "[", 
@@ -7621,7 +7625,23 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           "]"}], "]"}]}], "}"}], ",", "50"}], "]"}]}], 
                           "}"}]}], "}"}], ",", "virtualPriObjects"}], 
                           "]"}]}]}], "\[IndentingNewLine]", "]"}]}], ";"}], 
-                       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                       "\n", "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", 
+                          "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
+}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                          {RowBox[{"Common", " ", "epilog"}], ",", RowBox[
+                          {RowBox[{"independent", " ", "of", " ", RowBox[
+                          {RowBox[{"L", "/", "H"}], "/", "no"}]}], "-", 
+                          "suffix"}]}], "*)"}], "\[IndentingNewLine]", 
                        RowBox[{"(*", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
@@ -7632,22 +7652,6 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}], "*)"}], "\n", RowBox[{"(*", RowBox[{RowBox[{"Common", 
-                          " ", "epilog"}], ",", RowBox[{RowBox[
-                          {"independent", " ", "of", " ", RowBox[{RowBox[
-                          {"L", "/", "H"}], "/", "no"}]}], "-", "suffix"}]}], 
-                         "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
-                         RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
 }]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
                        RowBox[{RowBox[{RowBox[{
@@ -7743,7 +7747,8 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           {RowBox[{"{", RowBox[{"0", ",", "0"}], "}"}], ",", 
                           "50"}], "]"}]}], "}"}]}], "}"}]}]}], 
                           "\[IndentingNewLine]", "]"}]}], ";"}], 
-                       "\[IndentingNewLine]", "\n", RowBox[{"(*", RowBox[
+                       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                       RowBox[{"(*", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
@@ -7753,7 +7758,6 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
 }]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {"Combined", " ", "epilog"}], "*)"}], 
@@ -7769,8 +7773,8 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                       RowBox[{RowBox[{RowBox[{"detailedSideViewEpilog", "[", 
+}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\n", RowBox[
+                        {RowBox[{RowBox[{"detailedSideViewEpilog", "[", 
                           "suffixes_List", "]"}], ":=", RowBox[{"Module", 
                           "[", RowBox[{RowBox[{"{", RowBox[{"colours", ",", 
                           "screenColours", ",", "perSetObjects"}], "}"}], 
@@ -7810,8 +7814,8 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {"Main", " ", "plot", " ", "function"}], "*)"}], 
+}]}]}]}]}]}]}]}]}]}], "*)"}], "\n", RowBox[{"(*", RowBox[{"Main", " ", 
+                          "plot", " ", "function"}], "*)"}], 
                        "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
@@ -7824,8 +7828,8 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}], "*)"}], "\n", "\[IndentingNewLine]", RowBox[
-                        {RowBox[{RowBox[{"Options", "[", 
+}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                       RowBox[{RowBox[{RowBox[{"Options", "[", 
                           "plotDetailedSideView", "]"}], ":=", RowBox[{"{", 
                           RowBox[{RowBox[{"PlotRange", "->", 
                           "plotRange2DFull"}], ",", RowBox[{"ImageSize", 
@@ -7879,7 +7883,8 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           "\" no system to show\"", "]"}], ";"}]}], 
                           "\[IndentingNewLine]", "]"}]}]}], 
                           "\[IndentingNewLine]", "]"}]}], ";"}], 
-                       "\[IndentingNewLine]", "\n", RowBox[{"(*", RowBox[
+                       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                       RowBox[{"(*", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
@@ -7889,7 +7894,6 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
 }]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {"Export", " ", "helper"}], "*)"}], 
@@ -7905,8 +7909,8 @@ LHCb optics\"]\n];", "Input", CellTags -> "FIX-2026-11-13", CellLabel ->
                           RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", 
                           "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                       RowBox[{RowBox[{RowBox[{"exportDetailedSideView", "[", 
+}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", "\n", RowBox[
+                        {RowBox[{RowBox[{"exportDetailedSideView", "[", 
                           RowBox[{"suffixes_List", ",", "file_String"}], 
                           "]"}], ":=", RowBox[{"Module", "[", RowBox[
                           {RowBox[{"{", "plot", "}"}], ",", 
@@ -7965,24 +7969,14 @@ isTimeStamp<>\".pdf\"]", "Input", CellTags -> "FIX-2026-11-08", CellLabel ->
                      "*)"}], Background -> RGBColor[1, 1, 0]], StyleBox[
                    "\[IndentingNewLine]", Background -> RGBColor[1, 1, 0]], 
                   RowBox[{RowBox[{RowBox[{"elevateCoordSystFlag", "=", 
-                        "False"}], ";"}], "\[IndentingNewLine]", StyleBox[
-                     RowBox[{"(*", "*****************************************\
-**********************************************************************)"}], 
+                        "False"}], ";"}], StyleBox["\[IndentingNewLine]", 
+                     Background -> RGBColor[1, 1, 0]], StyleBox[RowBox[
+                      {"(*", "***********************************************\
+****************************************************************)"}], 
                      Background -> RGBColor[1, 1, 0]], "\[IndentingNewLine]", 
                     StyleBox[RowBox[{"(*", "*********************************\
 *****************************************************************************\
-*)"}], Background -> RGBColor[1, 1, 0]], StyleBox["\[IndentingNewLine]", 
-                     Background -> RGBColor[1, 1, 0]], "\[IndentingNewLine]", 
-                    RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
-                        "**", "**"}], "*****)"}], "\[IndentingNewLine]", 
-                    RowBox[{"(*", " ", RowBox[{"ALL", " ", "ROT", " ", "and", 
-                        " ", "TRA", " ", "geometric", " ", 
-                        "transformations"}], " ", "*)"}], 
+*)"}], Background -> RGBColor[1, 1, 0]], "\[IndentingNewLine]", 
                     "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"**", "**", 
                         "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                         "**", "**", "**", "**", "**", "**", "**", "**", "**", 
@@ -7991,9 +7985,19 @@ isTimeStamp<>\".pdf\"]", "Input", CellTags -> "FIX-2026-11-08", CellLabel ->
                         "**", "**", "**", "**", "**", "**", "**", "**", "**", 
                         "**", "**", "**", "**", "**", "**"}], "*****)"}], 
                     StyleBox["\[IndentingNewLine]", Background -> RGBColor[1, 
-                       1, 0]], RowBox[{"(*", "*)"}], StyleBox[
+                       1, 0]], RowBox[{"(*", " ", RowBox[{"ALL", " ", "ROT", 
+                        " ", "and", " ", "TRA", " ", "geometric", " ", 
+                        "transformations"}], " ", "*)"}], StyleBox[
                      "\[IndentingNewLine]", Background -> RGBColor[1, 1, 0]], 
-                    RowBox[{RowBox[{"zTransl", "=", "0.0"}], ";"}], 
+                    RowBox[{"(*", RowBox[{"**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**", "**", "**", "**", "**", "**", "**", "**", 
+                        "**", "**"}], "*****)"}], "\[IndentingNewLine]", 
+                    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", RowBox[
+                     {RowBox[{"zTransl", "=", "0.0"}], ";"}], 
                     "\[IndentingNewLine]", RowBox[{RowBox[{"xTransl", "=", 
                         "0.0"}], ";"}], "\[IndentingNewLine]", RowBox[
                      {RowBox[{"If", "[", RowBox[{RowBox[
@@ -8075,10 +8079,10 @@ isTimeStamp<>\".pdf\"]", "Input", CellTags -> "FIX-2026-11-08", CellLabel ->
                           {"[", "1", "]"}], "]"}], ",", RowBox[
                           {"centerPriMir", "[", RowBox[{"[", "2", "]"}], 
                           "]"}], ",", "0"}], "}"}]}], " ", "]"}]}], ";"}], 
-                    "\[IndentingNewLine]", "\n", RowBox[{"(*", RowBox[
+                    "\n", "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                        {"tagString", "=", RowBox[{"tagString", "<>", 
-                          "\"-ONE\""}]}], "*)"}], "\n", RowBox[{"(*", "*)"}], 
-                    "\[IndentingNewLine]", RowBox[{RowBox[
+                          "\"-ONE\""}]}], "*)"}], "\[IndentingNewLine]", 
+                    RowBox[{"(*", "*)"}], "\n", RowBox[{RowBox[
                        {"tiltTheViewRotTra2D", " ", "=", " ", RowBox[
                          {"RotationTransform", "[", RowBox[{RowBox[
                           {"elevAngle", " ", "Degree"}], ",", " ", RowBox[
@@ -8463,7 +8467,7 @@ double-check", "Section", CellOpen -> False, Background -> RGBColor[1, 0.9,
                           {"zSecMirLMin", ",", "xSecMirLMin", ",", 
                           "zSecMirLMax", ",", "xSecMirLMax"}], "]"}], ",", 
                           "zSecMirL", ",", "xSecMirL"}], "]"}]}], ";"}], 
-                       "\[IndentingNewLine]", "\n", "\[IndentingNewLine]", 
+                       "\[IndentingNewLine]", "\[IndentingNewLine]", "\n", 
                        RowBox[{RowBox[{"plot", "=", RowBox[{"ShowSystem", 
                           "[", RowBox[{"analyzedSystem", ",", RowBox[
                           {"AspectRatio", "->", "Automatic"}], ",", RowBox[
@@ -11790,7 +11794,7 @@ scales with \!\(\*SuperscriptBox[\(f\), \(2\)]\)\"", ",", "14", ",",
                  RowBox[{"Histogram", "[", RowBox[{"trackPathLength", ",", 
                      RowBox[{"{", RowBox[{"trackPathLengthMin", ",", 
                          "trackPathLengthMax", ",", "20"}], "}"}]}], "]"}], 
-                 "\[IndentingNewLine]", "\[IndentingNewLine]", "\n", 
+                 "\n", "\[IndentingNewLine]", "\[IndentingNewLine]", 
                  RowBox[{"Histogram", "[", RowBox[{"trackPathLength", ",", 
                      RowBox[{"{", RowBox[{"trackPathLengthMin", ",", 
                          "trackPathLengthMax", ",", "20"}], "}"}]}], "]"}], 
@@ -11835,10 +11839,10 @@ scales with \!\(\*SuperscriptBox[\(f\), \(2\)]\)\"", ",", "14", ",",
                           "}"}], ",", RowBox[{"{", RowBox[
                           {"trackPathLengthMin", ",", "trackPathLengthMax"}], 
                           "}"}]}], "}"}]}], ",", RowBox[{"Filling", "->", 
-                       "Axis"}]}], "]"}], "\[IndentingNewLine]", 
-                 "\[IndentingNewLine]", "\[IndentingNewLine]", "\n"}]}]], 
-            "Input", Editable -> False, Evaluatable -> False, 
-            CellOpen -> False, CellLabel -> "In[620]:=", ExpressionUUID -> 
+                       "Axis"}]}], "]"}], "\[IndentingNewLine]", "\n", 
+                 "\[IndentingNewLine]", "\[IndentingNewLine]"}]}]], "Input", 
+            Editable -> False, Evaluatable -> False, CellOpen -> False, 
+            CellLabel -> "In[620]:=", ExpressionUUID -> 
              "64a6ecae-e473-8944-bce9-66c5518469b5"]}, Closed]], 
         Cell[CellGroupData[{Cell["EXPORT SUMMARY RESULTS", "Subsubtitle", 
             ExpressionUUID -> "f767326f-c2c1-344e-ba91-6592787bd992"], 
@@ -18317,55 +18321,57 @@ tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}],
                  3.9468070237038136*^9, 3.9839261391211605*^9, 
                  3.9839262566462*^9}, CellLabel -> "In[646]:=", 
                ExpressionUUID -> "75df60e7-397c-4a11-938f-62c1094879e2"], 
-              Cell[BoxData[{RowBox[{RowBox[{"(*", RowBox[{RowBox[
-                        {RowBox[{RowBox[{"FIX", " ", "2026"}], "-", "12", 
-                          "-", "17"}], ":", " ", RowBox[{RowBox[{"X", "[", 
-                          RowBox[{"[", RowBox[{"All", ",", "3"}], "]"}], 
-                          "]"}], " ", "instead", " ", "of", " ", RowBox[
-                          {RowBox[{"Transpose", "[", "X", "]"}], "[", RowBox[
-                          {"[", "3", "]"}], "]"}]}]}], ",", " ", RowBox[
-                        {RowBox[{"the", " ", "same", " ", "column"}], ";", 
-                         " ", RowBox[{"plot", " ", "and", " ", "export", " ", 
+              Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                       {RowBox[{RowBox[{"FIX", " ", "2026"}], "-", "12", "-", 
+                          "17"}], ":", " ", RowBox[{RowBox[{"X", "[", RowBox[
+                          {"[", RowBox[{"All", ",", "3"}], "]"}], "]"}], " ", 
+                          "instead", " ", "of", " ", RowBox[{RowBox[
+                          {"Transpose", "[", "X", "]"}], "[", RowBox[{"[", 
+                          "3", "]"}], "]"}]}]}], ",", " ", RowBox[
+                       {RowBox[{"the", " ", "same", " ", "column"}], ";", 
+                        " ", RowBox[{"plot", " ", "and", " ", "export", " ", 
                           "only", " ", "if", " ", "displayHistoStats", " ", 
                           "did", " ", "not", " ", "fail"}]}], ",", " ", 
-                       RowBox[{"as", " ", "in", " ", "the", " ", 
-                         "histoStatsCentralL", " ", RowBox[{"cell", ":", " ", 
+                      RowBox[{"as", " ", "in", " ", "the", " ", 
+                        "histoStatsCentralL", " ", RowBox[{"cell", ":", " ", 
                           RowBox[{"an", " ", "empty", " ", "table", " ", 
                           "gave", " ", RowBox[{"Part", "::", "partw"}]}]}]}], 
-                       ",", " ", RowBox[{"Histogram", "::", "ldata"}], ",", 
-                       " ", RowBox[{RowBox[{"First", "::", "normal"}], " ", 
-                         "and", " ", "a", " ", "PDF", " ", "without", " ", 
-                         "histogram"}]}], "*)"}]}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"pixelErrorAngleRingMeanL", "=", RowBox[
-                      {"Delete", "[", RowBox[{"pixelErrorAngleRingAll", ",", 
-                         "tmpVarExcludeAnglesL"}], "]"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"Histogram", "[", 
-                     RowBox[{RowBox[{"1000", "/", RowBox[{"Sqrt", "[", "12", 
-                          "]"}]}], "/", RowBox[{"pixelErrorAngleRingMeanL", 
-                         "[", RowBox[{"[", RowBox[{"All", ",", "3"}], "]"}], 
-                         "]"}]}], "]"}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[
-                          {"histoRes", "=", RowBox[{"displayHistoStats", "[", 
-                          RowBox[{RowBox[{"1000", "/", RowBox[{"Sqrt", "[", 
-                          "12", "]"}]}], "/", RowBox[{
-                          "pixelErrorAngleRingMeanL", "[", RowBox[{"[", 
-                          RowBox[{"All", ",", "3"}], "]"}], "]"}]}], "]"}]}], 
-                         "}"}], ",", RowBox[{"If", "[", RowBox[{RowBox[
-                          {"histoRes", "=!=", "$Failed"}], ",", RowBox[
-                          {RowBox[{"plot", "=", RowBox[{"First", "@", 
-                          "histoRes"}]}], ";", RowBox[{"exportGraphicsToPDF", 
-                          "[", RowBox[{"plot", ",", 
+                      ",", " ", RowBox[{"Histogram", "::", "ldata"}], ",", 
+                      " ", RowBox[{RowBox[{"First", "::", "normal"}], " ", 
+                        "and", " ", "a", " ", "PDF", " ", "without", " ", 
+                        "histogram"}]}], "*)"}], "\[IndentingNewLine]", 
+                  RowBox[{RowBox[{RowBox[{"pixelErrorAngleRingMeanL", "=", 
+                        RowBox[{"Delete", "[", RowBox[
+                          {"pixelErrorAngleRingAll", ",", 
+                          "tmpVarExcludeAnglesL"}], "]"}]}], ";"}], 
+                    "\[IndentingNewLine]", RowBox[{RowBox[{"Histogram", "[", 
+                        RowBox[{RowBox[{"1000", "/", RowBox[{"Sqrt", "[", 
+                          "12", "]"}]}], "/", RowBox[
+                          {"pixelErrorAngleRingMeanL", "[", RowBox[{"[", 
+                          RowBox[{"All", ",", "3"}], "]"}], "]"}]}], "]"}], 
+                      ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"With", 
+                        "[", RowBox[{RowBox[{"{", RowBox[{"histoRes", "=", 
+                          RowBox[{"displayHistoStats", "[", RowBox[{RowBox[
+                          {"1000", "/", RowBox[{"Sqrt", "[", "12", "]"}]}], 
+                          "/", RowBox[{"pixelErrorAngleRingMeanL", "[", 
+                          RowBox[{"[", RowBox[{"All", ",", "3"}], "]"}], 
+                          "]"}]}], "]"}]}], "}"}], ",", RowBox[{"If", "[", 
+                          RowBox[{RowBox[{"histoRes", "=!=", "$Failed"}], 
+                          ",", RowBox[{RowBox[{"plot", "=", RowBox[{"First", 
+                          "@", "histoRes"}]}], ";", RowBox[
+                          {"exportGraphicsToPDF", "[", RowBox[{"plot", ",", 
                           "\"pixel-error-histoStatsL\"", ",", "\"-optics-\"", 
                           ",", "tagString", ",", "True", ",", "$dirOut"}], 
                           "]"}]}], ",", RowBox[{"Print", "[", "\" too few \
 tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}], 
-                     "]"}], ";"}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{"Print", "@", RowBox[{"Dimensions", "@", 
-                       "pixelErrorAngleRingMeanL"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
-                   RowBox[{RowBox[{"nf2", "@", "pixelErrorAngleRingMeanL"}], 
-                     ",", RowBox[{"TableAlignments", "->", "Right"}]}], 
-                   "]"}]}], "Input", Evaluatable -> True, CellChangeTimes -> 
+                        "]"}], ";"}], "\[IndentingNewLine]", RowBox[
+                     {RowBox[{"Print", "@", RowBox[{"Dimensions", "@", 
+                          "pixelErrorAngleRingMeanL"}]}], ";"}], 
+                    "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
+                      RowBox[{RowBox[{"nf2", "@", 
+                          "pixelErrorAngleRingMeanL"}], ",", RowBox[
+                         {"TableAlignments", "->", "Right"}]}], "]"}]}]}]], 
+               "Input", Evaluatable -> True, CellChangeTimes -> 
                 {3.945862080410919*^9, 3.9468070237038136*^9, 
                  {3.957857787596465*^9, 3.957857791638516*^9}, 
                  {3.957951071096538*^9, 3.957951077276485*^9}, 
@@ -18375,55 +18381,57 @@ tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}],
                   3.9883705973224945*^9}, {3.9883708889916286*^9, 
                   3.9883709362897873*^9}}, CellLabel -> "In[651]:=", 
                ExpressionUUID -> "da1c9753-0ace-4bf6-9723-dfee5fa154d2"], 
-              Cell[BoxData[{RowBox[{RowBox[{"(*", RowBox[{RowBox[
-                        {RowBox[{RowBox[{"FIX", " ", "2026"}], "-", "12", 
-                          "-", "17"}], ":", " ", RowBox[{RowBox[{"X", "[", 
-                          RowBox[{"[", RowBox[{"All", ",", "3"}], "]"}], 
-                          "]"}], " ", "instead", " ", "of", " ", RowBox[
-                          {RowBox[{"Transpose", "[", "X", "]"}], "[", RowBox[
-                          {"[", "3", "]"}], "]"}]}]}], ",", " ", RowBox[
-                        {RowBox[{"the", " ", "same", " ", "column"}], ";", 
-                         " ", RowBox[{"plot", " ", "and", " ", "export", " ", 
+              Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                       {RowBox[{RowBox[{"FIX", " ", "2026"}], "-", "12", "-", 
+                          "17"}], ":", " ", RowBox[{RowBox[{"X", "[", RowBox[
+                          {"[", RowBox[{"All", ",", "3"}], "]"}], "]"}], " ", 
+                          "instead", " ", "of", " ", RowBox[{RowBox[
+                          {"Transpose", "[", "X", "]"}], "[", RowBox[{"[", 
+                          "3", "]"}], "]"}]}]}], ",", " ", RowBox[
+                       {RowBox[{"the", " ", "same", " ", "column"}], ";", 
+                        " ", RowBox[{"plot", " ", "and", " ", "export", " ", 
                           "only", " ", "if", " ", "displayHistoStats", " ", 
                           "did", " ", "not", " ", "fail"}]}], ",", " ", 
-                       RowBox[{"as", " ", "in", " ", "the", " ", 
-                         "histoStatsCentralL", " ", RowBox[{"cell", ":", " ", 
+                      RowBox[{"as", " ", "in", " ", "the", " ", 
+                        "histoStatsCentralL", " ", RowBox[{"cell", ":", " ", 
                           RowBox[{"an", " ", "empty", " ", "table", " ", 
                           "gave", " ", RowBox[{"Part", "::", "partw"}]}]}]}], 
-                       ",", " ", RowBox[{"Histogram", "::", "ldata"}], ",", 
-                       " ", RowBox[{RowBox[{"First", "::", "normal"}], " ", 
-                         "and", " ", "a", " ", "PDF", " ", "without", " ", 
-                         "histogram"}]}], "*)"}]}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"pixelErrorAngleRingMeanH", "=", RowBox[
-                      {"Delete", "[", RowBox[{"pixelErrorAngleRingAll", ",", 
-                         "tmpVarExcludeAnglesH"}], "]"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"Histogram", "[", 
-                     RowBox[{RowBox[{"1000", "/", RowBox[{"Sqrt", "[", "12", 
-                          "]"}]}], "/", RowBox[{"pixelErrorAngleRingMeanH", 
-                         "[", RowBox[{"[", RowBox[{"All", ",", "3"}], "]"}], 
-                         "]"}]}], "]"}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[
-                          {"histoRes", "=", RowBox[{"displayHistoStats", "[", 
-                          RowBox[{RowBox[{"1000", "/", RowBox[{"Sqrt", "[", 
-                          "12", "]"}]}], "/", RowBox[{
-                          "pixelErrorAngleRingMeanH", "[", RowBox[{"[", 
-                          RowBox[{"All", ",", "3"}], "]"}], "]"}]}], "]"}]}], 
-                         "}"}], ",", RowBox[{"If", "[", RowBox[{RowBox[
-                          {"histoRes", "=!=", "$Failed"}], ",", RowBox[
-                          {RowBox[{"plot", "=", RowBox[{"First", "@", 
-                          "histoRes"}]}], ";", RowBox[{"exportGraphicsToPDF", 
-                          "[", RowBox[{"plot", ",", 
+                      ",", " ", RowBox[{"Histogram", "::", "ldata"}], ",", 
+                      " ", RowBox[{RowBox[{"First", "::", "normal"}], " ", 
+                        "and", " ", "a", " ", "PDF", " ", "without", " ", 
+                        "histogram"}]}], "*)"}], "\[IndentingNewLine]", 
+                  RowBox[{RowBox[{RowBox[{"pixelErrorAngleRingMeanH", "=", 
+                        RowBox[{"Delete", "[", RowBox[
+                          {"pixelErrorAngleRingAll", ",", 
+                          "tmpVarExcludeAnglesH"}], "]"}]}], ";"}], 
+                    "\[IndentingNewLine]", RowBox[{RowBox[{"Histogram", "[", 
+                        RowBox[{RowBox[{"1000", "/", RowBox[{"Sqrt", "[", 
+                          "12", "]"}]}], "/", RowBox[
+                          {"pixelErrorAngleRingMeanH", "[", RowBox[{"[", 
+                          RowBox[{"All", ",", "3"}], "]"}], "]"}]}], "]"}], 
+                      ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"With", 
+                        "[", RowBox[{RowBox[{"{", RowBox[{"histoRes", "=", 
+                          RowBox[{"displayHistoStats", "[", RowBox[{RowBox[
+                          {"1000", "/", RowBox[{"Sqrt", "[", "12", "]"}]}], 
+                          "/", RowBox[{"pixelErrorAngleRingMeanH", "[", 
+                          RowBox[{"[", RowBox[{"All", ",", "3"}], "]"}], 
+                          "]"}]}], "]"}]}], "}"}], ",", RowBox[{"If", "[", 
+                          RowBox[{RowBox[{"histoRes", "=!=", "$Failed"}], 
+                          ",", RowBox[{RowBox[{"plot", "=", RowBox[{"First", 
+                          "@", "histoRes"}]}], ";", RowBox[
+                          {"exportGraphicsToPDF", "[", RowBox[{"plot", ",", 
                           "\"pixel-error-histoStatsH\"", ",", "\"-optics-\"", 
                           ",", "tagString", ",", "True", ",", "$dirOut"}], 
                           "]"}]}], ",", RowBox[{"Print", "[", "\" too few \
 tracks in this angular range: no histogram statistics \"", "]"}]}], "]"}]}], 
-                     "]"}], ";"}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{"Print", "@", RowBox[{"Dimensions", "@", 
-                       "pixelErrorAngleRingMeanH"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
-                   RowBox[{RowBox[{"nf2", "@", "pixelErrorAngleRingMeanH"}], 
-                     ",", RowBox[{"TableAlignments", "->", "Right"}]}], 
-                   "]"}]}], "Input", Evaluatable -> True, CellChangeTimes -> 
+                        "]"}], ";"}], "\[IndentingNewLine]", RowBox[
+                     {RowBox[{"Print", "@", RowBox[{"Dimensions", "@", 
+                          "pixelErrorAngleRingMeanH"}]}], ";"}], 
+                    "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
+                      RowBox[{RowBox[{"nf2", "@", 
+                          "pixelErrorAngleRingMeanH"}], ",", RowBox[
+                         {"TableAlignments", "->", "Right"}]}], "]"}]}]}]], 
+               "Input", Evaluatable -> True, CellChangeTimes -> 
                 {3.945862080410919*^9, 3.9468070237038136*^9, 
                  3.9839261391276073*^9, 3.983926256654108*^9, 
                  {3.9840358776685753*^9, 3.9840358781423626*^9}, 
@@ -18543,13 +18551,13 @@ With n1 = nTrue - 1 the true points are every second column, where the error \
 is 0 (a check)*)", "Input", CellChangeTimes -> {{4.0068587886019382*^9, 
                4.0068587958613625*^9}, {4.006862267753479*^9, 
                4.006862268209057*^9}}, CellTags -> "RICHBackTrace", 
-            ExpressionUUID -> "ded9118f-4729-0642-90c2-e6101a03c3d4"], 
-           Cell["(*2026-12-20: the back-tracing of this run (about 10 ms per \
-photon, 50 to 70 ms through the quartz window: 20 s for LHCb22Upg1 RICH1, 1 \
-to 2 min for its RICH2). Results in backTraceResults: one row per photon \
-(\"rows\"), one per track (\"trackTable\"), the statistics of the run \
-(\"summary\"), the geometry used; exportRunSummary[] (END) writes them in the \
-run \
+            CellLabel -> "In[669]:=", ExpressionUUID -> 
+             "ded9118f-4729-0642-90c2-e6101a03c3d4"], Cell["(*2026-12-20: the \
+back-tracing of this run (about 10 ms per photon, 50 to 70 ms through the \
+quartz window: 20 s for LHCb22Upg1 RICH1, 1 to 2 min for its RICH2). Results \
+in backTraceResults: one row per photon (\"rows\"), one per track \
+(\"trackTable\"), the statistics of the run (\"summary\"), the geometry used; \
+exportRunSummary[] (END) writes them in the run \
 summary*)\nIf[detectorFamily==\"LHCb\"&&TrueQ[propagateSystemYes],\nbackTrace\
 Results=backTraceOpticsRun[analyzedSystem,backTraceFracOfTrackPath,backTraceP\
 ixelSize,backTraceWindowRounds,If[TrueQ[backTraceEmissionMatrix],backTraceEmi\
@@ -18559,62 +18567,66 @@ QUARTIC BACK-TRACING: LHCb optics with the ray trace (propagateSystemYes) \
 only: skipped\"]\n];", "Input", CellTags -> "RICHBackTrace", 
             CellLabel -> "In[677]:=", ExpressionUUID -> 
              "d198b4d3-3113-dc40-8dfd-6ddea7398660"], 
-           Cell[BoxData[{RowBox[{"(*", RowBox[{RowBox[{RowBox[
-                     {RowBox[{"2026", "-", "12", "-", "21"}], ":", " ", 
-                      RowBox[{RowBox[{"the", " ", "emission"}], "-", 
-                        RowBox[{"point", " ", "matrix", " ", "of", " ", 
+           Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                    {RowBox[{RowBox[{"2026", "-", "12", "-", "21"}], ":", 
+                       " ", RowBox[{RowBox[{"the", " ", "emission"}], "-", 
+                         RowBox[{"point", " ", "matrix", " ", "of", " ", 
                           "track", " ", "1", " ", RowBox[{"(", RowBox[{"the", 
                           " ", "RMS", " ", "over", " ", "its", " ", 
                           "azimuths"}], ")"}], " ", "with", " ", "g"}]}]}], 
-                    " ", "=", " ", RowBox[{RowBox[{RowBox[{"#", "^", "2"}], 
-                        " ", "&"}], " ", "applied", " ", "to", " ", "each", 
-                      " ", "cell", " ", RowBox[{"(", "mrad", ")"}]}]}], ",", 
-                  " ", RowBox[{"and", " ", "the", " ", "sum", " ", "of", " ", 
-                    "each", " ", "row", " ", "and", " ", "of", " ", "each", 
-                    " ", "column", " ", RowBox[{RowBox[{"(", RowBox[
-                         {"backTraceMatrixSums", ",", " ", RowBox[{RowBox[
-                          {"src", "/", RowBox[{"quarticBackTraceOptics", ".", 
-                          "wl"}]}], ";", " ", RowBox[{RowBox[{"owner", "'"}], 
-                          "s", " ", "request"}]}]}], ")"}], ".", " ", 
-                      RowBox[{"Arguments", ":", " ", RowBox[{"the", " ", 
+                     " ", "=", " ", RowBox[{RowBox[{RowBox[{"#", "^", "2"}], 
+                         " ", "&"}], " ", "applied", " ", "to", " ", "each", 
+                       " ", "cell", " ", RowBox[{"(", "mrad", ")"}]}]}], ",", 
+                   " ", RowBox[{"and", " ", "the", " ", "sum", " ", "of", 
+                     " ", "each", " ", "row", " ", "and", " ", "of", " ", 
+                     "each", " ", "column", " ", RowBox[{RowBox[{"(", 
+                         RowBox[{"backTraceMatrixSums", ",", " ", RowBox[
+                          {RowBox[{"src", "/", RowBox[{
+                          "quarticBackTraceOptics", ".", "wl"}]}], ";", " ", 
+                          RowBox[{RowBox[{"owner", "'"}], "s", " ", 
+                          "request"}]}]}], ")"}], ".", " ", RowBox[
+                        {"Arguments", ":", " ", RowBox[{"the", " ", 
                           "results"}]}]}]}], ",", " ", RowBox[{"the", " ", 
-                    "track", " ", "number"}], ",", " ", RowBox[{"the", " ", 
-                    "primary", " ", "mirror", " ", RowBox[{"(", RowBox[
-                       {RowBox[{RowBox[{"Automatic", ":", " ", RowBox[{"the", 
-                          " ", "first", " ", "of", " ", "the", " ", 
+                     "track", " ", "number"}], ",", " ", RowBox[{"the", " ", 
+                     "primary", " ", "mirror", " ", RowBox[{"(", RowBox[
+                        {RowBox[{RowBox[{"Automatic", ":", " ", RowBox[
+                          {"the", " ", "first", " ", "of", " ", "the", " ", 
                           "track"}]}], ";", " ", "\"M\""}], ",", " ", 
-                        RowBox[{"or", " ", "\"H\""}], ",", " ", RowBox[
-                         {"\"L\"", " ", "in", " ", "the", " ", "split", " ", 
+                         RowBox[{"or", " ", "\"H\""}], ",", " ", RowBox[
+                          {"\"L\"", " ", "in", " ", "the", " ", "split", " ", 
                           "optics"}]}], ")"}]}], ",", " ", RowBox[{"g", ";", 
-                    " ", RowBox[{"a", " ", "fifth", " ", "argument"}]}], ",", 
-                  " ", RowBox[{"a", " ", "true", " ", "phiC", " ", 
-                    RowBox[{"(", RowBox[{"rad", ",", " ", RowBox[{"as", " ", 
+                     " ", RowBox[{"a", " ", "fifth", " ", "argument"}]}], 
+                   ",", " ", RowBox[{"a", " ", "true", " ", "phiC", " ", 
+                     RowBox[{"(", RowBox[{"rad", ",", " ", RowBox[{"as", " ", 
                           "printed"}]}], ")"}]}], ",", " ", RowBox[
-                   {RowBox[{"for", " ", "the", " ", "matrix", " ", "of", " ", 
-                      "that", " ", RowBox[{"azimuth", ".", " ", "It"}], " ", 
-                      "returns", " ", "the", " ", RowBox[{"numbers", ":", 
-                        " ", "the"}]}], " ", ";", " ", RowBox[{"at", " ", 
-                      "the", " ", "end", " ", "hides", " ", "them"}]}]}], 
-                "*)"}], "\n", RowBox[{RowBox[{"backTraceMatrixSums", "[", 
-                  RowBox[{"backTraceResults", ",", "1", ",", "Automatic", 
-                    ",", RowBox[{RowBox[{"#", "^", "2"}], "&"}]}], "]"}], 
-                ";"}]}], "Input", CellTags -> "RICHBackTrace"]}, Closed]], 
+                    {RowBox[{"for", " ", "the", " ", "matrix", " ", "of", 
+                       " ", "that", " ", RowBox[{"azimuth", ".", " ", "It"}], 
+                       " ", "returns", " ", "the", " ", RowBox[{"numbers", 
+                         ":", " ", "the"}]}], " ", ";", " ", RowBox[
+                      {"at", " ", "the", " ", "end", " ", "hides", " ", 
+                       "them"}]}]}], "*)"}], "\n", RowBox[
+                {RowBox[{"backTraceMatrixSums", "[", RowBox[
+                    {"backTraceResults", ",", "1", ",", "Automatic", ",", 
+                     RowBox[{RowBox[{"#", "^", "2"}], "&"}]}], "]"}], 
+                 ";"}]}]], "Input", CellTags -> "RICHBackTrace", 
+            CellLabel -> "In[679]:=", ExpressionUUID -> 
+             "c2f4f739-c39a-814f-85ad-ca166617e34c"]}, Closed]], 
         Cell[CellGroupData[{Cell["END", "Subsubtitle", ExpressionUUID -> 
              "8a4ccf91-222d-f44e-a067-5844fb2467f1"], Cell["\n(*FIX \
 2026-11-08: write the summary of this run (run options, optics definition \
 file, geometry, radiator/Cherenkov/sensor data, source settings, results) to \
 $dirOut/run-summary--<tagString>--yyyy-mm-dd--HHMMSS.txt*)\nexportRunSummary[\
 ]", "Input", CellTags -> {"RICHRunSummary", "FIX-2026-11-08"}, 
-            CellLabel -> "In[679]:=", ExpressionUUID -> 
+            CellLabel -> "In[680]:=", ExpressionUUID -> 
              "eadae1b4-ead3-ba4c-b8d9-429eb9af0ccc"], 
            Cell[BoxData[RowBox[{RowBox[{"endEvalPrintOut", "[", "]"}], 
                ";"}]], "Input", Evaluatable -> True, CellLabel -> 
-             "In[682]:=", ExpressionUUID -> 
+             "In[683]:=", ExpressionUUID -> 
              "06513e50-f50b-4b83-aacd-c424e21b6f38"], 
            Cell[BoxData[RowBox[{"(*", "killStop", "*)"}]], "Input", 
             Evaluatable -> True, CellChangeTimes -> {3.945862080410919*^9, 
               3.9468070237038136*^9, 3.9832001426975346*^9}, 
-            CellLabel -> "In[683]:=", ExpressionUUID -> 
+            CellLabel -> "In[684]:=", ExpressionUUID -> 
              "656cde8b-9adb-e14d-9433-fc02857bdb9a"]}, Closed]]}, Closed]]}, 
     Closed]], Cell[CellGroupData[{Cell["OPTICS OPTIMIZATION", "Title", 
       ExpressionUUID -> "445ee38a-9c72-d94f-a50d-ceccd21aee88"], 
@@ -20224,31 +20236,31 @@ TRACK AND ITS CHERENKOV PHOTONS AT FIXED AZIMUTH\"", "]"}], ";"}],
                           RowBox[{"{", RowBox[{"0", ",", "vertSize", ",", 
                           "00"}], "}"}]}], "]"}], ",", RowBox[{"Drop", "[", 
                           RowBox[{"myOptics", ",", RowBox[{"{", "}"}]}], 
-                          "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
-                RowBox[{"(*", RowBox[{RowBox[{"sysAna", "=", RowBox[
+                          "]"}]}], "}"}]}], ";"}], "\n", RowBox[
+                 {"(*", RowBox[{RowBox[{"sysAna", "=", RowBox[
                        {"AnalyzeSystem", "[", RowBox[{"sys", ",", RowBox[
                           {"RayPointSize", "->", "4"}]}], "]"}]}], ";"}], 
-                  "*)"}], "\n", RowBox[{"(*", RowBox[{RowBox[{"imagefocus", 
-                      "=", RowBox[{"FindFocalSurface", "[", "sys", "]"}]}], 
-                    ";"}], "*)"}]}], "\n", RowBox[{RowBox[{"sysAna", "=", 
-                  RowBox[{"TurboPlot", "[", RowBox[{"sys", ",", RowBox[
-                       {"RayPointSize", "->", "9"}]}], "]"}]}], ";"}], "\n", 
-              RowBox[{"imagefocus", "=", RowBox[{"FindFocus", "[", "sysAna", 
-                  "]"}]}]}], "Input", Evaluatable -> True, CellChangeTimes -> 
-             {3.945862080410919*^9, 3.9468070237038136*^9, 
-              3.9876022952465153*^9, 3.9876025379289074*^9, 
-              {3.9876026849929276*^9, 3.987602703086958*^9}, 
-              {3.9876027669435616*^9, 3.9876027771406765*^9}, 
-              {3.987602822763235*^9, 3.987602824218857*^9}, 
-              {3.9876030819038105*^9, 3.987603120572672*^9}, 
-              {3.9876031689540787*^9, 3.987603169138342*^9}, 
-              {3.9876032276854362*^9, 3.9876032803701496*^9}, 
-              {3.9876033737577114*^9, 3.987603374523205*^9}, 
-              {3.9876749616594563*^9, 3.9876749630592537*^9}, 
-              {3.9876750014743996*^9, 3.9876750217859516*^9}, 
-              {3.987675067172983*^9, 3.987675067651945*^9}}, 
-            CellLabel -> "In[836]:=", ExpressionUUID -> 
-             "5aebff18-a584-46b8-870c-b6f8f5ba6d28"], 
+                  "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                   {RowBox[{"imagefocus", "=", RowBox[{"FindFocalSurface", 
+                        "[", "sys", "]"}]}], ";"}], "*)"}]}], "\n", 
+              RowBox[{RowBox[{"sysAna", "=", RowBox[{"TurboPlot", "[", 
+                    RowBox[{"sys", ",", RowBox[{"RayPointSize", "->", 
+                        "9"}]}], "]"}]}], ";"}], "\n", RowBox[{"imagefocus", 
+                "=", RowBox[{"FindFocus", "[", "sysAna", "]"}]}]}], "Input", 
+            Evaluatable -> True, CellChangeTimes -> {3.945862080410919*^9, 
+              3.9468070237038136*^9, 3.9876022952465153*^9, 
+              3.9876025379289074*^9, {3.9876026849929276*^9, 
+               3.987602703086958*^9}, {3.9876027669435616*^9, 
+               3.9876027771406765*^9}, {3.987602822763235*^9, 
+               3.987602824218857*^9}, {3.9876030819038105*^9, 
+               3.987603120572672*^9}, {3.9876031689540787*^9, 
+               3.987603169138342*^9}, {3.9876032276854362*^9, 
+               3.9876032803701496*^9}, {3.9876033737577114*^9, 
+               3.987603374523205*^9}, {3.9876749616594563*^9, 
+               3.9876749630592537*^9}, {3.9876750014743996*^9, 
+               3.9876750217859516*^9}, {3.987675067172983*^9, 
+               3.987675067651945*^9}}, CellLabel -> "In[836]:=", 
+            ExpressionUUID -> "5aebff18-a584-46b8-870c-b6f8f5ba6d28"], 
            Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[{"sys", "/.", 
                  "imagefocus"}]}]], "Input", CellChangeTimes -> 
              {3.945862080410919*^9, 3.9468070237038136*^9, 
@@ -20307,84 +20319,166 @@ TRACK AND ITS CHERENKOV PHOTONS AT FIXED AZIMUTH\"", "]"}], ";"}],
       ExpressionUUID -> "64c1adae-6544-b94e-b49e-4dcaf5ec57c7"], 
      Cell[CellGroupData[{Cell["MANIPULATE SYSTEM", "Subtitle", 
          ExpressionUUID -> "3d5f0093-6f65-204e-bc3e-786e18a9a38a"], 
-        Cell[BoxData[RowBox[{"ManipulateSystem", "[", 
-            RowBox[{RowBox[{"{", RowBox[{"myOptics", ",", "mySource"}], 
-                "}"}], "\[IndentingNewLine]", ",", RowBox[{"ImageSize", "->", 
-                "Medium"}], "\[IndentingNewLine]", ",", RowBox[{"PlotType", 
-                "->", "Full3D"}], "\[IndentingNewLine]", RowBox[{"(*", 
-                RowBox[{",", RowBox[{"Epilog", "->", RowBox[{"Show", "@", 
-                      RowBox[{"Graphics3D", "@", RowBox[{"Point", "@", 
-                          "centroidL"}]}]}]}]}], "*)"}], 
-              "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", RowBox[
-                   {"PlotType", "->", "TopView"}]}], "*)"}], 
-              "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", "\"PlotType \
-takes TopView, FrontView, SideView, Full3D, RealTime3D, Off, Surface, and \
-ShadowProject as values. \""}], "*)"}], "\[IndentingNewLine]", 
-              RowBox[{"(*", RowBox[{RowBox[{"PlotType", "->", "FrontView"}], 
-                  ",", RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[
-                       {RowBox[{"{", RowBox[{"500", ",", "4000"}], "}"}], 
-                        ",", "All"}], "}"}]}], ","}], "*)"}], 
-              "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                 {RowBox[{"PlotType", "->", "TopView"}], ",", RowBox[
-                   {"PlotRange", "->", RowBox[{"{", RowBox[{RowBox[{"{", 
-                          RowBox[{"9500", ",", "12000"}], "}"}], ",", 
-                        RowBox[{"{", RowBox[{RowBox[{"-", "500"}], ",", 
+        Cell[BoxData[{RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2026", "-", 
+                   "12", "-", "22"}], ":", " ", RowBox[{"this", " ", "cell", 
+                   " ", "gave", " ", "many", " ", "messages", " ", 
+                   RowBox[{RowBox[{"(", RowBox[{RowBox[{"91", " ", "in", " ", 
+                          "the", " ", "split", " ", "RICH2"}], ",", " ", 
+                         RowBox[{"82", " ", "in", " ", "RICH1"}]}], ")"}], 
+                     ".", " ", "Fixed"}]}], ":", RowBox[{"\r\n", "-", " ", 
+                   RowBox[{"mySource", " ", "had", " ", "a", " ", "Null", 
+                     " ", "for", " ", "each", " ", "track", " ", "skipped", 
+                     " ", "by", " ", RowBox[{"getTrackGeometry", ":", " ", 
+                       RowBox[{"CherenkovPhotonsXYTrack", " ", "does", " ", 
+                         "not", " ", "leave", " ", "it", " ", "any", " ", 
+                         "more", " ", RowBox[{"(", RowBox[{"src", "/", 
+                          RowBox[{"optics", ".", "wl"}]}], ")"}]}]}]}]}]}], 
+               ",", " ", RowBox[{RowBox[{"and", " ", "DeleteCases", " ", 
+                   "below", " ", "takes", " ", "out", " ", "any", " ", 
+                   "other"}], ";", RowBox[{"\r\n", "-", " ", RowBox[
+                    {"the", " ", "H", " ", "and", " ", "L", " ", "sliders", 
+                     " ", "exist", " ", "only", " ", "in", " ", "the", " ", 
+                     "split", " ", RowBox[{"optics", ":", " ", "now"}]}]}]}], 
+               ",", " ", RowBox[{"of", " ", "the", " ", "names", " ", 
+                 "listed", " ", "in", " ", "ShowSliders"}], ",", " ", RowBox[
+                {RowBox[{"only", " ", "those", " ", "found", " ", "in", " ", 
+                   "myOptics", " ", "are", " ", "used"}], ";", RowBox[
+                  {"\r\n", "-", " ", RowBox[{RowBox[{"ReplacePart", "::", 
+                       "partw"}], " ", "comes", " ", "from", " ", "the", " ", 
+                     "labels", " ", "of", " ", "the", " ", "components", " ", 
+                     RowBox[{"(", RowBox[{"\"PRI-MIR\"", ",", " ", "..."}], 
+                       ")"}], " ", "inside", " ", "ManipulateSystem", " ", 
+                     "and", " ", "is", " ", RowBox[{"harmless", ":", " ", 
+                       RowBox[{"Quiet", " ", "silences", " ", "it", " ", 
+                         "for", " ", "this", " ", "call", " ", 
+                         "only"}]}]}]}]}], ",", " ", RowBox[
+                {RowBox[{"and", " ", "it", " ", "is", " ", "on", " ", 
+                   "again", " ", "right", " ", "after"}], ";", RowBox[
+                  {"\r\n", "-", " ", RowBox[{"the", " ", "source", " ", 
+                     "comes", " ", "first", " ", "and", " ", "the", " ", 
+                     "box", " ", RowBox[{"(", "myBoundary", ")"}], " ", 
+                     "last"}]}]}], ",", " ", RowBox[{"as", " ", "in", " ", 
+                 "the", " ", "rest", " ", "of", " ", "the", " ", 
+                 "notebook"}]}], "*)"}], "\n", 
+           RowBox[{"(*", RowBox[{RowBox[{"the", " ", "panel", " ", "uses", 
+                 " ", RowBox[{"mySource", ":", " ", RowBox[{"to", " ", 
+                     "make", " ", "it", " ", "lighter"}]}]}], ",", " ", 
+               RowBox[{"change", " ", "mySource", " ", "itself"}]}], "*)"}], 
+           "\n", RowBox[{RowBox[{RowBox[{"maxRaysManipulate", "=", "2000"}], 
+               ";"}], RowBox[{"(*", RowBox[{RowBox[{"rays", ":", " ", 
+                   RowBox[{"above", " ", "it"}]}], ",", " ", RowBox[
+                  {"only", " ", "a", " ", RowBox[{"warning", ".", " ", 
+                     RowBox[{"Measured", ":", " ", RowBox[{RowBox[{"one", 
+                          " ", "move", " ", "of", " ", "a", " ", "slider", 
+                          " ", "takes", " ", "about", " ", "0.6", " ", "s", 
+                          " ", "with", " ", "600"}], "-", RowBox[{"1000", 
+                          " ", "rays"}]}]}]}]}], ",", " ", RowBox[
+                  {RowBox[{"2", " ", "s", " ", "with", " ", "2400"}], "-", 
+                   "4000"}]}], "*)"}]}], "\n", 
+           RowBox[{RowBox[{"numRaysManipulate", "=", RowBox[{"Total", "[", 
+                 RowBox[{"Cases", "[", RowBox[{"mySource", ",", RowBox[
+                      {RowBox[{"(", RowBox[{"NumberOfRays", "->", RowBox[
+                          {"n_", "?", "NumericQ"}]}], ")"}], ":>", "n"}], 
+                     ",", "Infinity"}], "]"}], "]"}]}], ";"}], "\n", 
+           RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{"numRaysManipulate", 
+                   ">", "maxRaysManipulate"}], ",", RowBox[
+                  {RowBox[{"\r\nPrint", "[", RowBox[
+                      {"\" WARNING : mySource has \"", ",", 
+                       "numRaysManipulate", ",", "\" rays: the panel can be \
+slow to build and to follow the sliders; for a lighter one change mySource \
+(numPhoAlongTrack, numPhoInAzimuth, the tracks) and evaluate its cell again \
+\""}], "]"}], "\r\n"}]}], "]"}], ";"}], "\n", RowBox[{"Quiet", "[", 
+             RowBox[{RowBox[{"ManipulateSystem", "[", RowBox[
+                  {RowBox[{"{", RowBox[{RowBox[{"DeleteCases", "[", RowBox[
+                          {RowBox[{"Flatten", "[", RowBox[{"{", "mySource", 
+                          "}"}], "]"}], ",", "Null"}], "]"}], ",", 
+                       "myOptics", ",", "myBoundary"}], "}"}], 
+                   "\[IndentingNewLine]", ",", RowBox[{"ImageSize", "->", 
+                     "Medium"}], "\[IndentingNewLine]", ",", RowBox[
+                    {"PlotType", "->", "Full3D"}], "\[IndentingNewLine]", 
+                   RowBox[{"(*", RowBox[{",", RowBox[{"Epilog", "->", 
+                         RowBox[{"Show", "@", RowBox[{"Graphics3D", "@", 
+                          RowBox[{"Point", "@", "centroidL"}]}]}]}]}], 
+                     "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                      {",", RowBox[{"PlotType", "->", "TopView"}]}], "*)"}], 
+                   "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", "\"PlotT\
+ype takes TopView, FrontView, SideView, Full3D, RealTime3D, Off, Surface, and \
+ShadowProject as values. \""}], "*)"}], "\[IndentingNewLine]", RowBox[
+                    {"(*", RowBox[{RowBox[{"PlotType", "->", "FrontView"}], 
+                       ",", RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[
+                          {RowBox[{"{", RowBox[{"500", ",", "4000"}], "}"}], 
+                          ",", "All"}], "}"}]}], ","}], "*)"}], 
+                   "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                      {RowBox[{"PlotType", "->", "TopView"}], ",", RowBox[
+                        {"PlotRange", "->", RowBox[{"{", RowBox[{RowBox[
+                          {"{", RowBox[{"9500", ",", "12000"}], "}"}], ",", 
+                          RowBox[{"{", RowBox[{RowBox[{"-", "500"}], ",", 
                           "4500"}], "}"}]}], "}"}]}], ","}], "*)"}], 
-              "\[IndentingNewLine]", ",", RowBox[{"AspectRatio", "->", 
-                "Automatic"}], "\[IndentingNewLine]", ",", 
-              RowBox[{"ShowSliders", "->", "\[IndentingNewLine]", 
-                RowBox[{"{", "\[IndentingNewLine]", RowBox[{"xScreenHVar", 
-                    ",", "\[IndentingNewLine]", "zScreenHVar", ",", 
-                    "\[IndentingNewLine]", "tiltScreenHVar", ",", 
-                    "\[IndentingNewLine]", RowBox[{"(*", 
-                      "\[IndentingNewLine]", RowBox[{"sizeThrdDimScreenHVar", 
-                        ",", "\[IndentingNewLine]", "sizeTrnsvrsScreenHVar", 
-                        ","}], "\[IndentingNewLine]", "*)"}], 
-                    "\[IndentingNewLine]", "xScreenLVar", ",", 
-                    "\[IndentingNewLine]", "zScreenLVar", ",", 
-                    "\[IndentingNewLine]", "tiltScreenLVar"}], 
-                  "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", 
-                      "\[IndentingNewLine]", "sizeThrdDimScreenLVar", ",", 
-                      "\[IndentingNewLine]", "sizeTrnsvrsScreenLVar", ","}], 
-                    "\[IndentingNewLine]", "*)"}], "\[IndentingNewLine]", 
-                  RowBox[{"(*", RowBox[{"zSecMirHVar", ",", 
-                      "\[IndentingNewLine]", "xSecMirHVar", ",", 
-                      "\[IndentingNewLine]", "tiltSecMirHVar", ",", 
-                      "\[IndentingNewLine]", "zSecMirLVar", ",", 
-                      "\[IndentingNewLine]", "xSecMirLVar", ",", 
-                      "\[IndentingNewLine]", "tiltSecMirLVar"}], "*)"}], 
-                  "\[IndentingNewLine]", "}"}]}]}], "\[IndentingNewLine]", 
-            RowBox[{"(*", RowBox[{",", TagBox[RowBox[{"SymbolicValues", 
-                   "\[Rule]", RowBox[{"{", "\[IndentingNewLine]", RowBox[
-                      {RowBox[{"tiltPriMirHVar", "\[Rule]", RowBox[{"{", 
-                          RowBox[{"-", "15.5"}], "}"}]}], ",", 
-                       "\[IndentingNewLine]", RowBox[{"tiltPriMirLVar", 
-                         "\[Rule]", RowBox[{"{", RowBox[{"-", "1.0"}], 
+                   "\[IndentingNewLine]", ",", RowBox[{"AspectRatio", "->", 
+                     "Automatic"}], "\[IndentingNewLine]", ",", RowBox[
+                    {"ShowSliders", "->", "\[IndentingNewLine]", RowBox[
+                      {"Select", "[", RowBox[{RowBox[{"{", 
+                          "\[IndentingNewLine]", RowBox[{"xScreenVar", ",", 
+                          "\[IndentingNewLine]", "zScreenVar", ",", 
+                          "\[IndentingNewLine]", "tiltScreenVar", ",", 
+                          "\[IndentingNewLine]", "xScreenHVar", ",", 
+                          "\[IndentingNewLine]", "zScreenHVar", ",", 
+                          "\[IndentingNewLine]", "tiltScreenHVar", ",", 
+                          "\[IndentingNewLine]", RowBox[{"(*", 
+                          "\[IndentingNewLine]", RowBox[
+                          {"sizeThrdDimScreenHVar", ",", 
+                          "\[IndentingNewLine]", "sizeTrnsvrsScreenHVar", 
+                          ","}], "\[IndentingNewLine]", "*)"}], 
+                          "\[IndentingNewLine]", "xScreenLVar", ",", 
+                          "\[IndentingNewLine]", "zScreenLVar", ",", 
+                          "\[IndentingNewLine]", "tiltScreenLVar"}], 
+                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", 
+                          "\[IndentingNewLine]", "sizeThrdDimScreenLVar", 
+                          ",", "\[IndentingNewLine]", 
+                          "sizeTrnsvrsScreenLVar", ","}], 
+                          "\[IndentingNewLine]", "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                          {"zSecMirHVar", ",", "\[IndentingNewLine]", 
+                          "xSecMirHVar", ",", "\[IndentingNewLine]", 
+                          "tiltSecMirHVar", ",", "\[IndentingNewLine]", 
+                          "zSecMirLVar", ",", "\[IndentingNewLine]", 
+                          "xSecMirLVar", ",", "\[IndentingNewLine]", 
+                          "tiltSecMirLVar"}], "*)"}], "\[IndentingNewLine]", 
+                          "}"}], ",", RowBox[{RowBox[{"!", RowBox[{"FreeQ", 
+                          "[", RowBox[{"myOptics", ",", "#"}], "]"}]}], 
+                          "&"}]}], "]"}]}]}], "\[IndentingNewLine]", 
+                 RowBox[{"(*", RowBox[{",", TagBox[RowBox[{"SymbolicValues", 
+                        "\[Rule]", RowBox[{"{", "\[IndentingNewLine]", 
+                          RowBox[{RowBox[{"tiltPriMirHVar", "\[Rule]", 
+                          RowBox[{"{", RowBox[{"-", "15.5"}], "}"}]}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"tiltPriMirLVar", 
+                          "\[Rule]", RowBox[{"{", RowBox[{"-", "1.0"}], 
                           "}"}]}], ",", "\[IndentingNewLine]", RowBox[
-                        {"zScreenHVar", "\[Rule]", RowBox[{"{", "11340", 
+                          {"zScreenHVar", "\[Rule]", RowBox[{"{", "11340", 
                           "}"}]}], ",", "\[IndentingNewLine]", RowBox[
-                        {"zScreenLVar", "\[Rule]", RowBox[{"{", "3610", 
+                          {"zScreenLVar", "\[Rule]", RowBox[{"{", "3610", 
                           "}"}]}]}], "\[IndentingNewLine]", "}"}]}], 
-                 Function[BoxForm`e$, TableForm[BoxForm`e$]]]}], "*)"}], 
-            "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", TagBox[
-                 RowBox[{"SymbolicRanges", "\[Rule]", RowBox[{"{", 
-                     "\[IndentingNewLine]", RowBox[{RowBox[{"tiltPriMirHVar", 
-                         "\[Rule]", RowBox[{"{", RowBox[{RowBox[{"-", 
-                          "17.5"}], ",", RowBox[{"-", "13.5"}]}], "}"}]}], 
-                       ",", "\[IndentingNewLine]", RowBox[{"tiltPriMirLVar", 
-                         "\[Rule]", RowBox[{"{", RowBox[{RowBox[{"-", 
-                          "2.0"}], ",", "0.0"}], "}"}]}], ",", 
-                       "\[IndentingNewLine]", RowBox[{"zScreenHVar", 
-                         "\[Rule]", RowBox[{"{", RowBox[{RowBox[{"11340", 
-                          "-", "300"}], ",", RowBox[{"11340", "+", "300"}]}], 
+                      Function[BoxForm`e$, TableForm[BoxForm`e$]]]}], "*)"}], 
+                 "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", TagBox[
+                      RowBox[{"SymbolicRanges", "\[Rule]", RowBox[{"{", 
+                          "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"tiltPriMirHVar", "\[Rule]", RowBox[{"{", RowBox[
+                          {RowBox[{"-", "17.5"}], ",", RowBox[{"-", 
+                          "13.5"}]}], "}"}]}], ",", "\[IndentingNewLine]", 
+                          RowBox[{"tiltPriMirLVar", "\[Rule]", RowBox[{"{", 
+                          RowBox[{RowBox[{"-", "2.0"}], ",", "0.0"}], 
                           "}"}]}], ",", "\[IndentingNewLine]", RowBox[
-                        {"zScreenLVar", "\[Rule]", RowBox[{"{", RowBox[
-                          {RowBox[{"3610", "-", "300"}], ",", RowBox[{"3610", 
-                          "+", "300"}]}], "}"}]}]}], "\[IndentingNewLine]", 
-                     "}"}]}], Function[BoxForm`e$, TableForm[BoxForm`e$]]]}], 
-              "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", 
-                RowBox[{"{", RowBox[{RowBox[{"SymbolicValues", "\[Rule]", 
-                      RowBox[{"{", RowBox[{RowBox[{"tiltPriMirHVar", 
+                          {"zScreenHVar", "\[Rule]", RowBox[{"{", RowBox[
+                          {RowBox[{"11340", "-", "300"}], ",", RowBox[
+                          {"11340", "+", "300"}]}], "}"}]}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"zScreenLVar", 
+                          "\[Rule]", RowBox[{"{", RowBox[{RowBox[{"3610", 
+                          "-", "300"}], ",", RowBox[{"3610", "+", "300"}]}], 
+                          "}"}]}]}], "\[IndentingNewLine]", "}"}]}], 
+                      Function[BoxForm`e$, TableForm[BoxForm`e$]]]}], "*)"}], 
+                 "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", RowBox[
+                      {"{", RowBox[{RowBox[{"SymbolicValues", "\[Rule]", 
+                          RowBox[{"{", RowBox[{RowBox[{"tiltPriMirHVar", 
                           "\[Rule]", RowBox[{"-", "15.5`"}]}], ",", RowBox[
                           {"tiltPriMirLVar", "\[Rule]", RowBox[{"-", 
                           "1.`"}]}], ",", RowBox[{"tiltScreenHVar", 
@@ -20409,20 +20503,20 @@ ShadowProject as values. \""}], "*)"}], "\[IndentingNewLine]",
                           RowBox[{"radiusSecMirLVar", "\[Rule]", "0.`"}], 
                           ",", RowBox[{"radiusSecMirHVar", "\[Rule]", 
                           "0.`"}]}], "}"}]}], ",", RowBox[{"SymbolicRanges", 
-                      "\[Rule]", RowBox[{"{", RowBox[{RowBox[
+                          "\[Rule]", RowBox[{"{", RowBox[{RowBox[
                           {"tiltPriMirHVar", "\[Rule]", RowBox[{"{", RowBox[
                           {RowBox[{"-", "17.5"}], ",", RowBox[{"-", 
                           "13.5`"}], ",", "1"}], "}"}]}], ",", RowBox[
                           {"tiltPriMirLVar", "\[Rule]", RowBox[{"{", RowBox[
                           {RowBox[{"-", "2.`"}], ",", "0`"}], "}"}]}], ",", 
                           RowBox[{"tiltScreenHVar", "\[Rule]", RowBox[{"{", 
-                          RowBox[{"0.56`", ",", "112"}], "}"}]}], ",", 
-                          RowBox[{"tiltScreenLVar", "\[Rule]", RowBox[{"{", 
-                          RowBox[{"0.6`", ",", "120"}], "}"}]}], ",", 
-                          RowBox[{"tiltSecMirHVar", "\[Rule]", RowBox[{"{", 
-                          RowBox[{"0.18`", ",", "36"}], "}"}]}], ",", 
-                          RowBox[{"tiltSecMirLVar", "\[Rule]", RowBox[{"{", 
-                          RowBox[{"0.3`", ",", "60"}], "}"}]}], ",", RowBox[
+                          RowBox[{"0.56`", ",", "112"}], "}"}]}], ",", RowBox[
+                          {"tiltScreenLVar", "\[Rule]", RowBox[{"{", RowBox[
+                          {"0.6`", ",", "120"}], "}"}]}], ",", RowBox[
+                          {"tiltSecMirHVar", "\[Rule]", RowBox[{"{", RowBox[
+                          {"0.18`", ",", "36"}], "}"}]}], ",", RowBox[
+                          {"tiltSecMirLVar", "\[Rule]", RowBox[{"{", RowBox[
+                          {"0.3`", ",", "60"}], "}"}]}], ",", RowBox[
                           {"xPriMirHVar", "\[Rule]", RowBox[{"{", RowBox[
                           {RowBox[{"-", "10"}], ",", "10"}], "}"}]}], ",", 
                           RowBox[{"xPriMirLVar", "\[Rule]", RowBox[{"{", 
@@ -20451,14 +20545,16 @@ ShadowProject as values. \""}], "*)"}], "\[IndentingNewLine]",
                           "19500"}], "}"}]}], ",", RowBox[{"zSecMirLVar", 
                           "\[Rule]", RowBox[{"{", RowBox[{"97", ",", 
                           "19460"}], "}"}]}], ",", RowBox[
-                          {"radiusSecMirLVar", "\[Rule]", RowBox[{"{", 
-                          RowBox[{RowBox[{"-", "10"}], ",", "10"}], "}"}]}], 
-                          ",", RowBox[{"radiusSecMirHVar", "\[Rule]", RowBox[
+                          {"radiusSecMirLVar", "\[Rule]", RowBox[{"{", RowBox[
+                          {RowBox[{"-", "10"}], ",", "10"}], "}"}]}], ",", 
+                          RowBox[{"radiusSecMirHVar", "\[Rule]", RowBox[
                           {"{", RowBox[{RowBox[{"-", "10"}], ",", "10"}], 
                           "}"}]}]}], "}"}]}]}], "}"}]}], 
-              "\[IndentingNewLine]", "*)"}], "\[IndentingNewLine]", 
-            RowBox[{"(*", RowBox[{",", RowBox[{"NewWindow", "->", "True"}]}], 
-              "*)"}], "\[IndentingNewLine]", "]"}]], "Input", 
+                   "\[IndentingNewLine]", "*)"}], "\[IndentingNewLine]", 
+                 RowBox[{"(*", RowBox[{",", RowBox[{"NewWindow", "->", 
+                       "True"}]}], "*)"}], "\[IndentingNewLine]", "]"}], 
+               "\[IndentingNewLine]", ",", RowBox[{"{", RowBox[
+                  {"ReplacePart", "::", "partw"}], "}"}]}], "]"}]}], "Input", 
          Evaluatable -> True, CellChangeTimes -> {3.945862080410919*^9, 
            3.9468070237038136*^9, {3.9879340625817566*^9, 
             3.9879341004712105*^9}, {3.9879342196438484*^9, 
@@ -21419,7 +21515,7 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
       If[$CellContext`cell =!= {}, SetOptions[$CellContext`nb, 
         TaggingRules -> Association["LastSelectionCell" -> 
            $CellContext`NotebookCurrentCell[$CellContext`nb]]]]; ]}, 
- CellGrouping -> Automatic, WindowSize -> {960, 508}, 
+ CellGrouping -> Automatic, WindowSize -> {Scaled[3/4], Scaled[1.]}, 
  WindowMargins -> {{-5.5, Automatic}, {Automatic, -5.5}}, 
  WindowTitle -> Dynamic[StringJoin[" ------- ", 
     CurrentValue[EvaluationNotebook[], "NotebookFileName"], "   (", 
@@ -21580,7 +21676,7 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
  TaggingRules -> <|"RICHRunOptions" -> <|"usePanel" -> True, "iRICH" -> 1, 
      "whichOptics" -> "LHCb22Upg1", "opticsVersion" -> "Ale", 
      "sourceType" -> "gun", "theSensor" -> "MAPMT22", "resonate" -> False, 
-     "propagateSystemYes" -> True, "turboTraceYes" -> False, 
+     "propagateSystemYes" -> True, "turboTraceYes" -> True, 
      "debugPrintEnabledFlag" -> True, "numQuantiles" -> 7, 
      "addTag" -> "splitCheck", "whichDetector" -> "LHCb-RICH1", 
      "forceYield" -> False|>, "LastSelectionCell" -> None, 
