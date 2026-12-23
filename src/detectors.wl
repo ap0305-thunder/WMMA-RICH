@@ -14,6 +14,9 @@
    The RUN CONTROL PANEL (src/runControlPanel.wl), the cell *** DEFINE RUN OPTIONS and the optics
    loader cell of optics.nb all read this list: to add a detector, an optics or a version, edit only
    $RICHDetectors below (and write its optics definition file in src/).
+   2026-12-23: a new VERSION of a listed LHCb optics needs no line here: put its file in src/ with the name
+     optics-def-<whichOptics>-rich<1 or 2>-<version>.wl   (e.g. optics-def-LHCb35Upg2Split-rich1-divergentL.wl)
+   and evaluate SETUP again; see OPTICS VERSIONS FROM THE FILE NAMES below.
 *)
 
 BeginPackage["RICHDetectors`"];
@@ -126,6 +129,36 @@ $RICHDetectors = <|
 |>;
 
 (*=========================================================================*)
+(* OPTICS VERSIONS FROM THE FILE NAMES (2026-12-23) *)
+(* Each file optics-def-<whichOptics>-rich<1 or 2>-<version>.wl in src/ is added to the list above as a version of that optics. *)
+(* - names ending in "save" are copies: skipped; *)
+(* - a version already in the list keeps the file of the list (warning if the file found is another one); *)
+(* - whichOptics must be in the list: a new optics needs its line above (warning). *)
+(*=========================================================================*)
+addOpticsVersionsFromFiles[dir_] := Module[{files, parts, det, optics, version, file, listed},
+  files = Sort[FileNameTake /@ FileNames["optics-def-*-rich*-*.wl", dir]];
+  Do[
+    (* parts = {whichOptics, "1" or "2", version}; {} when the name does not follow the rule *)
+    parts = Flatten[StringCases[file,
+      RegularExpression["^optics-def-(.+)-rich([12])-([A-Za-z0-9][A-Za-z0-9_-]*)\\.wl$"] -> {"$1", "$2", "$3"}]];
+    If[Length[parts] == 3 && ! StringEndsQ[parts[[3]], "save"],
+      {optics, version} = parts[[{1, 3}]];
+      det = "LHCb-RICH" <> parts[[2]];
+      listed = Lookup[$RICHDetectors[det]["Optics"], optics, None];
+      Which[
+        ! AssociationQ[listed],
+          Print[" WARNING detectors.wl: ", file, " not used: optics ", optics, " is not in the list of ", det],
+        ! KeyExistsQ[listed, version],
+          $RICHDetectors[[Key[det], Key["Optics"], Key[optics], Key[version]]] = file,
+        listed[version] =!= file,
+          Print[" WARNING detectors.wl: ", file, " not used: version ", version, " of ", optics, " is already ", listed[version],
+            " in the list: give the file another version name"]
+      ]],
+    {file, files}]
+];
+addOpticsVersionsFromFiles[DirectoryName[$InputFileName]];
+
+(*=========================================================================*)
 (* ACCESSORS *)
 (*=========================================================================*)
 RICHDetectorQ[key_] := StringQ[key] && KeyExistsQ[$RICHDetectors, key];
@@ -141,7 +174,7 @@ RICHDetectorFromIRICH[i_] := Missing["NoDetectorForIRICH", i];
 RICHOpticsChoices[key_] := With[{o = RICHDetectorProperty[key, "Optics"]}, If[AssociationQ[o], Keys[o], {}]];
 RICHOpticsVersionChoices[key_, optics_] := With[{o = RICHDetectorProperty[key, "Optics"]},
   If[AssociationQ[o] && AssociationQ[Lookup[o, optics, None]],
-    If[KeyExistsQ[o[optics], "*"], $RICHOpticsVersions, Keys[o[optics]]], {}]];
+    If[KeyExistsQ[o[optics], "*"], DeleteDuplicates[Join[$RICHOpticsVersions, DeleteCases[Keys[o[optics]], "*"]]], Keys[o[optics]]], {}]];
 RICHSourceChoices[key_] := With[{v = RICHDetectorProperty[key, "Sources"]}, If[ListQ[v], v, {}]];
 RICHSensorChoices[key_] := With[{v = RICHDetectorProperty[key, "Sensors"]}, If[ListQ[v], v, {}]];
 
@@ -172,6 +205,9 @@ $RICHRunNotesFunction = Function[{reg, det, optics, version, source, srcDir},
       If[StringQ[source] && StringStartsQ[source, "new-src"],
         AppendTo[warn, "source " <> source <> " is a placeholder: the run will stop at LIGHT"]];
       info = Flatten[{Lookup[d, "Notes", {}]}];
+      (* 2026-12-23: say it when a version has no file of its own and the common file "*" is used ("Ale" is the common file) *)
+      If[AssociationQ[opt] && KeyExistsQ[opt, "*"] && ! KeyExistsQ[opt, version] && version =!= "Ale",
+        AppendTo[info, "version " <> ToString[version] <> " has no file of its own: the base file " <> opt["*"] <> " is used"]];
       <|"File" -> file, "Warnings" -> warn, "Info" -> info|>
     ]
   ]

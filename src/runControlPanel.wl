@@ -138,9 +138,9 @@ panelTemplate[] := With[{
             det = Lookup[rpO, "whichDetector", None]; o = Lookup[rpO, "whichOptics", None];
             opt = If[KeyExistsQ[reg, det], Lookup[reg[det]["Optics"], o, <||>], <||>];
             If[! AssociationQ[opt] || Length[opt] == 0, Style["-", Gray],
-              vs = If[KeyExistsQ[opt, "*"], allVersions, Keys[opt]];
+              vs = If[KeyExistsQ[opt, "*"], DeleteDuplicates[Join[allVersions, DeleteCases[Keys[opt], "*"]]], Keys[opt]];(*2026-12-23: also the versions with their own file*)
               Row[{PopupMenu[Dynamic[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "opticsVersion"}]], vs],
-                If[KeyExistsQ[opt, "*"], Style["   (the same file for every version)", Gray], ""]}]]]]},
+                If[KeyExistsQ[opt, "*"], Style["   (one file for the versions without their own)", Gray], ""]}]]]]},
           (*source: every source type; those not available for the chosen detector are light grey*)
           {"source", Row[Map[Function[s, With[{lbl = srcLabels[s]},
             Button[Dynamic[Style[lbl, Module[{det = CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "whichDetector"}]},
