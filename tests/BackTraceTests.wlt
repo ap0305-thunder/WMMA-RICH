@@ -275,7 +275,22 @@ VerificationTest[
       {near[a["rowSums"], {5, 9}], near[a["columnSums"], {9, 1, 4}], near[a["total"], 14], MissingQ[a["cells"][[2, 2]]],
         near[b["rowSums"], {3, 1}], near[b["columnSums"], {1, 1, 2}], near[b["total"], 4], b["phiC"],
         backTraceMatrixSums[res, 2, "M", #^2 &], backTraceMatrixSums[<||>, 1, "M", #^2 &],
-        backTraceMatrixSums[res, 1, Automatic, #^2 &]["total"] == a["total"], backTraceMatrixSums[res, 1, "H", #^2 &]}]],
-  {True, True, True, True, True, True, True, -2.6188, Missing["NotFound"], Missing["NotComputed"], True, Missing["NotFound"]},
+        backTraceMatrixSums[res, 1, Automatic, #^2 &]["total"] == a["total"], backTraceMatrixSums[res, 1, "H", #^2 &],
+        (* 2026-12-23: a list of tracks, and All *)
+        backTraceMatrixSums[res, {1, 2}, "M", #^2 &] === {a, Missing["NotFound"]}, backTraceMatrixSums[res, All, Automatic, #^2 &] === {a},
+        backTraceMatrixSums[<||>, All, "M", #^2 &]}]],
+  {True, True, True, True, True, True, True, -2.6188, Missing["NotFound"], Missing["NotComputed"], True, Missing["NotFound"], True, True, {Missing["NotComputed"]}},
   TestID -> "backtrace-matrix-sums"
+]
+
+(* 2026-12-23: backTraceCurvedMirrors (src/quarticBackTraceOptics.wl): the flat secondaries are accepted, a curved one is
+   found, and the radius of a mirror that is not in the optics (component 0) does not count *)
+VerificationTest[
+  Get[FileNameJoin[{RICHRegression`$ProjectRoot, "src", "quarticBackTraceOptics.wl"}]];
+  Block[{Global`trackGeometryComponentNumbers = Function[sel, Cases[sel, (_ -> c_Integer) :> c, 2]], rA = 0., rB = -4000., rC = 500.},
+    Map[Function[used, Global`backTraceCurvedMirrors[<|"halves" -> <|
+        "L" -> <|"flats" -> {{{ComponentNumber -> 3}, {"z", "x", "t", used}}, {{ComponentNumber -> 0}, {"z", "x", "t", Context[rC] <> "rC"}}}|>|>|>][[All, 2]]],
+      {Context[rA] <> "rA", Context[rB] <> "rB"}]],
+  {{}, {-4000.}},
+  TestID -> "BackTrace-curved-secondary-found"
 ]

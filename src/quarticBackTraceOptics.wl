@@ -27,7 +27,7 @@ ClearAll[backTraceRead, backTraceComponent, backTraceFlatSelectors, backTraceDef
   backTraceAllResultsRows, backTraceExistingAzimuths, backTraceList, backTraceMatchTolerance, backTraceAzimuthHeader,
   backTraceAzimuthRows, backTracePhotonHeader, backTracePhotonRows, backTraceLegend, backTraceWrapHeading,
   backTracePrintTablesValues, backTraceMatrixForm, backTraceMatrixLines, backTraceMatrixTitle, backTraceFixed,
-  backTraceMatrixSums];
+  backTraceMatrixSums, backTraceCurvedMirrors];
 
 (* ReadRays of the segments that end on the components of the selector sel; only full rows are kept (a list of one row
    per segment, each with one value per key) *)
@@ -50,6 +50,14 @@ backTraceDefinitionPlane[names_List] := Module[{v = Quiet[ToExpression /@ names]
     ! VectorQ[v, NumericQ], Missing["NotDefined", names],
     v[[4]] != 0, Missing["NotFlat", names],
     True, {N[{v[[1]], v[[2]], 0}], N[{Cos[v[[3]]], Sin[v[[3]]], 0}]}]];
+
+(* 2026-12-23: the secondary (and tertiary) mirrors of this optics that are not flat: a list of {radius name, radius (mm)},
+   {} if they are all flat. The method replaces a flat mirror by the mirror image of the hit: not possible for a curved
+   one, and the angles found would be wrong without any message (seen with LHCb35Upg2Split RICH1, version divergentL). *)
+backTraceCurvedMirrors[conf_Association] := Select[
+  Map[Function[fl, {fl[[2, 4]], Quiet[ToExpression[fl[[2, 4]]]]}],
+    DeleteDuplicates[Join @@ (backTraceFlatSelectors /@ Values[conf["halves"]])]],
+  NumericQ[#[[2]]] && #[[2]] != 0 &];
 
 (* The optics of the run: one half (mirror hypothesis) "M" for the non-split optics, "L" and "H" for the split optics.
    Each half: the selectors of its primary mirror, of its flat mirrors (secondary, then tertiary, each with the names of
@@ -192,11 +200,18 @@ backTraceExistingAzimuths[tr_Association, halves_List] := Module[{rows, cols},
    the run summary and the comments: it was "f". In the code it is still f (the argument of backTraceOpticsRun and of the
    functions of quarticBackTrace.wl) and fTrue, fAssumed, dThetaF, ... (the keys of the results). *)
 backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := Module[
-  {t0 = AbsoluteTime[], conf, tracks, read, flatSels, flatPlanes, hyps, maps, rows, table, summary, sphere, trueF, nTrue, fAssumed, matrix},
+  {t0 = AbsoluteTime[], conf, tracks, read, flatSels, flatPlanes, hyps, maps, rows, table, summary, sphere, trueF, nTrue, fAssumed, matrix, curved},
   If[! (ListQ[trackAngles] && ListQ[allREnd] && trackAngles =!= {} && Length[trackAngles] == Length[allREnd]),
     Print[" QUARTIC BACK-TRACING: no tracks in this run (trackAngles, allREnd: gun and chr sources only): skipped"];
     Return[Missing["NoTracks"]]];
   conf = backTraceConfiguration[];
+  (* 2026-12-23: the method needs flat secondary mirrors: with a curved one, say it and stop here *)
+  curved = backTraceCurvedMirrors[conf];
+  If[curved =!= {},
+    Print[" QUARTIC BACK-TRACING: NOT DONE, a mirror after the primary is curved: ",
+      StringRiffle[Map[#[[1]] <> " = " <> ToString[#[[2]]] <> " mm" &, curved], ", "],
+      ". The method is valid for flat ones only (radius 0; docs/BACKTRACING.md, section 2)"];
+    Return[Missing["CurvedMirror"]]];
   tracks = backTraceTracks[];
   read = backTraceReadPhotons[system, conf, tracks];
   (* the flat mirrors: the plane of the definition file (if not defined: the plane through the reflection points of
@@ -417,7 +432,7 @@ backTraceMatrixTitle[a_Association, what_String] := "track number " <> ToString[
    cell in mrad), and the sums of each row and of each column (owner's request).
      res     the results of backTraceOpticsRun (backTraceResults in optics.nb), with the matrix computed
              (backTraceEmissionMatrix = True)
-     track   the track number; pri: the primary mirror, "M" (non-split) or "H", "L" (split); Automatic: the first
+     track   the track number, or (2026-12-23) a list of track numbers or All: see below; pri: the primary mirror, "M" (non-split) or "H", "L" (split); Automatic: the first
              primary mirror of the track with a matrix ("M" in the non-split optics)
      g       the function applied to each cell, for example #^2 & (squares), Abs, Identity
      phiC    All (default): the matrix of the RMS over the azimuths ("byTrack", "rms", as printed by backTracePrint
@@ -458,6 +473,13 @@ backTraceMatrixSums[res_Association, track_Integer, pri : (_String | Automatic),
     TableAlignments -> Right]];
   <|"track" -> track, "pri" -> m["pri"], "phiC" -> If[phiC === All, All, m["phiCTrue"]], "fTrue" -> m["fTrue"],
     "fAssumed" -> m["fAssumed"], "cells" -> x, "rowSums" -> rowSums, "columnSums" -> colSums, "total" -> total|>];
+(* 2026-12-23: a list of track numbers, or All (every track with a matrix), instead of one: one table for each track, and
+   the list of the results of each (owner's request: with a list the call came back unevaluated). Example:
+     backTraceMatrixSums[backTraceResults, {1, 3}, Automatic, #^2 &]; *)
+backTraceMatrixSums[res_Association, tracks : (All | {___Integer}), pri : (_String | Automatic), g_, phiC_ : All] := Module[
+  {em = Lookup[res, "emissionMatrix", Missing["NotComputed"]], numbers},
+  numbers = Which[ListQ[tracks], tracks, AssociationQ[em], Union[#["track"] & /@ em["byTrack"]], True, {1}];
+  Map[Function[number, backTraceMatrixSums[res, number, pri, g, phiC]], numbers]];
 
 (* 2026-12-20: the azimuth and photon printout (owner's request), track by track; angles and errors as above.
    2026-12-21: the headings spelled out (owner's request); the names of the rows (dThetaF, ...) are those of the track

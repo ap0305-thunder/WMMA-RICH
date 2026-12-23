@@ -75,6 +75,8 @@ true one, `tracedPointsEP` (a variable of the legacy notebook, not defined now).
 The method is exact for one spherical mirror and any number of flat mirrors on the photon path. That covers all the
 current optics: LHCb22Upg1 and FTDR (spherical primary, flat secondary: `radiusSecMir = 0`) and the split optics (per
 half: spherical primary L or H, flat secondary L or H, flat tertiary).
+2026-12-23: with a curved secondary or tertiary (`radiusSecMir`, `radiusSecMirL/H`, `radiusTerMir` not 0) the method does
+not apply: `backTraceOpticsRun` prints the radius, computes nothing and returns `Missing["CurvedMirror"]`.
 
 ## 3. The general back-trace: forward-trace grid scans (`method == "generalBackTrace"`)
 
@@ -356,6 +358,7 @@ photon), for all the current optics.
   `backTraceMatrixSums[backTraceResults, 1, "M", #^2 &];` (pri `Automatic`: the first primary mirror of the track, for
   the split optics). `optics.nb` calls it for track 1 after the back-tracing cell (owner: it replaces the snippet cell
   of the test copy). Test: `backtrace-matrix-sums` in `tests/BackTraceTests.wlt`.
+  2026-12-23: track can also be a list of track numbers, or `All`: one table per track, and a list of results.
 - Next: step 5, later.
 
 ### Steps
