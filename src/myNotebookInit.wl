@@ -331,8 +331,13 @@ If[! ValueQ[$exportGraphicsToPDFMode],
   $exportGraphicsToPDFMode = "Button"];
 
 ClearAll[performGraphicsPDFExport];
+(* 2026-12-23: the export is judged by its result: Export returns the file name, and the file is there and not empty. It was
+   Check[Export[...], $Failed]: Check sees every message raised meanwhile, also by another evaluation (a live panel: Dynamic,
+   Manipulate), so good exports were reported as failed (18 of 18 in the optics.nb run of 2026-12-22, all PDFs complete).
+   The messages of Export itself are printed as before. *)
 performGraphicsPDFExport[outputFile_String, graphics_] := Module[{result},
-  result = Check[Export[outputFile, graphics, "PDF"], $Failed];
+  result = Export[outputFile, graphics, "PDF"];
+  If[! (StringQ[result] && FileExistsQ[result] && FileByteCount[result] > 0), result = $Failed];
   If[result === $Failed,
     Message[exportGraphicsToPDF::exportfail, outputFile],
     Print["Exported PDF: ", result]
@@ -340,7 +345,9 @@ performGraphicsPDFExport[outputFile_String, graphics_] := Module[{result},
   result
 ];
 
-ClearAll[exportGraphicsToPDF];
+(* 2026-12-23: Clear, was ClearAll: ClearAll also took away the usage and the message texts set above, so a failed export
+   gave "-- Message text not found --" *)
+Clear[exportGraphicsToPDF];
 exportGraphicsToPDF[
   graphics_,
   what_String   : "what",
