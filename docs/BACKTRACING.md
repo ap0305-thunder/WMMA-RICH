@@ -359,6 +359,8 @@ photon), for all the current optics.
   the split optics). `optics.nb` calls it for track 1 after the back-tracing cell (owner: it replaces the snippet cell
   of the test copy). Test: `backtrace-matrix-sums` in `tests/BackTraceTests.wlt`.
   2026-12-23: track can also be a list of track numbers, or `All`: one table per track, and a list of results.
+- **2026-12-23: usage comments in `optics.nb`** (owner): a comment cell at the end of QUARTIC BACK-TRACING and one at the
+  end of PARAXIAL MATRIX list the functions, their arguments and examples.
 - Next: step 5, later.
 
 ### Steps

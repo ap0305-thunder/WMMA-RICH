@@ -1,0 +1,58 @@
+# Paraxial (ABCD) matrix of an optics run
+
+Created 2026-12-23 (owner's request). Code: `src/paraxialMatrixOptics.wl`; called from `optics.nb`, section SINGLE
+HIGH-MOMENTUM TRACK PERFORMANCE > PARAXIAL MATRIX, after the ray trace; tests: `tests/ParaxialTests.wlt`.
+
+## What it does
+
+For each track and primary mirror (L, H; M for the non-split optics) it takes the *central ray*: from the mean emission
+point of the photons of that track and mirror that reach the focal surface, in their mean direction. Close to this ray the
+optics is linear:
+
+    position at the screen  = A . (sideways displacement) + B . (change of direction)
+    direction at the screen = C . (sideways displacement) + D . (change of direction)
+
+A, B, C, D are 2x2 matrices: direction 1 in the plane where the mirrors are tilted (x-y of Optica), direction 2 across it.
+Positions are measured in the plane perpendicular to the central ray at its hit on the screen.
+
+- **Focus.** Light with the same direction from different positions meets where A = 0. At a distance s beyond the screen
+  A becomes A + s C; the two foci are the solutions of Det[A + s C] = 0. Negative: before the screen.
+- **Astigmatism**: the distance between the two foci. Moving the screen cannot remove it.
+- **Best screen move**: the s that makes the sum of the squares of A + s C smallest, for that track and mirror alone.
+- **Focal lengths**: 1/(singular values of C).
+- **Emission-point error on thetaC**: a photon emitted 1 mm farther along the track is displaced sideways by q; its angle
+  changes by Inverse[B] . A . q, and the part along q is the change of thetaC. Times L/Sqrt[12] (L: the length of track with
+  emission), in absolute value, averaged over the photons: the definition of the focusing error of `doEvalOpticsPerformance`,
+  so the two rows compare directly. L is the length for all the photons of the track, also when the mirror gets only a part
+  of the emission points (H of the split optics), as in `doEvalOpticsPerformance`.
+- **Second order** (2026-12-23, owner's request, for H: shorter radius, angle of incidence about 12 degrees). Still one central
+  ray and one set of coefficients for each track and mirror, but A and B change linearly with alpha, the direction of the
+  photon with respect to the central ray (up to about 50 mrad): A + dA . alpha, B + dB . alpha. dA, dB: the second
+  derivatives position x direction and direction x direction, from 24 more rays (5 mm, 5 mrad), traced with the others.
+  The term position x position is left out (small displacements).
+
+## Why not FindABCDMatrix
+
+Optica's own function gives the two matrices (in the tilt plane and across it) for a ray exactly in the tilt plane. For the
+rays of real tracks, even 2 mrad out of it, its result was not usable (2026-12-23, Optica EM 5.90, split RICH1). So Optica
+traces the central ray and 8 rays displaced by 1 mm or 0.5 mrad, and the matrix comes from their differences. This also
+works with curved secondary mirrors and with a window. Checks: against `FindABCDMatrix` in the tilt plane (L, 120 mrad):
+A within 4e-7, B within 2e-4 mm; against the exact formulas of a tilted spherical mirror (the tests).
+
+## First results (2026-12-23, gun source, version Ale)
+
+Split RICH1, emission-point error on thetaC (mrad):
+
+| Track thetaY, thetaX (mrad) | Mirror | Foci from the screen: tilt plane, across (mm) | Astigmatism (mm) | Best screen move (mm) | First order | Second order | Exact (back-tracing, uniform emission) | doEvalOpticsPerformance | Second order, screen at the best |
+|---|---|---|---|---|---|---|---|---|---|
+| 127, 2 | H | -74, +4 | 78 | -37 | 0.189 | 0.226 | 0.222 | 0.219 | 0.091 |
+| 127, 152 | H | -64, +21 | 85 | -24 | 0.157 | 0.172 | 0.166 | 0.163 | 0.103 |
+| 127, 2 | L | +3, +10 | 7 | +7 | 0.015 | 0.023 | 0.018 | 0.018 | 0.009 |
+| 2, 152 | L | +27, +3 | 24 | +15 | 0.028 | 0.030 | 0.029 | 0.029 | 0.020 |
+| 127, 152 | L | +29, +1 | 28 | +15 | 0.029 | 0.039 | 0.036 | 0.036 | 0.019 |
+
+- H, track 1: the second order equals a separate matrix for each azimuth to 0.002 mrad (0.10 to 0.27 mrad around the ring).
+- RICH2 LHCb22Upg1 (7 tracks): second order within 6 % of the exact value; astigmatism 540 to 690 mm.
+- RICH1 LHCb35Upg2FTDR (3 tracks): second order 0.103, 0.071, 0.081; exact 0.118, 0.067, 0.084.
+
+Not used to change the geometry; the screen moves are not tried in the ray trace.

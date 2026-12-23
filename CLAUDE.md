@@ -51,6 +51,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - Quartic back-tracing (`docs/BACKTRACING.md`): `quarticBackTrace.wl` (package, functions of their arguments, no
   Optica) and `quarticBackTraceOptics.wl` (`` Global` ``: reads the rays and geometry of an `optics.nb` run), both in
   the optics case; `optics.nb` calls `backTraceOpticsRun` in SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING.
+- Paraxial matrix (`docs/PARAXIAL_MATRIX.md`): `paraxialMatrixOptics.wl` (`` Global` ``), loaded after them; `optics.nb` calls
+  `paraxialOpticsRun` in the next section, PARAXIAL MATRIX.
 - The calculator's main code (`doCalcAllExperiment`, `doSetExperiment`, `doCalcExperiment`,
   `doCalcSignificance`, `experimentTable`, ...) is in the CALCULATOR BODY of `notebooks/calculator.nb`,
   in `` Global` ``, not in `src/`. Ignore its "UNFINISHED - WORK IN PROGRESS" section.
@@ -112,6 +114,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
   `tests/reference/yield.wl`; its detected spectrum rebuilt from n(E), PDE, R² and the constant factors.
 - `BackTraceTests.wlt` (also in `-quick`): the quartic back-tracing package against exact forward traces written in
   the test (flat mirror, quartz plate, pixel map, two mirror hypotheses); no Optica.
+- `ParaxialTests.wlt` (also in `-quick`): the paraxial matrix against the exact formulas of a tilted spherical mirror; no Optica.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about
   50 min; about 16 min with one launcher per configuration, five at a time; see its README).
 - The tests do not run `calculator.nb`. After a change in `src/`, re-run calculator.nb (it writes a new
