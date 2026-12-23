@@ -1,0 +1,568 @@
+(* ::Package:: *)
+
+(* ::Subsection::Initialization:: *)
+(*(*(*(*(*(* SPLIT OPTICS for RICH = 1 *)*)*)*)*)*)
+
+
+(* ::Input::Initialization:: *)
+(**************************************************************************************************)
+
+bigBanner[" loading optics : "<>ToString[whichOptics]<>"-"<>ToString[opticsVersion]<>" for RICH : "<>ToString[iRICH]];
+doResetAllVariables[];
+setExternalParameters[];
+debugThisOptics=False;
+fullBackMirror=True;
+(**************************************************************************************************)(**************************************************************************************************)
+checkNewCreatedSymbols[];
+miniBanner["TO ADD CONSISTENTlY THE QUARTZ PLATE"];
+(* 2026-12-22: the list is the one of myOptics for resonate == False, plus the box; TER-MIR and QUA-PLA taken out (not in this optics) *)
+useQuartzPlate=False;(*no quartz plate in this optics yet; set here, so that the value of the optics loaded before is not kept*)
+miniBanner["\n",
+"  component 1  ==>>  ","PRI-MIR-L","\n",
+"  component 2  ==>>  ","PRI-MIR-H","\n",
+"  component 3  ==>>  ","SEC-MIR-L","\n",
+"  component 4  ==>>  ","SEC-MIR-H","\n",
+"  component 5  ==>>  ","PDA-L","\n",
+"  component 6  ==>>  ","PDA-H","\n",
+"  component 7  ==>>  ","BOX"
+];
+
+
+(* ::Input::Initialization:: *)
+(**)
+(*=========================================================================*)
+(**)
+(*p4z=1075+50;*) (*needed here ???*)
+(*=======================================================================*)
+(*helpers consistent with tuple order {z,x,y}*)
+(*=======================================================================*)
+azL=0 Degree;
+(*LOW in z-x plane*)
+azH=0 Degree;(* 2026-12-22: HIGH in the z-x plane too, as in RICH2; it was 90 Degree (z-y plane), right only for the butterfly version: the x part of a PDA-H shift went into y, which is not used here *)
+tiltVectorFromAzimuth[az_,tilt_]:=Normalize[{Cos[tilt],Sin[tilt] Cos[az],Sin[tilt] Sin[az]}];
+shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,tilt]];
+
+
+
+
+
+(*=======================================================================*)
+(**)
+(*=========================================================================*)
+(* BOUNDARY AND ACCEPTANCE *)
+(*=========================================================================*)
+(**)
+(*=========================================================================*)
+(* SIZE TRNSVRS DIM *)
+(*=========================================================================*)
+(*sizeTrnsvrsPriMir=0;*)
+sizeTrnsvrsPriMirL=265.;
+sizeTrnsvrsPriMirH=700.;
+(**)
+sizeTrnsvrsSecMirL=500.;
+sizeTrnsvrsSecMirH=400.;
+(**)
+(*sizeTrnsvrsTerMir=500;*)
+(**)
+sizeTrnsvrsScreenL=520.;
+sizeTrnsvrsScreenH=320.;
+sizeTrnsvrsScreenT=450.;
+(**)
+(*=========================================================================*)
+(* SIZE THIRD DIM // MANY RELATIVIZED *)
+(*=========================================================================*)
+(**)
+sizeThrdDimPriMir0=800.;(* according to aperture this is half-size by def. *)
+sizeThrdDimPriMirL:=sizeThrdDimPriMir0;(* apertPriMirL: this is half-size by def. *)
+sizeThrdDimPriMirH:=sizeThrdDimPriMir0;(* apertPriMirH: this is half-size by def. *)
+(**)
+sizeThrdDimSecMir0:=2*sizeThrdDimPriMir0(*need 2* due to different definitions of PriMir/SecMir*);
+sizeThrdDimSecMirL:=sizeThrdDimSecMir0;
+sizeThrdDimSecMirH:=sizeThrdDimSecMir0;
+(**)
+sizeThrdDimTerMir:=sizeThrdDimSecMir0;
+(**)
+sizeThrdDimScreen0=2000.;
+sizeThrdDimScreenL:=sizeThrdDimScreen0;
+sizeThrdDimScreenH:=sizeThrdDimScreen0;
+sizeThrdDimScreenT:=sizeThrdDimScreen0;
+(**)
+(* 2026-12-22, clean-up (no result changes): taken out roll... (6), yPriMirL/H, ySecMirL/H, theTrackOrigin: not used;
+   thetaMinPriMirL: only printed by the run summary, now "(not defined)" there as thetaMinPriMirH always was *)
+(*=======================================================================*)
+(*tilt*)
+(*=======================================================================*)
+tiltPriMirLDegree=0.;
+tiltPriMirL:=tiltPriMirLDegree Degree; (* to radian *)
+tiltPriMirHDegree=-7.0;
+tiltPriMirH:=tiltPriMirHDegree Degree;(* to radian *)
+(**)
+tiltSecMirLDegree=26.;
+tiltSecMirL:=tiltSecMirLDegree Degree;(* to radian *)
+tiltSecMirHDegree=23.;
+tiltSecMirH:=tiltSecMirHDegree Degree;(* to radian *)
+(**)
+tiltTerMirDegree=385.;
+tiltTerMir:=tiltTerMirDegree Degree; (* to radian *)
+(**)
+tiltScreenL=50. Degree;
+tiltScreenH=58. Degree;
+(**)
+tiltScreenTDegree=125.;
+tiltScreenT:=tiltScreenTDegree Degree;
+(**)
+
+
+(*=========================================================================*)
+(* ABSCISSA AND ORDINATE positions in physical axes,stored as z,x,y*)
+(*=========================================================================*)
+(**)
+zPriMirL=2030.;
+xPriMirL=0.;
+
+zPriMirH=2100.;
+xPriMirH=0.;
+zSecMirL=1063.;
+xSecMirL=211.;
+zSecMirH=1060.;
+xSecMirH=668.;
+
+
+(**)
+
+zScreenL0=2119.;
+xScreenL0=1427.;
+yScreenL0=0;
+zScreenH0=1459.;
+xScreenH0=1293.;
+yScreenH0=0;
+
+(**)
+
+(*=========================================================================*)
+(*optional top plane*)
+(*=========================================================================*)
+If[!ValueQ[zScreenT0],zScreenT0=2065];
+If[!ValueQ[xScreenT0],xScreenT0=0];
+If[!ValueQ[yScreenT0],yScreenT0=1500];
+(* shift of each PDA along its own normal, in mm, from {zScreen0,xScreen0}: applied here, once.
+   2026-12-22 (owner): back to 0, as on 2026-08-14; they were -20 and -1, applied but reported as 0 *)
+theShiftOfThePDAL=0.;
+theShiftOfThePDAH=0.;
+If[!ValueQ[theShiftOfThePDAT],theShiftOfThePDAT=0];
+{zScreenL,xScreenL,yScreenL}=shiftAlongTilt[{zScreenL0,xScreenL0,yScreenL0},theShiftOfThePDAL,azL,tiltScreenL];
+{zScreenH,xScreenH,yScreenH}=shiftAlongTilt[{zScreenH0,xScreenH0,yScreenH0},theShiftOfThePDAH,azH,tiltScreenH];
+{zScreenT,xScreenT,yScreenT}=shiftAlongTilt[{zScreenT0,xScreenT0,yScreenT0},theShiftOfThePDAT,azH,tiltScreenT];
+
+
+
+(*=========================================================================*)
+(*edges (needed here????*)
+(*=========================================================================*)
+
+edgeParaFSNear={0.,0.};
+edgeParaFSAway={0.,0.};
+edgeParaFSNearRefl={0.,0.};
+edgeParaFSAwayRefl={0.,0.};
+(**)
+
+
+
+
+
+
+
+
+
+(*=======================================================================*)
+(*radii*)
+(*=======================================================================*)
+
+centerPriMirL={0.,0.};(*needed to define as a 2D pair*)
+centerPriMirH={0.,0.};(*needed to define as a 2D pair*)
+centerPriMirLRefl={0.,0.};(*needed to define as a 2D pair*)
+centerPriMirHRefl={0.,0.};(*needed to define as a 2D pair*)
+(**)
+radiusSecMir=0.0;
+radiusSecMirL:=-4000.0(*radiusSecMir*);
+radiusSecMirH:=radiusSecMir;
+
+deltaRadiusPriMirL=0;(*BETTER TO AVOID...*)
+deltaRadiusPriMirH=0;(*BETTER TO AVOID...*)
+
+radiusRefToday=3650.;
+(*radiusPriMirL:=radiusRefToday*N[Sqrt[2.0]];*)
+radiusPriMirL:=radiusRefToday;
+radiusPriMirH:=radiusRefToday;
+
+
+
+(*=======================================================================*)
+(*apertures*)
+(*=======================================================================*)
+
+delta2PriMirHTrnsvrs=0.;
+delta2PriMirHThrdDim=10.;
+sizeTrnsvrsPriMirH2:=sizeTrnsvrsPriMirH;
+delta1PriMirHTrnsvrs:=2.*sizeTrnsvrsPriMirH2/3;
+delta1PriMirHThrdDim:=2.*sizeThrdDimPriMirH/3;
+
+
+
+
+
+(**)
+(*=========================================================================*)
+(*SHIFT THE PDA*)(* ??? WRONG IMPLEMENTATION: TO FIX*)
+(*=========================================================================*)
+(* theShiftOfThePDAL=-20;*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+(* theShiftOfThePDAH=-1;*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+(* shiftThePDAL[d_]:={zScreenL=N[zScreenL+d*Cos[tiltScreenL]],xScreenL=N[xScreenL+d*Sin[tiltScreenL]]};*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+(* shiftThePDAH[d_]:={zScreenH=N[zScreenH+d*Cos[tiltScreenH]],xScreenH=N[xScreenH+d*Sin[tiltScreenH]]};*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+(**)
+(* 2026-12-22: nothing is shifted here any more. The PDA shift is set and applied once, above, by shiftAlongTilt (checked: it moves
+   the PDA by d along its own normal, d > 0 towards larger z and x). The lines commented out here set the two shifts back to 0
+   after they had been applied, so the run reported a shift of 0 whatever its value; shiftThePDAL/H did the same as shiftAlongTilt,
+   were not used, and would have shifted the PDA a second time. *)
+(*theShiftOfThePDAL=0.;*)
+(*theShiftOfThePDAH=0.;*)
+(*shiftThePDAL[d_]={N[zScreenL+d*Cos[tiltScreenL]],N[xScreenL+d*Sin[tiltScreenL]]};*)
+(*shiftThePDAH[d_]={N[zScreenH+d*Cos[tiltScreenH]],N[xScreenH+d*Sin[tiltScreenH]]};*)
+(**)
+(*=========================================================================*)
+(* TESTING CHANGES : temporary modifying values already defined above *)
+(*=========================================================================*)
+
+(**)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(*=========================================================================*)
+(* NO MORE CHANGES OF PARAMETERS AFTER HERE *)
+(*=========================================================================*)
+(*=========================================================================*)
+(**)
+{zc0L,xc0L,yc0L}:={-radiusPriMirL-deltaRadiusPriMirL,0.,0.};(* The base surface vertex passes by the origin; then it is moved by Move *)
+{a1,b1,c1}={1.,1.,1.};
+Print[Plot3D[ellipse3D[a1,b1,c1,radiusPriMirL,rt,r3,zc0L,xc0L,yc0L],
+{rt,-bigBox/10.,+bigBox/10.},{r3,-bigBox/10.,+bigBox/10.},
+AspectRatio->Automatic,Axes->True,AxesLabel->Automatic]
+];
+(**)
+(*=========================================================================*)
+(*=========================================================================*)
+(*BE CAREFUL NOT TO HAVE DUPLICATE POINTS IN THE APERTURE!!!*)
+(*OPTICA joins the first and last point of the aperture*)
+apertPriMirL:={
+{0.,-sizeThrdDimPriMirL},
+{+sizeTrnsvrsPriMirL,-sizeThrdDimPriMirL},
+{+sizeTrnsvrsPriMirL,+sizeThrdDimPriMirL},
+{0.,+sizeThrdDimPriMirL}
+};
+If[Length@apertPriMirL!=Length@DeleteDuplicates@apertPriMirL,miniBanner["STOP"];killStop];
+If[debugThisOptics==True
+,
+apertPriMirL:=1.*sizeTrnsvrsPriMirL
+];
+priMirrorL:=Move[
+CustomMirror[Function[Evaluate[ellipse3D[a1,b1,c1,radiusPriMirL,#1,#2,zc0L,xc0L,yc0L]]],
+apertPriMirL,
+"PRI-MIR-L",
+SurfaceRayIntersections->Symbol,
+LabelPositions->{{0.,0.,0.}}],
+{{zPriMirLVar,zPriMirL},
+{xPriMirLVar,xPriMirL}},
+{tiltPriMirLVar,tiltPriMirL/Degree}];
+(**)
+(*=========================================================================*)
+(**)
+{zc0H,xc0H,yc0H}:={-radiusPriMirH-deltaRadiusPriMirH,0.,0.};(* The base surface vertex passes by the origin; then it is moved by Move *)
+{a2,b2,c2}={1.,1.,1.};
+Print[Plot3D[ellipse3D[a2,b2,c2,radiusPriMirH,rt,r3,zc0H,xc0H,yc0H],
+{rt,-bigBox/10.,+bigBox/10.},{r3,-bigBox/10.,+bigBox/10.},AspectRatio->Automatic,Axes->True,AxesLabel->Automatic]];
+(**)
+(*BE CAREFUL NOT TO HAVE DUPLICATE POINTS IN THE APERTURE!!!*)
+(*OPTICA joins the first and last point of the aperture*)
+If[fullBackMirror==True,
+apertPriMirH:={
+{0.,-sizeThrdDimPriMirH},
+{+sizeTrnsvrsPriMirH,-sizeThrdDimPriMirH},
+{+sizeTrnsvrsPriMirH,+sizeThrdDimPriMirH},
+{0.,+sizeThrdDimPriMirH}
+},
+(*xPriMirH=0*)
+apertPriMirH:={
+{-sizeTrnsvrsPriMirH2+delta1PriMirHTrnsvrs-delta2PriMirHTrnsvrs,+delta2PriMirHThrdDim},
+{-sizeTrnsvrsPriMirH2+delta1PriMirHTrnsvrs,+sizeThrdDimPriMirH-delta1PriMirHThrdDim},
+{-sizeTrnsvrsPriMirH2,+sizeThrdDimPriMirH-delta1PriMirHThrdDim},
+{-sizeTrnsvrsPriMirH2,+sizeThrdDimPriMirH},
+{+sizeTrnsvrsPriMirH2,+sizeThrdDimPriMirH},
+{+sizeTrnsvrsPriMirH2,-sizeThrdDimPriMirH},
+{-sizeTrnsvrsPriMirH2,-sizeThrdDimPriMirH},
+{-sizeTrnsvrsPriMirH2,-sizeThrdDimPriMirH+delta1PriMirHThrdDim},
+{-sizeTrnsvrsPriMirH2+delta1PriMirHTrnsvrs,-sizeThrdDimPriMirH+delta1PriMirHThrdDim},
+{-sizeTrnsvrsPriMirH2+delta1PriMirHTrnsvrs-delta2PriMirHTrnsvrs,-delta2PriMirHThrdDim}
+}
+];
+If[Length@apertPriMirH!=Length@DeleteDuplicates@apertPriMirH,miniBanner["STOP"];killStop];
+If[debugThisOptics==True
+,
+apertPriMirH:=1.*sizeTrnsvrsPriMirH
+];
+priMirrorH:=Move[
+CustomMirror[Function[Evaluate[ellipse3D[a2,b2,c2,radiusPriMirH,#1,#2,zc0H,xc0H,yc0H]]],
+apertPriMirH,
+"PRI-MIR-H",
+SurfaceRayIntersections->Symbol,
+LabelPositions->{{0.,0.,0.}}],
+{{zPriMirHVar,zPriMirH},
+{xPriMirHVar,xPriMirH}},
+{tiltPriMirHVar,tiltPriMirH/Degree}
+];
+(**)
+miniBanner[" superimposed drawings of the apertures"];
+Print@Graphics[
+{{Pink,Thick,Dashed,Line[swapTheXYCoords/@apertPriMirL]},{Blue,Thick,Dashed,Line[swapTheXYCoords/@apertPriMirH]}},
+Axes->None];
+(**)
+(*=========================================================================*)
+apertSecMirL:={sizeTrnsvrsSecMirL,sizeThrdDimSecMirL};
+secMirrorL:=Move[
+SphericalMirror[{radiusSecMirLVar,radiusSecMirL},
+apertSecMirL,
+"SEC-MIR-L",
+(*Transmittance->0.5,Reflectance->0.5,*)(*how it works?*)
+FlatSubstrate->False,
+FrontSurface->True],
+{{zSecMirLVar,zSecMirL},
+{xSecMirLVar,xSecMirL}},
+{tiltSecMirLVar,tiltSecMirL/Degree}
+];
+(**)
+(*=========================================================================*)
+apertSecMirH:={sizeTrnsvrsSecMirH,sizeThrdDimSecMirH};
+secMirrorH:=Move[
+SphericalMirror[{radiusSecMirHVar,radiusSecMirH},
+apertSecMirH,
+"SEC-MIR-H",
+FlatSubstrate->False,
+FrontSurface->True],
+{{zSecMirHVar,zSecMirH},
+{xSecMirHVar,xSecMirH}},
+{tiltSecMirHVar,tiltSecMirH/Degree}
+];
+(**)
+(*=========================================================================*)
+(* 2026-12-22: terMirror (TER-MIR) and thePDAT (PDA-T, the optional top plane) are options, not in myOptics. To switch one on:
+   put it in myOptics with its component number and give the values not set here: sizeTrnsvrsTerMir, zTerMir, xTerMir for
+   terMirror (thePDAT has all of them) *)
+terMirror:=Move[
+SphericalMirror[{radiusTerMirVar,0.},
+{sizeTrnsvrsTerMir,sizeThrdDimTerMir},
+"TER-MIR",
+FlatSubstrate->False,
+FrontSurface->True],
+{{zTerMirVar,zTerMir},
+{xTerMirVar,xTerMir}},
+{tiltTerMirVar,tiltTerMir/Degree}];
+(**)
+(*=========================================================================*)
+apertScreenL:={sizeTrnsvrsScreenL, sizeThrdDimScreenL};
+thePDAL:=Move[
+Screen[apertScreenL,
+"PDA-L",
+Transmittance->0.,
+GraphicDesign->Wire
+],{
+{zScreenLVar,zScreenL(*=shiftThePDAL[theShiftOfThePDAL][[1]]*)},(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+{xScreenLVar,xScreenL(*=shiftThePDAL[theShiftOfThePDAL][[2]]*)}(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+},
+{tiltScreenLVar,tiltScreenL/Degree}];
+(**)
+(*=========================================================================*)
+apertScreenH:={sizeTrnsvrsScreenH, sizeThrdDimScreenH};
+thePDAH:=Move[
+Screen[apertScreenH,
+"PDA-H",
+Transmittance->0.,
+GraphicDesign->Wire
+],{
+{zScreenHVar,zScreenH(*=shiftThePDAH[theShiftOfThePDAH][[1]]*)},(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+{xScreenHVar,xScreenH(*=shiftThePDAH[theShiftOfThePDAH][[2]]*)}(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+},
+{tiltScreenHVar,tiltScreenH/Degree}];
+(**)
+(*=========================================================================*)
+thePDAT:=Move[
+Screen[{sizeTrnsvrsScreenT,sizeThrdDimScreenT},
+"PDA-T",
+Transmittance->0.,
+GraphicDesign->Wire
+],
+{{zScreenTVar,zScreenT},
+{xScreenTVar,xScreenT}},
+{tiltScreenTVar,tiltScreenT/Degree}];
+(**)
+(*Print[" delta paraxial focal distance two mirrors  = ",(radiusPriMirL-radiusPriMirH)/2];*)
+(**)
+(*=========================================================================*)
+(**)
+printD@resonate;
+(*???ELSEWHERE*)
+(*=========================================================================*)
+If[resonate==True
+(*=========================================================================*)
+,
+(*==================================================================================================*)
+(* resonate == True *)
+priMirrorNumber=1;
+secMirrorNumber=2;
+terMirrorNumber=0;
+focalSurfaceNumber=3;
+boxNumber=4;
+quartzPlateNumber=0;(*2026-12-22: no quartz plate in this optics*)
+priMirrorSurfNumber=0;
+secMirrorSurfNumber=0;
+quartzPlateSurfNumberFron=0;
+quartzPlateSurfNumberBack=0;
+focalSurfaceSurfNumber=0;
+terMirrorSurfNumber=0;
+(* !@#$% check/correct numbering above *)
+(**)
+(* redefine for resonate !@#$% to fix *)
+onThePriMirror:={ComponentNumber->priMirrorNumber};
+onTheSecMirror:={ComponentNumber->secMirrorNumber};
+onTheTerMirror:={ComponentNumber->terMirrorNumber};
+onTheQuartzPlateFron:={ComponentNumber->quartzPlateNumber};
+onTheQuartzPlateBack:={ComponentNumber->quartzPlateNumber};
+onTheFS:={ComponentNumber->focalSurfaceNumber};
+onTheBox:={ComponentNumber->boxNumber};
+(**)
+myOptics:=
+(*Resonate[ *)(* !@#$% NOT SURE WHETHER IT IS BETTER TO RESONATE THE WHOLE OR NOT... *)
+{
+(* component # 1 *)
+Resonate[{priMirrorL,priMirrorH},"PRI-MIR"]
+,
+(* component # 2 *)
+Resonate[{secMirrorL,secMirrorH},"SEC-MIR"]
+(*,
+(* component # 3 *)Resonate[{terMirror},"TER-MIR"]*)
+,
+(* component # 4 *)
+Resonate[{thePDAL,thePDAH(*,thePDAT*)},"PD"]
+}
+(*]*)
+,
+(*==================================================================================================*)
+(* resonate == False *)
+(*???ELSEWHERE*)
+priMirrorNumber=1;
+secMirrorNumber=3;
+terMirrorNumber=0;
+focalSurfaceNumber=5;
+boxNumber=7;
+quartzPlateNumber=0;(*2026-12-22: no quartz plate in this optics*)
+priMirrorSurfNumber=1;
+secMirrorSurfNumber=1;
+quartzPlateSurfNumberFron=0;
+quartzPlateSurfNumberBack=0;
+focalSurfaceSurfNumber=1;
+terMirrorSurfNumber=0;
+(* !@#$% check/correct numbering above *)
+(**)
+myOptics:={priMirrorL,priMirrorH,secMirrorL,secMirrorH,thePDAL,thePDAH};
+myOpticsL:={priMirrorL,secMirrorL,thePDAL};
+myOpticsH:={priMirrorH,secMirrorH,thePDAH};
+];
+(**)
+(*=========================================================================*)
+(*=========================================================================*)
+(*radiusPriMir=radiusPriMirL;*)
+(*calcSphericalPrimaryMirror[sizeTrnsvrsPriMirL,tiltPriMirL ,radiusPriMirL,thetaMinPriMirL,p2z];*)
+(*centerPriMir={0,0};*)
+(**)
+centerPriMirL=doCalcSphereCenter[zc0L,xc0L,zPriMirL,xPriMirL,tiltPriMirL];
+(**)
+(*zSecMir,xSecMir,zSecMirMin,xSecMirMin,zSecMirMax,xSecMirMax*)
+ecnfL=doCalcPlaneSidewiseCoords[zSecMirL,xSecMirL,tiltSecMirL,sizeTrnsvrsSecMirL,sizeThrdDimSecMirL];
+zSecMirLMin=ecnfL[[1]][[1]][[1]];
+xSecMirLMin=ecnfL[[1]][[1]][[2]];
+zSecMirLCen=ecnfL[[1]][[2]][[1]];
+xSecMirLCen=ecnfL[[1]][[2]][[2]];
+zSecMirLMax=ecnfL[[1]][[3]][[1]];
+xSecMirLMax=ecnfL[[1]][[3]][[2]];
+(**)
+calcFS[centerPriMirL[[1]],centerPriMirL[[2]],radiusPriMirL,Abs[\[Pi]-tiltPriMirL]];
+(**)
+dirVectToReflectOnSecMirL=dirVect[zSecMirLMin-zSecMirLMax,xSecMirLMin-xSecMirLMax];
+(**)
+(*edgeParaFSNear==???*)
+(*edgeParaFSAway==???*)
+(**)
+reflect0[centerPriMirL[[1]],centerPriMirL[[2]],dirVectToReflectOnSecMirL,zSecMirL,xSecMirL];
+centerPriMirLRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
+centerPriMirLRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
+centerPriMirReflL=centerPriMirLRefl;(*2026-12-22: the same point with the name read by the run summary of optics.nb*)
+(**)
+reflect0[edgeParaFSNear[[1]],edgeParaFSNear[[2]],dirVectToReflectOnSecMirL,zSecMirL,xSecMirL];
+edgeParaFSNearRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
+edgeParaFSNearRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
+(**)
+reflect0[edgeParaFSAway[[1]],edgeParaFSAway[[2]],dirVectToReflectOnSecMirL,zSecMirL,xSecMirL];
+edgeParaFSAwayRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
+edgeParaFSAwayRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
+(**)
+doCalcPlaneSidewiseCoords[zScreenL,xScreenL,tiltScreenL,sizeTrnsvrsScreenL,sizeThrdDimScreenL];
+(**)
+centerPriMirH=doCalcSphereCenter[zc0H,xc0H,zPriMirH,xPriMirH,tiltPriMirH];
+(**)
+(*zSecMir,xSecMir,zSecMirMin,xSecMirMin,zSecMirMax,xSecMirMax*)
+ecnfH=doCalcPlaneSidewiseCoords[zSecMirH,xSecMirH,tiltSecMirH,sizeTrnsvrsSecMirH,sizeThrdDimSecMirH];
+zSecMirHMin=ecnfH[[1]][[1]][[1]];
+xSecMirHMin=ecnfH[[1]][[1]][[2]];
+zSecMirHCen=ecnfH[[1]][[2]][[1]];
+xSecMirHCen=ecnfH[[1]][[2]][[2]];
+zSecMirHMax=ecnfH[[1]][[3]][[1]];
+xSecMirHMax=ecnfH[[1]][[3]][[2]];
+(**)
+calcFS[centerPriMirH[[1]],centerPriMirH[[2]],radiusPriMirH,Abs[\[Pi]-tiltPriMirH]];
+(**)
+dirVectToReflectOnSecMirH=dirVect[zSecMirHMin-zSecMirHMax,xSecMirHMin-xSecMirHMax];
+(**)
+(*edgeParaFSNear==???*)
+(*edgeParaFSAway==???*)
+(**)
+reflect0[centerPriMirH[[1]],centerPriMirH[[2]],dirVectToReflectOnSecMirH,zSecMirH,xSecMirH];
+centerPriMirHRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
+centerPriMirHRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
+centerPriMirReflH=centerPriMirHRefl;(*2026-12-22: the same point with the name read by the run summary of optics.nb*)
+(**)
+reflect0[edgeParaFSNear[[1]],edgeParaFSNear[[2]],dirVectToReflectOnSecMirH,zSecMirH,xSecMirH];
+edgeParaFSNearRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
+edgeParaFSNearRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
+(**)
+reflect0[edgeParaFSAway[[1]],edgeParaFSAway[[2]],dirVectToReflectOnSecMirH,zSecMirH,xSecMirH];
+edgeParaFSAwayRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
+edgeParaFSAwayRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
+(**)
+doCalcPlaneSidewiseCoords[zScreenH,xScreenH,tiltScreenH,sizeTrnsvrsScreenH,sizeThrdDimScreenH];
+(**)
+(**)
+(**)
+
+checkNewCreatedSymbols[];
+

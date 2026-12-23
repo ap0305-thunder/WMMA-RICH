@@ -1,7 +1,7 @@
 (* ::Package:: *)
 
 (* ::Subsection::Initialization:: *)
-(*(* SPLIT OPTICS for RICH = 1 *)*)
+(*(*(*(*(*(*(* SPLIT OPTICS for RICH = 1 *)*)*)*)*)*)*)
 
 
 (* ::Input::Initialization:: *)
@@ -186,10 +186,11 @@ centerPriMirHRefl={0.,0.};(*needed to define as a 2D pair*)
 radiusSecMir=0.0;
 radiusSecMirL:=radiusSecMir;
 radiusSecMirH:=radiusSecMir;
-radiusRefToday=3650.;
+
 deltaRadiusPriMirL=0;(*BETTER TO AVOID...*)
 deltaRadiusPriMirH=0;(*BETTER TO AVOID...*)
 
+radiusRefToday=3650.;
 radiusPriMirL:=radiusRefToday*N[Sqrt[2.0]];
 radiusPriMirH:=radiusRefToday;
 
@@ -563,3 +564,4 @@ doCalcPlaneSidewiseCoords[zScreenH,xScreenH,tiltScreenH,sizeTrnsvrsScreenH,sizeT
 (**)
 
 checkNewCreatedSymbols[];
+
