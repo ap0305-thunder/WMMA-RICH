@@ -29,9 +29,9 @@ VerificationTest[
   Module[{panel, panelSymbols, globalBefore, sensorHadValue, sensorBefore, debugBefore, result, created, i},
     (* the values the panel stores in the notebook (TaggingRules), as CurrentValue would give them *)
     panel = <|"usePanel" -> True, "whichDetector" -> "LHCb-RICH1", "whichOptics" -> "LHCb22Upg1",
-      "opticsVersion" -> "Ale", "sourceType" -> "gun", "theSensor" -> "MPPCHPK", "debugPrintEnabledFlag" -> True|>;
+      "opticsType" -> "Ale", "whichSource" -> "gun", "sourceType" -> "focus", "theSensor" -> "MPPCHPK", "debugPrintEnabledFlag" -> True|>;
     panelSymbols = {"Global`addTag", "Global`iRICH", "Global`numQuantiles", "Global`propagateSystemYes",
-      "Global`resonate", "Global`sourceType", "Global`turboTraceYes", "Global`whichOptics", "Global`opticsVersion",
+      "Global`resonate", "Global`whichSource", "Global`sourceType", "Global`turboTraceYes", "Global`whichOptics", "Global`opticsType",
       "Global`whichDetector", "Global`detectorFamily"};
     globalBefore = Names["Global`*"];
     sensorHadValue = ValueQ[rich`theSensor];
@@ -64,4 +64,19 @@ VerificationTest[
     RICHRunPanel`RICHRunOpenPanel[Null]},
   {True, Null, $Failed},
   TestID -> "run-panel-loads-and-does-not-stop-without-front-end"
+]
+
+(* 2026-12-23: panel options saved with the old names (opticsVersion; sourceType = the source) get the new ones; options
+   with the new names are kept; every source type of the detector list has a label *)
+VerificationTest[
+  Get[FileNameJoin[{projectRoot, "src", "detectors.wl"}]];
+  {KeyTake[RICHDetectors`RICHConvertRunOptions[<|"whichDetector" -> "LHCb-RICH1", "opticsVersion" -> "Ale", "sourceType" -> "gun"|>],
+     {"opticsType", "whichSource", "sourceType"}],
+   Lookup[RICHDetectors`RICHConvertRunOptions[<|"whichDetector" -> "ARC-barrel", "sourceType" -> "chr"|>], {"whichSource", "sourceType"}],
+   Lookup[RICHDetectors`RICHConvertRunOptions[<|"whichDetector" -> "LHCb-RICH2", "whichSource" -> "gun", "sourceType" -> "chromatic"|>], {"whichSource", "sourceType"}],
+   Complement[Flatten[Values[#["Sources"]] & /@ Values[RICHDetectors`$RICHDetectors]], Keys[RICHDetectors`$RICHSourceTypeLabels]],
+   RICHDetectors`RICHRunNotes["LHCb-RICH1", "LHCb22Upg1", "Ale", "gun", "focus"]["Warnings"],
+   Length[RICHDetectors`RICHRunNotes["LHCb-RICH1", "LHCb22Upg1", "Ale", "chr", "ARC"]["Warnings"]]},
+  {<|"opticsType" -> "Ale", "whichSource" -> "gun", "sourceType" -> "focus"|>, {"chr", "ARC"}, {"gun", "chromatic"}, {}, {}, 1},
+  TestID -> "run-options-two-level-names"
 ]

@@ -29,7 +29,7 @@
     - the choices are saved in the notebook (notebook option TaggingRules -> "RICHRunOptions")
     - "use panel values" ticked: the cells of *** DEFINE RUN OPTIONS use the values chosen here
       (RICHApplyRunPanelOptions[], src/detectors.wl); unticked: the values written in the cell are used
-    - detector -> optics -> version: only the choices of the detector list are offered
+    - detector -> optics -> optics type and source -> source type: only the choices of the detector list are offered
     - recalculate yield: forceCalcRICHYield; unticked, calcRICHYield is calculated again only when its
       inputs change (RICHYieldOnce, src/detectors.wl)
     - Apply options: evaluates only the DEFINE RUN OPTIONS cells (cell tag "RICHDefineRunOptions")
@@ -47,15 +47,21 @@ BeginPackage["RICHRunPanel`", {"RICHDetectors`"}];
 
 RICHRunControlPanel::usage = "RICHRunControlPanel[] (cell under the Title RUN CONTROL PANEL of optics.nb) opens the RICH optics run control panel in its own floating window, or brings it to the front, prints a short summary with the buttons Open run panel, Run and Stop, and stops the evaluation there. RICHRunControlPanel[\"Inline\"] returns the panel inside the notebook, with the Float button. The panel is built from the detector list $RICHDetectors.";
 RICHRunOpenPanel::usage = "RICHRunOpenPanel[notebook, rebuild:True] opens the run control panel of the notebook in its own floating window, with the buttons Minimize and Close; with rebuild False a panel window already open is only brought to the front.";
-RICHRunPanelMigrateOptions::usage = "RICHRunPanelMigrateOptions[nb] adds the detector (whichDetector) to the panel values saved before 2026-11-13, which only had iRICH.";
+RICHRunPanelMigrateOptions::usage = "RICHRunPanelMigrateOptions[nb] adds the detector (whichDetector) to the panel values saved before 2026-11-13, which only had iRICH, and the names of 2026-12-23 (opticsType, whichSource, sourceType) to those saved before.";
 
 Begin["`Private`"];
 
-RICHRunPanelMigrateOptions[nb_] := Module[{o, d},
+RICHRunPanelMigrateOptions[nb_] := Module[{o, d, new, k},
   o = Quiet @ CurrentValue[nb, {TaggingRules, "RICHRunOptions"}];
   If[(AssociationQ[o] || MatchQ[o, {___Rule}]) && ! RICHDetectorQ[Lookup[o, "whichDetector", None]],
     d = RICHDetectorFromIRICH[Lookup[o, "iRICH", None]];
     If[StringQ[d], CurrentValue[nb, {TaggingRules, "RICHRunOptions", "whichDetector"}] = d]];
+  (* 2026-12-23: options saved with the old names opticsVersion and sourceType (= the source): the new ones are written *)
+  o = Quiet @ CurrentValue[nb, {TaggingRules, "RICHRunOptions"}];
+  If[(AssociationQ[o] || MatchQ[o, {___Rule}]) && ! (KeyExistsQ[Association[o], "whichSource"] && KeyExistsQ[Association[o], "opticsType"]),
+    new = RICHConvertRunOptions[o];
+    Do[If[KeyExistsQ[new, k], CurrentValue[nb, {TaggingRules, "RICHRunOptions", k}] = new[k]],
+      {k, {"opticsType", "whichSource", "sourceType"}}]];
 ];
 
 (* 2026-12-17: RICHRunControlPanel[] opens the panel window and stops the evaluation (was: the panel inside the
@@ -79,10 +85,12 @@ RICHRunControlPanel[] := Module[{nb},
 panelTemplate[] := With[{
     reg = $RICHDetectors,
     order = $RICHDetectorOrder,
-    srcLabels = $RICHSourceTypes,
+    srcLabels = $RICHSourceLabels, srcTypeLabels = $RICHSourceTypeLabels,(*2026-12-23: source and source type*)
+    (*2026-12-23 (owner): no buttons for the placeholder sources new-src1, new-src2, new-src3 (still in the detector list)*)
+    srcShown = Complement[Keys[$RICHSourceLabels], $RICHPlaceholderSources],
     sensors = $RICHSensorTypes,
     notesFn = $RICHRunNotesFunction,
-    allVersions = $RICHOpticsVersions,
+    allVersions = $RICHOpticsTypes,
     selBg = RGBColor[0.10, 0.33, 0.72], offBg = GrayLevel[0.95], offFg = GrayLevel[0.35], naFg = GrayLevel[0.72]},
   Module[{rpTmpl},
     (*panel template: richRunPanelNB / richRunPanelButtonNB stand for the notebook the panel acts on,
@@ -111,11 +119,15 @@ panelTemplate[] := With[{
                 inUse, offFg, True, naFg]]],
               CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "whichDetector"}] = k;
               Module[{o = CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "whichOptics"}],
-                  v = CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "opticsVersion"}]},
+                  v = CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "opticsType"}]},
                 If[Length[opt] > 0 && ! KeyExistsQ[opt, o], o = First[Keys[opt]];
                   CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "whichOptics"}] = o];
                 If[Length[opt] > 0 && AssociationQ[opt[o]] && ! KeyExistsQ[opt[o], "*"] && ! KeyExistsQ[opt[o], v],
-                  CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "opticsVersion"}] = First[Keys[opt[o]]]]],
+                  CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "opticsType"}] = First[Keys[opt[o]]]];
+                (*2026-12-23: the source type too: the first one of the source when the present one does not exist for this detector*)
+                With[{types = Lookup[reg[k]["Sources"], CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "whichSource"}], {}]},
+                  If[types =!= {} && ! MemberQ[types, CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "sourceType"}]],
+                    CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "sourceType"}] = First[types]]]],
               Background -> Dynamic[If[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "whichDetector"}] === k, selBg, offBg]],
               ImageSize -> All]]], order], " "]},
           (*optics: the optics of the chosen detector*)
@@ -128,27 +140,37 @@ panelTemplate[] := With[{
                 Style[o, If[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "whichOptics"}] === o, Directive[Bold, White], offFg]],
                 CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "whichOptics"}] = o;
                 If[AssociationQ[ov] && ! KeyExistsQ[ov, "*"] &&
-                    ! KeyExistsQ[ov, CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "opticsVersion"}]],
-                  CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "opticsVersion"}] = First[Keys[ov]]],
+                    ! KeyExistsQ[ov, CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "opticsType"}]],
+                  CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "opticsType"}] = First[Keys[ov]]],
                 Background -> If[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "whichOptics"}] === o, selBg, offBg],
                 ImageSize -> All]]], Keys[opt]], " "]]]]},
-          (*optics version: the versions of the chosen optics; "*" = one file for every version*)
-          {"optics version", Dynamic[Module[{rpO, det, o, opt, vs},
+          (*optics type (was: version): the types of the chosen optics; "*" = one file for every version*)
+          {"optics type", Dynamic[Module[{rpO, det, o, opt, vs},
             rpO = Replace[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions"}], Except[_Association | {___Rule}] -> <||>];
             det = Lookup[rpO, "whichDetector", None]; o = Lookup[rpO, "whichOptics", None];
             opt = If[KeyExistsQ[reg, det], Lookup[reg[det]["Optics"], o, <||>], <||>];
             If[! AssociationQ[opt] || Length[opt] == 0, Style["-", Gray],
               vs = If[KeyExistsQ[opt, "*"], DeleteDuplicates[Join[allVersions, DeleteCases[Keys[opt], "*"]]], Keys[opt]];(*2026-12-23: also the versions with their own file*)
-              Row[{PopupMenu[Dynamic[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "opticsVersion"}]], vs],
+              Row[{PopupMenu[Dynamic[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "opticsType"}]], vs],
                 If[KeyExistsQ[opt, "*"], Style["   (one file for the versions without their own)", Gray], ""]}]]]]},
-          (*source: every source type; those not available for the chosen detector are light grey*)
+          (*source: every source except the placeholders; those not available for the chosen detector are light grey*)
           {"source", Row[Map[Function[s, With[{lbl = srcLabels[s]},
             Button[Dynamic[Style[lbl, Module[{det = CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "whichDetector"}]},
-                Which[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "sourceType"}] === s, Directive[Bold, White],
-                  KeyExistsQ[reg, det] && ! MemberQ[reg[det]["Sources"], s], naFg, True, offFg]]]],
-              CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "sourceType"}] = s,
-              Background -> Dynamic[If[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "sourceType"}] === s, selBg, offBg]],
-              ImageSize -> All]]], Keys[srcLabels]], " "]},
+                Which[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "whichSource"}] === s, Directive[Bold, White],
+                  KeyExistsQ[reg, det] && ! KeyExistsQ[reg[det]["Sources"], s], naFg, True, offFg]]]],
+              CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "whichSource"}] = s;
+              With[{types = Lookup[Lookup[Lookup[reg, CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "whichDetector"}], <||>], "Sources", <||>], s, {}]},
+                If[types =!= {} && ! MemberQ[types, CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "sourceType"}]],
+                  CurrentValue[richRunPanelButtonNB, {TaggingRules, "RICHRunOptions", "sourceType"}] = First[types]]],
+              Background -> Dynamic[If[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "whichSource"}] === s, selBg, offBg]],
+              ImageSize -> All]]], Select[Keys[srcLabels], MemberQ[srcShown, #] &]], " "]},
+          (*source type (2026-12-23): the types of the chosen source for the chosen detector*)
+          {"source type", Dynamic[Module[{rpO, types},
+            rpO = Replace[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions"}], Except[_Association | {___Rule}] -> <||>];
+            types = Lookup[Lookup[Lookup[reg, Lookup[rpO, "whichDetector", None], <||>], "Sources", <||>], Lookup[rpO, "whichSource", None], {}];
+            If[types === {}, Style["-", Gray],
+              PopupMenu[Dynamic[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "sourceType"}]],
+                Map[# -> Lookup[srcTypeLabels, #, #] &, types]]]]]},
           {"sensor", rpSetter["theSensor", sensors]},
           {"Optica", Row[{rpCheck["resonate", "resonate"], "      ", rpCheck["propagateSystemYes", "propagate system"], "      ", rpCheck["turboTraceYes", "turbo trace"]}]},
           {"yield", Row[{rpCheck["forceYield", "recalculate yield"], Style["   (unticked: calcRICHYield is calculated again only when its inputs change)", Gray]}]},
@@ -159,14 +181,14 @@ panelTemplate[] := With[{
             rpO = Replace[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions"}], Except[_Association | {___Rule}] -> <||>];
             Style[StringJoin[
               With[{det = Lookup[rpO, "whichDetector", None]}, If[KeyExistsQ[reg, det], reg[det]["Tag"], "?"]],
-              "_", ToString[Lookup[rpO, "sourceType", "?"]], "_", ToString[Lookup[rpO, "whichOptics", "?"]], "_",
-              ToString[Lookup[rpO, "opticsVersion", "?"]], "_", ToString[Lookup[rpO, "addTag", ""]]], "Program"]]]},
+              "_", ToString[Lookup[rpO, "whichSource", "?"]], "_", ToString[Lookup[rpO, "sourceType", "?"]], "_", ToString[Lookup[rpO, "whichOptics", "?"]], "_",
+              ToString[Lookup[rpO, "opticsType", "?"]], "_", ToString[Lookup[rpO, "addTag", ""]]], "Program"]]]},
           (*optics file and notes: same rules as the optics loader cell (detector list, src/detectors.wl)*)
           {"optics file", Dynamic[Module[{rpO, rpDir, rpN},
             rpO = Replace[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions"}], Except[_Association | {___Rule}] -> <||>];
             rpDir = Quiet@Check[FileNameJoin[{ParentDirectory[NotebookDirectory[richRunPanelNB]], "src"}], ""];
             rpN = notesFn[reg, Lookup[rpO, "whichDetector", None], Lookup[rpO, "whichOptics", None],
-              Lookup[rpO, "opticsVersion", None], Lookup[rpO, "sourceType", None], rpDir];
+              Lookup[rpO, "opticsType", None], Lookup[rpO, "whichSource", None], Lookup[rpO, "sourceType", None], rpDir];
             Column[Join[{Style[If[StringQ[rpN["File"]], rpN["File"], "-"], "Program"]},
               If[rpN["Warnings"] === {}, {Style["ok", Darker[Green]]}, Style["\[WarningSign] " <> #, Red] & /@ rpN["Warnings"]],
               Style[#, Darker[Orange]] & /@ rpN["Info"]]]]]}
@@ -279,8 +301,8 @@ summaryPanel[] := Panel[Column[{
     Row[{"use panel values: ", If[TrueQ[Lookup[rpO, "usePanel", False]], Style["yes", Bold], Style["no", Bold, Red]],
       "     detector: ", Style[ToString[Lookup[rpO, "whichDetector", "-"]], Bold],
       "   optics: ", Style[ToString[Lookup[rpO, "whichOptics", "-"]], Bold],
-      "   version: ", Style[ToString[Lookup[rpO, "opticsVersion", "-"]], Bold],
-      "   source: ", Style[ToString[Lookup[rpO, "sourceType", "-"]], Bold]}]]],
+      "   type: ", Style[ToString[Lookup[rpO, "opticsType", "-"]], Bold],
+      "   source: ", Style[ToString[Lookup[rpO, "whichSource", "-"]] <> " " <> ToString[Lookup[rpO, "sourceType", "-"]], Bold]}]]],
   Style["Choose the run in the panel window (Open run panel opens it again, rebuilt), then press Run. Repeat as needed.", Gray, 10]
 }, Spacings -> 0.6]];
 

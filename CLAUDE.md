@@ -47,7 +47,9 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   every symbol is public. A notebook cell that assigns a short name a package also uses writes into
   that package.
 - `optics.wl` and `optics-def-*.wl` run in `` Global` `` (shadowing with OpticaEM). The detector, optics,
-  version and definition-file registry is `src/detectors.wl`.
+  type and definition-file registry is `src/detectors.wl`.
+- Run options (2026-12-23), two names each: `whichOptics`, `opticsType` (was `opticsVersion`); `whichSource` (`gun`, `chr`, ...; was
+  `sourceType`), `sourceType` (its kind: `focus`, `chromatic`, ...). The choices are in `src/detectors.wl`.
 - Quartic back-tracing (`docs/BACKTRACING.md`): `quarticBackTrace.wl` (package, functions of their arguments, no
   Optica) and `quarticBackTraceOptics.wl` (`` Global` ``: reads the rays and geometry of an `optics.nb` run), both in
   the optics case; `optics.nb` calls `backTraceOpticsRun` in SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING.

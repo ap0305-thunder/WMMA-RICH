@@ -7,7 +7,7 @@
 (* ::Input::Initialization:: *)
 (**************************************************************************************************)
 
-bigBanner[" loading optics : "<>ToString[whichOptics]<>"-"<>ToString[opticsVersion]<>" for detector : "<>RICHDetectorLabel[whichDetector]];
+bigBanner[" loading optics : "<>ToString[whichOptics]<>"-"<>ToString[opticsType]<>" for detector : "<>RICHDetectorLabel[whichDetector]];
 doResetAllVariables[];
 (*no setExternalParameters[]: it sets the LHCb envelope, acceptance and radiator; the ARC values are set below*)
 (**************************************************************************************************)

@@ -250,7 +250,7 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := M
   sphere = Association[KeyValueMap[Function[{h, half}, h -> With[{vs = Select[read["photons"], #["pri"] == h &][[All, "V"]]},
       If[vs === {}, Missing["NoPhotons"], Max[Abs[(Norm[# - half["mirror"][[1]]] - half["mirror"][[2]]) & /@ vs]]]]],
     conf["halves"]]];
-  <|"runStamp" -> thisTimeStamp, "tagString" -> tagString, "optics" -> {whichDetector, whichOptics, opticsVersion},
+  <|"runStamp" -> thisTimeStamp, "tagString" -> tagString, "optics" -> {whichDetector, whichOptics, opticsType},
     "f" -> f, "pixelSize" -> pitch, "windowRounds" -> nIter, "configuration" -> conf, "tracks" -> tracks,
     "hypotheses" -> hyps, "flatPlanes" -> flatPlanes, "surfaceMaps" -> maps, "sphereCheck" -> sphere,
     "counts" -> read["counts"], "rows" -> rows, "trackTable" -> table, "summary" -> summary,

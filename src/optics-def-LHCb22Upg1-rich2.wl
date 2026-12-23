@@ -7,7 +7,7 @@
 (* ::Input::Initialization:: *)
 (**************************************************************************************************)
 
-bigBanner[" loading optics : "<>ToString[whichOptics]<>"-"<>ToString[opticsVersion]<>" for RICH : "<>ToString[iRICH]];
+bigBanner[" loading optics : "<>ToString[whichOptics]<>"-"<>ToString[opticsType]<>" for RICH : "<>ToString[iRICH]];
 doResetAllVariables[];
 setExternalParameters[];
 (**************************************************************************************************)(**************************************************************************************************)

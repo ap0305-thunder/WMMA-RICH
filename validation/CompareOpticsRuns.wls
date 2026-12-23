@@ -32,11 +32,22 @@ diff[a_, b_] := If[a === b, 0., Infinity];
 noModuleNumbers[e_] := e /. s_Symbol /; StringMatchQ[SymbolName[Unevaluated[s]], __ ~~ "$" ~~ DigitCharacter ..] :>
   StringReplace[SymbolName[Unevaluated[s]], "$" ~~ DigitCharacter .. ~~ EndOfString -> "$"];
 ref = noModuleNumbers[ref]; run = noModuleNumbers[run];
+(* 2026-12-23: the names changed: opticsVersion -> opticsType, sourceType (the source) -> whichSource, and sourceType is now
+   the kind of source. A run written before is given the new names (its source type is the first of that source, the only
+   one there was), so that the baselines written before stay valid. tagString contains these names: not compared. *)
+newNames[a_Association] := Module[{b = KeyDrop[a, "tagString"]},
+  If[KeyExistsQ[b, "opticsVersion"], b["opticsType"] = b["opticsVersion"]; b = KeyDrop[b, "opticsVersion"]];
+  If[KeyExistsQ[b, "sourceType"] && ! KeyExistsQ[b, "whichSource"],
+    b["whichSource"] = b["sourceType"];
+    b["sourceType"] = Lookup[<|"gun" -> "focus", "chr" -> If[Lookup[b, "detectorFamily", "LHCb"] === "ARC", "ARC", "LHCb"]|>, b["whichSource"], "standard"]];
+  b];
+newNames[x_] := x;
+Do[ref[k] = newNames[ref[k]]; run[k] = newNames[run[k]], {k, {"RunOptions", "Geometry"}}];
 
 items = {
   {"Configuration", ref["Configuration"], run["Configuration"]},
   {"Stopped", ref["Stopped"], run["Stopped"]},
-  {"RunOptions (tagString excluded)", KeyDrop[ref["RunOptions"], "tagString"], KeyDrop[run["RunOptions"], "tagString"]},
+  {"RunOptions (tagString excluded)", ref["RunOptions"], run["RunOptions"]},
   {"OpticsDefinition file", Quiet@ref["OpticsDefinition"]["file"], Quiet@run["OpticsDefinition"]["file"]},
   {"Geometry", ref["Geometry"], run["Geometry"]},
   {"Yield (calcRICHYield)", ref["Yield"], run["Yield"]},

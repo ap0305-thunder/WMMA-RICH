@@ -156,10 +156,11 @@ Script targets are evaluated directly with `Get` in the same validation kernel w
 `RunOpticsCheck.wls` runs `notebooks/optics.nb` headless for one configuration (detector, optics, version of the
 detector list `src/detectors.wl`): every evaluatable cell before the OPTICS OPTIMIZATION title, i.e. system
 definition, gun source, ray tracing (PropagateSystem), hit analysis and the single high-momentum track performance,
-which writes the run summary. The configuration replaces `whichDetector`, `whichOptics` and `opticsVersion` right
+which writes the run summary. The configuration replaces `whichDetector`, `whichOptics` and `opticsType` (`opticsVersion` until 2026-12-23) right
 after the cell *** DEFINE RUN OPTIONS; every other option keeps the value of that cell. A fourth item of the
-configuration, `gun`, `chr`, `grd` or `line`, sets `sourceType` too (2026-12-17); the run folder name then ends with
-`_<source>`. One configuration per kernel (the notebook keeps its state in globals); random numbers seeded (default
+configuration, `gun`, `chr`, `grd` or `line`, sets the source (`whichSource`); its type can follow after a hyphen
+(`gun-chromatic`: `sourceType`, 2026-12-23), otherwise it is the first type of that source. The run folder name then ends
+with `_<source>`. One configuration per kernel (the notebook keeps its state in globals); random numbers seeded (default
 20261216).
 
 Use the launcher, which runs one kernel per configuration (Wolfram 15 `wolfram.exe -script`) with a watchdog (the
@@ -171,6 +172,7 @@ kernel and its helper front end are stopped above 30 GB or after 180 min) and ap
 .\validation\RunOpticsCheck.ps1
 .\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb22Upg1,Ale"
 .\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb35Upg2Split,Ale,chr"
+.\validation\RunOpticsCheck.ps1 -Configurations "LHCb-RICH1,LHCb35Upg2Split,Ale,gun-chromatic"
 ```
 
 Two things the runner does that the notebook does not need (see the comments in `RunOpticsCheck.wls`):
@@ -180,7 +182,9 @@ OutputForm text grew the kernel to 62.7 GB), with each cell limited to 12 GB.
 
 The run folder `validation/results/optics-run-check--<tag>--<yyyy-mm-dd--HHMM>/` holds `progress.log`,
 `report.txt`, `cells.json`, `results.wxf` (run options, optics file, geometry, yield, source, hits on the focal
-surface, per-track performance table) and `exports/` (the notebook's PDFs and `run-summary--*.txt`).
+surface, per-track performance table) and `exports-folder.txt`, the path of the
+folder with the exported files (the notebook's PDFs and `run-summary--*.txt`): `validation/results/exports--<date and
+time>-<process>/` (2026-12-23; it was `exports/` in the run folder, whose paths passed the 260 characters of Windows).
 
 The baselines are in `tests/reference/optics/`: `<tag>.wxf` (the `results.wxf` of the run) and
 `<tag>--run-summary.txt`. Compare a new run with its baseline:

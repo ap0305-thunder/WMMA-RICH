@@ -2623,17 +2623,17 @@ LHCb35Upg2Split RICH2: 2 photons only, the known issue of that configuration \
                        "]"}], ",", " ", "First"}], "]"}]}], ";", "\n", "  ", 
                RowBox[{"Print", "[", RowBox[{"\"STEP 3: \"", ",", " ", 
                    "whichDetector", ",", " ", "\" \"", ",", " ", 
-                   "whichOptics", ",", " ", "\" \"", ",", " ", 
-                   "opticsVersion", ",", " ", 
-                   "\"; primary mirror components \"", ",", " ", "priComps", 
-                   ",", "\n", "    ", "\", focal-surface components \"", ",", 
-                   " ", "fsComps", ",", " ", "\"; \"", ",", " ", RowBox[
-                    {"Length", "[", "tracks", "]"}], ",", " ", 
-                   "\" tracks; thetaC = \"", ",", " ", RowBox[{"1000.", "*", 
-                     "thetaC"}], ",", " ", "\" mrad; f = \"", ",", " ", 
-                   "fList", ",", "\n", "    ", "\"; \"", ",", " ", "nPhi", 
-                   ",", " ", "\" azimuths; wavelength \"", ",", " ", "wl", 
-                   ",", " ", "\" microns\""}], "]"}], ";", "\n", "  ", RowBox[
+                   "whichOptics", ",", " ", "\" \"", ",", " ", "opticsType", 
+                   ",", " ", "\"; primary mirror components \"", ",", " ", 
+                   "priComps", ",", "\n", "    ", 
+                   "\", focal-surface components \"", ",", " ", "fsComps", 
+                   ",", " ", "\"; \"", ",", " ", RowBox[{"Length", "[", 
+                     "tracks", "]"}], ",", " ", "\" tracks; thetaC = \"", 
+                   ",", " ", RowBox[{"1000.", "*", "thetaC"}], ",", " ", 
+                   "\" mrad; f = \"", ",", " ", "fList", ",", "\n", "    ", 
+                   "\"; \"", ",", " ", "nPhi", ",", " ", 
+                   "\" azimuths; wavelength \"", ",", " ", "wl", ",", " ", 
+                   "\" microns\""}], "]"}], ";", "\n", "  ", RowBox[
                 {"(*", " ", RowBox[{"the", " ", "photons"}], " ", "*)"}], 
                "\n", "  ", RowBox[{"photons", " ", "=", " ", RowBox[
                   {"Flatten", "[", RowBox[{RowBox[{"Table", "[", "\n", 

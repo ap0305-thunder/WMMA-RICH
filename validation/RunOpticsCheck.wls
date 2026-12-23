@@ -8,7 +8,7 @@
        wolframscript -file validation\RunOpticsCheck.wls LHCb-RICH1 LHCb35Upg2Split Ale chr
    <detector>, <optics>, <version>: keys of the detector list src/detectors.wl ($RICHDetectors);
    seed: SeedRandom value set before the first cell (default 20261216);
-   source: gun, chr, grd or line, the sourceType of the run (default: the one of the notebook, gun). With a source,
+   source: gun, chr, grd or line (whichSource), or with its type (sourceType), e.g. gun-chromatic (default: the one of the notebook, gun). With a source,
    the run folder name ends with _<source>. (2026-12-17: source added.)
    notebook=<path>: run this copy of optics.nb instead of notebooks/optics.nb, to check a notebook before it is
    placed (2026-12-21); the path has no spaces or commas (RunOpticsCheck.ps1 splits the configuration at commas).
@@ -17,13 +17,13 @@
    2. Evaluates in this kernel, cell by cell and in notebook order, every evaluatable Input/Code cell of
       notebooks/optics.nb before the "OPTICS OPTIMIZATION" title, i.e. SYSTEM DEFINITION, LIGHT, RAY-TRACING,
       ANALYZE HITS and SINGLE HIGH-MOMENTUM TRACK PERFORMANCE, which ends with exportRunSummary[] (bootstrap cell
-      and RUN CONTROL PANEL cell skipped). The configuration replaces whichDetector, whichOptics and opticsVersion
+      and RUN CONTROL PANEL cell skipped). The configuration replaces whichDetector, whichOptics and opticsType
       right after the cell *** DEFINE RUN OPTIONS, and so does the source if given (every other run option keeps the
       value of that cell: MAPMT22, PropagateSystem, no Resonate). RICHStopRun ends the run (recorded as "stopped"); killStop aborts the
       current cell, as interactively; each cell is limited to 3600 s.
    3. Writes progress.log, cells.json, report.txt and results.wxf (the data of the run, see resultsOfRun below) to
       validation/results/optics-run-check--<tag>--<yyyy-mm-dd--HHMM>/; the files the notebook exports (PDFs,
-      run-summary--*.txt, ...) go to its exports/ folder.
+      run-summary--*.txt, ...) go to the folder named in its exports-folder.txt.
    Safety: every Export, $dirOut and the working directory point into the run folder; NotebookDirectory[] answers
    with a stand-in folder there (nothing is ever saved over notebooks/optics.nb). Cells that would wait for
    keyboard/dialog input are skipped and reported.
@@ -42,7 +42,8 @@ If[Length[args] < 3,
 cfgSeed = 20261216; cfgSource = None; cfgNotebook = None;
 Do[Which[
     StringMatchQ[a, DigitCharacter ..], cfgSeed = ToExpression[a],
-    MemberQ[{"gun", "chr", "grd", "line"}, a], cfgSource = a,
+    (* 2026-12-23: whichSource, or whichSource-sourceType, e.g. gun-chromatic *)
+    MemberQ[{"gun", "chr", "grd", "line"}, First[StringSplit[a, "-"]]], cfgSource = a,
     StringStartsQ[a, "notebook="], cfgNotebook = StringDrop[a, 9]],   (* 2026-12-21: a candidate copy of optics.nb *)
   {a, Drop[args, 3]}];
 
@@ -51,8 +52,14 @@ stamp = DateString[{"Year", "-", "Month", "-", "Day", "--", "Hour", "Minute"}];
 cfgTag = StringReplace[cfgDetector <> "_" <> cfgOptics <> "_" <> cfgVersion <> If[cfgSource === None, "", "_" <> cfgSource],
   Except[WordCharacter | "-" | "_"] -> "x"];
 outDir = FileNameJoin[{root, "validation", "results", "optics-run-check--" <> cfgTag <> "--" <> stamp}];
-redirectDir = FileNameJoin[{outDir, "exports"}];
+(* 2026-12-23: the exported files go to a folder of their own with a short name, validation/results/exports--<date and time>-<process>;
+   its path is in exports-folder.txt of the run folder. In <run folder>/exports, with the source type now in the file
+   names, the paths passed the 260 characters of Windows and the export failed (Export::noopen) *)
+redirectDir = FileNameJoin[{root, "validation", "results",
+  "exports--" <> DateString[{"Year", "-", "Month", "-", "Day", "--", "Hour", "Minute", "Second"}] <> "-" <> ToString[$ProcessID]}];
+Quiet @ CreateDirectory[outDir, CreateIntermediateDirectories -> True];
 Quiet @ CreateDirectory[redirectDir, CreateIntermediateDirectories -> True];
+Export[FileNameJoin[{outDir, "exports-folder.txt"}], redirectDir, "Text"];
 logStream = OpenWrite[FileNameJoin[{outDir, "progress.log"}], CharacterEncoding -> "UTF-8", PageWidth -> 200];
 $Output = {logStream}; $Messages = {logStream};   (* cell prints and messages go to progress.log *)
 logLine[s__] := (WriteString[logStream, "\n##### " <> DateString[{"Hour", ":", "Minute", ":", "Second"}] <> "  " <>
@@ -64,7 +71,8 @@ logLine["optics run check started; configuration ", cfgDetector, " ", cfgOptics,
 (* ---------- every file the run exports stays inside the run folder ---------- *)
 Unprotect[Export];
 DownValues[Export] = Prepend[DownValues[Export],
-  HoldPattern[Export[f_String /; ! TrueQ[$inRedirect] && ! StringStartsQ[ExpandFileName[f], outDir, IgnoreCase -> True], rest___]] :>
+  HoldPattern[Export[f_String /; ! TrueQ[$inRedirect] && ! StringStartsQ[ExpandFileName[f], outDir, IgnoreCase -> True] &&
+      ! StringStartsQ[ExpandFileName[f], redirectDir, IgnoreCase -> True], rest___]] :>
     Block[{$inRedirect = True}, logLine["redirected export ", f]; Export[FileNameJoin[{redirectDir, FileNameTake[f]}], rest]]];
 Protect[Export];
 SetDirectory[redirectDir];   (* relative Save / Export / Put of the notebook (e.g. "firstSaveTest...") land here *)
@@ -132,23 +140,29 @@ toHeld[c : Cell[BoxData[b_], ___]] := Module[{t = feText[c], r},
   r];
 toHeld[_] := {$Failed};
 interactiveQ[h_] := ! FreeQ[h, Input | InputString | DialogInput | ChoiceDialog | SystemDialogInput | CreateDialog | NotebookEvaluate, {0, Infinity}, Heads -> True];
-(* the cell *** DEFINE RUN OPTIONS: the only cell that sets whichDetector, whichOptics, opticsVersion and forceCalcRICHYield *)
+(* the cell *** DEFINE RUN OPTIONS: the only cell that sets whichDetector, whichOptics, opticsType and forceCalcRICHYield *)
 runOptionsCellQ[h_] := SubsetQ[
   Cases[h, HoldPattern[Set[s_Symbol, _]] :> SymbolName[Unevaluated[s]], {0, Infinity}],
-  {"whichDetector", "whichOptics", "opticsVersion", "forceCalcRICHYield"}];
+  {"whichDetector", "whichOptics", "opticsType", "forceCalcRICHYield"}];
 
 (* the configuration of this run replaces the one of the cell *** DEFINE RUN OPTIONS *)
 applyConfiguration[] := Block[{$Context = "Global`"},
-  Unprotect[Global`whichDetector, Global`whichOptics, Global`opticsVersion, Global`iRICH, Global`detectorFamily, Global`addTag];
-  Global`whichDetector = cfgDetector; Global`whichOptics = cfgOptics; Global`opticsVersion = cfgVersion;
+  Unprotect[Global`whichDetector, Global`whichOptics, Global`opticsType, Global`iRICH, Global`detectorFamily, Global`addTag];
+  Global`whichDetector = cfgDetector; Global`whichOptics = cfgOptics; Global`opticsType = cfgVersion;
   Global`addTag = "validation";
   Global`iRICH = RICHDetectors`RICHDetectorIRICH[Global`whichDetector];
   Global`detectorFamily = RICHDetectors`RICHDetectorFamily[Global`whichDetector];
-  Protect[Global`whichDetector, Global`whichOptics, Global`opticsVersion, Global`iRICH, Global`detectorFamily, Global`addTag];
-  If[cfgSource =!= None, Unprotect[Global`sourceType]; Global`sourceType = cfgSource; Protect[Global`sourceType]];
+  Protect[Global`whichDetector, Global`whichOptics, Global`opticsType, Global`iRICH, Global`detectorFamily, Global`addTag];
+  (* 2026-12-23: two names, whichSource and sourceType; without the second, the first type of that source *)
+  If[cfgSource =!= None, Unprotect[Global`whichSource, Global`sourceType];
+    With[{parts = StringSplit[cfgSource, "-"]},
+      Global`whichSource = parts[[1]];
+      Global`sourceType = If[Length[parts] > 1, parts[[2]],
+        First[RICHDetectors`RICHSourceTypeChoices[Global`whichDetector, parts[[1]]], "standard"]]];
+    Protect[Global`whichSource, Global`sourceType]];
   logLine["configuration applied: whichDetector = ", Global`whichDetector, ", whichOptics = ", Global`whichOptics,
-    ", opticsVersion = ", Global`opticsVersion, ", iRICH = ", Global`iRICH, ", detectorFamily = ", Global`detectorFamily,
-    ", sourceType = ", Global`sourceType]];
+    ", opticsType = ", Global`opticsType, ", iRICH = ", Global`iRICH, ", detectorFamily = ", Global`detectorFamily,
+    ", whichSource = ", Global`whichSource, ", sourceType = ", Global`sourceType]];
 
 (* ---------- 3. outputs (defined here, called after the run) ---------- *)
 (* writeOutputs is defined before anything is loaded: code read after the run resolves short names through the
@@ -167,7 +181,7 @@ writeOutputs[] := Module[{geometry, resultsOfRun, evaluated, report},
     "Stopped" -> stopMessage, "ConfigurationApplied" -> configApplied,
     "Notebook" -> <|"File" -> If[StringQ[cfgNotebook], cfgNotebook, "notebooks/optics.nb"], "MD5" -> FileHash[nbFile, "MD5", All, "HexString"]|>,
     "Kernel" -> $Version, "Written" -> DateString[], "Seconds" -> Round[AbsoluteTime[] - t0run],
-    "RunOptions" -> AssociationMap[gv, {"whichDetector", "iRICH", "detectorFamily", "whichOptics", "opticsVersion", "sourceType",
+    "RunOptions" -> AssociationMap[gv, {"whichDetector", "iRICH", "detectorFamily", "whichOptics", "opticsType", "whichSource", "sourceType",
       "theSensor", "resonate", "propagateSystemYes", "turboTraceYes", "simulateCherenkovLightYield", "numQuantiles", "tagString"}],
     "OpticsDefinition" -> gv["lastOpticsDefinition"],
     "Geometry" -> geometry,

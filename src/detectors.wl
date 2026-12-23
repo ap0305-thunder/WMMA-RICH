@@ -15,19 +15,26 @@
    loader cell of optics.nb all read this list: to add a detector, an optics or a version, edit only
    $RICHDetectors below (and write its optics definition file in src/).
    2026-12-23: a new VERSION of a listed LHCb optics needs no line here: put its file in src/ with the name
-     optics-def-<whichOptics>-rich<1 or 2>-<version>.wl   (e.g. optics-def-LHCb35Upg2Split-rich1-divergentL.wl)
-   and evaluate SETUP again; see OPTICS VERSIONS FROM THE FILE NAMES below.
+     optics-def-<whichOptics>-rich<1 or 2>-<opticsType>.wl   (e.g. optics-def-LHCb35Upg2Split-rich1-divergentL.wl)
+   and evaluate SETUP again; see OPTICS TYPES FROM THE FILE NAMES below.
+   2026-12-23 (owner): optics and source have the same two levels of names:
+     optics: whichOptics, opticsType (opticsType was opticsVersion; "version" in the comments of this file is the opticsType)
+     source: whichSource (gun, chr, grd, line; it was sourceType), sourceType (the kind of that source, e.g. focus or
+       chromatic for the gun). To add a kind of source: its name in lhcbSources (or in "Sources" of the detector), its
+       label in $RICHSourceTypeLabels, and its rays in the source cell of optics.nb.
+     Settings saved by the panel with the old names are converted by RICHConvertRunOptions.
 *)
 
 BeginPackage["RICHDetectors`"];
 
 $RICHDetectors::usage = "$RICHDetectors is the detector list: key -> <|Label, Tag, Family, IRICH, InUse, Optics, OpticsNotes, Sources, Sensors, Notes|>.";
 $RICHDetectorOrder::usage = "$RICHDetectorOrder lists the detector keys in the order shown by the RUN CONTROL PANEL.";
-$RICHSourceTypes::usage = "$RICHSourceTypes is the association source type -> label.";
+$RICHSourceLabels::usage = "$RICHSourceLabels is the association source (whichSource) -> label.";
+$RICHSourceTypeLabels::usage = "$RICHSourceTypeLabels is the association sourceType -> label shown by the panel.";
 $RICHPlaceholderSources::usage = "$RICHPlaceholderSources lists the placeholder source types (not written yet).";
 $RICHSensorTypes::usage = "$RICHSensorTypes lists the sensor names known to calcRICHYield that the panel offers.";
-$RICHOpticsVersions::usage = "$RICHOpticsVersions lists the optics version names offered when an optics has one file for every version.";
-$RICHRunNotesFunction::usage = "$RICHRunNotesFunction[reg, detector, optics, version, source, srcDir] gives <|File, Warnings, Info|>. It uses only System functions, so the RUN CONTROL PANEL can store it.";
+$RICHOpticsTypes::usage = "$RICHOpticsTypes lists the optics version names offered when an optics has one file for every version.";
+$RICHRunNotesFunction::usage = "$RICHRunNotesFunction[reg, detector, optics, version, source, sourceType, srcDir] gives <|File, Warnings, Info|>. It uses only System functions, so the RUN CONTROL PANEL can store it.";
 RICHDetectorQ::usage = "RICHDetectorQ[key] is True for a key of $RICHDetectors.";
 RICHDetectorProperty::usage = "RICHDetectorProperty[key, prop] gives one property of a detector (Missing if absent).";
 RICHDetectorLabel::usage = "RICHDetectorLabel[key] gives the label shown by the panel.";
@@ -36,11 +43,13 @@ RICHDetectorFamily::usage = "RICHDetectorFamily[key] gives LHCb, ALADDIN, ARC or
 RICHDetectorIRICH::usage = "RICHDetectorIRICH[key] gives the legacy iRICH number (1, 2, 9; 0 for the detectors without one).";
 RICHDetectorFromIRICH::usage = "RICHDetectorFromIRICH[i] gives the detector key of a legacy iRICH number (1, 2, 9), or Missing.";
 RICHOpticsChoices::usage = "RICHOpticsChoices[key] lists the optics names of a detector.";
-RICHOpticsVersionChoices::usage = "RICHOpticsVersionChoices[key, optics] lists the versions of an optics.";
+RICHOpticsTypeChoices::usage = "RICHOpticsTypeChoices[key, optics] lists the versions of an optics.";
 RICHOpticsFile::usage = "RICHOpticsFile[key, optics, version] gives the optics definition file name (in src/), or None.";
-RICHSourceChoices::usage = "RICHSourceChoices[key] lists the source types accepted by a detector.";
+RICHSourceChoices::usage = "RICHSourceChoices[key] lists the sources (whichSource) accepted by a detector.";
+RICHSourceTypeChoices::usage = "RICHSourceTypeChoices[key, source] lists the source types (sourceType) of a source for a detector; the first is the default.";
+RICHConvertRunOptions::usage = "RICHConvertRunOptions[options] gives the panel options with the names of 2026-12-23 (opticsType, whichSource, sourceType), converted from the old ones (opticsVersion, sourceType) when needed.";
 RICHSensorChoices::usage = "RICHSensorChoices[key] lists the sensors accepted by a detector.";
-RICHRunNotes::usage = "RICHRunNotes[key, optics, version, source] gives <|File, Warnings, Info|> for a run.";
+RICHRunNotes::usage = "RICHRunNotes[key, optics, version, source, sourceType] gives <|File, Warnings, Info|> for a run.";
 RICHOpticsDefinedQ::usage = "RICHOpticsDefinedQ[key] is True when the optics definition file just loaded built a complete optical system for that detector.";
 RICHApplyRunPanelOptions::usage = "RICHApplyRunPanelOptions[] applies the RUN CONTROL PANEL values (TaggingRules RICHRunOptions of the evaluation notebook) when \"use panel values\" is ticked, derives iRICH and the detector flag detectorFamily from the detector and prints the run options.";
 RICHYieldOnce::usage = "RICHYieldOnce[args...] is rich`calcRICHYield[args...] calculated only when needed: when the arguments differ from the last calculation (radiator, wavelength range, RICH, sensor, length, number of samples, quantiles), when the variables set by calcRICHYield were changed since (another calcRICHYield call in the same kernel), or when forceCalcRICHYield is True (RUN CONTROL PANEL: \"recalculate yield\"). Otherwise it returns the result of the last calculation, whose variables (wavLenMean, listOfEqualPureEmissionYieldWavLenSlices, ...) are still in place.";
@@ -50,9 +59,9 @@ RICHStopRun::usage ="RICHStopRun[message] stops the run: it prints the message a
 Begin["`Private`"];
 
 (*=========================================================================*)
-(* SOURCES, SENSORS, VERSIONS *)
+(* SOURCES, SENSORS, OPTICS TYPES *)
 (*=========================================================================*)
-$RICHSourceTypes = <|
+$RICHSourceLabels = <|
   "gun" -> "gun (particle guns)",
   "chr" -> "chr (single particle Cherenkov)",
   "grd" -> "grd (rectangular grid)",
@@ -63,9 +72,24 @@ $RICHSourceTypes = <|
 |>;
 $RICHPlaceholderSources = {"new-src1", "new-src2", "new-src3"};
 $RICHSensorTypes = {"MAPMT22", "MPPCHPK"};
-$RICHOpticsVersions = {"Ale", "butterfly", "Eli", "Rob", "zero"};
+$RICHOpticsTypes = {"Ale", "butterfly", "Eli", "Rob", "zero"};
 
-lhcbSources = {"gun", "chr", "grd", "line", "new-src1", "new-src2", "new-src3"};
+(* 2026-12-23: whichSource -> the list of its source types (sourceType); the first one is the default *)
+$RICHSourceTypeLabels = <|
+  "focus" -> "focus (one wavelength, points along the track)",
+  "chromatic" -> "chromatic (all wavelengths, points along the track)",
+  "chromaticAtZ" -> "chromaticAtZ (3 wavelengths, 5 fixed z)",
+  "pathLength" -> "pathLength (one photon per track)",
+  "beamLine" -> "beamLine (focus + rays along the beam line)",
+  "LHCb" -> "LHCb (12 tracks, all wavelengths)",
+  "ARC" -> "ARC (tracks through the chosen cells)",
+  "standard" -> "standard"
+|>;
+newSources = <|"new-src1" -> {"standard"}, "new-src2" -> {"standard"}, "new-src3" -> {"standard"}|>;
+lhcbSources = Join[<|
+  "gun" -> {"focus", "chromatic", "chromaticAtZ", "pathLength", "beamLine"},
+  "chr" -> {"LHCb"}, "grd" -> {"standard"}, "line" -> {"standard"}|>, newSources];
+arcSources = Join[<|"chr" -> {"ARC"}|>, newSources];
 
 (*=========================================================================*)
 (* THE DETECTOR LIST *)
@@ -109,7 +133,7 @@ $RICHDetectors = <|
     "Label" -> "ARC barrel", "Tag" -> "ARCB", "Family" -> "ARC", "IRICH" -> 0, "InUse" -> True,
     "Optics" -> <|"ARCv0" -> <|"ref" -> "optics-def-ARCv0-barrel.wl"|>|>,
     "OpticsNotes" -> <||>,
-    "Sources" -> {"chr", "new-src1", "new-src2", "new-src3"}, "Sensors" -> {"MPPCHPK", "MAPMT22"},
+    "Sources" -> arcSources, "Sensors" -> {"MPPCHPK", "MAPMT22"},
     "Notes" -> {
       "ARC: temporary radiator and sensor for the yield (LHCb RICH1 C4F10 and the chosen sensor) until the ARC ones are in calcRICHYield",
       "ARC: analysis so far = the tests of arc.nb (rings on the sensor, Optica versus geometric model); the run stops after them"}
@@ -117,7 +141,7 @@ $RICHDetectors = <|
   "ARC-endcaps" -> <|
     "Label" -> "ARC endcaps", "Tag" -> "ARCE", "Family" -> "ARC", "IRICH" -> 0, "InUse" -> True,
     "Optics" -> <||>, "OpticsNotes" -> <||>,
-    "Sources" -> {"chr", "new-src1", "new-src2", "new-src3"}, "Sensors" -> {"MPPCHPK", "MAPMT22"},
+    "Sources" -> arcSources, "Sensors" -> {"MPPCHPK", "MAPMT22"},
     "Notes" -> {"ARC endcaps: no geometry yet (the ARC files cover the barrel only)"}
   |>,
   "new1" -> <|"Label" -> "new1", "Tag" -> "NEW1", "Family" -> "new", "IRICH" -> 0, "InUse" -> False,
@@ -129,13 +153,13 @@ $RICHDetectors = <|
 |>;
 
 (*=========================================================================*)
-(* OPTICS VERSIONS FROM THE FILE NAMES (2026-12-23) *)
+(* OPTICS TYPES FROM THE FILE NAMES (2026-12-23) *)
 (* Each file optics-def-<whichOptics>-rich<1 or 2>-<version>.wl in src/ is added to the list above as a version of that optics. *)
 (* - names ending in "save" are copies: skipped; *)
 (* - a version already in the list keeps the file of the list (warning if the file found is another one); *)
 (* - whichOptics must be in the list: a new optics needs its line above (warning). *)
 (*=========================================================================*)
-addOpticsVersionsFromFiles[dir_] := Module[{files, parts, det, optics, version, file, listed},
+addOpticsTypesFromFiles[dir_] := Module[{files, parts, det, optics, version, file, listed},
   files = Sort[FileNameTake /@ FileNames["optics-def-*-rich*-*.wl", dir]];
   Do[
     (* parts = {whichOptics, "1" or "2", version}; {} when the name does not follow the rule *)
@@ -156,7 +180,7 @@ addOpticsVersionsFromFiles[dir_] := Module[{files, parts, det, optics, version, 
       ]],
     {file, files}]
 ];
-addOpticsVersionsFromFiles[DirectoryName[$InputFileName]];
+addOpticsTypesFromFiles[DirectoryName[$InputFileName]];
 
 (*=========================================================================*)
 (* ACCESSORS *)
@@ -172,17 +196,32 @@ RICHDetectorFromIRICH[i_Integer] := With[{k = Select[$RICHDetectorOrder, $RICHDe
   If[k === {}, Missing["NoDetectorForIRICH", i], First[k]]];
 RICHDetectorFromIRICH[i_] := Missing["NoDetectorForIRICH", i];
 RICHOpticsChoices[key_] := With[{o = RICHDetectorProperty[key, "Optics"]}, If[AssociationQ[o], Keys[o], {}]];
-RICHOpticsVersionChoices[key_, optics_] := With[{o = RICHDetectorProperty[key, "Optics"]},
+RICHOpticsTypeChoices[key_, optics_] := With[{o = RICHDetectorProperty[key, "Optics"]},
   If[AssociationQ[o] && AssociationQ[Lookup[o, optics, None]],
-    If[KeyExistsQ[o[optics], "*"], DeleteDuplicates[Join[$RICHOpticsVersions, DeleteCases[Keys[o[optics]], "*"]]], Keys[o[optics]]], {}]];
-RICHSourceChoices[key_] := With[{v = RICHDetectorProperty[key, "Sources"]}, If[ListQ[v], v, {}]];
+    If[KeyExistsQ[o[optics], "*"], DeleteDuplicates[Join[$RICHOpticsTypes, DeleteCases[Keys[o[optics]], "*"]]], Keys[o[optics]]], {}]];
+RICHSourceChoices[key_] := With[{v = RICHDetectorProperty[key, "Sources"]}, If[AssociationQ[v], Keys[v], {}]];
+RICHSourceTypeChoices[key_, source_] := With[{v = RICHDetectorProperty[key, "Sources"]}, If[AssociationQ[v], Lookup[v, source, {}], {}]];
+
+(* 2026-12-23: panel options saved with the old names. Before, "sourceType" was the source (gun, chr, grd, line): the
+   options have no "whichSource" then, and the source type becomes the first one of that source (the source used before).
+   "opticsVersion" becomes "opticsType". Options that already have the new names are returned as they are. *)
+RICHConvertRunOptions[options_] := Module[{o = Association[options], det, types},
+  If[! KeyExistsQ[o, "opticsType"] && KeyExistsQ[o, "opticsVersion"], o["opticsType"] = o["opticsVersion"]];
+  If[! KeyExistsQ[o, "whichSource"] && KeyExistsQ[o, "sourceType"],
+    det = Lookup[o, "whichDetector", None];
+    If[! RICHDetectorQ[det], det = RICHDetectorFromIRICH[Lookup[o, "iRICH", None]]];
+    o["whichSource"] = o["sourceType"];
+    types = RICHSourceTypeChoices[det, o["whichSource"]];
+    o["sourceType"] = If[types === {}, "standard", First[types]]];
+  KeyDrop[o, "opticsVersion"]
+];
 RICHSensorChoices[key_] := With[{v = RICHDetectorProperty[key, "Sensors"]}, If[ListQ[v], v, {}]];
 
 (*=========================================================================*)
 (* NOTES FOR A RUN: file to load, warnings (the run will stop) and information *)
 (* Only System functions: the RUN CONTROL PANEL stores this function inside its Dynamic cells *)
 (*=========================================================================*)
-$RICHRunNotesFunction = Function[{reg, det, optics, version, source, srcDir},
+$RICHRunNotesFunction = Function[{reg, det, optics, version, source, sourceType, srcDir},
   Module[{d, opts, opt, file = None, warn = {}, info = {}},
     d = Lookup[reg, det, None];
     If[! AssociationQ[d],
@@ -200,8 +239,12 @@ $RICHRunNotesFunction = Function[{reg, det, optics, version, source, srcDir},
       If[StringQ[file] && StringQ[srcDir] && StringLength[srcDir] > 0 && ! FileExistsQ[FileNameJoin[{srcDir, file}]],
         AppendTo[warn, "file not found in src: the run will stop at OPTICS"]];
       If[StringQ[file], warn = Join[warn, Flatten[{Lookup[Lookup[d, "OpticsNotes", <||>], optics, {}]}]]];
-      If[! MemberQ[Lookup[d, "Sources", {}], source],
-        AppendTo[warn, "source " <> ToString[source] <> " is not available for " <> Lookup[d, "Label", det]]];
+      Which[
+        ! KeyExistsQ[Lookup[d, "Sources", <||>], source],
+          AppendTo[warn, "source " <> ToString[source] <> " is not available for " <> Lookup[d, "Label", det]],
+        (* 2026-12-23: the source type *)
+        ! MemberQ[d["Sources"][source], sourceType],
+          AppendTo[warn, "source type " <> ToString[sourceType] <> " is not one of the source " <> source <> " for " <> Lookup[d, "Label", det] <> ": the run will stop at LIGHT"]];
       If[StringQ[source] && StringStartsQ[source, "new-src"],
         AppendTo[warn, "source " <> source <> " is a placeholder: the run will stop at LIGHT"]];
       info = Flatten[{Lookup[d, "Notes", {}]}];
@@ -216,8 +259,8 @@ $RICHRunNotesFunction = Function[{reg, det, optics, version, source, srcDir},
 srcDirectory[] := Quiet @ Check[
   If[Length[DownValues[Global`RICHProjectPath]] > 0, Global`RICHProjectPath["src"], ""], ""];
 
-RICHOpticsFile[key_, optics_, version_] := $RICHRunNotesFunction[$RICHDetectors, key, optics, version, "", ""]["File"];
-RICHRunNotes[key_, optics_, version_, source_] := $RICHRunNotesFunction[$RICHDetectors, key, optics, version, source, srcDirectory[]];
+RICHOpticsFile[key_, optics_, version_] := $RICHRunNotesFunction[$RICHDetectors, key, optics, version, "", "", ""]["File"];
+RICHRunNotes[key_, optics_, version_, source_, sourceType_] := $RICHRunNotesFunction[$RICHDetectors, key, optics, version, source, sourceType, srcDirectory[]];
 
 (*=========================================================================*)
 (* WHAT A COMPLETE OPTICS DEFINITION FILE MUST BUILD, per family *)
@@ -241,15 +284,17 @@ RICHOpticsDefinedQ[key_] := Switch[RICHDetectorFamily[key],
 RICHApplyRunPanelOptions[] := Module[{opt, det, notes},
   opt = Quiet @ CurrentValue[EvaluationNotebook[], {TaggingRules, "RICHRunOptions"}];
   If[(AssociationQ[opt] || MatchQ[opt, {___Rule}]) && TrueQ[Lookup[opt, "usePanel", False]],
+    opt = RICHConvertRunOptions[opt];(* 2026-12-23: options saved with the old names *)
     Unprotect[Global`addTag, Global`iRICH, Global`numQuantiles, Global`propagateSystemYes, Global`resonate,
-      rich`theSensor, Global`sourceType, Global`turboTraceYes, Global`whichOptics, Global`opticsVersion, Global`whichDetector,
+      rich`theSensor, Global`whichSource, Global`sourceType, Global`turboTraceYes, Global`whichOptics, Global`opticsType, Global`whichDetector,
       Global`detectorFamily];
     (* detector: new key "whichDetector"; panels saved before 2026-11-13 only have "iRICH" *)
     det = Lookup[opt, "whichDetector", None];
     If[! RICHDetectorQ[det], det = RICHDetectorFromIRICH[Lookup[opt, "iRICH", None]]];
     If[RICHDetectorQ[det], Global`whichDetector = det];
     With[{v = Lookup[opt, "whichOptics"]}, If[StringQ[v] && StringLength[v] > 0, Global`whichOptics = v]];
-    With[{v = Lookup[opt, "opticsVersion"]}, If[StringQ[v] && StringLength[v] > 0, Global`opticsVersion = v]];
+    With[{v = Lookup[opt, "opticsType"]}, If[StringQ[v] && StringLength[v] > 0, Global`opticsType = v]];
+    With[{v = Lookup[opt, "whichSource"]}, If[StringQ[v] && StringLength[v] > 0, Global`whichSource = v]];
     With[{v = Lookup[opt, "sourceType"]}, If[StringQ[v] && StringLength[v] > 0, Global`sourceType = v]];
     With[{v = Lookup[opt, "theSensor"]}, If[StringQ[v] && StringLength[v] > 0, rich`theSensor = v]];
     With[{v = Lookup[opt, "resonate"]}, If[BooleanQ[v], Global`resonate = v]];
@@ -262,19 +307,19 @@ RICHApplyRunPanelOptions[] := Module[{opt, det, notes},
     Global`iRICH = RICHDetectorIRICH[Global`whichDetector];
     Global`detectorFamily = RICHDetectorFamily[Global`whichDetector];
     Protect[Global`addTag, Global`iRICH, Global`numQuantiles, Global`propagateSystemYes, Global`resonate,
-      rich`theSensor, Global`sourceType, Global`turboTraceYes, Global`whichOptics, Global`opticsVersion, Global`whichDetector,
+      rich`theSensor, Global`whichSource, Global`sourceType, Global`turboTraceYes, Global`whichOptics, Global`opticsType, Global`whichDetector,
       Global`detectorFamily];
     Global`runOptionsFrom = "RUN CONTROL PANEL",
     Global`runOptionsFrom = "cell *** DEFINE RUN OPTIONS"
   ];
   Print[" run options from ", Global`runOptionsFrom, ":   ", RICHDetectorLabel[Global`whichDetector],
-    " (iRICH = ", Global`iRICH, ", detectorFamily = ", Global`detectorFamily, ")   ", Global`whichOptics, "   ", Global`opticsVersion,
-    "   source = ", Global`sourceType, "   sensor = ", rich`theSensor, "   resonate = ", Global`resonate,
+    " (iRICH = ", Global`iRICH, ", detectorFamily = ", Global`detectorFamily, ")   ", Global`whichOptics, "   ", Global`opticsType,
+    "   source = ", Global`whichSource, " ", Global`sourceType, "   sensor = ", rich`theSensor, "   resonate = ", Global`resonate,
     "   propagate = ", Global`propagateSystemYes, "   turbo = ", Global`turboTraceYes,
     "   debug = ", base`debugPrintEnabledFlag, "   numQuantiles = ", Global`numQuantiles,
     "   recalculate yield = ", TrueQ[Global`forceCalcRICHYield]];
   Print[" tagString = ", Global`tagString];
-  notes = RICHRunNotes[Global`whichDetector, Global`whichOptics, Global`opticsVersion, Global`sourceType];
+  notes = RICHRunNotes[Global`whichDetector, Global`whichOptics, Global`opticsType, Global`whichSource, Global`sourceType];
   Print[" optics file = ", notes["File"]];
   Scan[Print[Style[" \[WarningSign] " <> #, Red]] &, notes["Warnings"]];
   Scan[Print[Style[" " <> #, Darker[Orange]]] &, notes["Info"]];
