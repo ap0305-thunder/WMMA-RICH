@@ -37,7 +37,7 @@
 
 \noindent
 A photon starts inside a spherical mirror, is reflected once, and hits a flat focal plane. All the formulas are exact, except
-those of section~\ref{sec:paraxial}. The flat mirror and the quartz window are not included. The size of the mirror and of the
+those of section~\ref{sec:paraxial}. The flat mirror and the quartz window are added in section~\ref{sec:window}. The size of the mirror and of the
 focal plane is not checked.
 
 \section{Geometry and symbols}
@@ -113,23 +113,28 @@ This is the function \code{hitAfterMirror[strt, dir, rMirr, norm, hPlane]}. It u
 \paragraph{Mirror.} With $D$ half of the chord that the line cuts in the sphere, the mirror point $\vm$, the angle of incidence $i$
 and the reflected direction $\vv$ are
 \begin{equation}
-  D=\sqrt{R^2-b^2},\quad
-  \vm=\vq+D\,\vu=\vp+(D-\vp\cdot\vu)\,\vu,\quad
-  \sin i=\frac{b}{R},\ \ \cos i=\frac{D}{R},\quad
+  \begin{gathered}
+  D=\sqrt{R^2-b^2}=\sqrt{R^2-|\vq|^2}=\sqrt{R^2-|\vp|^2+(\vp\cdot\vu)^2},\\
+  \vm=\vq+D\,\vu=\vp+(D-\vp\cdot\vu)\,\vu,\qquad
+  \sin i=\frac{b}{R},\ \ \cos i=\frac{D}{R},\qquad
   \vv=\vu-\frac{2D}{R^2}\,\vm .
+  \end{gathered}
   \label{eq:mirror}
 \end{equation}
+So $D$ is not a constant: like $b$, it depends on $\vp$ and $\vu$, and changes from photon to photon. It is the same for all the points
+$\vp$ of one photon line.
 
 \paragraph{Hit.} The hit is the point of the line $\vm+s\,\vv$ with $\vn\cdot\mathbf{x}=H$:
 \begin{equation}
   \vh=\vm+\frac{H-\vn\cdot\vm}{\vn\cdot\vv}\,\vv .
 \end{equation}
-Written with $\vp$ and $\vu$ only,
+Written with $\vp$ and $\vu$ only (also $D$, $Z$ and $S$ are functions of $\vp$ and $\vu$),
 \begin{equation}
   \boxed{\;
   \vh=\frac{\bigl(2HD-R^2\,\vn\cdot\vu\bigr)\,\vp+\bigl(R^2\,\vn\cdot\vp+H Z\bigr)\,\vu}{S}\;}
   \qquad
   \begin{aligned}
+    D&=\sqrt{R^2-|\vp|^2+(\vp\cdot\vu)^2},\\
     Z&=R^2-2|\vp|^2+2(\vp\cdot\vu)(\vp\cdot\vu-D),\\
     S&=2D\,\vn\cdot\vp+Z\,\vn\cdot\vu .
   \end{aligned}
@@ -153,7 +158,7 @@ This is \code{result} of the notebook. It was found by rotating the photon to th
   \end{aligned}
   \label{eq:angles}
 \end{equation}
-with $\vq=(q_x,q_y,q_z)$ and $b$ from \eqref{eq:pcp}; the notebook calls the components \code{wPntPCPPhoX}, \code{Y}, \code{Z}.
+with $\vq=(q_x,q_y,q_z)$ and $b=|\vq|$ from \eqref{eq:pcp}, and $D=\sqrt{R^2-b^2}$; the notebook calls the components \code{wPntPCPPhoX}, \code{Y}, \code{Z}.
 
 \paragraph{The rotation.} The columns of the rotation matrix are the three perpendicular unit vectors
 $(\vp\times\vu)/b,\ \vq/b,\ \vu$. In the rotated frame the photon goes along the third axis, and
@@ -268,11 +273,42 @@ $x'_k$ gets also $-(T_1x'_1+T_2x'_2)\,a'_k$, with $x'$ and $a'$ of \eqref{eq:mat
 \paragraph{Best screen for many tracks.} \code{bestScreen} moves and tilts the focal plane. It minimises the quadratic mean of the errors
 $\sigma_\gamma$ of the tracks, all with the same weight, with the exact $\sigma_\gamma$ of section~\ref{sec:error}.
 
+\section{Flat mirror and quartz window}
+\label{sec:window}
+
+\paragraph{Flat mirror.} A flat mirror through the point $\mathbf{c}$, with the unit normal $\mathbf{f}$, after the spherical one: the
+real focal plane is replaced by its image, and the formulas above do not change. The image of a point (\code{mirrorImage}) is
+\begin{equation}
+  \mathbf{x}'=\mathbf{x}-2\,[\mathbf{f}\cdot(\mathbf{x}-\mathbf{c})]\,\mathbf{f} ,
+\end{equation}
+and for a normal the same with $\mathbf{c}=0$. The image of the hit found in this way is the real hit.
+
+\paragraph{Quartz window.} A flat plate before the focal plane: unit normal $\mathbf{w}$ (its image, if there is a flat mirror), thickness
+$t$, index $n$ divided by the one of the gas. The photon leaves it parallel to itself. With $c_w=\vv\cdot\mathbf{w}>0$ its shift is
+\begin{equation}
+  \mathbf{s}=g\,(\vv-c_w\mathbf{w}),\qquad g=t\,\Bigl(\frac{1}{\sqrt{n^2-1+c_w^2}}-\frac{1}{c_w}\Bigr) ,
+  \label{eq:shift}
+\end{equation}
+wherever the window is. The hit (\code{hitAfterMirrorWindow}), also if the window is not parallel to the focal plane, is
+\begin{equation}
+  \vh_w=\vh+\mathbf{s}-\frac{\vn\cdot\mathbf{s}}{\vn\cdot\vv}\,\vv .
+\end{equation}
+
+\paragraph{Window in the matrix.} \code{matrixAfterMirrorWindow}: $A\to A+WC$, $B\to B+WD$; $C$ and $D$ do not change. $W$ is a
+$2\times2$ matrix. With $\tau_j$ the components of $\mathbf{w}$ in the two directions perpendicular to the photon,
+\begin{equation}
+  W_{jl}=\Bigl(g-\frac{\vn\cdot\mathbf{s}}{\vn\cdot\vv}\Bigr)\delta_{jl}-(g+c_w g')\,\tau_j\tau_l ,\qquad
+  g'=\frac{dg}{dc_w}=t\,\Bigl(\frac{1}{c_w^2}-\frac{c_w}{(n^2-1+c_w^2)^{3/2}}\Bigr) .
+\end{equation}
+For light perpendicular to the window $W_{jl}=-t\,(1-1/n)\,\delta_{jl}$: the foci are farther by $t\,(1-1/n)$, 2.55~mm for 8~mm of quartz.
+
 \section{Checks}
 
 The exact formulas of sections 2 and 3 were compared with a separate ray trace, done step by step, for 50 random photons
 ($R=3650$, planes near $f=1700$, tilted planes for the vector form): the largest difference is about $10^{-12}$~mm. The matrix and the second
-order agree with numerical derivatives of \eqref{eq:hit} to rounding.
+order agree with numerical derivatives of \eqref{eq:hit} to rounding. Section~\ref{sec:window}: 100 random photons in the real positions of
+RICH1 2022, against a trace through the two mirrors and the two faces of the window, agree within about $10^{-12}$~mm; the matrix with the
+window agrees with numerical derivatives.
 
 \paragraph{An example to try.} $R=3650$, $f=1700$, $\vp=(100,-300,500)$, $\theta=0.2$, $\varphi=1$: $b=383.335$, $D=3629.815$,
 $i=6.0285^\circ$, and the hit is $(183.7383,\ 310.8748,\ 1700)$:

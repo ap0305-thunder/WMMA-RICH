@@ -8,6 +8,8 @@
    matrixAfterMirror (the paraxial matrix as formulas) against numerical derivatives of hitAfterMirror, and against the matrix
    from displaced rays of src/paraxialMatrixOptics.wl.
    emissionPointError against a slower calculation written here (FindRoot, more points); bestScreen: the 2022 screen.
+   The flat mirror and the quartz window (mirrorImage, hitAfterMirrorWindow, matrixAfterMirrorWindow): the 2022 geometry in the real
+   positions against a trace written here; the matrix against numerical derivatives; the errors with a window.
    The other tests are on the points corrected on 2026-12-24 (step 3 of the review): the point of a line nearest to a given point,
    the geometry of the 2022 mirrors, the normal to a surface, the check of the angles.
    Lengths in mm. The origin is the centre of curvature of the mirror. *)
@@ -216,4 +218,68 @@ VerificationTest[
       Abs[geometricalOptics`emissionPointError[Sequence @@ tracks[[2]], 0.05, 1000., goR, best["norm"], best["hPlane"]] - best["errorsBest"][[2]]] < 1.*^-8}],
   {True, True, True, True, True},
   TestID -> "bestScreen-2022-two-tracks"
+]
+
+(* the 2022 geometry in the real positions, {x horizontal, y vertical, z}: centre of curvature, flat mirror and screen {centre, normal};
+   the window: 8 mm, parallel to the screen, 200 mm before it, index 1.47 divided by the one of the gas *)
+goCoc = {0., 932.8971087, -1493.2850098};
+goFlat = {{0., 764.9449377, 1211.2746805}, {0., Sin[14.699805192*Degree], Cos[14.699805192*Degree]}};
+goReal = {{0., 1407.716, 1641.417}, {0., Cos[0.561996], Sin[0.561996]}};
+goIndex = 1.468;
+(* spherical mirror, flat mirror, the two faces of the window with Snell's law on the angles, screen *)
+goRealTrace[start_, dir_, withWindow_] := Module[{w, mirr, refl, onFlat, after, n, onFace, angle, inside, out},
+  w = start - goCoc;
+  mirr = start + Normalize[dir]*(-w . Normalize[dir] + Sqrt[(w . Normalize[dir])^2 - w . w + goR^2]);
+  refl = Normalize[dir] - 2*(Normalize[dir] . (mirr - goCoc))*(mirr - goCoc)/goR^2;
+  onFlat = mirr + refl*(goFlat[[2]] . (goFlat[[1]] - mirr))/(goFlat[[2]] . refl);
+  after = refl - 2*(refl . goFlat[[2]])*goFlat[[2]];
+  n = goReal[[2]]*Sign[goReal[[2]] . after];
+  out = onFlat;
+  If[withWindow,
+    onFace = onFlat + after*(n . (goReal[[1]] - 200.*n - onFlat))/(n . after);
+    angle = ArcSin[Sin[ArcCos[n . after]]/goIndex];
+    inside = Cos[angle]*n + Sin[angle]*Normalize[after - (after . n)*n];
+    out = onFace + inside*8./Cos[angle]];
+  out + after*(n . (goReal[[1]] - out))/(n . after)];
+(* the same with the functions of the package: virtual screen, origin in the centre of curvature, and back to the real screen *)
+goVirtual[start_, dir_, plate_] := Module[{center, normal, hit},
+  center = geometricalOptics`mirrorImage[goReal[[1]], goFlat[[1]], goFlat[[2]]] - goCoc;
+  normal = geometricalOptics`mirrorImage[goReal[[2]], {0, 0, 0}, goFlat[[2]]];
+  hit = geometricalOptics`hitAfterMirrorWindow[start - goCoc, dir, goR, normal, normal . center, If[plate, {normal, 8., goIndex}, None]];
+  geometricalOptics`mirrorImage[hit + goCoc, goFlat[[1]], goFlat[[2]]]];
+VerificationTest[
+  BlockRandom[SeedRandom[20261225];
+    Module[{rays = Table[Module[{d = Normalize[{RandomReal[{-0.3, 0.3}], RandomReal[{0.03, 0.3}], 1.}]},
+          {RandomReal[{1100., 2100.}]*d, d + {RandomReal[{-0.05, 0.05}], RandomReal[{-0.05, 0.05}], 0.}}], {50}]},
+      {Max[Map[Norm[goRealTrace[#[[1]], #[[2]], False] - goVirtual[#[[1]], #[[2]], False]] &, rays]] < 1.*^-9,
+        Max[Map[Norm[goRealTrace[#[[1]], #[[2]], True] - goVirtual[#[[1]], #[[2]], True]] &, rays]] < 1.*^-9,
+        (* the window does something: the hit moves by more than 0.001 mm *)
+        Min[Map[Norm[goVirtual[#[[1]], #[[2]], True] - goVirtual[#[[1]], #[[2]], False]] &, rays]] > 0.001}]],
+  {True, True, True},
+  TestID -> "flat-mirror-and-window-2022-real-positions"
+]
+
+(* the matrix with the window, parallel to the screen and not: against the numerical derivatives of hitAfterMirrorWindow *)
+VerificationTest[
+  Map[Function[plateNormal, Module[{start = {100, -300, 500}, n = {1/10, 1/5, 1}, plate, m, pos, eps = 10^-8, e = IdentityMatrix[4]},
+      plate = N[{plateNormal, 8, 147/100}, 40];
+      m = geometricalOptics`matrixAfterMirrorWindow[N[start, 40], N[{1/10, 1/5, 1}, 40], 3650, n, 1800, plate];
+      pos[w_] := m["frameOut"] . (geometricalOptics`hitAfterMirrorWindow[start + w[[1 ;; 2]] . m["frameIn"], m["dirIn"] + w[[3 ;; 4]] . m["frameIn"],
+          3650, n, 1800, plate] - m["hit"]);
+      Max[Abs[Transpose[Table[(pos[eps*e[[j]]] - pos[-eps*e[[j]]])/(2*eps), {j, 4}]] - Join[m["A"], m["B"], 2]]] < 1.*^-6]],
+    {{1/10, 1/5, 1}, {3/10, -1/5, 1}}],
+  {True, True},
+  TestID -> "matrixAfterMirrorWindow-derivatives"
+]
+
+(* a window with the index of the gas changes nothing; the best screen for one track, only moved, is about 8*(1-1/1.468)=2.6 mm farther
+   with the window (a little more, since the light is not perpendicular to it) *)
+VerificationTest[
+  Module[{track = goTrack[0.25, 0.], error, move},
+    error[plate_] := geometricalOptics`emissionPointError[track[[1]], track[[2]], 0.05, 1000., goR, {0, 0, 1}, goScreen[[3]], plate];
+    move[plate_] := geometricalOptics`bestScreen[{track}, 0.05, 1000., goR, {0, 0, 1}, goScreen, None, plate]["move"];
+    {Abs[error[{{0, 0, 1}, 8., 1.}] - error[None]] < 1.*^-10, Abs[error[{{0, 0, 1}, 8., goIndex}] - error[None]] > 0.005,
+      2.4 < move[None] - move[{{0, 0, 1}, 8., goIndex}] < 3.2}],
+  {True, True, True},
+  TestID -> "errors-and-best-screen-with-window"
 ]

@@ -1505,7 +1505,8 @@ Return[((2*hPlane*halfChord-rMirr^2*(norm . u))*strt+(rMirr^2*(norm . strt)+hPla
    They have the factor si, and a part from the tilt of the screen; tilt: tangents of the tilt in the two directions.
    The names and the signs are those of paraxialMatrix and paraxialSecondOrder (paraxialMatrixOptics.wl), so the result can be
    given to paraxialFocus and paraxialErrorMrad; the frames are different: there direction 1 is in the plane x-y of Optica.
-   Not included: the second order displacement x displacement, the flat mirror and the quartz window. *)
+   Not included: the second order displacement x displacement. Flat mirror and quartz window: see mirrorImage and
+   matrixAfterMirrorWindow below. *)
 Clear[matrixAfterMirror];
 matrixAfterMirror[strt_,dir_,rMirr_,norm_,hPlane_]:=Module[{u,halfChord,ci,si,ll,dd,mirr,refl,perp,e1,e2,f1,p,aa,bb,cc,dg,kk,tt,dA,dB},
 (* the central ray, as in hitAfterMirror *)
@@ -1551,12 +1552,80 @@ Return[<|"A"->DiagonalMatrix[aa],"B"->DiagonalMatrix[bb],"C"->DiagonalMatrix[cc]
 "dirIn"->u,"direction"->refl,"normal"->norm/Sqrt[norm . norm]*Sign[norm . refl],"frameIn"->{e1,e2},"frameOut"->{f1,e2}|>]
 ];
 
+(* 2026-12-24: the flat mirror. The mirror image of a point in the plane through cenFlat with the normal normFlat.
+   With one flat mirror after the spherical one, the hit on the real screen is found with the image of the screen (the virtual screen),
+   as if the flat mirror were not there; the image of that hit is the real one. For a direction or a normal: cenFlat={0,0,0}. *)
+Clear[mirrorImage];
+mirrorImage[pnt_,cenFlat_,normFlat_]:=pnt-2*(normFlat . (pnt-cenFlat))/(normFlat . normFlat)*normFlat;
+
+
+(* 2026-12-24: the quartz window: a flat plate in front of the screen, with the gas on both sides. In the functions below
+     plate     {normal to the window, thickness (mm), index of the window divided by the index of the gas}
+   With a flat mirror: the normal of the image of the window, as for the screen.
+   The photon leaves the window parallel to itself. windowShift: its shift, along the window, for the direction dir. It does not
+   depend on the position of the window. (With cosW=dir . normal: inside the window the photon goes sideways by thick*tang/Sqrt[n^2-1+cosW^2],
+   without the window by thick*tang/cosW; tang: the part of dir along the window.) *)
+Clear[windowShift];
+windowShift[dir_,plate_]:=Module[{u,normWin,thick,nRel,cosW,tang},
+u=dir/Sqrt[dir . dir];
+{normWin,thick,nRel}=plate;
+normWin=normWin/Sqrt[normWin . normWin];
+cosW=u . normWin;
+If[cosW<0,normWin=-normWin;cosW=-cosW];
+tang=u-cosW*normWin;
+Return[thick*(1/Sqrt[nRel^2-1+cosW^2]-1/cosW)*tang]
+];
+
+
+(* 2026-12-24: hitAfterMirror with the window: exact. plate=None: no window *)
+Clear[hitAfterMirrorWindow];
+hitAfterMirrorWindow[strt_,dir_,rMirr_,norm_,hPlane_,plate_]:=Module[{hit,u,halfChord,mirr,refl,shift},
+hit=hitAfterMirror[strt,dir,rMirr,norm,hPlane];
+If[plate===None,Return[hit]];
+(* the direction of the reflected photon, as in hitAfterMirror *)
+u=dir/Sqrt[dir . dir];
+halfChord=Sqrt[rMirr^2-strt . strt+(strt . u)^2];
+mirr=strt+(halfChord-strt . u)*u;
+refl=u-2*halfChord*mirr/rMirr^2;
+shift=windowShift[refl,plate];
+(* back on the screen along the photon, if the window is not parallel to the screen *)
+Return[hit+shift-(norm . shift)/(norm . refl)*refl]
+];
+
+
+(* 2026-12-24: matrixAfterMirror with the window, first order. The window adds ww . (direction at the screen) to the position: A becomes
+   A + ww . C, B becomes B + ww . D; C and D do not change. ww is minus a length: for a photon perpendicular to the window, thick*(1/nRel-1),
+   that is, the foci move farther by thick*(1-1/nRel).
+   The second order (dA, dB) with the window is not calculated: they are taken out of the result, if there is a window. *)
+Clear[matrixAfterMirrorWindow];
+matrixAfterMirrorWindow[strt_,dir_,rMirr_,norm_,hPlane_,plate_]:=Module[{mat,refl,normWin,thick,nRel,cosW,tt,shiftFac,shiftFacDer,ww,shift},
+mat=matrixAfterMirror[strt,dir,rMirr,norm,hPlane];
+If[plate===None,Return[mat]];
+refl=mat["direction"];
+{normWin,thick,nRel}=plate;
+normWin=normWin/Sqrt[normWin . normWin];
+cosW=refl . normWin;
+If[cosW<0,normWin=-normWin;cosW=-cosW];
+tt=mat["frameOut"] . normWin;
+(* the shift is shiftFac*(refl-cosW*normWin); shiftFacDer: derivative of shiftFac by cosW *)
+shiftFac=thick*(1/Sqrt[nRel^2-1+cosW^2]-1/cosW);
+shiftFacDer=thick*(1/cosW^2-cosW/(nRel^2-1+cosW^2)^(3/2));
+shift=windowShift[refl,plate];
+(* the last term: the path of the central ray changes, if the window is not parallel to the screen *)
+ww=shiftFac*IdentityMatrix[2]-(shiftFac+cosW*shiftFacDer)*Outer[Times,tt,tt]-(norm . shift)/(norm . refl)*IdentityMatrix[2];
+mat["A"]=mat["A"]+ww . mat["C"];
+mat["B"]=mat["B"]+ww . mat["D"];
+mat["hit"]=mat["hit"]+shift-(norm . shift)/(norm . refl)*refl;
+Return[KeyDrop[mat,{"dA","dB"}]]
+];
+
 (* 2026-12-24: the emission-point error on thetaC (mrad) of one track, by exact tracing with hitAfterMirror.
      strt      the middle of the emission points of the track; the origin is the centre of curvature of the mirror
      trkDir    direction of the track, of any length
      chrAngle  Cherenkov angle (rad)
      emisLen   length of the track with emission (mm), uniform, half before and half after strt
      rMirr, norm, hPlane   the mirror and the screen, as in hitAfterMirror
+     plate     the quartz window, as in windowShift; it can be left out: no window. The reconstruction knows the window
    As in calcFocusingError: the photon is emitted at any point of the track, but reconstructed as if from the middle point. For each
    azimuth of the photon around the track: the hit of the photon from its real emission point; then the direction that gives the same
    hit from the middle point; its angle with the track minus chrAngle is the error. RMS over the emission points, then mean over
@@ -1565,16 +1634,16 @@ Return[<|"A"->DiagonalMatrix[aa],"B"->DiagonalMatrix[bb],"C"->DiagonalMatrix[cc]
    correction to the direction.
    The RMS over the emission points: 3 points of Gauss (exact if the error is a polynomial up to the 2nd order in the position). *)
 Clear[emissionPointError];
-emissionPointError[strt_,trkDir_,chrAngle_,emisLen_,rMirr_,norm_,hPlane_]:=Module[
+emissionPointError[strt_,trkDir_,chrAngle_,emisLen_,rMirr_,norm_,hPlane_,plate_:None]:=Module[
 {u,mat,invB,frIn,frOut,hit0,position,emisPnt,emisWgt,nAzim=24,dirTrue,dirRec,wanted,errs,allErrs},
 u=trkDir/Sqrt[trkDir . trkDir];
-mat=matrixAfterMirror[strt,u,rMirr,norm,hPlane];
+mat=matrixAfterMirrorWindow[strt,u,rMirr,norm,hPlane,plate];
 invB=Inverse[mat["B"]];
 frIn=mat["frameIn"];
 frOut=mat["frameOut"];
 hit0=mat["hit"];
 (* position on the screen of the photon from the point pnt, with the direction dirXY (tangents along frIn) from the track *)
-position[pnt_,dirXY_]:=frOut . (hitAfterMirror[pnt,u+dirXY . frIn,rMirr,norm,hPlane]-hit0);
+position[pnt_,dirXY_]:=frOut . (hitAfterMirrorWindow[pnt,u+dirXY . frIn,rMirr,norm,hPlane,plate]-hit0);
 emisPnt=emisLen/2*{-Sqrt[0.6],0.,Sqrt[0.6]};
 emisWgt={5.,8.,5.}/18;
 allErrs=Table[
@@ -1598,20 +1667,22 @@ Return[1000*Mean[allErrs]]
      norm      normal to the present screen
      pntCen    centre of the present screen
      axis      the screen turns around this axis, that passes through its centre; None: no tilt, the screen only moves
+     plate     the quartz window in front of the present screen, as in windowShift; it can be left out: no window. It moves and turns with
+               the screen
    The screen moves along its present normal norm. With norm towards the mirror, a negative move is away from the mirror.
    It returns the move (mm), the tilt (rad, positive as in RotationMatrix[tilt,axis]), the errors of the tracks and their quadratic
    mean (mrad), now and with the best screen, and the best screen: its normal and hPlane, to be used in hitAfterMirror.
    A few seconds for 5 tracks. Not checked here: the size of the mirror and of the screen; the light can reach the tilted screen
    at a large angle. *)
 Clear[bestScreen];
-bestScreen[tracks_,chrAngle_,emisLen_,rMirr_,norm_,pntCen_,axis_]:=Module[
-{unitNorm,screen,errors,quadMean,toMinimize,mv,tl,sol,mvBest,tlBest,errNow,errBest},
+bestScreen[tracks_,chrAngle_,emisLen_,rMirr_,norm_,pntCen_,axis_,plate_:None]:=Module[
+{unitNorm,turned,screen,errors,quadMean,toMinimize,mv,tl,sol,mvBest,tlBest,errNow,errBest},
 unitNorm=N[norm/Sqrt[norm . norm]];
-(* the screen moved by m and turned by t: {normal, hPlane} *)
-screen[m_,t_]:=Module[{n=unitNorm},
-If[axis=!=None,n=RotationMatrix[t,axis] . unitNorm];
-{n,n . (pntCen+m*unitNorm)}];
-errors[m_,t_]:=Module[{scr=screen[m,t]},Map[emissionPointError[#[[1]],#[[2]],chrAngle,emisLen,rMirr,scr[[1]],scr[[2]]]&,N[tracks]]];
+(* the screen moved by m and turned by t: {normal, hPlane, window} *)
+turned[vec_,t_]:=If[axis===None,vec,RotationMatrix[t,axis] . vec];
+screen[m_,t_]:=Module[{n=turned[unitNorm,t]},
+{n,n . (pntCen+m*unitNorm),If[plate===None,None,{turned[plate[[1]],t],plate[[2]],plate[[3]]}]}];
+errors[m_,t_]:=Module[{scr=screen[m,t]},Map[emissionPointError[#[[1]],#[[2]],chrAngle,emisLen,rMirr,scr[[1]],scr[[2]],scr[[3]]]&,N[tracks]]];
 quadMean[list_]:=Sqrt[Mean[list^2]];
 (* ?NumericQ: FindMinimum must give only numbers to the tracing *)
 toMinimize[m_?NumericQ,t_?NumericQ]:=quadMean[errors[m,t]];

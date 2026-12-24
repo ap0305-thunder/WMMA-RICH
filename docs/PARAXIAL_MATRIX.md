@@ -35,7 +35,7 @@ Positions are measured in the plane perpendicular to the central ray at its hit 
 ## The matrix as formulas
 
 Added 2026-12-24: `matrixAfterMirror[strt, dir, rMirr, norm, hPlane]` in `src/geometricalOptics.wl`, with the arguments of
-`hitAfterMirror`. One spherical mirror and a flat screen, with any tilt; no flat mirror and no quartz window yet. No ray trace.
+`hitAfterMirror`. One spherical mirror and a flat screen, with any tilt; flat mirror and quartz window: see the section below. No ray trace.
 
 R: mirror radius; i: angle of incidence, c = Cos[i]; L: path from the start to the mirror; d: path from the mirror to the screen.
 Direction 1 is in the plane of incidence, on the side of the normal of the mirror; direction 2 is across it.
@@ -110,7 +110,38 @@ The errors of the 5 tracks of 2022 (mrad); the last column: the best distance fo
 - The minimum is flat in the tilt: between 10 and 25 degrees the mean changes by about 3 %.
 - With the tilt the light reaches the 2022 screen at 13 to 21 degrees from its normal; now at 0 to 3 degrees.
 - Upg2: little to gain. It is a compromise: {0.05, 0} goes from 0.006 to 0.030 mrad, {0.05, 0.3} from 0.093 to 0.075.
-- Not included: flat mirror, quartz window, size of the mirrors and of the screen, the other errors (pixel, chromatic).
+- The flat mirror and the quartz window: next section. Not included: size of the mirrors and of the screen, the other errors (pixel, chromatic).
+
+## Flat mirror and quartz window
+
+Added 2026-12-24, in `src/geometricalOptics.wl`:
+
+- `mirrorImage[pnt, cenFlat, normFlat]`: the image in a flat mirror. The real screen is replaced by its image (the virtual screen); the
+  hit found there is brought back with the same function. For 2022 the image of the real screen centre is {y, z} = {1113.782, 520.992} mm,
+  the virtual screen of `geometricalOptics.nb`.
+- `plate = {normal, thickness, index of the window / index of the gas}`: the quartz window. The photon leaves it parallel to itself, shifted
+  by `windowShift[dir, plate]`; the distance of the window from the screen does not matter.
+- `hitAfterMirrorWindow[strt, dir, rMirr, norm, hPlane, plate]`: the hit with the window, exact.
+- `matrixAfterMirrorWindow[...]`, same arguments: A becomes A + W . C, B becomes B + W . D. For light perpendicular to the window
+  W = -thickness (1 - 1/n): the foci move farther by 2.55 mm for 8 mm of quartz. First order only: no `dA`, `dB`.
+- `emissionPointError` and `bestScreen` take `plate` as last argument; without it, no window.
+
+Checks (in `tests/GeometricalOpticsTests.wlt`): random photons in the real 2022 positions, against a trace through the two mirrors and the two
+faces of the window: below 1e-9 mm; the matrix against numerical derivatives, also with a window not parallel to the screen.
+
+The 5 tracks of 2022, window of 8 mm parallel to the screen (`optics-def-LHCb22Upg1-rich1.wl`), n = 1.4701 (400 nm), gas 1.0014:
+
+| | Without window | With window |
+|---|---|---|
+| Error now (mrad) | 0.485 | 0.493 |
+| Move only | 69 mm: 0.362 | 72 mm: 0.362 |
+| Move and tilt | 68 mm, 19.2 degrees: 0.312 | 72 mm, 19.3 degrees: 0.311 |
+
+- In these errors the reconstruction knows the window. If it ignores it, thetaC is too small by 0.05 mrad on average; around the ring of
+  {0.25, 0.3} the shift goes from -0.135 to +0.041 mrad.
+- The best screen (move and tilt) in the real positions: the centre moves by +61 mm in y and +38 mm in z, `tiltScreen` from 57.8 to 38.5
+  degrees. Not checked: whether there is room for it.
+- The Upg2 definition files have no window (`useQuartzPlate=False`).
 
 ## Why not FindABCDMatrix
 
