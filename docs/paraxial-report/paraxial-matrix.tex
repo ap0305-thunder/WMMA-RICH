@@ -1,0 +1,395 @@
+% paraxial-matrix.tex -- 2026-12-24
+% The paraxial (ABCD) matrix of the RICH optics: meaning, formulas, use.
+% Code: src/paraxialMatrixOptics.wl; called from notebooks/optics.nb, section PARAXIAL MATRIX.
+% Compile: latexmk -pdf paraxial-matrix.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{siunitx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\numberwithin{equation}{section}
+\sisetup{per-mode=symbol}
+
+\definecolor{wlback}{RGB}{240,244,250}
+\definecolor{wlframe}{RGB}{90,120,170}
+\lstnewenvironment{wl}{\lstset{language=Mathematica,basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{wlback},frame=leftline,framerule=2pt,rulecolor=\color{wlframe},
+  columns=fullflexible,keepspaces=true,breaklines=true,
+  commentstyle=\color{gray}\itshape,keywordstyle=\color{black},showstringspaces=false,
+  xleftmargin=6pt,aboveskip=6pt,belowskip=6pt,upquote=true}}{}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\al}{\boldsymbol{\alpha}}
+\newcommand{\q}{\mathbf{q}}
+\newcommand{\s}{\mathrm{s}}
+\newcommand{\thc}{\theta_C}
+\newcommand{\ft}{f_1}
+\newcommand{\fs}{f_2}
+
+\title{The paraxial (ABCD) matrix of the RICH optics\\[2pt]
+  \large what it is, how it is calculated, how to use it}
+\author{WolframMMAProjectRICH --- \texttt{src/paraxialMatrixOptics.wl}}
+\date{24 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Close to a chosen ray, any optical system is linear: four $2\times2$ matrices $A,B,C,D$ give the position and the direction of
+a photon at the screen from its position and direction at the start. For a RICH detector they give in less than a minute,
+for each track and mirror, where the light is focused, how large the astigmatism is, which screen move helps, and the error on
+the Cherenkov angle caused by the unknown emission point. This report gives the definitions, the formulas for a spherical mirror,
+the way the project calculates the matrices from traced rays, the use in Wolfram Language, and the limits of the method.
+\end{abstract}
+
+\section{Definition}
+
+Take one \emph{central ray}, from a start point to the screen, and a photon close to it. At the start the photon is displaced
+sideways by $\x=(x_1,x_2)$ (mm) and its direction differs by $\al=(\alpha_1,\alpha_2)$ (rad). At the screen, to first order,
+\begin{equation}
+  \begin{pmatrix}\x_\s\\ \al_\s\end{pmatrix}
+  =\begin{pmatrix}A&B\\ C&D\end{pmatrix}
+  \begin{pmatrix}\x\\ \al\end{pmatrix},
+  \qquad
+  \begin{aligned}
+    \x_\s&=A\,\x+B\,\al,\\
+    \al_\s&=C\,\x+D\,\al .
+  \end{aligned}
+  \label{eq:def}
+\end{equation}
+Each of $A,B,C,D$ is a $2\times2$ matrix. Index~1 is the direction in the plane where the mirrors are tilted (the $x$--$y$ plane
+of Optica), index~2 the direction across it. $\x_\s$ is measured from the hit of the central ray, in the plane perpendicular to that
+ray. The four matrices are partial derivatives:
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Definition & Unit & Meaning\\
+\midrule
+$A$ & $\partial\x_\s/\partial\x$   & ---                 & shift of the hit when the emission point moves; 0 at the focus\\
+$B$ & $\partial\x_\s/\partial\al$  & \si{mm\per rad}     & shift of the hit when the photon direction changes\\
+$C$ & $\partial\al_\s/\partial\x$  & \si{rad\per mm}     & focusing power\\
+$D$ & $\partial\al_\s/\partial\al$ & ---                 & change of the final direction when the initial one changes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+If the central ray lies in the tilt plane, the four matrices are diagonal and the two directions are independent. For the other
+tracks the off-diagonal elements are not zero. When the light starts and ends in the same medium, the determinant of the full
+$4\times4$ matrix is~1; with diagonal matrices, $A_{ii}D_{ii}-B_{ii}C_{ii}=1$ for each direction. This is a quick check of any result.
+
+\section{Formulas for one spherical mirror}
+\label{sec:mirror}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]},font=\small]
+  % unfolded path: mirror at x=3.4, screen at x=11, focal length 8.2
+  \draw[gray,dashed] (-0.5,0) -- (12,0);
+  \draw[very thick,blue!60!black] (3.4,-1.75) .. controls (3.62,-0.6) and (3.62,0.6) .. (3.4,1.75)
+      node[above] {mirror, focal length $f$};
+  \draw[very thick] (11,-1.75) -- (11,1.75) node[above] {screen};
+  \fill (0,0) circle (1.8pt) node[below left] {start};
+  % ray: start height 0.7, slope 0.17 : at the mirror 1.278, slope after = 0.17-1.278/8.2 = 0.01415
+  \draw[red!75!black,thick] (0,0.7) -- (3.56,1.305);
+  \draw[red!75!black,thick,->] (3.56,1.305) -- (11,1.385);
+  \draw[red!75!black,dotted] (0,0.7) -- (2.1,0.7);
+  \draw[red!75!black] (1.7,0.7) arc (0:9.6:1.7);
+  \node[red!75!black,right] at (1.75,0.82) {$\alpha$};
+  \draw[<->] (0,0.04) -- (0,0.7) node[midway,left] {$x$};
+  \draw[<->] (11.2,0) -- (11.2,1.385) node[midway,right] {$x_\s=A\,x+B\,\alpha$};
+  \draw[<->] (0,-1.3) -- (3.45,-1.3) node[midway,below] {$l$};
+  \draw[<->] (3.55,-1.3) -- (11,-1.3) node[midway,below] {$d$};
+  \node[gray,below] at (7.3,0) {central ray (unfolded)};
+\end{tikzpicture}
+\caption{One direction of the unfolded optics. The flat mirror only folds the path, so it does not appear.}
+\label{fig:path}
+\end{figure}
+
+Let $l$ be the path from the start to the mirror and $d$ the path from the mirror to the screen (\cref{fig:path}). For each
+direction the matrix is the product of a free path, the mirror and another free path:
+\begin{equation}
+  \begin{pmatrix}A&B\\ C&D\end{pmatrix}
+  =\begin{pmatrix}1&d\\0&1\end{pmatrix}
+   \begin{pmatrix}1&0\\-1/f&1\end{pmatrix}
+   \begin{pmatrix}1&l\\0&1\end{pmatrix}
+  =\begin{pmatrix}1-d/f&\;\; d+l-l\,d/f\\ -1/f&1-l/f\end{pmatrix}.
+  \label{eq:mirror}
+\end{equation}
+In particular $B=d+l\,A$. With the screen at the focus, $d=f$, one has $A=0$ and $B=f$: the hit depends only on the
+direction of the photon, and $B$ is the focal length.
+
+A mirror of radius $R$ hit at the angle of incidence $i$ has two focal lengths:
+\begin{equation}
+  \ft=\frac R2\cos i\ \ \text{(tilt plane)},\qquad
+  \fs=\frac R2\,\frac1{\cos i}\ \ \text{(across)},\qquad
+  \Delta=\fs-\ft=\frac R2\,\frac{\sin^2 i}{\cos i}.
+  \label{eq:astig}
+\end{equation}
+$\Delta$ is the \emph{astigmatism}. It grows as $i^2$, so a small angle of incidence on the spherical mirror is the best
+way to reduce it.
+
+\paragraph{Signs.} Each reflection reverses direction~1 with respect to the ray, so with an odd number of mirrors the four
+elements~11 have the opposite sign. With the two mirrors of the LHCb RICH detectors the signs are those of \cref{eq:mirror}.
+
+\paragraph{Numerical check.} RICH1 Upgrade~I (\code{LHCb22Upg1}), track~1, $\theta_Y=\SI{124}{mrad}$. The values of $l$
+and $d$ come from the printed $A$, $C$ and $D$:
+
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & $A$ & $f$ (mm) & $l$ (mm) & $d$ (mm) & $B=d+lA$ & $B$ printed\\
+\midrule
+tilt plane & $-0.02789$ & 1738.5 & 501.6 & 1787.0 & 1773.0 & 1772.9\\
+across     & $\phantom{-}0.06730$ & 1915.9 & 501.6 & 1787.0 & 1820.7 & 1820.7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Both directions give the same $l$ and $d$, as they must. The two focal lengths give
+$R=2\sqrt{\ft\fs}=\SI{3650}{mm}$, the radius in the definition file, and $i=\ang{17.7}$. \Cref{eq:astig} then gives
+$\Delta=\SI{177.4}{mm}$, as printed by the program.
+
+\section{What the matrix gives}
+\label{sec:use}
+
+\subsection{Focus, astigmatism, best screen position}
+
+If the screen is moved by $s$ along the central ray ($s>0$: farther along the light), then
+\begin{equation}
+  A\to A+s\,C,\qquad B\to B+s\,D,\qquad C\to C,\qquad D\to D .
+  \label{eq:move}
+\end{equation}
+Parallel light is focused where $A+sC$ gives no displacement in one direction. The two foci are the solutions of
+\begin{equation}
+  \det(A+s\,C)=0,
+\end{equation}
+that is the eigenvalues of $-C^{-1}A$; for a mirror, $s=\ft-d$ and $s=\fs-d$. Their distance is the astigmatism.
+No screen move removes it. The program calls \emph{best} the move that makes the sum of the squares of the elements of $A+sC$
+smallest:
+\begin{equation}
+  s_{\text{best}}=-\frac{\sum_{ij}A_{ij}C_{ij}}{\sum_{ij}C_{ij}^2}.
+  \label{eq:best}
+\end{equation}
+The focal lengths are $1/(\text{singular values of }C)$.
+
+\subsection{From the hit to the angle}
+
+For a photon from the start point, $\x=0$ and
+\begin{equation}
+  \x_\s=B\,\al\quad\Longrightarrow\quad\al=B^{-1}\x_\s .
+  \label{eq:reco}
+\end{equation}
+In the example, \SI{1}{mm} on the screen is $1/1772.9$, that is \SI{0.56}{mrad}, in the tilt plane. For a square pixel of side $p$ the
+error on the angle in direction~$i$ is, with diagonal $B$,
+\begin{equation}
+  \sigma_{\text{pixel},i}=\frac{p}{\sqrt{12}\,B_{ii}},
+\end{equation}
+about \SI{0.47}{mrad} for $p=\SI{2.875}{mm}$. The program does not print this number.
+
+\subsection{Emission-point error on the Cherenkov angle}
+\label{sec:error}
+
+The reconstruction does not know where on the track the photon was emitted: it assumes the mean point. A photon emitted
+\SI{1}{mm} farther along the track, with the same direction, is displaced sideways by a vector $\q$ of length $\sin\thc$, in the plane of
+the track and the photon. Its hit moves by $A\,\q$, and by \cref{eq:reco} this is read as a change of direction:
+\begin{equation}
+  \delta\al=B^{-1}A\,\q,\qquad
+  \delta\thc=\frac{\q}{|\q|}\cdot\delta\al .
+\end{equation}
+Only the part along $\q$ changes $\thc$; the other part changes the azimuth. For emission uniform over a length $L$ of track,
+\begin{equation}
+  \sigma_{\text{emission}}=\frac{L}{\sqrt{12}}\,\bigl\langle|\delta\thc|\bigr\rangle_{\text{photons}} .
+  \label{eq:err}
+\end{equation}
+This is the definition of the focusing error of \code{doEvalOpticsPerformance}, so the two results compare directly.
+With diagonal matrices and azimuth $\varphi$ around the track,
+\begin{equation}
+  \delta\thc(\varphi)=\sin\thc\left(\frac{A_{11}}{B_{11}}\cos^2\varphi+\frac{A_{22}}{B_{22}}\sin^2\varphi\right).
+  \label{eq:phi}
+\end{equation}
+
+\paragraph{What astigmatism costs.} Between the two foci the two terms have opposite signs. The average of $|\delta\thc|$ over
+the azimuth then has a minimum that no screen move can lower. For $\Delta$ much smaller than $F=R/2$,
+\begin{equation}
+  \sigma_{\text{emission}}\ \gtrsim\ \frac{L\,\sin\thc}{\sqrt{12}}\;\frac{\Delta}{\pi F^2}.
+  \label{eq:floor}
+\end{equation}
+In the example ($L\simeq\SI{1}{m}$, $\thc=\SI{50.9}{mrad}$) this is \SI{0.25}{mrad}. \Cref{fig:scan} shows the full
+dependence on $s$: the curve is flat around the minimum and rises almost linearly outside the two foci. The present screen is already close to
+the minimum; for this track there is little to gain by moving it.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\textwidth,height=6.2cm,xlabel={screen move $s$ along the ray (mm)},
+  ylabel={$\sigma_{\text{emission}}$ (mrad)},xmin=-150,xmax=250,ymin=0,ymax=0.95,grid=major,grid style={gray!25},
+  tick label style={font=\small},label style={font=\small}]
+\addplot[thick,blue!60!black] coordinates {(-150,0.8841) (-140,0.8327) (-130,0.7817) (-120,0.7311) (-110,0.6810)
+ (-100,0.6312) (-90,0.5819) (-80,0.5331) (-70,0.4846) (-60,0.4365) (-50,0.3888) (-40,0.3497) (-30,0.3208) (-20,0.2981)
+ (-10,0.2804) (0,0.2671) (10,0.2576) (20,0.2518) (30,0.2494) (40,0.2503) (50,0.2543) (60,0.2613) (70,0.2715) (80,0.2847)
+ (90,0.3011) (100,0.3209) (110,0.3444) (120,0.3723) (130,0.4071) (140,0.4482) (150,0.4889) (160,0.5293) (170,0.5693)
+ (180,0.6091) (190,0.6486) (200,0.6878) (210,0.7267) (220,0.7653) (230,0.8036) (240,0.8417) (250,0.8795)};
+\addplot[dashed,red!75!black] coordinates {(-48.5,0) (-48.5,0.95)};
+\addplot[dashed,red!75!black] coordinates {(128.9,0) (128.9,0.95)};
+\addplot[dashed,gray] coordinates {(31.6,0) (31.6,0.95)};
+\node[red!75!black,font=\footnotesize,anchor=south,rotate=90,scale=0.9] at (axis cs:-50,0.70) {focus, tilt plane};
+\node[red!75!black,font=\footnotesize,anchor=south,rotate=90] at (axis cs:127,0.70) {focus, across};
+\node[gray!60!black,font=\footnotesize,anchor=south,rotate=90] at (axis cs:30,0.72) {$s_{\text{best}}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Emission-point error, first order, against the position of the screen, from \cref{eq:mirror,eq:move,eq:err,eq:phi} with the values of
+track~1 of RICH1 Upgrade~I, $L=\SI{1001}{mm}$, all azimuths. $s=0$ is the present screen.}
+\label{fig:scan}
+\end{figure}
+
+\subsection{Second order}
+
+The photons of a ring are up to about \SI{50}{mrad} from the central ray, and there $A$ and $B$ are slightly different.
+The next term of the expansion is
+\begin{equation}
+  x_{\s,i}=\sum_j A_{ij}x_j+\sum_j B_{ij}\alpha_j+\sum_{jk}dA_{ijk}\,x_j\alpha_k+\frac12\sum_{jk}dB_{ijk}\,\alpha_j\alpha_k ,
+\end{equation}
+so that the photon in the direction $\al$ has its own matrices
+\begin{equation}
+  A(\al)=A+dA\cdot\al,\qquad B(\al)=B+dB\cdot\al .
+\end{equation}
+The program uses them in \cref{sec:error} in place of $A$ and $B$, photon by photon. It is still one central ray and one set of
+coefficients for each track and mirror. The term in $x_jx_k$ is left out, because the sideways displacements are small.
+The second order matters most for a mirror with short radius and large angle of incidence.
+
+\section{How the program calculates it}
+
+The matrices are obtained \emph{numerically}, from rays traced by Optica through the real components: tilts, curved secondary mirrors
+and the quartz window are therefore included. For each track and primary mirror (\code{L}, \code{H}; \code{M} for the non-split optics):
+\begin{enumerate}
+  \item the central ray starts from the mean emission point of the photons that reach the screen, in their mean direction;
+  \item 8 rays are displaced from it by $\pm h$ in one variable at a time, with $h=\SI{1}{mm}$ (position) or
+        $h=\SI{0.5}{mrad}$ (direction);
+  \item each column of the matrix is a difference of two rays, for example
+  \begin{equation}
+    B_{ij}=\frac{x_{\s,i}(\alpha_j=+h)-x_{\s,i}(\alpha_j=-h)}{2h};
+  \end{equation}
+  \item 24 more rays, with \SI{5}{mm} and \SI{5}{mrad}, give $dA$ and $dB$ in the same way.
+\end{enumerate}
+The 8 rays must meet the same components as the central one, otherwise there is no matrix (\code{Missing[...]}). If only
+some of the 24 rays take another path, the first order is given and the second is missing.
+
+\section{How to use it}
+
+In \file{notebooks/optics.nb}, run with a \code{gun} or \code{chr} source and \code{PropagateSystem}. The section
+\code{SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > PARAXIAL MATRIX} runs the calculation and prints one column per track and mirror:
+\begin{wl}
+paraxialResults = paraxialOpticsRun[analyzedSystem];
+paraxialPrint[paraxialResults]
+\end{wl}
+To take the numbers of one track:
+\begin{wl}
+r = SelectFirst[paraxialResults["rows"], #["track"] == 1 &];
+MatrixForm[r["matrix"]["B"]]     (* also "A", "C", "D" *)
+(* foci, astigmatism, best screen move: mm, along the ray *)
+{r["focus"]["foci"], r["focus"]["astigmatism"], r["focus"]["best"]}
+(* emission-point error (mrad): first order, second order, second order with the screen at the best *)
+{r["error"], r["error2"], r["error2AtBest"]}
+\end{wl}
+In the split optics a track can have two rows, one for each mirror. To choose the mirror:
+\begin{wl}
+r = SelectFirst[paraxialResults["rows"], #["track"] == 1 && #["half"] == "H" &];
+\end{wl}
+Some direct uses of the matrix:
+\begin{wl}
+m = r["matrix"];
+(* change of angle (mrad) for 1 mm on the screen, in the tilt plane *)
+1000*Inverse[m["B"]] . {1., 0.}
+(* pixel error (mrad), pixel of 2.875 mm, B nearly diagonal *)
+1000*2.875/Sqrt[12.]/Diagonal[m["B"]]
+(* defocusing against the screen move *)
+Plot[Norm[m["A"] + s*m["C"], "Frobenius"], {s, -200, 200}]
+\end{wl}
+For another ray (\code{"M"}: non-split optics; \code{"H"} or \code{"L"}: split optics):
+\begin{wl}
+trace = Function[rays, paraxialTrace[paraxialSystem["M"], rays]];
+m2 = paraxialMatrix[trace, r["start"], r["dir"]];
+paraxialFocus[m2]
+\end{wl}
+
+\paragraph{How to read the results.}
+\begin{itemize}
+  \item \emph{Two foci on the same side of the screen}: a screen move helps. \emph{On opposite sides}: the screen is
+        between them, and the astigmatism dominates.
+  \item \emph{Large astigmatism}: reduce the angle of incidence on the spherical mirror; moving the screen is not enough.
+  \item \emph{First and second order very different}: aberrations matter; trust the second order.
+  \item The best move is for \emph{one} track and mirror. A common move, or a tilt of the screen, is a compromise
+        between all the columns of the table.
+  \item $s_{\text{best}}$ makes $A+sC$ small, not the error itself. Where the curve is flat, as in \cref{fig:scan}, the
+        gain is small, and it depends on the azimuths of the run: with the 12 azimuths of this one the program gives
+        \SI{0.260}{mrad} at $s=0$ and \SI{0.263}{mrad} at $s_{\text{best}}$.
+\end{itemize}
+
+\section{How good it is}
+
+\begin{table}[ht]
+\centering
+\caption{Emission-point error on $\thc$ (mrad), compared with \code{doEvalOpticsPerformance}, which uses the full ray trace.
+Foci in mm from the screen. RICH1 Upgrade~I: run of 2026-12-24. Split RICH1: run of 2026-12-23.}
+\label{tab:results}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Optics & Track $\theta_Y,\theta_X$ & Mirror & \multicolumn{2}{c}{Foci} & First & Second & Full\\
+ & (mrad) & & tilt plane & across & order & order & ray trace\\
+\midrule
+RICH1 Upgrade I & 124, 0   & M & $-48.5$ & 128.9 & 0.260 & 0.270 & 0.270\\
+                & 248, 0   & M & 19.7    & 255.9 & 0.642 & 0.641 & 0.645\\
+                & 124, 149 & M & $-40.1$ & 143.4 & 0.297 & 0.297 & 0.299\\
+                & 124, 298 & M & $-14.6$ & 187.0 & 0.374 & 0.387 & 0.388\\
+\addlinespace
+RICH1 split     & 127, 2   & H & $-74$   & 4     & 0.189 & 0.226 & 0.219\\
+                & 127, 152 & H & $-64$   & 21    & 0.157 & 0.172 & 0.163\\
+                & 127, 2   & L & 3       & 10    & 0.015 & 0.023 & 0.018\\
+                & 127, 152 & L & 29      & 1     & 0.029 & 0.039 & 0.036\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:results} compares the method with the full ray trace. For RICH1 Upgrade~I the second order agrees within 1\,\%. For the
+split optics it is within about 6\,\% for H; for L the difference is at most \SI{0.005}{mrad}, on a very small error. The matrices are also tested against
+the exact formulas of \cref{sec:mirror} for a tilted spherical mirror (\file{tests/ParaxialTests.wlt}).
+
+\paragraph{Limits.}
+\begin{itemize}
+  \item It is an expansion around one ray: it does not describe losses at the edges of the mirrors or photons that take
+        another path.
+  \item It gives the emission-point error only. Chromatic, pixel and tracking errors are separate.
+  \item In the split optics, $L$ is the full emission length of the track, also when a mirror receives only a part of the
+        emission points.
+  \item It needs a run with tracks and with mirrors that focus. It is used for the LHCb optics only, not for ARC.
+  \item It is a guide for the design: check any change of the geometry with the full ray trace.
+\end{itemize}
+
+\section{Further reading}
+\begin{itemize}
+  \item H.~Kogelnik and T.~Li, \emph{Laser Beams and Resonators}, Applied Optics \textbf{5} (1966) 1550: ray matrices.
+  \item A.~E.~Siegman, \emph{Lasers}, University Science Books (1986): ray matrices, also for tilted mirrors.
+  \item In the project: \file{docs/PARAXIAL_MATRIX.md} (notes and first results), \file{docs/BACKTRACING.md} (exact
+        reconstruction by back-tracing).
+\end{itemize}
+
+\end{document}

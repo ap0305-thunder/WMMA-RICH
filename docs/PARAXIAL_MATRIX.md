@@ -2,6 +2,7 @@
 
 Created 2026-12-23 (owner's request). Code: `src/paraxialMatrixOptics.wl`; called from `optics.nb`, section SINGLE
 HIGH-MOMENTUM TRACK PERFORMANCE > PARAXIAL MATRIX, after the ray trace; tests: `tests/ParaxialTests.wlt`.
+Report with the formulas, a worked example and the use (2026-12-24): `docs/paraxial-report/paraxial-matrix.pdf`.
 
 ## What it does
 
