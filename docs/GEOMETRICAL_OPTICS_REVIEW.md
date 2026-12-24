@@ -84,6 +84,9 @@ Geometry used, in the frame of the notebook (origin in the centre of the mirror)
 
 ### In src/geometricalOptics.wl
 
+Corrected on 2026-12-24 (step 3 below), with tests in `tests/GeometricalOpticsTests.wlt`. The line numbers are those of commit
+7c1d602.
+
 14. **`calcPeriCentPnt` and `distancePointToLine`** (lines 251-259) are right only for a unit direction. `calcVectImpaPar`
     already divides by the length, so the result is divided by it once too often. With a direction of length 2 they give half
     the value.
@@ -131,6 +134,8 @@ Foci are measured from the screen; negative means before it.
 - Next step: the matrix could be derived from the vector formula, giving A, B, C, D and the second order as formulas.
 
 ## (f) Proposed order
+
+Steps 1 to 3 were done on 2026-12-24.
 
 1. **Fix `calcFocusingError`** (points 1 to 4): add the RMS error on thetaC and keep the old columns for comparison.
 2. **Put the vector formula in a small function**, with a quick test. It uses no angles, so it also works for a photon

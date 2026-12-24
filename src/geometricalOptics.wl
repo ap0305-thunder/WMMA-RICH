@@ -71,12 +71,12 @@ TensorExpand[Dot[a,perpComp[a,n]]]/.n->UnitVector[3,2]
 (**************************************************************************************************)
 ClearAll[normalVector,fn];
 fn[x_,y_,z_]:=(10r^2-r*x^2-5y^2-4z^2)
-normalVector[fn_,x1_,y1_,z1_]:=Module[{nv,pt,func,tanpt,x,y,z},
+(* 2026-12-24: corrected. The surface is fn[x,y,z]==0: its normal is the gradient of fn, divided by its length. Before, func, that has
+   three variables, was called with two, and the result contained derivatives that were not calculated *)
+normalVector[fn_,x1_,y1_,z1_]:=Module[{nv,func,x,y,z},
 func[x_,y_,z_]=fn[x,y,z];
-nv={D[func[x,y],x],D[func[x,y],y],-1};
-nv=nv/Norm[nv]/.{x->x1,y->y1};
-pt={x1,y1,func[x1,y1]};
-tanpt={x,y,z};
+nv={D[func[x,y,z],x],D[func[x,y,z],y],D[func[x,y,z],z]}/.{x->x1,y->y1,z->z1};
+nv=nv/Sqrt[nv . nv];
 Return[Assuming[r>0,Simplify@nv]]
 ]
 normalVector[fn,110,0,6]/.r->10//FullSimplify//N
@@ -251,7 +251,9 @@ blob[x_]:=Rationalize@Chop@FullSimplify[x,$Assumptions];
 (* always check signs during use... *)
 calcVectImpaPar[pole_,strt_,dir_]:=Cross[(strt-pole),dir]/Norm[dir];(* like angular momentum *)
 (* calcVectImpaPar[{0,0,0},{1,0,0},{0,1,0}] = {0,0,1} *)
-calcPeriCentPnt[pole_,strt_,dir_]:=Cross[dir,calcVectImpaPar[pole,strt,dir]]/(Norm[dir])^2; (* To the axis/track from the point pole; regardless particle verse *)
+(* 2026-12-24: divided by Norm[dir] and no longer by Norm[dir]^2: calcVectImpaPar is already divided by Norm[dir] once.
+   Before, it was right only for a direction of length 1 (half the value for a length of 2), and distancePointToLine below too *)
+calcPeriCentPnt[pole_,strt_,dir_]:=Cross[dir,calcVectImpaPar[pole,strt,dir]]/Norm[dir]; (* To the axis/track from the point pole; regardless particle verse *)
 (* Simplify[ calcPeriCentPnt[{0,0,0},{1,0,0},Normalize[{0,k,0}]] ,Assumptions->k>0] *)
 
 
@@ -330,7 +332,9 @@ Return[((2*hPlane*halfChord-rMirr^2*(norm . u))*strt+(rMirr^2*(norm . strt)+hPla
 tiltPlanMirr=14.699805192 Degree;
 zPlanMirr=+1211.27468;
 xPlanMirr=+764.94494;
-centerSpheMirr={zPlanMirr,xPlanMirr}={\!\(\*
+(* 2026-12-24: the next line was centerSpheMirr={zPlanMirr,xPlanMirr}={...}: it replaced the centre of the plane mirror, set just above,
+   with the centre of curvature of the spherical mirror *)
+centerSpheMirr={\!\(\*
 TagBox[
 InterpretationBox[
 StyleBox["\<\"-1493.28501\"\>",
@@ -429,7 +433,9 @@ checkUnityTP[\[CapitalTheta]_,\[CapitalPhi]_]:=Module[{res,dg=5},
 Print[">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>."];
 res=toTP[toHA[\[CapitalTheta],\[CapitalPhi]][[1]],toHA[\[CapitalTheta],\[CapitalPhi]][[2]]];
 If[
-N[res,dg]==N[{\[CapitalTheta],\[CapitalPhi]},dg]
+(* 2026-12-24: equal within 10^-dg. Before, N[res,dg]==N[...,dg], that does not round machine numbers to dg digits: it printed
+   NOT OK for differences of 10^-15 *)
+Max[Abs[res-N[{\[CapitalTheta],\[CapitalPhi]}]]]<10^-dg
 ,
 Print["OK"]
 ,
@@ -444,7 +450,8 @@ checkUnityAA[\[ScriptCapitalH]_,\[ScriptCapitalA]_]:=Module[{res,dg=5},
 Print[">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>."];
 res=toHA[toTP[\[ScriptCapitalH],\[ScriptCapitalA]][[1]],toTP[\[ScriptCapitalH],\[ScriptCapitalA]][[2]]];
 If[
-N[res,dg]==N[{\[ScriptCapitalH],\[ScriptCapitalA]},dg]
+(* 2026-12-24: equal within 10^-dg, as in checkUnityTP *)
+Max[Abs[res-N[{\[ScriptCapitalH],\[ScriptCapitalA]}]]]<10^-dg
 ,
 Print["OK"]
 ,

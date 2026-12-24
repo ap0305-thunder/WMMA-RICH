@@ -5,6 +5,8 @@
    hitAfterMirror (the hit of a photon on a plane after a spherical mirror) against:
      - an exact ray trace written here, step by step: mirror point, reflected direction, crossing of the plane;
      - the formulas of geometrical optics for a photon parallel to the axis, and for a photon in a plane with the axis.
+   The other tests are on the points corrected on 2026-12-24 (step 3 of the review): the point of a line nearest to a given point,
+   the geometry of the 2022 mirrors, the normal to a surface, the check of the angles.
    Lengths in mm. The origin is the centre of curvature of the mirror. *)
 
 Get[FileNameJoin[{DirectoryName[$InputFileName], "RegressionHelpers.wl"}]];
@@ -77,4 +79,49 @@ VerificationTest[
       goTrace[start, dir, goR, normal, pointOfPlane]] < 1.*^-9],
   True,
   TestID -> "hitAfterMirror-parallel-to-the-plane"
+]
+
+(* the point of a line nearest to pole, seen from pole, and its distance: the same for any length of the direction *)
+VerificationTest[
+  Module[{pole = {10., -20., 30.}, start = {300., 200., 1500.}, dir = {0.1, -0.2, 1.}, u, expected, perp, dist},
+    u = Normalize[dir];
+    expected = (start - pole) - ((start - pole) . u)*u;
+    perp = Map[geometricalOptics`calcPeriCentPnt[pole, start, #*dir] &, {1, 2, 1/3, -5}];
+    dist = Map[geometricalOptics`distancePointToLine[pole, start, #*dir] &, {1, 2, 1/3, -5}];
+    {Max[Map[Norm[# - expected] &, perp]] < 1.*^-9, Max[Abs[dist - Norm[expected]]] < 1.*^-9}],
+  {True, True},
+  TestID -> "calcPeriCentPnt-any-length-of-the-direction"
+]
+
+(* RICH1 2022: the plane mirror and the centre of curvature of the spherical mirror are two different points {z, x} *)
+VerificationTest[
+  {{geometricalOptics`zPlanMirr, geometricalOptics`xPlanMirr} == {1211.27468, 764.94494},
+    Max[Abs[geometricalOptics`centerSpheMirr - {-1493.28501, 932.89711}]] < 1.*^-5,
+    geometricalOptics`center === Append[geometricalOptics`centerSpheMirr, 0]},
+  {True, True, True},
+  TestID -> "geometry-2022-mirrors"
+]
+
+(* the normal to a sphere is along the radius; the normal to the plane goNormal . {x, y, z} == 100 is goNormal, with length 1 *)
+VerificationTest[
+  Module[{sphere, plane, point = goR*Normalize[{0.2, -0.1, 1.}], goNormal = {0.3, 0.1, -2.}},
+    sphere[x_, y_, z_] := x^2 + y^2 + z^2 - goR^2;
+    plane[x_, y_, z_] := goNormal . {x, y, z} - 100;
+    {Norm[geometricalOptics`normalVector[sphere, point[[1]], point[[2]], point[[3]]] - point/goR] < 1.*^-12,
+      Norm[geometricalOptics`normalVector[plane, 1., 2., 3.] - Normalize[goNormal]] < 1.*^-12}],
+  {True, True},
+  TestID -> "normalVector-sphere-and-plane"
+]
+
+(* the check of the angles prints OK for the round trip, also for the angles that gave NOT OK in a run of 2026-12-24, and still
+   finds a real difference: 0.001 rad added on purpose *)
+goPrinted[check_, a_, b_] := Block[{goLines = {}, Print = ((goLines = Append[goLines, {##}]) &)}, check[a, b]; goLines[[2, 1]]];
+VerificationTest[
+  BlockRandom[SeedRandom[20261224];
+    {Union[{goPrinted[geometricalOptics`checkUnityTP, 0.032918054834060184, 1.4934857937725532]},
+        Table[goPrinted[geometricalOptics`checkUnityTP, RandomReal[{0.01, Pi/2 - 0.01}], RandomReal[{0.01, Pi - 0.01}]], {100}]],
+      Union[Table[goPrinted[geometricalOptics`checkUnityAA, RandomReal[{0.01, Pi/2 - 0.01}], RandomReal[{0.01 - Pi/2, Pi/2 - 0.01}]], {100}]],
+      Block[{geometricalOptics`toTP = ({0.501, 1.} &)}, goPrinted[geometricalOptics`checkUnityTP, 0.5, 1.]]}],
+  {{"OK"}, {"OK"}, "NOT...................OK"},
+  TestID -> "angle-checks"
 ]

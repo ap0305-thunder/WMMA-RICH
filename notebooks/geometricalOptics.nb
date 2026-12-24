@@ -12584,7 +12584,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the findings of the review are
  RowBox[{"(*", " The full text is in docs/GEOMETRICAL_OPTICS_REVIEW.md. In short: ", "*)"}], "\n", 
  RowBox[{"(*", " - right: the main formula (RESULT) and the vector formula (elab results), both checked against a separate exact ray trace ", "*)"}], "\n", 
  RowBox[{"(*", " - corrected: calcFocusingError, in the section RICH - Chr Pho emitted by track, with its results in a table above the function ", "*)"}], "\n", 
- RowBox[{"(*", " - not corrected, only marked: the mistakes in the other sections. Three more are in src/geometricalOptics.wl (points 14 to 16 of the document) ", "*)"}], "\n", 
+ RowBox[{"(*", " - not corrected, only marked: the mistakes in the other sections. The three in src/geometricalOptics.wl (points 14 to 16 of the document) are corrected ", "*)"}], "\n", 
  RowBox[{"(*", " printD, bigBanner and miniBanner show their text twice when the line does not end with a semicolon ", "*)"}], "\n", 
  RowBox[{"bigBanner", "[", "\"\<this section was commented... why?\>\"", 
   "]"}]}], "Input",
@@ -17590,7 +17590,7 @@ Cell[CellGroupData[{
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: thePho0 is wrong. Hold[pntPCPPho0] is added as one object, so each component contains the whole vector: ", "*)"}], "\n", 
  RowBox[{"(*", " the two checks ==0 ? printed by this cell are not zero. The main result does not use thePho0 ", "*)"}], "\n", 
- RowBox[{"(*", " calcPeriCentPnt and distancePointToLine (src/geometricalOptics.wl) are right only for a direction of length 1, as here ", "*)"}], "\n", 
+ RowBox[{"(*", " calcPeriCentPnt and distancePointToLine (src/geometricalOptics.wl) take now a direction of any length; here its length is 1 ", "*)"}], "\n", 
  RowBox[{
   RowBox[{
   "(*", "*************************************************************************************************)"}\
