@@ -342,10 +342,6 @@ TaggingRules-><|
  "RICHProjectCase" -> "physicsGeneral", "RICHNotebookRole" -> 
   "package-bootstrap", "RICHSourceFile" -> "src\\physicsGeneral.wl"|>,
 OutputSizeLimit->1000000,
-CellProlog:>SelectionMove[
-  EvaluationCell[], All, Cell],
-CellEpilog:>SelectionMove[
-  EvaluationNotebook[], Next, Cell],
 DynamicUpdating->True,
 ShowCellLabel->False,
 AutoMultiplicationSymbol->True,

@@ -86013,9 +86013,7 @@ VACUUM or MEDIUM ??? ASSUME in VACUUM - see case by case the refractive index \
  WindowMargins -> {{0, Automatic}, {Automatic, 0}}, 
  WindowTitle -> " ------- inputDataForRICH", PrivateNotebookOptions -> 
   {"FileOutlineCache" -> False, "SafeFileOpen" -> "IgnoreCache"}, 
- OutputSizeLimit -> 1000000, CellProlog :> SelectionMove[EvaluationCell[], 
-   All, Cell], CellEpilog :> SelectionMove[EvaluationNotebook[], Next, Cell], 
- DynamicUpdating -> True, ShowCellLabel -> False, 
+ OutputSizeLimit -> 1000000,  DynamicUpdating -> True, ShowCellLabel -> False, 
  AutoMultiplicationSymbol -> True, Magnification -> 3/4, 
  Background -> RGBColor[0.88, 1, 0.88], FrontEndVersion -> 
   "15.0 for Microsoft Windows (64-bit) (July 2, 2026)", 

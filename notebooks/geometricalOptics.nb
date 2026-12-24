@@ -201669,10 +201669,6 @@ TaggingRules-><|
   "geometricalOptics", "RICHNotebookRole" -> "interactive-top-level", 
   "RICHSourceFile" -> "src\\geometricalOptics.wl"|>,
 OutputSizeLimit->1000000,
-CellProlog:>SelectionMove[
-  EvaluationCell[], All, Cell],
-CellEpilog:>SelectionMove[
-  EvaluationNotebook[], Next, Cell],
 DynamicUpdating->True,
 ShowCellLabel->False,
 CodeAssistOptions->{"CodeToolsOptions"-><|
