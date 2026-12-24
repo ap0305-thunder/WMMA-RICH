@@ -71,6 +71,8 @@ setProtection::usage = "setProtection[symbol, state] protects or unprotects a he
 showContextInfo::usage = "showContextInfo[] prints current context diagnostics and returns an Association containing $Context, $ContextPath, lowercase loaded packages, recently created lowercase contexts, and loaded lowercase packages absent from $ContextPath. While LoadProject.wl loads the project (Global`$RICHProjectManagedLoad True) it prints nothing, unless Global`$RICHVerboseLoad is True.";
 showDiagnostics::usage = "showDiagnostics[mode:\"full\"] prints notebook/session diagnostics and returns True. Supported modes are \"minimal\", \"session\", \"cells\", \"frontend\", and \"full\"; an invalid mode emits a message and returns $Failed.";
 showIt::usage = "showIt[expr] has attribute HoldAll, evaluates expr once, prints the held expression with its value, and returns that value.";
+skipEnd::usage = "skipEnd, alone in its cell, ends the part of a notebook skipped since skipStart. Without a skipStart before it, it does nothing.";
+skipStart::usage = "skipStart, alone in its cell, makes the kernel skip the cells that follow (they are read but not executed) until skipEnd, alone in its cell. If the run stops in between, evaluate skipEnd or quit the kernel: until then every cell is skipped, SETUP included.";
 smallBanner::usage = "smallBanner[msg:\"\", char:\"-\", width:98] prints msg when it is nonempty; otherwise it prints a line made from char and width. It returns msg.";
 startHeartbeat::usage = "startHeartbeat[seconds:60, label:\"calculation\"] starts a lightweight preemptive task that prints the local timestamp and elapsed time every specified number of seconds. Starting a new heartbeat replaces any existing heartbeat.";
 stopHeartbeat::usage = "stopHeartbeat[] removes the active heartbeat task, prints its final elapsed time, and returns Null. It is safe to call when no heartbeat is active.";
@@ -1660,6 +1662,25 @@ killStop :=(
   Print @ Cells[CellStyle -> {"MSG", "Message"}];
    FrontEndExecute @ FrontEndToken["EvaluatorAbort"]
    );
+
+
+(* ============================================================
+   skipStart, skipEnd
+   2026-12-24: new: they skip a part of a notebook without setting its cells not evaluatable one by one.
+   Put skipStart in a cell of its own before that part, and skipEnd in a cell of its own after it.
+   To run that part again: make the skipStart cell not evaluatable, or delete it.
+   How it works: the kernel applies the function $Pre, if there is one, to each input before evaluating it.
+   skipStart sets $Pre to skipCell, which holds its argument, so the input is not evaluated.
+   If the run stops before skipEnd, all is skipped, SETUP too: evaluate skipEnd or quit the kernel.
+   ============================================================ *)
+
+ClearAll[skipStart, skipEnd, skipCell];
+SetAttributes[skipCell, HoldAllComplete];
+skipCell[skipEnd | (skipEnd;)] := ($Pre =. ; Print[" skipEnd - the next cells are executed again "]);
+skipCell[___] := Null;
+skipStart := ($Pre = skipCell; Print[" skipStart - the next cells are skipped, until skipEnd "];);
+(* without a skipStart before it, skipEnd does nothing; the definition comes after those of skipCell, that contain its name *)
+skipEnd := Null;
 
 
 (* ============================================================
