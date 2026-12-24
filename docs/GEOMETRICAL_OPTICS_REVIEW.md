@@ -137,7 +137,7 @@ Foci are measured from the screen; negative means before it.
 
 ## (f) Proposed order
 
-Steps 1 to 4 were done on 2026-12-24; of step 4, the old studies were not moved to a separate notebook.
+Steps 1 to 5 were done on 2026-12-24; of step 4, the old studies were not moved to a separate notebook.
 
 1. **Fix `calcFocusingError`** (points 1 to 4): add the RMS error on thetaC and keep the old columns for comparison.
 2. **Put the vector formula in a small function**, with a quick test. It uses no angles, so it also works for a photon
@@ -169,3 +169,31 @@ Steps 1 to 4 were done on 2026-12-24; of step 4, the old studies were not moved 
 | EXEC calcFocusingError | Calculation of the focusing error (calcFocusingError) |
 | PROVE | TRIALS (PROVE) |
 | test | Checks at particular angles (eta = 0, Pi, Pi/2, 3 Pi/2) |
+
+## (h) Step 5: new calculations
+
+The functions are in `src/geometricalOptics.wl`, with tests in `tests/GeometricalOpticsTests.wlt`. Results and checks are in
+`docs/PARAXIAL_MATRIX.md`, the formulas in `docs/geometrical-optics-formulas/`.
+
+- **Matrix as formulas:** `matrixAfterMirror`, first and second order.
+- **Best screen for many tracks:** `emissionPointError` and `bestScreen`. RICH1 2022 is built, so its best screen is only an
+  example.
+- **Flat mirror and quartz window:** `mirrorImage`, `windowShift`, `hitAfterMirrorWindow`, `matrixAfterMirrorWindow`. The image of
+  the real 2022 screen centre (optics definition file) is the screen centre typed in the notebook.
+
+In the notebook (2026-12-24):
+
+- **New section** "RICH: MATRIX, EMISSION-POINT ERROR AND BEST SCREEN, WITH THE FUNCTIONS OF THE PACKAGE", which uses these
+  functions for the 2022 or the Upg2 geometry. It needs only SETUP.
+- **Order and evaluation (owner):** the trials are not evaluatable, and neither is the section on the focusing error
+  (`calcFocusingError`); TRIALS (PROVE) is now WORK UNFINISHED, with `killStop` just before it.
+- **Warnings of the owner's run:** symbols that the notebook protects and then sets again (`Unprotect` added), epsilon (protected by
+  another package, no longer cleared), the warm-up plots (they used values given only later; now they have their own).
+- **"Meridional ray: numerical example":** rewritten. It used names that no longer exist, and `f` had no value. The hit agrees with
+  `hitAfterMirror`; the aberration on the inclined plane, typed as -4.39 mm, is now calculated: -2.785 mm.
+- **Cells for eta = 0 and Pi:** `Simplify` instead of `FullSimplify`, less than 1 s instead of minutes. They agree with
+  `hitAfterMirror` within 1e-12 mm.
+- **`test` rule:** the correction of step 4 (betax = betay = Pi/3) was not enough. The three angles give the direction of the point
+  q of the photon line nearest to the centre, and q must be perpendicular to the photon: with Pi/3 this is impossible for any
+  phi. Now q is in the plane of the photon and the z axis, q/pb = {cos theta cos phi, cos theta sin phi, -sin theta}, and the hit
+  agrees with `hitAfterMirror` within 1e-12 mm.
