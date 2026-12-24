@@ -117,6 +117,8 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
 - `BackTraceTests.wlt` (also in `-quick`): the quartic back-tracing package against exact forward traces written in
   the test (flat mirror, quartz plate, pixel map, two mirror hypotheses); no Optica.
 - `ParaxialTests.wlt` (also in `-quick`): the paraxial matrix against the exact formulas of a tilted spherical mirror; no Optica.
+- `GeometricalOpticsTests.wlt` (also in `-quick`): the formulas of `geometricalOptics.wl` (hit after the mirror, paraxial matrix,
+  emission-point error, `bestScreen`, flat mirror, quartz window) against traces written in the test and numerical derivatives; no Optica.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about
   50 min; about 16 min with one launcher per configuration, five at a time; see its README).
 - The tests do not run `calculator.nb`. After a change in `src/`, re-run calculator.nb (it writes a new
