@@ -133,8 +133,8 @@ Foci are measured from the screen; negative means before it.
 ## (f) Proposed order
 
 1. **Fix `calcFocusingError`** (points 1 to 4): add the RMS error on thetaC and keep the old columns for comparison.
-2. **Put the vector formula in a small function**, with a quick test. It also works for a photon parallel to the axis, where
-   the present formula gives 1/0.
+2. **Put the vector formula in a small function**, with a quick test. It uses no angles, so it also works for a photon
+   parallel to the axis: there `toChrRule`, which calculates the angles needed by `result`, gives 1/0 (`result` itself does not).
 3. **Fix the package** (points 14 to 16).
 4. **Clean the notebook:** correct or remove the wrong trials, move the old studies to a separate notebook, clear the large
    outputs.

@@ -1454,6 +1454,36 @@ distancePointToLine[xp_,x0_,n_]:=Norm[calcPeriCentPnt[xp,x0,n]]
 lineByTwoPoints[p1__,p2__]:=p1+t*(p2-p1);
 
 
+(* ::Input::Initialization:: *)
+(* 2026-12-24: where a photon hits a plane, after one reflection on a spherical mirror: the vector formula of
+   geometricalOptics.nb, section "elab results", written as a function (step 2 of docs/GEOMETRICAL_OPTICS_REVIEW.md).
+   The origin of the coordinates is the centre of curvature of the mirror.
+     strt     {x,y,z} of a point of the photon path before the mirror, for example the emission point
+     dir      direction of the photon, of any length
+     rMirr    radius of curvature of the mirror
+     norm     normal to the plane, of any length
+     hPlane   the plane is norm . {x,y,z} == hPlane; if pnt is a point of the plane: hPlane = norm . pnt
+   It returns {x,y,z} of the hit. Example, the screen at z=f of the notebook: hitAfterMirror[strt,dir,r,{0,0,1},f]
+   How the formula is found (u: unit direction; |strt|<rMirr, the photon starts inside the sphere):
+     halfChord: half of the chord that the photon line cuts in the sphere; the mirror point is
+                strt+(halfChord-strt . u)*u, and there the scalar product of the mirror point and u is halfChord;
+     reflected direction: u-2*halfChord*(mirror point)/rMirr^2; its scalar product with norm is -sss/rMirr^2;
+     the hit is the point of the reflected line that is on the plane.
+   zzz and sss are ZZZ and SSS of the notebook.
+   It uses no angles, so it works also for a photon parallel to the z axis. The formula result of the notebook needs the
+   angles theta and phi of the photon, and toChrRule, which calculates them, gives 1/0 there.
+   Not checked here: if the mirror and the screen are large enough to be hit; if the plane is before or behind the
+   mirror point. If the reflected photon is parallel to the plane, sss is 0 and there is no hit (1/0). *)
+Clear[hitAfterMirror];
+hitAfterMirror[strt_,dir_,rMirr_,norm_,hPlane_]:=Module[{u,halfChord,zzz,sss},
+u=dir/Sqrt[dir . dir];
+halfChord=Sqrt[rMirr^2-strt . strt+(strt . u)^2];
+zzz=rMirr^2-2*strt . strt+2*(strt . u)*(strt . u-halfChord);
+sss=2*halfChord*(norm . strt)+zzz*(norm . u);
+Return[((2*hPlane*halfChord-rMirr^2*(norm . u))*strt+(rMirr^2*(norm . strt)+hPlane*zzz)*u)/sss]
+];
+
+
 (* ::Text::Initialization:: *)
 (*Move[PRI-MIR-NOW,{{zSpheMirrVar,2104.5326523},{xSpheMirrVar,317.91087325}},{tiltSpheMirrVar,170.3}];Move[SEC-MIR-NOW,{{zPlanMirrVar,1211.2746805},{xPlanMirrVar,764.94493772}},{tiltPlanMirrVar,14.699805192}];Move[QUA-WIN-NOW,{{zScreenVar,1534.841748},{xScreenVar,1238.4773647}},{tiltScreenVar,57.800001097}];Move[THE-PDA-NOW,{{zScreenVar,1641.417},{xScreenVar,1407.716}},{tiltScreenVar,57.800001097}];*)
 (**LEGENDA=========================================================================================================transverseCoordinate==perpendicular to beam-line,towards the PD-PLANE,that is:y,for vertical RICH*)
