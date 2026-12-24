@@ -3951,7 +3951,7 @@ Cell[BoxData[
  True,ExpressionUUID->"ee903aef-cb00-e441-8a21-5d98c7f82c60"],
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: this cell uses thePho0, that is now right (see GENERIC PHOTON above), and gives t10^2=r^2-pb^2, as it must. ", "*)"}], "\n", 
- RowBox[{"(*", " It takes about one minute. The main result does not need this cell ", "*)"}], "\n", 
+ RowBox[{"(*", " Only for the sphere (az->1), as the check at its end; Collect makes the equation t^2+pb^2==r^2, and Solve is without Reals, that adds long conditions: before, the cell did not finish. The main result does not need it ", "*)"}], "\n", 
  RowBox[{
   RowBox[{
   "(*", "*************************************************************************************************)"}\
@@ -3970,7 +3970,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: this cell uses thePho0, that i
      RowBox[{"Solve", "[", 
       RowBox[{
        RowBox[{
-        RowBox[{
+        RowBox[{"Collect", "[", RowBox[{RowBox[{RowBox[{
          RowBox[{
           SuperscriptBox[
            RowBox[{"(", 
@@ -3994,9 +3994,9 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: this cell uses thePho0, that i
              RowBox[{
               RowBox[{"thePho0", "[", "timePho", "]"}], "[", 
               RowBox[{"[", "3", "]"}], "]"}], "-", "zc"}], ")"}], "2"], "/", 
-          SuperscriptBox["az", "2"]}]}], "==", 
+          SuperscriptBox["az", "2"]}]}], "/.", RowBox[{"az", "->", "1"}]}], ",", "timePho", ",", "Simplify"}], "]"}], "==", 
         SuperscriptBox["r", "2"]}], ",", 
-       RowBox[{"{", "timePho", "}"}], ",", "Reals"}], "]"}]}], ";"}], 
+       RowBox[{"{", "timePho", "}"}]}], "]"}]}], ";"}], 
    "\[IndentingNewLine]", 
    RowBox[{"(*", " ", 
     RowBox[{"this", " ", "result", " ", "is", " ", "linked", " ", "to", " ", 
@@ -8828,7 +8828,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24: corrected. The impact parameter pb is 
  $CellContext`InitializationGroup -> 
  True,ExpressionUUID->"ee30837a-8f3f-4245-acf5-ef28cd06417d"],
 
-Cell[BoxData[{RowBox[{"(*", " 2026-12-24: without FullSimplify: with the right fx and fy it takes minutes, or stops the kernel ", "*)"}], "\n", 
+Cell[BoxData[{RowBox[{"(*", " 2026-12-24: without FullSimplify: with the right fx and fy FullSimplify is much too slow ", "*)"}], "\n", 
  RowBox[{
   RowBox[{"(*", " ", 
    RowBox[{
@@ -15270,7 +15270,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24: eta->Pi, as the title says; before, th
 "Input",ExpressionUUID->"66c8d02f-7af3-f040-992e-a8608fd2c26e"],
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24: eta->Pi/2, as the title says; before, the code used eta->0 ", "*)"}], "\n", 
- RowBox[{"(*", " Simplify and not FullSimplify: with this eta FullSimplify takes minutes, or stops the kernel ", "*)"}], "\n", 
+ RowBox[{"(*", " Simplify and not FullSimplify: with this eta FullSimplify is much too slow ", "*)"}], "\n", 
  RowBox[{
   RowBox[{"(*", " ", 
    RowBox[{
@@ -15319,7 +15319,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24: eta->Pi/2, as the title says; before, 
 "Input",ExpressionUUID->"bea7b1c9-8bde-7e4e-9505-a359be8c9106"],
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24: eta->3*Pi/2, as the title says; before, the code used eta->0 ", "*)"}], "\n", 
- RowBox[{"(*", " Simplify and not FullSimplify: with this eta FullSimplify takes minutes, or stops the kernel ", "*)"}], "\n", 
+ RowBox[{"(*", " Simplify and not FullSimplify: with this eta FullSimplify is much too slow ", "*)"}], "\n", 
  RowBox[{
   RowBox[{"(*", " ", 
    RowBox[{
