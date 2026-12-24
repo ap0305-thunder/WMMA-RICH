@@ -263,14 +263,22 @@ Print["Explicit Load Tracker ready. Functions: loadMyFile[], loadNeeds[], record
 (* Dataset[$LoadLog]*)
 
 
-ClearAll[endEvalPrintOut, quietManagedLoadQ];
+ClearAll[endEvalPrintOut, quietManagedLoadQ, debugRunQ];
 
 (* 2026-11-30: quiet loading. LoadProject.wl loads the project packages with
    Global`$RICHProjectManagedLoad = True; the diagnostics that each package prints at its
    end (endEvalPrintOut[]) and on the way (showContextInfo[]) filled SETUP with about a
    thousand print cells. During such a load they are not printed, unless Global`$RICHVerboseLoad
-   is True (evaluate $RICHVerboseLoad = True before SETUP). Called by hand they print as before. *)
+   is True (evaluate $RICHVerboseLoad = True before SETUP). Called by hand endEvalPrintOut[] prints
+   them only in a debug run (2026-12-24, see debugRunQ below). *)
 quietManagedLoadQ[] := TrueQ[Global`$RICHProjectManagedLoad] && ! TrueQ[Global`$RICHVerboseLoad];
+
+(* 2026-12-24: debugRunQ[] is True in a debug run: base`debugPrintEnabledFlag = True ("debug print" in the run panel).
+   This file is loaded before base.wl, so the flag is looked up by its name.
+   endEvalPrintOut[], setProtection and loadMyFile print their technical details only in a debug run
+   (or with $RICHVerboseLoad = True); errors and warnings are always printed. *)
+debugRunQ[] := TrueQ[Global`$RICHVerboseLoad] ||
+  (NameQ["base`debugPrintEnabledFlag"] && TrueQ[Symbol["base`debugPrintEnabledFlag"]]);
 
 endEvalPrintOut[]:=Module[{messageCells},
 messageCells = If[
@@ -278,7 +286,7 @@ messageCells = If[
   Quiet @ Check[Cells[CellStyle -> {"MSG", "Message"}], {}],
   {}
 ];
-If[quietManagedLoadQ[],
+If[quietManagedLoadQ[] || ! debugRunQ[],
   If[ListQ[messageCells] && messageCells =!= {},
     Print[" endEvalPrintOut: ", Length[messageCells], " MSG/Message cell(s) in this notebook"]];
   checkNewCreatedSymbols[];   (* keeps the snapshot of Global` symbols as in a verbose load *)
@@ -293,7 +301,7 @@ Print[" $Context                 ===>>>  ",$Context ];
 smallBanner[];
 Print[" $ContextPath             ===>>>  ",Column@$ContextPath];
 smallBanner[];
-Print[" checkNewCreatedSymbols   ===>>>  ",checkNewCreatedSymbols[]];
+checkNewCreatedSymbols[];   (* 2026-12-24: it prints by itself and returns Null; inside Print it showed "Null" *)
 smallBanner[];
 summarizeLoads[]
 ];
@@ -524,9 +532,9 @@ setProtection[s_Symbol, state : (True | False)] := Module[
     state === False &&  wasProtected, Unprotect[s]; "Unprotected",
     state === False && !wasProtected,               "AlreadyUnprotected"
   ];
-  Print["[setProtection] ", name, " : ",
+  If[debugRunQ[], Print["[setProtection] ", name, " : ",   (* 2026-12-24: only in a debug run *)
     If[wasProtected, "Protected", "Unprotected"], " -> ",
-    If[state, "Protected", "Unprotected"], " (", action, ")"];
+    If[state, "Protected", "Unprotected"], " (", action, ")"]];
   <|
     "Symbol"           -> Unevaluated[s],
     "Name"             -> name,
@@ -894,6 +902,8 @@ loadMyFile[file_String, dir : (_String | Automatic) : Automatic] := Module[
   local = ExpandFileName @ FileNameJoin[{cwd, file}];
   ref   = ExpandFileName @ FileNameJoin[{nbDir, file}];
 
+  (* 2026-12-24: the details only in a debug run (debugRunQ[]); the load itself is one line at the end *)
+  If[debugRunQ[],
   Print["============================================================"];
   Print["[loadMyFile] START"];
   Print["  timestamp:  ", DateString[{"Year","-","Month","-","Day","  ","Hour",":","Minute",":","Second"}]];
@@ -902,7 +912,7 @@ loadMyFile[file_String, dir : (_String | Automatic) : Automatic] := Module[
   Print["  cwd:        ", cwd];
   Print["  nb dir:     ", nbDir];
   Print["  local path: ", local];
-  Print["  ref path:   ", ref];
+  Print["  ref path:   ", ref]];
 
   chosen = Which[
     explicitDirQ && FileExistsQ[ref], ref,
@@ -930,8 +940,7 @@ loadMyFile[file_String, dir : (_String | Automatic) : Automatic] := Module[
     Return[$Failed]
   ];
 
-  Print["  resolved:   ", chosen];
-  Print["  loading..."];
+  If[debugRunQ[], Print["  resolved:   ", chosen]; Print["  loading..."]];
 
   before = Names["Global`*"];
   logLoad["Get", chosen];
@@ -975,10 +984,12 @@ loadMyFile[file_String, dir : (_String | Automatic) : Automatic] := Module[
 
   after = Names["Global`*"];
   t1 = AbsoluteTime[];
-  Print["  new symbols: ", Column @ Complement[after, before]];
-  Print["  elapsed (s): ", NumberForm[t1 - t0, {6, 3}]];
-  Print["[loadMyFile] END  |  ", chosen];
-  Print["============================================================"];
+  If[debugRunQ[],
+    Print["  new symbols: ", Column @ Complement[after, before]];
+    Print["  elapsed (s): ", NumberForm[t1 - t0, {6, 3}]];
+    Print["[loadMyFile] END  |  ", chosen];
+    Print["============================================================"],
+    Print[" loaded: ", chosen, " (", NumberForm[t1 - t0, {6, 1}], " s)"]];
   chosen
 ];
 

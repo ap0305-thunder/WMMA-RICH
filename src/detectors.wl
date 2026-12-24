@@ -338,11 +338,26 @@ yieldFingerprintSymbols = {"rich`theCherenkovTag", "rich`theRadiator", "rich`wav
   "rich`listOfEqualPureEmissionYieldWavLenSlices", "rich`listQuantiles", "rich`theRefrIndexAtLambdaMean"};
 yieldFingerprint[] := Hash[ToExpression /@ yieldFingerprintSymbols];
 
+(* 2026-12-24: calcRICHYield prints about 300 lines and 28 plots, also with its own debug argument False. *)
+(* They are shown only in a debug run (debugPrintEnabledFlag, "debug print" in the run panel); otherwise only its *)
+(* warnings and errors are printed, after the calculation. The results are the same: the arguments of the prints *)
+(* are still evaluated (some of them make a plot or set a variable). *)
+ClearAll[yieldQuietly];
+SetAttributes[yieldQuietly, HoldFirst];
+yieldQuietly[calculation_] := If[TrueQ[base`debugPrintEnabledFlag], calculation,
+  Module[{warnings = {}, res},
+    res = Block[{Print = Function[Null,
+        If[AnyTrue[{##}, StringQ[#] && StringContainsQ[#, "WARNING" | "ERROR" | "NOT confirmed"] &],
+          AppendTo[warnings, {##}]];]},
+      calculation];
+    Scan[(Print @@ #) &, warnings];
+    res]];
+
 RICHYieldOnce[args___] := Module[{key = {args}, res, t},
   If[TrueQ[Global`forceCalcRICHYield] || $RICHYieldLast["Key"] =!= key ||
       Lookup[$RICHYieldLast, "Fingerprint", None] =!= yieldFingerprint[],
     $RICHYieldLast = <|"Key" -> None|>;
-    {t, res} = AbsoluteTiming[rich`calcRICHYield[args]];
+    {t, res} = AbsoluteTiming[yieldQuietly[rich`calcRICHYield[args]]];
     If[MatchQ[res, $Failed | $Aborted | Null], Return[res, Module]];
     $RICHYieldLast = <|"Key" -> key, "Result" -> res, "Fingerprint" -> yieldFingerprint[],
       "Time" -> DateString[{"Hour", ":", "Minute", ":", "Second"}], "Seconds" -> Round[t, 0.1]|>;
