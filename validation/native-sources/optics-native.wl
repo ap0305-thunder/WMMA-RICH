@@ -531,6 +531,15 @@ If[opticaLoadResult===$Failed||(!MemberQ[$Packages,"OpticaEM`OpticaEM`"]&&!Membe
 bigBanner[" OPTICA NOT LOADED (Wolfram "<>ToString[$VersionNumber]<>"): the optics code cannot run - stopping "];
 Abort[]
 ];
+(*2026-12-23: printed sources, components and systems are static.
+Optica makes everything it displays clickable (a click selects the element), with a Dynamic background colour: one live element
+per source and per mirror, 136 for the source focus of RICH1. The front end interrupts the kernel to redraw them, and during a long step
+(ray trace) it waited in vain: "The kernel is not responding to a Dynamic evaluation".
+Optica's display function FormatHandler[element, what is shown] now returns only what is shown: same look, no Dynamic; lost: the selection with a click.
+Only the display changes, not the calculations. To have the clicks back: comment this block and quit the kernel.*)
+opticaDisplayNames=Join[Names["OpticaEM`FormatHandler"],Names["OpticaEM`*`FormatHandler"]];
+If[opticaDisplayNames==={},Print[" Optica's FormatHandler not found: printed sources and components stay live (Dynamic) "]];
+Scan[ToExpression[#,InputForm,Function[opticaDisplay,Unprotect[opticaDisplay];ClearAll[opticaDisplay];opticaDisplay[_,shown_]:=shown;Protect[opticaDisplay],HoldAll]]&,opticaDisplayNames];
 
 
 (* ::Section::Initialization:: *)
