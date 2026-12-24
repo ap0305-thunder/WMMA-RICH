@@ -7,6 +7,7 @@
      - the formulas of geometrical optics for a photon parallel to the axis, and for a photon in a plane with the axis.
    matrixAfterMirror (the paraxial matrix as formulas) against numerical derivatives of hitAfterMirror, and against the matrix
    from displaced rays of src/paraxialMatrixOptics.wl.
+   emissionPointError against a slower calculation written here (FindRoot, more points); bestScreen: the 2022 screen.
    The other tests are on the points corrected on 2026-12-24 (step 3 of the review): the point of a line nearest to a given point,
    the geometry of the 2022 mirrors, the normal to a surface, the check of the angles.
    Lengths in mm. The origin is the centre of curvature of the mirror. *)
@@ -171,4 +172,48 @@ VerificationTest[
       Abs[Det[ArrayFlatten[{{m["A"], m["B"]}, {m["C"], m["D"]}}]] - 1] < 1.*^-10}],
   {True, True, True, True},
   TestID -> "matrixAfterMirror-against-displaced-rays"
+]
+
+(* the 2022 screen of geometricalOptics.nb, in the frame with the origin in the centre of curvature and the screen perpendicular to z:
+   centre of the screen, and tracks {middle emission point, direction} for the angles {V, H} (rad) *)
+goRotate = RotationMatrix[28.400390713*Degree, {-1, 0, 0}];
+goScreen = goRotate . ({0., 1113.78218, 520.99240} - {0., 932.89711, -1493.28501});
+goTrack[v_, h_] := Module[{d = goRotate . {Cos[v]*Sin[h], Sin[v], Cos[v]*Cos[h]}},
+  {goRotate . {0., -932.89711, 1493.28501} + 1600.*d, d}];
+
+(* the emission-point error on thetaC (mrad): 7 points of Gauss on the track, 36 azimuths, the direction found by FindRoot *)
+goSlowError[{start_, d_}, normal_, h_] := Module[{points, weights, e1, e2, dir, target, x, y, errors},
+  {points, weights} = {{-0.9491079123, -0.7415311856, -0.4058451514, 0., 0.4058451514, 0.7415311856, 0.9491079123},
+    {0.1294849662, 0.2797053915, 0.3818300505, 0.4179591837, 0.3818300505, 0.2797053915, 0.1294849662}/2};
+  e1 = Normalize[Cross[d, {0, 1, 0}]]; e2 = Cross[d, e1];
+  1000*Mean[Table[
+    dir = Tan[0.05]*{Cos[a], Sin[a]};
+    errors = Table[
+      target = geometricalOptics`hitAfterMirror[start + 500.*p*d, d + dir . {e1, e2}, goR, normal, h];
+      ArcTan[Norm[{x, y} /. FindRoot[Most[geometricalOptics`hitAfterMirror[start, d + {x, y} . {e1, e2}, goR, normal, h] - target] == {0, 0},
+          {{x, dir[[1]]}, {y, dir[[2]]}}]]] - 0.05, {p, points}];
+    Sqrt[weights . errors^2], {a, N[2*Pi*Range[0, 35]/36]}]]];
+VerificationTest[
+  Map[Function[screen, Abs[geometricalOptics`emissionPointError[Sequence @@ goTrack[0.25, 0.3], 0.05, 1000., goR, screen, screen . goScreen]/
+        goSlowError[goTrack[0.25, 0.3], screen, screen . goScreen] - 1] < 0.002],
+    {{0., 0., 1.}, {0., Sin[0.33], Cos[0.33]}}],
+  {True, True},
+  TestID -> "emissionPointError-against-slow-calculation"
+]
+
+(* the best screen for two tracks: better than now; a screen a little moved or turned from it is worse; without tilt it is less good;
+   the screen returned gives the errors returned *)
+VerificationTest[
+  Module[{tracks = {goTrack[0.05, 0.], goTrack[0.25, 0.]}, best, moveOnly, mean, around},
+    best = geometricalOptics`bestScreen[tracks, 0.05, 1000., goR, {0, 0, 1}, goScreen, {-1, 0, 0}];
+    moveOnly = geometricalOptics`bestScreen[tracks, 0.05, 1000., goR, {0, 0, 1}, goScreen, None];
+    mean[m_, t_] := Module[{n = RotationMatrix[t, {-1, 0, 0}] . {0, 0, 1}},
+      Sqrt[Mean[Map[geometricalOptics`emissionPointError[#[[1]], #[[2]], 0.05, 1000., goR, n, n . (goScreen + m*{0, 0, 1})]^2 &, tracks]]]];
+    around = {mean[best["move"] + 15., best["tilt"]], mean[best["move"] - 15., best["tilt"]],
+      mean[best["move"], best["tilt"] + 0.1], mean[best["move"], best["tilt"] - 0.1]};
+    {best["meanBest"] < moveOnly["meanBest"] < best["meanNow"], Min[around] > best["meanBest"],
+      moveOnly["tilt"] == 0, Abs[mean[best["move"], best["tilt"]] - best["meanBest"]] < 1.*^-8,
+      Abs[geometricalOptics`emissionPointError[Sequence @@ tracks[[2]], 0.05, 1000., goR, best["norm"], best["hPlane"]] - best["errorsBest"][[2]]] < 1.*^-8}],
+  {True, True, True, True, True},
+  TestID -> "bestScreen-2022-two-tracks"
 ]

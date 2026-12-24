@@ -1551,6 +1551,82 @@ Return[<|"A"->DiagonalMatrix[aa],"B"->DiagonalMatrix[bb],"C"->DiagonalMatrix[cc]
 "dirIn"->u,"direction"->refl,"normal"->norm/Sqrt[norm . norm]*Sign[norm . refl],"frameIn"->{e1,e2},"frameOut"->{f1,e2}|>]
 ];
 
+(* 2026-12-24: the emission-point error on thetaC (mrad) of one track, by exact tracing with hitAfterMirror.
+     strt      the middle of the emission points of the track; the origin is the centre of curvature of the mirror
+     trkDir    direction of the track, of any length
+     chrAngle  Cherenkov angle (rad)
+     emisLen   length of the track with emission (mm), uniform, half before and half after strt
+     rMirr, norm, hPlane   the mirror and the screen, as in hitAfterMirror
+   As in calcFocusingError: the photon is emitted at any point of the track, but reconstructed as if from the middle point. For each
+   azimuth of the photon around the track: the hit of the photon from its real emission point; then the direction that gives the same
+   hit from the middle point; its angle with the track minus chrAngle is the error. RMS over the emission points, then mean over
+   the azimuths.
+   The direction is found in 3 steps, starting from the true one: the distance from the wanted hit, divided by the matrix B, is the
+   correction to the direction.
+   The RMS over the emission points: 3 points of Gauss (exact if the error is a polynomial up to the 2nd order in the position). *)
+Clear[emissionPointError];
+emissionPointError[strt_,trkDir_,chrAngle_,emisLen_,rMirr_,norm_,hPlane_]:=Module[
+{u,mat,invB,frIn,frOut,hit0,position,emisPnt,emisWgt,nAzim=24,dirTrue,dirRec,wanted,errs,allErrs},
+u=trkDir/Sqrt[trkDir . trkDir];
+mat=matrixAfterMirror[strt,u,rMirr,norm,hPlane];
+invB=Inverse[mat["B"]];
+frIn=mat["frameIn"];
+frOut=mat["frameOut"];
+hit0=mat["hit"];
+(* position on the screen of the photon from the point pnt, with the direction dirXY (tangents along frIn) from the track *)
+position[pnt_,dirXY_]:=frOut . (hitAfterMirror[pnt,u+dirXY . frIn,rMirr,norm,hPlane]-hit0);
+emisPnt=emisLen/2*{-Sqrt[0.6],0.,Sqrt[0.6]};
+emisWgt={5.,8.,5.}/18;
+allErrs=Table[
+dirTrue=Tan[chrAngle]*{Cos[azim],Sin[azim]};
+errs=Table[
+wanted=position[strt+emis*u,dirTrue];
+dirRec=dirTrue;
+Do[dirRec=dirRec+invB . (wanted-position[strt,dirRec]),{3}];
+ArcTan[Sqrt[dirRec . dirRec]]-chrAngle,
+{emis,emisPnt}];
+Sqrt[emisWgt . errs^2],
+{azim,N[2*Pi*Range[0,nAzim-1]/nAzim]}];
+Return[1000*Mean[allErrs]]
+];
+
+
+(* 2026-12-24: the flat screen that is best for many tracks together (docs/PARAXIAL_MATRIX.md, "Best screen for many tracks"):
+   the smallest quadratic mean of the emissionPointError of the tracks, all with the same weight. The mirror is fixed.
+     tracks    list of {strt,trkDir}, as in emissionPointError
+     chrAngle, emisLen, rMirr   as above
+     norm      normal to the present screen
+     pntCen    centre of the present screen
+     axis      the screen turns around this axis, that passes through its centre; None: no tilt, the screen only moves
+   The screen moves along its present normal norm. With norm towards the mirror, a negative move is away from the mirror.
+   It returns the move (mm), the tilt (rad, positive as in RotationMatrix[tilt,axis]), the errors of the tracks and their quadratic
+   mean (mrad), now and with the best screen, and the best screen: its normal and hPlane, to be used in hitAfterMirror.
+   A few seconds for 5 tracks. Not checked here: the size of the mirror and of the screen; the light can reach the tilted screen
+   at a large angle. *)
+Clear[bestScreen];
+bestScreen[tracks_,chrAngle_,emisLen_,rMirr_,norm_,pntCen_,axis_]:=Module[
+{unitNorm,screen,errors,quadMean,toMinimize,mv,tl,sol,mvBest,tlBest,errNow,errBest},
+unitNorm=N[norm/Sqrt[norm . norm]];
+(* the screen moved by m and turned by t: {normal, hPlane} *)
+screen[m_,t_]:=Module[{n=unitNorm},
+If[axis=!=None,n=RotationMatrix[t,axis] . unitNorm];
+{n,n . (pntCen+m*unitNorm)}];
+errors[m_,t_]:=Module[{scr=screen[m,t]},Map[emissionPointError[#[[1]],#[[2]],chrAngle,emisLen,rMirr,scr[[1]],scr[[2]]]&,N[tracks]]];
+quadMean[list_]:=Sqrt[Mean[list^2]];
+(* ?NumericQ: FindMinimum must give only numbers to the tracing *)
+toMinimize[m_?NumericQ,t_?NumericQ]:=quadMean[errors[m,t]];
+(* two starting values for each variable: a search without derivatives *)
+sol=If[axis===None,
+FindMinimum[toMinimize[mv,0.],{mv,0.,-20.},AccuracyGoal->4,PrecisionGoal->4],
+FindMinimum[toMinimize[mv,tl],{mv,0.,-20.},{tl,0.,0.05},AccuracyGoal->4,PrecisionGoal->4]];
+mvBest=mv/.sol[[2]];
+tlBest=If[axis===None,0.,tl/.sol[[2]]];
+errNow=errors[0.,0.];
+errBest=errors[mvBest,tlBest];
+Return[<|"move"->mvBest,"tilt"->tlBest,"errorsNow"->errNow,"errorsBest"->errBest,"meanNow"->quadMean[errNow],"meanBest"->quadMean[errBest],
+"norm"->screen[mvBest,tlBest][[1]],"hPlane"->screen[mvBest,tlBest][[2]]|>]
+];
+
 
 (* ::Text::Initialization:: *)
 (*Move[PRI-MIR-NOW,{{zSpheMirrVar,2104.5326523},{xSpheMirrVar,317.91087325}},{tiltSpheMirrVar,170.3}];Move[SEC-MIR-NOW,{{zPlanMirrVar,1211.2746805},{xPlanMirrVar,764.94493772}},{tiltPlanMirrVar,14.699805192}];Move[QUA-WIN-NOW,{{zScreenVar,1534.841748},{xScreenVar,1238.4773647}},{tiltScreenVar,57.800001097}];Move[THE-PDA-NOW,{{zScreenVar,1641.417},{xScreenVar,1407.716}},{tiltScreenVar,57.800001097}];*)

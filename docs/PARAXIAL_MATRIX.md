@@ -77,6 +77,41 @@ steps); the tests in `tests/GeometricalOpticsTests.wlt`. Emission-point error on
 The Upg2 screen is at z = 2584.6 mm from the centre of curvature; the table in `docs/GEOMETRICAL_OPTICS_REVIEW.md` has it at R/2, 3.7 mm
 before.
 
+## Best screen for many tracks
+
+Added 2026-12-24: `bestScreen[tracks, chrAngle, emisLen, rMirr, norm, pntCen, axis]` in `src/geometricalOptics.wl`. One flat screen for
+all the tracks, moved along its normal and turned around `axis`, through its centre (`None`: only moved); the mirror is fixed. It
+minimises the quadratic mean over the tracks, with equal weights (owner's choice), of the emission-point error on thetaC
+(`emissionPointError`: exact tracing, no matrix approximation). About 4 s for 5 tracks.
+
+Geometries of `geometricalOptics.nb`, thetaC = 50 mrad, emission along 1 m. All the moves are away from the mirror. The tilt is in the
+vertical plane; for 2022 it moves the side of the large V farther away.
+
+| Tracks {V, H} (rad) | Now (mrad) | Move only | Move and tilt |
+|---|---|---|---|
+| 2022: the 5 of the table above | 0.485 | 69 mm: 0.362 | 68 mm, 19 degrees: 0.312 |
+| 2022: V 0.05, 0.124, 0.25 with H 0, 0.15, 0.3 | 0.453 | 67 mm: 0.343 | 62 mm, 16 degrees: 0.304 |
+| 2022: the same without V = 0.25 | 0.273 | 26 mm: 0.258 | 27 mm, 2 degrees: 0.258 |
+| Upg2: V 0.05 with H 0, 0.1, 0.2, 0.3 | 0.053 | 14 mm: 0.045 | 13 mm, -3 degrees: 0.045 |
+| Upg2: V 0.025, 0.05, 0.1 with H 0, 0.15, 0.3 | 0.058 | 16 mm: 0.049 | 16 mm, 0 degrees: 0.049 |
+
+The errors of the 5 tracks of 2022 (mrad); the last column: the best distance for that track alone, no tilt.
+
+| Track {V, H} | Now | Moved and tilted | Alone |
+|---|---|---|---|
+| {0.05, 0} | 0.208 | 0.244 | 0.204 |
+| {0.05, 0.3} | 0.257 | 0.269 | 0.242 |
+| {0.124, 0} | 0.260 | 0.282 | 0.248 |
+| {0.25, 0} | 0.570 | 0.346 | 0.328 |
+| {0.25, 0.3} | 0.820 | 0.393 | 0.359 |
+
+- 2022: the gain comes almost only from the tracks at the edge (V = 0.25). For the others the present screen is already close to the
+  best: their error is set by the astigmatism. So the result depends on the weights.
+- The minimum is flat in the tilt: between 10 and 25 degrees the mean changes by about 3 %.
+- With the tilt the light reaches the 2022 screen at 13 to 21 degrees from its normal; now at 0 to 3 degrees.
+- Upg2: little to gain. It is a compromise: {0.05, 0} goes from 0.006 to 0.030 mrad, {0.05, 0.3} from 0.093 to 0.075.
+- Not included: flat mirror, quartz window, size of the mirrors and of the screen, the other errors (pixel, chromatic).
+
 ## Why not FindABCDMatrix
 
 Optica's own function gives the two matrices (in the tilt plane and across it) for a ray exactly in the tilt plane. For the
