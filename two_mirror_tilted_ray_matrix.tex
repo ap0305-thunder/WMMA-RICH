@@ -1,0 +1,144 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, decorations.pathreplacing}
+
+\geometry{margin=2.2cm}
+
+\title{\textbf{Paraxial Transfer Matrix for a Two-Mirror Tilted System}}
+\author{Based on A. E. Siegman, \textit{Lasers} (University Science Books, 1986), Ch. 15}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{System Geometry and Conventions}
+We consider a coplanar optical system lying in the tangential plane, referenced to the symmetry axis $z$ of the first spherical mirror. Following Siegman's augmented $3 \times 3$ ray matrix formalism (Section 15.4), a paraxial ray at any reference plane is represented by the column vector
+\begin{equation}
+\mathbf{r} = \begin{bmatrix} r \\ r' \\ 1 \end{bmatrix},
+\end{equation}
+where $r$ is the transverse displacement and $r' = \frac{dr}{dz}$ is the paraxial ray slope in free space ($n=1$) relative to the unfolded optical axis.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.88, >=Stealth]
+    % Coordinate definitions (unfolded layout with tilt angles shown explicitly)
+    \coordinate (M1) at (0, 0);
+    \coordinate (M2) at (5.0, 0);
+
+    % Unfolded z-axis (reference axis of Mirror 1)
+    \draw[dashed, gray!80, thick] (-1.0, 0) -- (11.6, 0) node[right, black, font=\small] {$z$ (Axis of $M_1$)};
+
+    % Mirror 1 (Concave, axis along z)
+    \draw[very thick, blue!75!black] ($(M1)+(155:1.4)$) arc[start angle=155, end angle=205, radius=1.4];
+    \foreach \ang in {160, 170, 180, 190, 200} {
+        \draw[blue!75!black] ($(M1)+(\ang:1.4)$) -- ++(180:0.18);
+    }
+    \node[above left, blue!75!black, font=\small] at ($(M1)+(155:1.4)$) {\textbf{Mirror 1 ($M_1, R_1$)}};
+
+    % Mirror 2 (Concave, symmetry axis tilted by alpha)
+    \def\alphaDeg{15}
+    \draw[very thick, blue!75!black] ($(M2)+(20+\alphaDeg:1.4)$) arc[start angle=20+\alphaDeg, end angle=-20+\alphaDeg, radius=1.4];
+    \foreach \ang in {-15, -5, 5, 15} {
+        \draw[blue!75!black] ($(M2)+(\ang+\alphaDeg:1.4)$) -- ++(\alphaDeg:0.18);
+    }
+    \node[above, blue!75!black, font=\small] at ($(M2)+(25+\alphaDeg:1.55)$) {\textbf{Mirror 2 ($M_2, R_2$)}};
+
+    % Mirror 2 symmetry axis
+    \draw[dotted, thick, red!75!black] (M2) -- ++(180+\alphaDeg:2.6) node[below left, font=\footnotesize] {Axis of $M_2$};
+    \draw[dotted, thick, red!75!black] (M2) -- ++(\alphaDeg:1.8);
+
+    % Angle alpha arc
+    \draw[->, red!75!black, thick] ($(M2)+(180:1.7)$) arc[start angle=180, end angle=180+\alphaDeg, radius=1.7];
+    \node[left, red!75!black, font=\small] at ($(M2)+(180+0.5*\alphaDeg:1.75)$) {$\alpha$};
+
+    % Chief ray path (starts along z, reflects at M2 by 2*alpha = 30 deg)
+    \def\twoAlpha{30}
+    \coordinate (HitPf) at ($(M2)+(\twoAlpha:5.8)$);
+    \draw[very thick, orange!85!black, ->] (M1) -- (M2);
+    \draw[very thick, orange!85!black, ->] (M2) -- (HitPf) node[midway, above left, font=\footnotesize, black] {Chief Ray ($2\alpha$)};
+
+    % Angle 2*alpha arc
+    \draw[->, orange!85!black, thick] ($(M2)+(0:2.2)$) arc[start angle=0, end angle=\twoAlpha, radius=2.2];
+    \node[right, orange!85!black, font=\small] at ($(M2)+(0.5*\twoAlpha:2.25)$) {$2\alpha$};
+
+    % Tilted Focal Plane Pf at angle beta relative to normal of z
+    \def\betaDeg{22}
+    \coordinate (PfCenter) at (10.0, 2.5);
+    \draw[very thick, teal!75!black] ($(PfCenter)+(90+\betaDeg:1.8)$) -- ($(PfCenter)+(-90+\betaDeg:1.8)$)
+        node[below right, teal!75!black, font=\small] {\textbf{Focal Plane ($P_f$)}};
+
+    % Normal to z-axis (vertical reference line at PfCenter)
+    \draw[dashed, gray!70] ($(PfCenter)+(90:1.6)$) -- ($(PfCenter)+(-90:1.6)$) node[below, font=\footnotesize] {Normal to $z$};
+
+    % Normal to Focal Plane
+    \draw[dotted, thick, teal!75!black] (PfCenter) -- ++(\betaDeg:1.7) node[right, font=\footnotesize] {Plane Normal};
+
+    % Angle beta arc (between vertical/z-normal and plane)
+    \draw[->, teal!75!black, thick] ($(PfCenter)+(90:1.2)$) arc[start angle=90, end angle=90+\betaDeg, radius=1.2];
+    \node[above, teal!75!black, font=\small] at ($(PfCenter)+(90+0.5*\betaDeg:1.25)$) {$\beta$};
+
+    % Distance braces d1 and d2
+    \draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick] (0, -0.7) -- (5.0, -0.7)
+        node[midway, below=7pt, font=\small] {$d_1$};
+    \draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick] (5.0, -0.7) -- (10.0, -0.7)
+        node[midway, below=7pt, font=\small] {$d_2$ (unfolded)};
+
+\end{tikzpicture}
+\caption{Unfolded coplanar optical layout showing Mirror 1 defining the reference axis $z$, Mirror 2 tilted by angle $\alpha$ (imparting a $2\alpha$ chief-ray deflection), and the focal plane tilted by angle $\beta$ relative to the normal of $z$.}
+\label{fig:layout}
+\end{figure}
+
+The sequential optical elements are defined as follows:
+\begin{itemize}
+    \item \textbf{Mirror 1 ($M_1$):} Radius of curvature $R_1$, aligned with the $z$-axis ($\theta_1 = 0$), with focal length $f_1 = \frac{R_1}{2}$ ($R_1 > 0$ for concave).
+    \item \textbf{Propagation 1 ($d_1$):} Unfolded free-space distance from Mirror 1 to Mirror 2.
+    \item \textbf{Mirror 2 ($M_2$):} Radius of curvature $R_2$, symmetry axis tilted by a small paraxial angle $\alpha$ relative to $z$. Its tangential effective focal length is $f_{2t} = \frac{R_2 \cos\alpha}{2}$.
+    \item \textbf{Propagation 2 ($d_2$):} Unfolded free-space distance from Mirror 2 to the focal plane.
+    \item \textbf{Focal Plane ($P_f$):} Detection plane tilted by an angle $\beta$ relative to the normal of the reference $z$-axis.
+\end{itemize}
+
+\section{Individual Element Matrices}
+In the unfolded coordinate convention ($d_1, d_2 > 0$), each optical operation is represented by a $3\times 3$ matrix:
+
+\begin{align}
+\mathbf{M}_1 &= \begin{bmatrix} 1 & 0 & 0 \\ -\frac{1}{f_1} & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}, &
+\mathbf{D}_1 &= \begin{bmatrix} 1 & d_1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \\[8pt]
+\mathbf{M}_2 &= \begin{bmatrix} 1 & 0 & 0 \\ -\frac{1}{f_{2t}} & 1 & 2\alpha \\ 0 & 0 & 1 \end{bmatrix}, &
+\mathbf{D}_2 &= \begin{bmatrix} 1 & d_2 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \\[8pt]
+\mathbf{P}_\beta &= \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -\beta \\ 0 & 0 & 1 \end{bmatrix}. & &
+\end{align}
+Here, $\mathbf{M}_2$ imparts an angular kick of $2\alpha$ due to the law of reflection, and $\mathbf{P}_\beta$ transforms the output slope into the local normal frame of the tilted focal plane (in the paraxial limit $\cos\beta \approx 1$).
+
+\section{Total System Transfer Matrix}
+Multiplying the element matrices in reverse sequential order yields the total transfer matrix $\mathbf{M}_{\text{tot}}$:
+\begin{equation}
+\mathbf{M}_{\text{tot}} = \mathbf{P}_\beta \mathbf{D}_2 \mathbf{M}_2 \mathbf{D}_1 \mathbf{M}_1 = \begin{bmatrix} A & B & E \\ C & D & F \\ 0 & 0 & 1 \end{bmatrix}.
+\end{equation}
+
+Evaluating the matrix product explicitly gives the six system parameters:
+\begin{align}
+A &= 1 - \frac{d_1}{f_1} - \frac{d_2}{f_{2t}} + \frac{d_1 d_2}{f_1 f_{2t}} - \frac{d_2}{f_1}, \\[4pt]
+B &= d_1 + d_2 - \frac{d_1 d_2}{f_{2t}}, \\[4pt]
+C &= -\frac{1}{f_1} - \frac{1}{f_{2t}} + \frac{d_1}{f_1 f_{2t}}, \\[4pt]
+D &= 1 - \frac{d_1}{f_{2t}}, \\[4pt]
+E &= 2\alpha d_2, \\[4pt]
+F &= 2\alpha - \beta.
+\end{align}
+
+\section{Key Geometric Conditions}
+\begin{itemize}
+    \item \textbf{Collimated Focus ($A = 0$):} Rays entering parallel to the $z$-axis ($r'_1 = 0$) focus to a single spot at distance
+    \begin{equation}
+    d_2 = \frac{f_{2t}(f_1 - d_1)}{f_1 + f_{2t} - d_1}.
+    \end{equation}
+    \item \textbf{Chief-Ray Displacement ($E$):} An on-axis input ray ($r_1 = 0, r'_1 = 0$) strikes the focal plane at transverse offset $r_2 = 2\alpha d_2$.
+    \item \textbf{Normal Incidence on Focal Plane ($F = 0$):} Setting $\beta = 2\alpha$ aligns the focal plane normal with the folded chief ray.
+\end{itemize}
+
+\end{document}
