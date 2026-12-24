@@ -291,6 +291,72 @@ sss=2*halfChord*(norm . strt)+zzz*(norm . u);
 Return[((2*hPlane*halfChord-rMirr^2*(norm . u))*strt+(rMirr^2*(norm . strt)+hPlane*zzz)*u)/sss]
 ];
 
+(* 2026-12-24: the paraxial matrix (docs/PARAXIAL_MATRIX.md) as formulas, for the same optics as hitAfterMirror: one reflection on
+   a spherical mirror, then a flat screen. They are the first and second derivatives of hitAfterMirror around a central ray.
+   Same arguments: strt and dir are now the start and the direction of the central ray. Use numbers, not symbols.
+   The central ray:
+     ci, si   cosine and sine of the angle of incidence
+     ll, dd   path from the start to the mirror, and from the mirror to the screen
+   Two directions perpendicular to the ray: 1 in the plane of incidence, on the side of the normal of the mirror (towards the
+   centre of curvature); 2 across it. frameIn, frameOut: these two directions before and after the mirror.
+   For a small sideways displacement x and a small change of direction a (tangents), both along frameIn:
+     position at the screen  = A . x + B . a      (in the plane perpendicular to the central ray, along frameOut)
+     direction at the screen = C . x + D . a
+   A, B, C, D are diagonal, with the powers p: 2/(rMirr*ci) for 1 and 2*ci/rMirr for 2:
+     A = 1-dd*p,  B = ll+dd-ll*dd*p,  C = -p,  D = 1-ll*p
+   Second order: the position on the screen gets also x . dA . a + a . dB . a/2 (the hit is on the real, tilted screen, seen along
+   the central ray); so, around a photon with the direction a, A becomes A + dA . a and B becomes B + dB . a.
+     dA[[k,j,l]]: second derivative of the position k by the displacement j and the direction l;
+     dB[[k,j,l]]: second derivative of the position k by the directions j and l.
+   They have the factor si, and a part from the tilt of the screen; tilt: tangents of the tilt in the two directions.
+   The names and the signs are those of paraxialMatrix and paraxialSecondOrder (paraxialMatrixOptics.wl), so the result can be
+   given to paraxialFocus and paraxialErrorMrad; the frames are different: there direction 1 is in the plane x-y of Optica.
+   Not included: the second order displacement x displacement, the flat mirror and the quartz window. *)
+Clear[matrixAfterMirror];
+matrixAfterMirror[strt_,dir_,rMirr_,norm_,hPlane_]:=Module[{u,halfChord,ci,si,ll,dd,mirr,refl,perp,e1,e2,f1,p,aa,bb,cc,dg,kk,tt,dA,dB},
+(* the central ray, as in hitAfterMirror *)
+u=dir/Sqrt[dir . dir];
+halfChord=Sqrt[rMirr^2-strt . strt+(strt . u)^2];
+ll=halfChord-strt . u;
+mirr=strt+ll*u;
+refl=u-2*halfChord*mirr/rMirr^2;
+dd=(hPlane-norm . mirr)/(norm . refl);
+perp=Cross[mirr,u];
+ci=halfChord/rMirr;
+si=Sqrt[perp . perp]/rMirr;
+(* the two directions; at normal incidence there is no plane of incidence: any two directions are good *)
+If[si<10^-9,perp=Cross[u,If[Abs[u[[1]]]<0.9,{1,0,0},{0,1,0}]]];
+e2=perp/Sqrt[perp . perp];
+e1=Cross[e2,u];
+f1=e1-2*(mirr . e1)*mirr/rMirr^2;
+(* first order: the two elements of the diagonal of A, B, C, D *)
+p={2/(rMirr*ci),2*ci/rMirr};
+aa=1-dd*p;
+bb=ll+dd-ll*dd*p;
+cc=-p;
+dg=1-ll*p;
+(* second order, screen perpendicular to the central ray *)
+kk=2*si/rMirr^2;
+dA=ConstantArray[0,{2,2,2}];
+dB=ConstantArray[0,{2,2,2}];
+dA[[1,1,1]]=kk*(ll*dd+(ll-dd)*rMirr*ci)/ci^3;
+dA[[1,2,2]]=kk*(ll*dd*(1+2*ci^2)-(ll+dd)*rMirr*ci)/ci;
+dA[[2,1,2]]=-kk*(ll*dd-(ll-dd)*rMirr*ci)/ci;
+dA[[2,2,1]]=-kk*(ll*dd-(ll+dd)*rMirr*ci)/ci;
+dB[[1,1,1]]=kk*ll*(ll*dd+(ll-2*dd)*rMirr*ci)/ci^3;
+dB[[1,2,2]]=kk*ll*(ll*dd*(1+2*ci^2)-(ll+2*dd)*rMirr*ci)/ci;
+dB[[2,1,2]]=dB[[2,2,1]]=kk*ll^2*(rMirr*ci-dd)/ci;
+(* tilted screen: the ray stops tt . position before (or after), so its position changes by -(tt . position)*direction *)
+tt={norm . f1,norm . e2}/(norm . refl);
+Do[
+If[k==l,dA[[k,j,l]]=dA[[k,j,l]]-tt[[j]]*aa[[j]]*dg[[k]];dB[[k,j,l]]=dB[[k,j,l]]-tt[[j]]*bb[[j]]*dg[[k]]];
+If[k==j,dA[[k,j,l]]=dA[[k,j,l]]-cc[[k]]*tt[[l]]*bb[[l]];dB[[k,j,l]]=dB[[k,j,l]]-dg[[k]]*tt[[l]]*bb[[l]]],
+{k,2},{j,2},{l,2}];
+Return[<|"A"->DiagonalMatrix[aa],"B"->DiagonalMatrix[bb],"C"->DiagonalMatrix[cc],"D"->DiagonalMatrix[dg],"dA"->dA,"dB"->dB,
+"incidence"->ArcCos[ci],"pathToMirror"->ll,"pathToScreen"->dd,"tilt"->tt,"mirror"->mirr,"hit"->mirr+dd*refl,
+"dirIn"->u,"direction"->refl,"normal"->norm/Sqrt[norm . norm]*Sign[norm . refl],"frameIn"->{e1,e2},"frameOut"->{f1,e2}|>]
+];
+
 
 (* ::Text::Initialization:: *)
 (*Move[PRI-MIR-NOW,{{zSpheMirrVar,2104.5326523},{xSpheMirrVar,317.91087325}},{tiltSpheMirrVar,170.3}];Move[SEC-MIR-NOW,{{zPlanMirrVar,1211.2746805},{xPlanMirrVar,764.94493772}},{tiltPlanMirrVar,14.699805192}];Move[QUA-WIN-NOW,{{zScreenVar,1534.841748},{xScreenVar,1238.4773647}},{tiltScreenVar,57.800001097}];Move[THE-PDA-NOW,{{zScreenVar,1641.417},{xScreenVar,1407.716}},{tiltScreenVar,57.800001097}];*)

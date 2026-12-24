@@ -32,6 +32,51 @@ Positions are measured in the plane perpendicular to the central ray at its hit 
   derivatives position x direction and direction x direction, from 24 more rays (5 mm, 5 mrad), traced with the others.
   The term position x position is left out (small displacements).
 
+## The matrix as formulas
+
+Added 2026-12-24: `matrixAfterMirror[strt, dir, rMirr, norm, hPlane]` in `src/geometricalOptics.wl`, with the arguments of
+`hitAfterMirror`. One spherical mirror and a flat screen, with any tilt; no flat mirror and no quartz window yet. No ray trace.
+
+R: mirror radius; i: angle of incidence, c = Cos[i]; L: path from the start to the mirror; d: path from the mirror to the screen.
+Direction 1 is in the plane of incidence, on the side of the normal of the mirror; direction 2 is across it.
+
+- **Powers**: p1 = 2/(R c), p2 = 2 c/R.
+- **First order**, in each direction: A = 1 - d p, B = L + d - L d p, C = -p, D = 1 - L p.
+- **Foci** from the mirror: R c/2 and R/(2 c), whatever L is. **Astigmatism**: (R/2) Sin[i]^2/c.
+- **Best screen distance** for one track: d = (R/2) c (1 + c^2)/(1 + c^4).
+- **Second order**, screen perpendicular to the central ray, k = 2 Sin[i]/R^2 (zero at normal incidence); the first index is the
+  position, the others the displacement and the direction (dA) or the two directions (dB); the elements not listed are zero:
+
+```
+dA[1,1,1] =  k (L d + (L - d) R c)/c^3
+dA[1,2,2] =  k (L d (1 + 2 c^2) - (L + d) R c)/c
+dA[2,1,2] = -k (L d - (L - d) R c)/c
+dA[2,2,1] = -k (L d - (L + d) R c)/c
+dB[1,1,1] =  k L (L d + (L - 2 d) R c)/c^3
+dB[1,2,2] =  k L (L d (1 + 2 c^2) - (L + 2 d) R c)/c
+dB[2,1,2] =  dB[2,2,1] = k L^2 (R c - d)/c
+```
+
+- **Tilted screen**: the position changes by -(t . x) * slope; t: tangents of the tilt in the two directions, x: first-order
+  position, slope: first-order direction at the screen.
+
+Checks: numerical derivatives of `hitAfterMirror` (equal to rounding); `paraxialMatrix` and `paraxialSecondOrder` (within their finite
+steps); the tests in `tests/GeometricalOpticsTests.wlt`. Emission-point error on thetaC of single RICH1 tracks of
+`geometricalOptics.nb`, averaged over the ring (mrad; emission along 1 m, thetaC = 50 mrad, screen of the definition):
+
+| Track {V, H} (rad) | i (degrees) | Foci from the screen (mm) | Exact | First order | Second order |
+|---|---|---|---|---|---|
+| Upg2 {0.05, 0} | 1.7 | +3.5, +5.8 | 0.006 | 0.010 | 0.010 |
+| Upg2 {0.05, 0.3} | 10.2 | -0.3, +82.4 | 0.093 | 0.088 | 0.099 |
+| 2022 {0.05, 0} | 16.0 | -81.4, +63.0 | 0.209 | 0.201 | 0.206 |
+| 2022 {0.05, 0.3} | 17.5 | -46.9, +125.5 | 0.256 | 0.255 | 0.259 |
+| 2022 {0.124, 0} | 17.7 | -51.1, +126.2 | 0.260 | 0.260 | 0.262 |
+| 2022 {0.25, 0} | 20.4 | +18.4, +255.4 | 0.570 | 0.579 | 0.579 |
+| 2022 {0.25, 0.3} | 21.4 | +59.9, +321.0 | 0.820 | 0.829 | 0.828 |
+
+The Upg2 screen is at z = 2584.6 mm from the centre of curvature; the table in `docs/GEOMETRICAL_OPTICS_REVIEW.md` has it at R/2, 3.7 mm
+before.
+
 ## Why not FindABCDMatrix
 
 Optica's own function gives the two matrices (in the tilt plane and across it) for a ray exactly in the tilt plane. For the

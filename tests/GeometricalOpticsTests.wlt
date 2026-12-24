@@ -5,6 +5,8 @@
    hitAfterMirror (the hit of a photon on a plane after a spherical mirror) against:
      - an exact ray trace written here, step by step: mirror point, reflected direction, crossing of the plane;
      - the formulas of geometrical optics for a photon parallel to the axis, and for a photon in a plane with the axis.
+   matrixAfterMirror (the paraxial matrix as formulas) against numerical derivatives of hitAfterMirror, and against the matrix
+   from displaced rays of src/paraxialMatrixOptics.wl.
    The other tests are on the points corrected on 2026-12-24 (step 3 of the review): the point of a line nearest to a given point,
    the geometry of the 2022 mirrors, the normal to a surface, the check of the angles.
    Lengths in mm. The origin is the centre of curvature of the mirror. *)
@@ -124,4 +126,49 @@ VerificationTest[
       Block[{geometricalOptics`toTP = ({0.501, 1.} &)}, goPrinted[geometricalOptics`checkUnityTP, 0.5, 1.]]}],
   {{"OK"}, {"OK"}, "NOT...................OK"},
   TestID -> "angle-checks"
+]
+
+(* the paraxial matrix as formulas: against the numerical derivatives of hitAfterMirror, with 40 digits so that small steps are good.
+   goDerivatives returns the largest differences {first order, dA, dB}. The start and direction of the ray, the normal and the
+   position of the screen are exact numbers, made of 40 digits by N *)
+goDerivatives[start_, dir_, normal_, h_] := Module[{m, u, hit, pos, eps = 10^-8, e = IdentityMatrix[4], first, second},
+  m = geometricalOptics`matrixAfterMirror @@ N[{start, dir, 3650, normal, h}, 40];
+  u = m["dirIn"];
+  hit = geometricalOptics`hitAfterMirror[N[start, 40], u, 3650, normal, h];
+  (* the position on the screen for w = {displacement 1, 2, direction 1, 2} *)
+  pos[w_] := m["frameOut"] . (geometricalOptics`hitAfterMirror[start + w[[1 ;; 2]] . m["frameIn"], u + w[[3 ;; 4]] . m["frameIn"],
+      3650, normal, h] - hit);
+  first = Table[(pos[eps*e[[j]]] - pos[-eps*e[[j]]])/(2*eps), {j, 4}];
+  second = Table[(pos[eps*(e[[j]] + e[[l]])] - pos[eps*(e[[j]] - e[[l]])] - pos[eps*(e[[l]] - e[[j]])] + pos[-eps*(e[[j]] + e[[l]])])/(4*eps^2),
+    {j, 4}, {l, 3, 4}];
+  (* first and second are indexed by the displacement or direction first; the position k goes first *)
+  {Max[Abs[Transpose[first] - Join[m["A"], m["B"], 2]]],
+    Max[Abs[Transpose[second[[1 ;; 2]], {2, 3, 1}] - m["dA"]]], Max[Abs[Transpose[second[[3 ;; 4]], {2, 3, 1}] - m["dB"]]]}];
+
+(* three rays with a tilted screen, one of them in the plane x-z, and a ray at normal incidence (it passes through the centre) *)
+VerificationTest[
+  Map[Max[goDerivatives @@ #] < 1.*^-6 &, {
+    {{100, -300, 500}, {1/10, 1/5, 1}, {1/5, -1/10, 1}, 1800},
+    {{-700, 200, -100}, {-1/5, 3/10, 1}, {-3/10, 1/5, 1}, 1900},
+    {{500, 0, 0}, {1/10, 0, 1}, {0, 0, 1}, 1825},
+    {{0, 0, 0}, {1/10, 1/5, 1}, {1/5, 0, 1}, 1825}}],
+  {True, True, True, True},
+  TestID -> "matrixAfterMirror-derivatives-of-hitAfterMirror"
+]
+
+(* the same foci, focal lengths and best move as the matrix from displaced rays; and determinant 1 *)
+VerificationTest[
+  Module[{start = {100., -300., 500.}, dir = {0.1, 0.2, 1.}, normal = {0.2, -0.1, 1.}, h = 1800., trace, fromRays, m},
+    Get[FileNameJoin[{RICHRegression`$ProjectRoot, "src", "paraxialMatrixOptics.wl"}]];
+    trace[rays_] := Map[Function[ray, Module[{u = Normalize[ray[[2]]], mirr},
+        mirr = ray[[1]] + u*(-ray[[1]] . u + Sqrt[(ray[[1]] . u)^2 - ray[[1]] . ray[[1]] + goR^2]);
+        {{ray[[1]], mirr, 1}, {mirr, geometricalOptics`hitAfterMirror[ray[[1]], u, goR, normal, h], 2}}]], rays];
+    fromRays = Global`paraxialFocus[Global`paraxialMatrix[trace, start, dir]];
+    m = geometricalOptics`matrixAfterMirror[start, dir, goR, normal, h];
+    {Max[Abs[Sort[fromRays["foci"]] - Sort[Global`paraxialFocus[m]["foci"]]]] < 0.01,
+      Max[Abs[Sort[fromRays["focalLengths"]] - Sort[Global`paraxialFocus[m]["focalLengths"]]]] < 0.01,
+      Abs[fromRays["bestAlongNormal"] - Global`paraxialFocus[m]["bestAlongNormal"]] < 0.01,
+      Abs[Det[ArrayFlatten[{{m["A"], m["B"]}, {m["C"], m["D"]}}]] - 1] < 1.*^-10}],
+  {True, True, True, True},
+  TestID -> "matrixAfterMirror-against-displaced-rays"
 ]
