@@ -65,6 +65,8 @@ Geometry used, in the frame of the notebook (origin in the centre of the mirror)
 
 ### In the other sections of the notebook
 
+Points 5 to 13 were corrected on 2026-12-24 (step 4 below), except point 12: that section was deleted.
+
 5. **Prequel** (#1043-1107): the series were saved without running #1044, `iota = ArcSin[b/r]`, so iota was treated as a
    constant. The saved derivatives and aberrations are wrong. The right series, for f = R/2, is
    r alpha/2 + h alpha^2/2 + r alpha^3/6 - h^3/(2 r^2).
@@ -135,7 +137,7 @@ Foci are measured from the screen; negative means before it.
 
 ## (f) Proposed order
 
-Steps 1 to 3 were done on 2026-12-24.
+Steps 1 to 4 were done on 2026-12-24; of step 4, the old studies were not moved to a separate notebook.
 
 1. **Fix `calcFocusingError`** (points 1 to 4): add the RMS error on thetaC and keep the old columns for comparison.
 2. **Put the vector formula in a small function**, with a quick test. It uses no angles, so it also works for a photon
@@ -144,3 +146,26 @@ Steps 1 to 3 were done on 2026-12-24.
 4. **Clean the notebook:** correct or remove the wrong trials, move the old studies to a separate notebook, clear the large
    outputs.
 5. **New calculations:** the matrix as formulas, the best screen position and tilt, then the flat mirror and the quartz window.
+
+## (g) The notebook after step 4
+
+- **Corrected:** `theResult`, `fx` and `fy`, `thePho0`, the cells for eta = Pi, Pi/2, 3 Pi/2, the direction cosines, the `test`
+  rule, `cSurf` and the AEROGEL angle. `theResult`, `fx`, `fy` and the four eta cells agree with an exact ray trace to better
+  than 1e-9 mm. Two other mistakes were found on the way: the `test` rule contained a list inside the list, and `cSurf`
+  used the name `func` of another section, so neither cell worked.
+- **Deleted:** the second "General Ray", the section "OLD --- ... needs reviewing", repeated and empty cells, all the saved
+  outputs, and the 2022 results of `calcFocusingError` pasted as text (made before its correction).
+- **Headings renamed.** The cell numbers and section names above are those of commit 7c1d602. The present names of the
+  sections named in this document:
+
+| Before | Now |
+|---|---|
+| Prequel with formula for meridional rays - warmup | Meridional photons: formula and aberrations (warm-up) |
+| RESULT | RESULT: position of the hit on the focal plane |
+| elab results | RESULT in vector form, for any focal plane (function hitAfterMirror) |
+| START prove, ELABORATE, USE RESULTS | TRIALS ON THE MAIN FORMULA, and its two sections "Trials: ..." |
+| RICH - Chr Pho emitted by track | RICH: FOCUSING ERROR FOR THE PHOTONS EMITTED BY A TRACK |
+| Analyze RICH init | Geometry of RICH1 (2022 and Upg2) and functions for the ring |
+| EXEC calcFocusingError | Calculation of the focusing error (calcFocusingError) |
+| PROVE | TRIALS (PROVE) |
+| test | Checks at particular angles (eta = 0, Pi, Pi/2, 3 Pi/2) |
