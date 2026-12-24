@@ -26909,7 +26909,7 @@ Cell["RESULT", "Subsubtitle",
 Cell[CellGroupData[{
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the main formula (result) is right: it agrees with an exact ray trace within 5*10^-13 mm, for 200 random photons ", "*)"}], "\n", 
- RowBox[{"(*", " (r=3650, screen at 1700 mm). For a photon parallel to the axis (theta=0) it gives 1/0: the vector formula in elab results works also there ", "*)"}], "\n", 
+ RowBox[{"(*", " (r=3650, screen at 1700 mm), and also for a photon parallel to the axis (theta=0). There it is toChrRule, that calculates theta and phi, that gives 1/0 ", "*)"}], "\n", 
  RowBox[{
   RowBox[{
   "(*", "*************************************************************************************************)"}\
@@ -31867,7 +31867,7 @@ Cell[BoxData[
 Out[375]=",ExpressionUUID->"8b30673a-16e1-eb4b-b683-9485cdf7a526"],
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: this vector formula is right, for any focal plane. It agrees with an exact ray trace within about 10^-12 mm, ", "*)"}], "\n", 
- RowBox[{"(*", " for 100 random photons and tilted planes; so does the longer form at the start of elab results. It is not yet written as a function ", "*)"}], "\n", 
+ RowBox[{"(*", " for 100 random photons and tilted planes; so does the longer form at the start of elab results. The longer form is now the function hitAfterMirror of src/geometricalOptics.wl ", "*)"}], "\n", 
  RowBox[{"www", "=", 
   FractionBox[
    RowBox[{
@@ -196714,162 +196714,6 @@ Cell[BoxData[
  CellLabel->
   "4/5/26 10:02:48 \
 In[615]:=",ExpressionUUID->"0112b2da-6e86-1d4e-bb63-49dfb41447d5"]
-}, Closed]],
-
-Cell[CellGroupData[{
-
-Cell["AEROGEL", "Subtitle",
- CellTags->"AEROGEL",ExpressionUUID->"15efa43a-0c77-d344-bfc1-2f356e532c80"],
-
-Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the last line is wrong: refract needs 1/refrIndex, not refrIndex, for a photon that leaves the aerogel. ", "*)"}], "\n", 
- RowBox[{"(*", " It gives 13.45 degrees; the right angle is 14.29 degrees ", "*)"}], "\n", 
- 
- RowBox[{
-  RowBox[{"Clear", "[", 
-   RowBox[{
-   "r", ",", "\[Theta]", ",", "\[Phi]", ",", "\[Alpha]", ",", "b", ",", "h", ",",
-     "pntPCPPho0X", ",", "pntPCPPho0Y", ",", "pntPCPPho0Z", ",", "pntPCPPho0",
-     ",", "q0", ",", "q0x", ",", "q0y", ",", "q0z"}], "]"}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"$Assumptions", "=", "True"}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"$Assumptions", "=", 
-   RowBox[{"{", "\[IndentingNewLine]", 
-    RowBox[{"(*", 
-     RowBox[{
-      RowBox[{"Element", "[", 
-       RowBox[{
-        RowBox[{"(", 
-         RowBox[{"a", "|", "a0", "|", "p0", "|", "u"}], ")"}], ",", 
-        RowBox[{"Vectors", "[", 
-         RowBox[{"3", ",", 
-          TemplateBox[{},
-           "Reals"]}], "]"}]}], "]"}], ","}], "*)"}], "\[IndentingNewLine]", 
-    RowBox[{
-     RowBox[{"Element", "[", 
-      RowBox[{
-       RowBox[{"(", 
-        RowBox[{
-        "r", "|", "\[Theta]", "|", "\[Phi]", "|", "pntPCPPho0X", "|", 
-         "pntPCPPho0Y", "|", "pntPCPPho0Z", "|", "q0x", "|", "q0y", "|", 
-         "q0z", "|", "\[DoubleStruckB]"}], ")"}], ",", "Reals"}], "]"}], ",", 
-     "\[IndentingNewLine]", 
-     RowBox[{"0", "<", "\[Theta]", "<", 
-      RowBox[{
-       RowBox[{"+", "\[Pi]"}], "/", "2"}]}], ",", "\[IndentingNewLine]", 
-     RowBox[{
-      RowBox[{"-", "r"}], "<", "q0x", "<", 
-      RowBox[{"+", "r"}]}], ",", 
-     RowBox[{
-      RowBox[{"-", "r"}], "<", "q0y", "<", 
-      RowBox[{"+", "r"}]}], ",", 
-     RowBox[{
-      RowBox[{"-", "r"}], "<", "q0z", "<", 
-      RowBox[{"+", "r"}]}], ",", "\[IndentingNewLine]", 
-     RowBox[{"\[DoubleStruckB]", ">", "0"}], ",", 
-     RowBox[{"\[DoubleStruckB]", "<", "r"}], ",", "\[IndentingNewLine]", 
-     RowBox[{"r", ">", "0"}]}], "\[IndentingNewLine]", "}"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"ruleTrig", "=", 
-   RowBox[{"{", 
-    RowBox[{
-     RowBox[{
-      SuperscriptBox[
-       RowBox[{"Cos", "[", "x_", "]"}], "2"], "+", 
-      SuperscriptBox[
-       RowBox[{"Sin", "[", "x_", "]"}], "2"]}], "->", "1"}], "}"}]}], 
-  ";"}], "\[IndentingNewLine]", "$Assumptions", "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"refrIndex", "=", "1.03"}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"ruleDir", "=", 
-   RowBox[{"{", 
-    RowBox[{"\[Theta]", "->", 
-     RowBox[{"ArcCos", "[", 
-      RowBox[{"1", "/", "refrIndex"}], "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"q0", "=", 
-    RowBox[{"{", 
-     RowBox[{"q0x", ",", "q0y", ",", "q0z"}], "}"}]}], ";"}], 
-  RowBox[{"(*", " ", 
-   RowBox[{
-    RowBox[{
-    "generic", " ", "starting", " ", "point", " ", "on", " ", "the", " ", 
-     "line"}], " ", "//", " ", 
-    RowBox[{"it", " ", "is", " ", "a", " ", "data"}]}], " ", "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"q0x", "=", "0"}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"q0z", "=", "0"}], ";"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"dirThePho", "=", 
-   RowBox[{"{", 
-    RowBox[{
-     RowBox[{"Cos", "[", "\[Theta]", "]"}], ",", 
-     RowBox[{"Sin", "[", "\[Theta]", "]"}], ",", "0"}], "}"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"Print", "[", 
-    RowBox[{"\"\< ============== Norm[dirThePho] = \\n \>\"", ",", 
-     RowBox[{"Assuming", "[", 
-      RowBox[{"$Assumptions", ",", 
-       RowBox[{"Simplify", "@", 
-        RowBox[{"Norm", "[", "dirThePho", "]"}]}]}], "]"}]}], "]"}], ";"}], 
-  "\[IndentingNewLine]", 
-  RowBox[{"(*", " ", 
-   RowBox[{"original", " ", "SdC", " ", "pho"}], " ", "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"thePhoRaw", "[", "t_", "]"}], "=", 
-   RowBox[{
-    RowBox[{"blob", "[", 
-     RowBox[{"First", "@", 
-      RowBox[{"{", 
-       RowBox[{"q0", "+", 
-        RowBox[{"t", "*", "dirThePho"}]}], "}"}]}], "]"}], "//.", 
-    "ruleTrig"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"Print", "[", 
-    RowBox[{"\"\< ============== thePhoRaw[t] = \\n \>\"", ",", 
-     RowBox[{"TableForm", "@", 
-      RowBox[{"thePhoRaw", "[", "t", "]"}]}]}], "]"}], ";"}], 
-  "\[IndentingNewLine]", 
-  RowBox[{"(*", "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"pntPCPPho0", "=", "q0"}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"thePho0", "[", "t_", "]"}], "=", 
-   RowBox[{
-    RowBox[{"blob", "[", 
-     RowBox[{"First", "@", 
-      RowBox[{"{", 
-       RowBox[{"pntPCPPho0", "+", 
-        RowBox[{"t", "*", "dirThePho"}]}], "}"}]}], "]"}], "//.", 
-    "ruleTrig"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"Print", "[", 
-    RowBox[{"\"\< ============== thePho0[t] = \\n \>\"", ",", 
-     RowBox[{"TableForm", "@", 
-      RowBox[{"thePho0", "[", "t", "]"}]}]}], "]"}], ";"}], 
-  "\[IndentingNewLine]", 
-  RowBox[{"(*", "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{"Print", "[", 
-  RowBox[{"dirThePho", "/.", "ruleDir"}], "]"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"refract", "[", 
-   RowBox[{"dirThePho", ",", 
-    RowBox[{"{", 
-     RowBox[{"1", ",", "0", ",", "0"}], "}"}], ",", "refrIndex"}], "]"}], "/.",
-   "ruleDir"}]}], "Input",
- CellChangeTimes->{
-  3.9220291521464005`*^9},ExpressionUUID->"0a9f3b13-e49b-1241-9e95-\
-978fa637d3cb"]
 }, Closed]]
 }, Open  ]],
 
@@ -201223,6 +201067,162 @@ In[18]:=",ExpressionUUID->"98c4c51f-c4c9-3540-986c-18ecef8c6f71"]
 
 Cell[CellGroupData[{
 
+Cell["AEROGEL", "Subtitle",
+ CellTags->"AEROGEL",ExpressionUUID->"15efa43a-0c77-d344-bfc1-2f356e532c80"],
+
+Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the last line is wrong: refract needs 1/refrIndex, not refrIndex, for a photon that leaves the aerogel. ", "*)"}], "\n", 
+ RowBox[{"(*", " It gives 13.45 degrees; the right angle is 14.29 degrees ", "*)"}], "\n", 
+ 
+ RowBox[{
+  RowBox[{"Clear", "[", 
+   RowBox[{
+   "r", ",", "\[Theta]", ",", "\[Phi]", ",", "\[Alpha]", ",", "b", ",", "h", ",",
+     "pntPCPPho0X", ",", "pntPCPPho0Y", ",", "pntPCPPho0Z", ",", "pntPCPPho0",
+     ",", "q0", ",", "q0x", ",", "q0y", ",", "q0z"}], "]"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"$Assumptions", "=", "True"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"$Assumptions", "=", 
+   RowBox[{"{", "\[IndentingNewLine]", 
+    RowBox[{"(*", 
+     RowBox[{
+      RowBox[{"Element", "[", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"a", "|", "a0", "|", "p0", "|", "u"}], ")"}], ",", 
+        RowBox[{"Vectors", "[", 
+         RowBox[{"3", ",", 
+          TemplateBox[{},
+           "Reals"]}], "]"}]}], "]"}], ","}], "*)"}], "\[IndentingNewLine]", 
+    RowBox[{
+     RowBox[{"Element", "[", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{
+        "r", "|", "\[Theta]", "|", "\[Phi]", "|", "pntPCPPho0X", "|", 
+         "pntPCPPho0Y", "|", "pntPCPPho0Z", "|", "q0x", "|", "q0y", "|", 
+         "q0z", "|", "\[DoubleStruckB]"}], ")"}], ",", "Reals"}], "]"}], ",", 
+     "\[IndentingNewLine]", 
+     RowBox[{"0", "<", "\[Theta]", "<", 
+      RowBox[{
+       RowBox[{"+", "\[Pi]"}], "/", "2"}]}], ",", "\[IndentingNewLine]", 
+     RowBox[{
+      RowBox[{"-", "r"}], "<", "q0x", "<", 
+      RowBox[{"+", "r"}]}], ",", 
+     RowBox[{
+      RowBox[{"-", "r"}], "<", "q0y", "<", 
+      RowBox[{"+", "r"}]}], ",", 
+     RowBox[{
+      RowBox[{"-", "r"}], "<", "q0z", "<", 
+      RowBox[{"+", "r"}]}], ",", "\[IndentingNewLine]", 
+     RowBox[{"\[DoubleStruckB]", ">", "0"}], ",", 
+     RowBox[{"\[DoubleStruckB]", "<", "r"}], ",", "\[IndentingNewLine]", 
+     RowBox[{"r", ">", "0"}]}], "\[IndentingNewLine]", "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"ruleTrig", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{
+      SuperscriptBox[
+       RowBox[{"Cos", "[", "x_", "]"}], "2"], "+", 
+      SuperscriptBox[
+       RowBox[{"Sin", "[", "x_", "]"}], "2"]}], "->", "1"}], "}"}]}], 
+  ";"}], "\[IndentingNewLine]", "$Assumptions", "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"refrIndex", "=", "1.03"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"ruleDir", "=", 
+   RowBox[{"{", 
+    RowBox[{"\[Theta]", "->", 
+     RowBox[{"ArcCos", "[", 
+      RowBox[{"1", "/", "refrIndex"}], "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"q0", "=", 
+    RowBox[{"{", 
+     RowBox[{"q0x", ",", "q0y", ",", "q0z"}], "}"}]}], ";"}], 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+    "generic", " ", "starting", " ", "point", " ", "on", " ", "the", " ", 
+     "line"}], " ", "//", " ", 
+    RowBox[{"it", " ", "is", " ", "a", " ", "data"}]}], " ", "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"q0x", "=", "0"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"q0z", "=", "0"}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{"(*", "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"dirThePho", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"Cos", "[", "\[Theta]", "]"}], ",", 
+     RowBox[{"Sin", "[", "\[Theta]", "]"}], ",", "0"}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Print", "[", 
+    RowBox[{"\"\< ============== Norm[dirThePho] = \\n \>\"", ",", 
+     RowBox[{"Assuming", "[", 
+      RowBox[{"$Assumptions", ",", 
+       RowBox[{"Simplify", "@", 
+        RowBox[{"Norm", "[", "dirThePho", "]"}]}]}], "]"}]}], "]"}], ";"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", " ", 
+   RowBox[{"original", " ", "SdC", " ", "pho"}], " ", "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"thePhoRaw", "[", "t_", "]"}], "=", 
+   RowBox[{
+    RowBox[{"blob", "[", 
+     RowBox[{"First", "@", 
+      RowBox[{"{", 
+       RowBox[{"q0", "+", 
+        RowBox[{"t", "*", "dirThePho"}]}], "}"}]}], "]"}], "//.", 
+    "ruleTrig"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Print", "[", 
+    RowBox[{"\"\< ============== thePhoRaw[t] = \\n \>\"", ",", 
+     RowBox[{"TableForm", "@", 
+      RowBox[{"thePhoRaw", "[", "t", "]"}]}]}], "]"}], ";"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"pntPCPPho0", "=", "q0"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"thePho0", "[", "t_", "]"}], "=", 
+   RowBox[{
+    RowBox[{"blob", "[", 
+     RowBox[{"First", "@", 
+      RowBox[{"{", 
+       RowBox[{"pntPCPPho0", "+", 
+        RowBox[{"t", "*", "dirThePho"}]}], "}"}]}], "]"}], "//.", 
+    "ruleTrig"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Print", "[", 
+    RowBox[{"\"\< ============== thePho0[t] = \\n \>\"", ",", 
+     RowBox[{"TableForm", "@", 
+      RowBox[{"thePho0", "[", "t", "]"}]}]}], "]"}], ";"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{"Print", "[", 
+  RowBox[{"dirThePho", "/.", "ruleDir"}], "]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"refract", "[", 
+   RowBox[{"dirThePho", ",", 
+    RowBox[{"{", 
+     RowBox[{"1", ",", "0", ",", "0"}], "}"}], ",", "refrIndex"}], "]"}], "/.",
+   "ruleDir"}]}], "Input",
+ CellChangeTimes->{
+  3.9220291521464005`*^9},ExpressionUUID->"0a9f3b13-e49b-1241-9e95-\
+978fa637d3cb"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
 Cell["RUMENTA", "Subtitle",
  CellTags->"RUMENTA",ExpressionUUID->"870a45ba-0908-a947-af89-efb511f07a6b"],
 
@@ -201495,7 +201495,255 @@ Cell[BoxData[{
  RowBox[{"Names", "[", "\"\<*`\[Gamma]\>\"", "]"}]}], "Input",
  CellLabel->
   "9/5/26 20:23:05 \
-In[26]:=",ExpressionUUID->"263c1481-0f4b-5a41-bd6d-6d4ef295e65d"]
+In[26]:=",ExpressionUUID->"263c1481-0f4b-5a41-bd6d-6d4ef295e65d"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"hitAfterMirror", "[", 
+    RowBox[{
+    "strt_", ",", "dir_", ",", "rMirr_", ",", "norm_", ",", "hPlane_"}], 
+    "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"u", ",", "halfChord", ",", "zzz", ",", "sss"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"u", "=", 
+       RowBox[{"dir", "/", 
+        RowBox[{"Sqrt", "[", 
+         RowBox[{"dir", ".", "dir"}], "]"}]}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"halfChord", "=", 
+       RowBox[{"Sqrt", "[", 
+        RowBox[{
+         RowBox[{"rMirr", "^", "2"}], "-", 
+         RowBox[{"strt", ".", "strt"}], "+", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"strt", ".", "u"}], ")"}], "^", "2"}]}], "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"zzz", "=", 
+       RowBox[{
+        RowBox[{"rMirr", "^", "2"}], "-", 
+        RowBox[{"2", "*", 
+         RowBox[{"strt", ".", "strt"}]}], "+", 
+        RowBox[{"2", "*", 
+         RowBox[{"(", 
+          RowBox[{"strt", ".", "u"}], ")"}], "*", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"strt", ".", "u"}], "-", "halfChord"}], ")"}]}]}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"sss", "=", 
+       RowBox[{
+        RowBox[{"2", "*", "halfChord", "*", 
+         RowBox[{"(", 
+          RowBox[{"norm", ".", "strt"}], ")"}]}], "+", 
+        RowBox[{"zzz", "*", 
+         RowBox[{"(", 
+          RowBox[{"norm", ".", "u"}], ")"}]}]}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"Return", "[", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"2", "*", "hPlane", "*", "halfChord"}], "-", 
+             RowBox[{
+              RowBox[{"rMirr", "^", "2"}], "*", 
+              RowBox[{"(", 
+               RowBox[{"norm", ".", "u"}], ")"}]}]}], ")"}], "*", "strt"}], "+", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"rMirr", "^", "2"}], "*", 
+              RowBox[{"(", 
+               RowBox[{"norm", ".", "strt"}], ")"}]}], "+", 
+             RowBox[{"hPlane", "*", "zzz"}]}], ")"}], "*", "u"}]}], ")"}], "/",
+         "sss"}], "]"}]}]}], "]"}]}], ";"}]], "Input",
+ CellChangeTimes->{{4.007107401515274*^9, 
+  4.007107401515274*^9}},ExpressionUUID->"eff6bd44-a254-7b48-8406-\
+00e918d6e3fd"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"hitAfterMirror", "[", 
+    RowBox[{
+    "strt_", ",", "dir_", ",", "rMirr_", ",", "norm_", ",", "hPlane_"}], 
+    "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"u", ",", "halfChord", ",", "zzz", ",", "sss"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"u", "=", 
+       RowBox[{"dir", "/", 
+        RowBox[{"Sqrt", "[", 
+         RowBox[{"dir", ".", "dir"}], "]"}]}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"halfChord", "=", 
+       RowBox[{"Sqrt", "[", 
+        RowBox[{
+         RowBox[{"rMirr", "^", "2"}], "-", 
+         RowBox[{"strt", ".", "strt"}], "+", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"strt", ".", "u"}], ")"}], "^", "2"}]}], "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"zzz", "=", 
+       RowBox[{
+        RowBox[{"rMirr", "^", "2"}], "-", 
+        RowBox[{"2", "*", 
+         RowBox[{"strt", ".", "strt"}]}], "+", 
+        RowBox[{"2", "*", 
+         RowBox[{"(", 
+          RowBox[{"strt", ".", "u"}], ")"}], "*", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"strt", ".", "u"}], "-", "halfChord"}], ")"}]}]}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"sss", "=", 
+       RowBox[{
+        RowBox[{"2", "*", "halfChord", "*", 
+         RowBox[{"(", 
+          RowBox[{"norm", ".", "strt"}], ")"}]}], "+", 
+        RowBox[{"zzz", "*", 
+         RowBox[{"(", 
+          RowBox[{"norm", ".", "u"}], ")"}]}]}]}], ";", "\[IndentingNewLine]", 
+      RowBox[{"Return", "[", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"2", "*", "hPlane", "*", "halfChord"}], "-", 
+             RowBox[{
+              RowBox[{"rMirr", "^", "2"}], "*", 
+              RowBox[{"(", 
+               RowBox[{"norm", ".", "u"}], ")"}]}]}], ")"}], "*", "strt"}], "+", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"rMirr", "^", "2"}], "*", 
+              RowBox[{"(", 
+               RowBox[{"norm", ".", "strt"}], ")"}]}], "+", 
+             RowBox[{"hPlane", "*", "zzz"}]}], ")"}], "*", "u"}]}], ")"}], "/",
+         "sss"}], "]"}]}]}], "]"}]}], ";"}]], "Input",
+ CellChangeTimes->{{4.0071074197070713`*^9, 4.0071074197101307`*^9}},
+ CellLabel->
+  "In[759]:=",ExpressionUUID->"715566c4-c1c4-7a42-ba46-ab02ed74c5e0"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "u$", "shdw", 
+   "\"Symbol \\!\\(\\*RowBox[{\\\"\\\\\\\"u$\\\\\\\"\\\"}]\\) appears in \
+multiple contexts \\!\\(\\*RowBox[{\\\"{\\\", \
+RowBox[{\\\"\\\\\\\"geometricalOptics`\\\\\\\"\\\", \\\",\\\", \
+\\\"\\\\\\\"Global`\\\\\\\"\\\"}], \\\"}\\\"}]\\); definitions in context \\!\
+\\(\\*RowBox[{\\\"\\\\\\\"geometricalOptics`\\\\\\\"\\\"}]\\) may shadow or \
+be shadowed by other definitions.\"", 2, 759, 86, 21220010740164165803, 
+   "Local", "geometricalOptics`u$"},
+  "MessageTemplate2",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.0071074280613174`*^9},
+ CellLabel->
+  "During evaluation of \
+In[759]:=",ExpressionUUID->"007f195a-d521-a840-931d-20de56906493"]
+}, Open  ]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"hitAfterMirror", "[", 
+   RowBox[{"strt", ",", "dir", ",", "rMirr", ",", "norm", ",", "hPlane"}], 
+   "]"}], "/.", 
+  RowBox[{
+   RowBox[{"dir", ".", "dir"}], "->", "1"}]}]], "Input",
+ CellChangeTimes->{{4.0071074476977673`*^9, 4.0071074564741135`*^9}, {
+  4.007107525628708*^9, 4.007107528253746*^9}},
+ CellLabel->
+  "In[761]:=",ExpressionUUID->"f4bdbe84-fcf2-e24b-b967-597d2d2bd569"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{"dir", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{
+        SuperscriptBox["rMirr", "2"], " ", 
+        RowBox[{"norm", ".", "strt"}]}], "+", 
+       RowBox[{"hPlane", " ", 
+        RowBox[{"(", 
+         RowBox[{
+          SuperscriptBox["rMirr", "2"], "+", 
+          RowBox[{"2", " ", 
+           RowBox[{"strt", ".", "dir"}], " ", 
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"strt", ".", "dir"}], "-", 
+             SqrtBox[
+              RowBox[{
+               SuperscriptBox["rMirr", "2"], "+", 
+               SuperscriptBox[
+                RowBox[{"(", 
+                 RowBox[{"strt", ".", "dir"}], ")"}], "2"], "-", 
+               RowBox[{"strt", ".", "strt"}]}]]}], ")"}]}], "-", 
+          RowBox[{"2", " ", 
+           RowBox[{"strt", ".", "strt"}]}]}], ")"}]}]}], ")"}]}], "+", 
+    RowBox[{"strt", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"-", 
+         SuperscriptBox["rMirr", "2"]}], " ", 
+        RowBox[{"norm", ".", "dir"}]}], "+", 
+       RowBox[{"2", " ", "hPlane", " ", 
+        SqrtBox[
+         RowBox[{
+          SuperscriptBox["rMirr", "2"], "+", 
+          SuperscriptBox[
+           RowBox[{"(", 
+            RowBox[{"strt", ".", "dir"}], ")"}], "2"], "-", 
+          RowBox[{"strt", ".", "strt"}]}]]}]}], ")"}]}]}], ")"}], "/", 
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"norm", ".", "dir"}], " ", 
+     RowBox[{"(", 
+      RowBox[{
+       SuperscriptBox["rMirr", "2"], "+", 
+       RowBox[{"2", " ", 
+        RowBox[{"strt", ".", "dir"}], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"strt", ".", "dir"}], "-", 
+          SqrtBox[
+           RowBox[{
+            SuperscriptBox["rMirr", "2"], "+", 
+            SuperscriptBox[
+             RowBox[{"(", 
+              RowBox[{"strt", ".", "dir"}], ")"}], "2"], "-", 
+            RowBox[{"strt", ".", "strt"}]}]]}], ")"}]}], "-", 
+       RowBox[{"2", " ", 
+        RowBox[{"strt", ".", "strt"}]}]}], ")"}]}], "+", 
+    RowBox[{"2", " ", 
+     RowBox[{"norm", ".", "strt"}], " ", 
+     SqrtBox[
+      RowBox[{
+       SuperscriptBox["rMirr", "2"], "+", 
+       SuperscriptBox[
+        RowBox[{"(", 
+         RowBox[{"strt", ".", "dir"}], ")"}], "2"], "-", 
+       RowBox[{"strt", ".", "strt"}]}]]}]}], ")"}]}]], "Output",
+ CellChangeTimes->{4.0071074618735485`*^9, 4.0071075297483654`*^9},
+ CellLabel->"Out[761]=",ExpressionUUID->"bd88322b-f5d4-b04f-b659-426d55e93542"]
 }, Closed]]
 }, Closed]]
 },
