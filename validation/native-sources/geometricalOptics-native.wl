@@ -1811,9 +1811,9 @@ Simplify@rot[dirTheRay]/.\[Theta]->-\[Alpha]
 
 (* ::Input::Initialization:: *)
 toHA[\[CapitalTheta]_,\[CapitalPhi]_]:=Module[{hei,azi},
-(* just one quadrant, no problem *)
+(* 2026-12-25: from -pi/2 to pi/2. Before, 0<=hei was assumed: for phi<0 (track below the horizontal plane) the height was 0 *)
 hei=ArcSin[Sin[Rationalize[\[CapitalTheta]]]Sin[Rationalize[\[CapitalPhi]]]];
-hei=Assuming[ 0<= hei<=\[Pi]/2  ,Simplify[hei]];
+hei=Assuming[ -\[Pi]/2<= hei<=\[Pi]/2  ,Simplify[hei]];
 (* two quadrants: ArcCos is not ok!!! *)
 (*
 azi=ArcCos[Cos[Rationalize[\[CapitalTheta]]]/Sqrt[1-(Sin[hei])^2]];
@@ -1832,8 +1832,10 @@ the=Assuming[ 0<= the<=\[Pi]/2  ,Simplify[the]];
 phi=ArcSin[Sin[Rationalize[\[ScriptCapitalH]]]/Sqrt[1-(Cos[the])^2]];
 phi=Assuming[ 0<= phi<=\[Pi]  ,Simplify[phi]];
 *)
-phi=ArcCos[Cos[Rationalize[\[ScriptCapitalH]]]Sin[Rationalize[\[ScriptCapitalA]]]/Sqrt[1-(Cos[the])^2]];
-phi=Assuming[ 0<= phi<=\[Pi]  ,Simplify[phi]];
+(* 2026-12-25: ArcTan[x,y], from -pi to pi. Before, phi was the ArcCos of x/Sqrt[x^2+y^2], that is never negative: for a height<0
+   the sign of phi was lost. For a height>=0 nothing changes. For the=0 phi is not defined *)
+phi=ArcTan[Cos[Rationalize[\[ScriptCapitalH]]]Sin[Rationalize[\[ScriptCapitalA]]],Sin[Rationalize[\[ScriptCapitalH]]]];
+phi=Assuming[ -\[Pi]<= phi<=\[Pi]  ,Simplify[phi]];
 Return[N@{the,phi}]
 ];
 checkUnityTP[\[CapitalTheta]_,\[CapitalPhi]_]:=Module[{res,dg=5},

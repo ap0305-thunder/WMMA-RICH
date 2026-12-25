@@ -131,6 +131,19 @@ VerificationTest[
   TestID -> "angle-checks"
 ]
 
+(* 2026-12-25: the two changes of angles, also for tracks below the horizontal plane (height < 0, phi < 0): against the direction
+   {x, y, z} of the track, and back. Before, toTP lost the sign of phi and toHA returned the height 0 *)
+VerificationTest[
+  Max[Table[
+      Module[{dir = {Cos[hei]*Sin[azi], Sin[hei], Cos[hei]*Cos[azi]}, tp},
+        tp = geometricalOptics`toTP[hei, azi];
+        {Max[Abs[{Sin[tp[[1]]]*Cos[tp[[2]]], Sin[tp[[1]]]*Sin[tp[[2]]], Cos[tp[[1]]]} - dir]],
+          Max[Abs[geometricalOptics`toHA[tp[[1]], tp[[2]]] - {hei, azi}]]}],
+      {hei, {-0.25, -0.05, 0.05, 0.25}}, {azi, {-0.3, 0., 0.3}}]] < 1.*^-12,
+  True,
+  TestID -> "toTP-toHA-negative-height"
+]
+
 (* the paraxial matrix as formulas: against the numerical derivatives of hitAfterMirror, with 40 digits so that small steps are good.
    goDerivatives returns the largest differences {first order, dA, dB}. The start and direction of the ray, the normal and the
    position of the screen are exact numbers, made of 40 digits by N *)
