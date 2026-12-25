@@ -1,5 +1,5 @@
-% geometrical-optics-formulas.tex -- 2026-12-24
-% The main ray-tracing formulas of notebooks/geometricalOptics.nb and src/geometricalOptics.wl.
+% geometrical-optics-formulas.tex -- 2026-12-24, extended 2026-12-25
+% The formulas of notebooks/geometricalOptics.nb and src/geometricalOptics.wl, with hypotheses and limits.
 % Compile: latexmk -pdf geometrical-optics-formulas.tex
 \documentclass[11pt,a4paper]{article}
 
@@ -28,17 +28,28 @@
 \newcommand{\vt}{\mathbf{t}}
 \newcommand{\vb}{\mathbf{b}}
 \newcommand{\ez}{\hat{\mathbf{z}}}
+\newcommand{\vr}{\boldsymbol{\rho}_0}
+\usepackage{etoolbox}
+\makeatletter\patchcmd{\l@section}{1.0em}{0.1em}{}{}\makeatother % less space in the table of contents
+\newcommand{\vF}{\mathbf{F}}
+\newcommand{\exact}{\hfill{\small\textsf{[exact]}}}
+\newcommand{\approxim}{\hfill{\small\textsf{[approximate]}}}
+% hypotheses and limits of a formula
+\newcommand{\limitsof}[1]{\par\smallskip\noindent{\small\textbf{Limits.} #1\par}\smallskip}
 
 
 \begin{document}
 \begin{center}
-{\LARGE Ray tracing with one spherical mirror:\\[3pt] the main formulas of \code{geometricalOptics.nb}}\\[8pt] 2026-12-24
+{\LARGE Ray tracing with one spherical mirror:\\[3pt] the formulas of \code{geometricalOptics.nb}}\\[8pt] 2026-12-25
 \end{center}
 
 \noindent
-A photon starts inside a spherical mirror, is reflected once, and hits a flat focal plane. All the formulas are exact, except
-those of section~\ref{sec:paraxial}. The flat mirror and the quartz window are added in section~\ref{sec:window}. The size of the mirror and of the
-focal plane is not checked.
+A photon starts inside a spherical mirror, is reflected once, and hits a flat focal plane. This document collects the formulas of the
+notebook and of \code{src/geometricalOptics.wl}, each with its hypotheses and limits. \textsf{[exact]}: no approximation within the
+hypotheses of section~\ref{sec:hyp}. \textsf{[approximate]}: a series or a first-order formula; its accuracy is given.
+Section~\ref{sec:use} says which formula to use.
+
+{\small\tableofcontents}
 
 \section{Geometry and symbols}
 
@@ -56,6 +67,9 @@ $\vu$ & \code{dirThePho} & unit direction of the photon, with polar angles $\the
 $\vn\cdot\mathbf{x}=H$ & \code{norm}, \code{hPlane} & the focal plane; the notebook uses $\vn=\ez$, $H=f$ \\
 $b$ & \code{pb} (double-struck) & impact parameter: distance of the photon line from the origin \\
 $\vq$ & \code{pntPCPPho0} & point of the photon line nearest to the origin \\
+$D$ & \code{Sqrt[r\^{}2-pb\^{}2]} & half of the chord that the photon line cuts in the sphere \\
+$\mathbf{t}_\gamma=(t_x,t_y)$ & -- & slopes of the photon: $\tan\theta\,(\cos\varphi,\ \sin\varphi)$ \\
+$\vr$ & \code{thePQ0x}, \code{thePQ0y} & $(x,y)$ of the point where the photon line crosses the plane $z=0$ (through $O$) \\
 $\Theta,\Phi$ & \code{$\Theta$}, \code{$\Phi$} & polar angles of the track \\
 $\gamma,\eta$ & \code{$\gamma$}, \code{$\eta$} & Cherenkov angle, and azimuth of the photon around the track \\
 \bottomrule
@@ -98,17 +112,70 @@ $\gamma,\eta$ & \code{$\gamma$}, \code{$\eta$} & Cherenkov angle, and azimuth of
 \caption{The plane of the photon line and the centre of curvature $O$. The reflected photon stays in this plane.}
 \end{figure}
 
-\section{Hit on the focal plane: vector form}
-\label{sec:vector}
+\subsection{Hypotheses}
+\label{sec:hyp}
 
-This is the function \code{hitAfterMirror[strt, dir, rMirr, norm, hPlane]}. It uses no angles, and holds for any focal plane.
+They hold for all the formulas, unless a section says otherwise.
 
-\paragraph{Photon line.} The point nearest to the origin and the impact parameter are
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+& Hypothesis & What is lost, or when it fails \\
+\midrule
+1 & Geometrical optics: straight rays, perfect reflection & no diffraction, no roughness or shape errors of the mirror \\
+2 & The gas has the same index everywhere & the hit does not depend on the index; the index enters only in the Cherenkov angle and at a
+window or an aerogel surface (sections \ref{sec:window}, \ref{sec:tools}) \\
+3 & The mirror is a perfect sphere of radius $R$ centred in $O$ & the factor \code{az} of the notebook (ellipsoid) must be 1: the code takes
+the normal along the line to $O$, which is right only for a sphere (for \code{az}$=1.1$ and $b=500$~mm it is wrong by $1.5^\circ$) \\
+4 & The photon starts inside the sphere, $|\vp|<R$ & then $b<R$, and $D$ is real and positive. A start outside the sphere is not covered \\
+5 & One reflection, on the side where the photon goes & the photon meets no other object before; a second reflection is not seen \\
+6 & Infinite mirror and infinite flat focal plane & the size is \emph{not} checked, and neither is the order: a hit is also returned if the
+plane is behind the mirror point, or if the reflected photon goes away from the plane \\
+7 & Straight track, fixed Cherenkov angle $\gamma$ & no multiple scattering, no magnetic field, no dispersion (chromatic error) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Photon line and impact parameter}
+\label{sec:line}
+
+\paragraph{Point nearest to $O$, and impact parameter.} \exact
 \begin{equation}
   \vq=\vp-(\vp\cdot\vu)\,\vu=\vu\times(\vp\times\vu),\qquad
   b^2=|\vq|^2=|\vp\times\vu|^2=|\vp|^2-(\vp\cdot\vu)^2 .
   \label{eq:pcp}
 \end{equation}
+So $b=|\vp|\sin\omega$, with $\omega$ the angle between $\vp$ and $\vu$, and always $b\le|\vp|$ (the ``raw upper limit''
+$b^2\le\zeta^2+\tfrac32\rho^2+\rho\zeta$ printed by the notebook is right for $\rho,\zeta\ge0$, but weaker). $\vq$ is at the distance $-\vp\cdot\vu$ from $\vp$ along the
+photon. $b$ is a quadratic form of $\vp$, $b^2=\vp\cdot(1-\vu\vu^T)\,\vp$: it does not change if $\vp$ moves along the photon.
+
+\paragraph{With angles.} For $\vp=(\rho\cos\chi,\ \rho\sin\chi,\ \zeta)$ (\code{pbpb} is $b^2$) \exact
+\begin{equation}
+  b^2=\tfrac14\bigl\{2\zeta^2+3\rho^2+(\rho^2-2\zeta^2)\cos2\theta
+  -2\rho\,[\rho\cos(2\varphi-2\chi)\sin^2\theta+2\zeta\cos(\varphi-\chi)\sin2\theta]\bigr\} .
+\end{equation}
+Only the difference $\varphi-\chi$ enters: turning the photon around the $z$ axis changes nothing.
+
+\paragraph{Crossing of the plane $z=0$.} \exact
+\begin{equation}
+  \vr=(p_x-p_z\,t_x,\ \ p_y-p_z\,t_y),\qquad \mathbf{t}_\gamma=(t_x,t_y)=\tan\theta\,(\cos\varphi,\ \sin\varphi) .
+  \label{eq:rho0}
+\end{equation}
+Since $\vq\cdot\vu=0$, the components of $\vq$ are not independent: $q_z=-(q_x\cos\varphi+q_y\sin\varphi)\tan\theta$, so
+$b^2=q_x^2+q_y^2+(q_x\cos\varphi+q_y\sin\varphi)^2\tan^2\theta$.
+\limitsof{$\theta<\pi/2$ where $\tan\theta$ appears. When $b$ changes, all three components of $\vq$ change with it: a series in $b$ that keeps
+$q_z$ fixed is not consistent.}
+
+\paragraph{Approximation of $D$.} $D=\sqrt{R^2-b^2}\simeq R-b^2/(2R)$ \approxim
+
+\noindent
+The error is about $-b^4/(8R^3)$: for $b/R=2/3.6$ it is $-0.0142\,R$, that is $-52$~mm for $R=3650$~mm. Not good enough for RICH1.
+
+\section{Hit on the focal plane: vector form}
+\label{sec:vector}
+
+This is the function \code{hitAfterMirror[strt, dir, rMirr, norm, hPlane]}. It uses no angles, and holds for any focal plane. \exact
 
 \paragraph{Mirror.} With $D$ half of the chord that the line cuts in the sphere, the mirror point $\vm$, the angle of incidence $i$
 and the reflected direction $\vv$ are
@@ -146,10 +213,23 @@ photon is parallel to the plane. The same result, in the form also given in the 
   \vh=\frac{\bigl(2HD-R^2\,\vn\cdot\vu\bigr)\;\vn\times(\vp\times\vu)+S H\,\vu}{S\;\vn\cdot\vu} .
 \end{equation}
 
+\paragraph{Where the photon crosses the line through $O$ parallel to $\vu$.} \exact\
+From \eqref{eq:mirror}, going from $\vm$ along $\vv$ by $R^2/(2D)$, the two terms in $\vm$ cancel:
+\begin{equation}
+  \vF=\vm+\frac{R^2}{2D}\,\vv=\frac{R^2}{2D}\,\vu=\frac{R}{2\cos i}\,\vu .
+  \label{eq:F}
+\end{equation}
+Every reflected photon crosses the line through $O$ parallel to its own original direction, at the distance $R/(2\cos i)$ from $O$. So
+all the photons with the direction $\vu$ and the same $b$ meet in one point; for $b\to0$ it is at $R/2$. The change of this point with $b$
+is the spherical aberration. The hit is also $\vh=\vF+\dfrac{H-\vn\cdot\vF}{\vn\cdot\vv}\,\vv$.
+\limitsof{$S=0$: no hit (1/0). The function does not check the sizes, nor on which side of the mirror point the plane is. \code{dir} and
+\code{norm} can have any length.}
+
 \section{Hit on the plane \texorpdfstring{$z=f$}{z=f}: angle form}
+\label{sec:angle}
 
 This is \code{result} of the notebook. It was found by rotating the photon to the plane of the figure, and it is
-\eqref{eq:hit} with $\vp$ replaced by $\vq$, where $\vq\cdot\vu=0$:
+\eqref{eq:hit} with $\vp$ replaced by $\vq$, where $\vq\cdot\vu=0$: \exact
 \begin{equation}
   \begin{aligned}
   x_h&=\frac{q_x\,(2fD-R^2\cos\theta)+\bigl[R^2(f+q_z)-2f b^2\bigr]\sin\theta\cos\varphi}{2q_zD+(R^2-2b^2)\cos\theta},\\[4pt]
@@ -167,18 +247,167 @@ $(\vp\times\vu)/b,\ \vq/b,\ \vu$. In the rotated frame the photon goes along the
   \vv=\Bigl(0,\ -\frac{2bD}{R^2},\ 1-\frac{2D^2}{R^2}\Bigr)=(0,\ -\sin 2i,\ -\cos 2i).
 \end{equation}
 
+\paragraph{With the angle of incidence.} Since $D=R\cos i$ and $R^2-2b^2=R^2\cos2i$, \exact
+\begin{equation}
+  x_h=\frac{q_x\,(2f\cos i-R\cos\theta)+R\,(q_z+f\cos2i)\sin\theta\cos\varphi}{2q_z\cos i+R\cos\theta\cos2i},\qquad
+  \sin i=\frac bR ,
+\end{equation}
+and $y_h$ with $q_y$ and $\sin\varphi$.
+
+\paragraph{Distance from the axis.} With $\alpha_\theta,\alpha_\varphi$ the polar angles of $\vq$, \exact
+\begin{equation}
+  \begin{gathered}
+  x_h=\frac{A\cos\alpha_\varphi+B\cos\varphi}{C},\quad y_h=\frac{A\sin\alpha_\varphi+B\sin\varphi}{C},\quad
+  \sqrt{x_h^2+y_h^2}=\frac{\sqrt{A^2+B^2+2AB\cos(\alpha_\varphi-\varphi)}}{|C|},\\
+  A=(2fD-R^2\cos\theta)\,b\sin\alpha_\theta,\quad B=[R^2(f+q_z)-2fb^2]\sin\theta,\quad C=2q_zD+(R^2-2b^2)\cos\theta .
+  \end{gathered}
+\end{equation}
+It shows the symmetry: turning everything around the $z$ axis turns the hit by the same angle.
+
+\subsection{Short form with the crossing of \texorpdfstring{$z=0$}{z=0}}
+\label{sec:short}
+
+Take as starting point the crossing $\vr$ of \eqref{eq:rho0}, where $p_z=0$. Then \eqref{eq:hit} becomes, for the two components of the
+hit, \exact
+\begin{equation}
+  \boxed{\;(x_h,y_h)=f\,\mathbf{t}_\gamma+M\,\vr\;}\qquad
+  \begin{aligned}
+  M&=\frac{2fD/\cos\theta-R^2}{Z_0},\qquad s=(\rho_{0x}\cos\varphi+\rho_{0y}\sin\varphi)\sin\theta,\\
+  D&=\sqrt{R^2-\rho_0^2+s^2},\qquad Z_0=R^2-2\rho_0^2+2s\,(s-D) .
+  \end{aligned}
+  \label{eq:short}
+\end{equation}
+This form is not in the notebook; it was found from its result on 2026-12-25. $f\,\mathbf{t}_\gamma$ is the hit of the photon through the centre
+$O$, which comes back on itself; $M\,\vr$ is what the position of the photon adds: all the aberrations and the defocusing are in the number $M$.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{$M=0$} when $f=\dfrac{R^2\cos\theta}{2D}=\dfrac{R\cos\theta}{2\cos i}$ (the point $\vF$ of \eqref{eq:F} is on the plane). For
+  $f=R/2$ this is $i=\theta$, that is $b=R\sin\theta$.
+\item \textbf{Best focal surface} for small $\rho_0$: $f=\tfrac R2\cos\theta$, the sphere of radius $R/2$ around $O$. There
+  $M\simeq-b^2/(2R^2)$: the hit moves only at the third order in $\rho_0$ (\code{ruleFocus} of the notebook).
+\item \textbf{Moving the focal plane:} $\dfrac{\partial(x_h,y_h)}{\partial f}=\mathbf{t}_\gamma+\dfrac{2D}{Z_0\cos\theta}\,\vr$: the slope of the
+  reflected photon. It does not depend on $f$.
+\end{itemize}
+\limitsof{$\theta<\pi/2$. For a photon parallel to the $z$ axis $\varphi$ is not defined, but $\mathbf{t}_\gamma=0$ and $s=0$: the formula works.}
+
+\subsection{Special cases}
+
+\paragraph{Photon parallel to the axis,} at the distance $\rho$ from it ($\theta=0$): \exact
+\begin{equation}
+  (x_h,y_h)=\frac{2f\sqrt{R^2-\rho^2}-R^2}{R^2-2\rho^2}\,(p_x,p_y),\qquad\text{zero for } f=\frac{R^2}{2\sqrt{R^2-\rho^2}} .
+\end{equation}
+For $f=R/2$ the distance from the axis is about $-\rho^3/(2R^2)$, the spherical aberration: for $R=3650$ and $\rho=500$~mm it is $-4.69$~mm,
+the exact value is $-4.90$.
+
+\paragraph{Photon from a point of the axis} $(0,0,z_0)$: \eqref{eq:short} with $\vr=-z_0\,\mathbf{t}_\gamma$. For $z_0=f=R/2$ (\code{resResResultR}) the
+distance of the hit from the axis is \exact
+\begin{equation}
+  \frac{R\,\sin\theta\,\bigl(7+\cos2\theta-\sqrt2\cos\theta\sqrt{7+\cos2\theta}\bigr)}
+  {2\,\bigl[\cos\theta\,(3+\cos2\theta)+\sqrt2\sin^2\theta\sqrt{7+\cos2\theta}\bigr]}\ \simeq\ \frac{R\theta}{2}-\frac{R\theta^3}{48} .
+\end{equation}
+Example: $R=3650$~mm, $\theta=28^\circ$: 883.889~mm.
+
+\paragraph{Tilted focal plane through $(0,0,f)$.} Use \eqref{eq:hit} with $H=f\,n_z$. For a turn by $\xi$ around the $x$ axis, as in the
+notebook, $\vn=(0,-\sin\xi,\cos\xi)$. Or from the hit $\vh$ on $z=f$, going on along the reflected photon,
+$\vh'=\vh+\dfrac{f n_z-\vn\cdot\vh}{\vn\cdot\mathbf{w}}\,\mathbf{w}$, with
+$\mathbf{w}=\Bigl(\dfrac{\partial x_h}{\partial f},\dfrac{\partial y_h}{\partial f},1\Bigr)$. \exact
+
 \paragraph{Meridional photon} (\code{meridRaySol}). The photon is in the plane $y$--$z$, starts from $(0,h,0)$ and makes the angle
-$\alpha$ with the $z$ axis:
+$\alpha$ with the $z$ axis: \exact
 \begin{equation}
-  y_h=\frac{hR}{2h\cos\iota\sin\alpha-R\cos2\iota}+f\tan(\alpha+2\iota),\qquad \iota=\arcsin\frac{h\cos\alpha}{R} .
+  y_h=\frac{hR}{2h\cos\iota\sin\alpha-R\cos2\iota}+f\tan(\alpha+2\iota),\qquad \iota=\arcsin\frac{h\cos\alpha}{R} ,
+  \label{eq:merid}
 \end{equation}
-For small $\alpha$ and $h/R$, with $f=R/2$, up to the third order,
+or, without $\iota$,
 \begin{equation}
-  y_h\simeq\frac{R\,\alpha}{2}+\frac{h\,\alpha^2}{2}+\frac{R\,\alpha^3}{6}-\frac{h^3}{2R^2} .
+  y_h=\frac{2fh\cos\alpha\sqrt{R^2-h^2\cos^2\alpha}-h\,(R^2+fh\sin2\alpha)+fR^2\tan\alpha}
+  {R^2-2h^2\cos^2\alpha-2h\sin\alpha\sqrt{R^2-h^2\cos^2\alpha}} .
 \end{equation}
-The first term does not depend on $h$: parallel photons meet at $f=R/2$. The others are the aberrations.
+On a plane through $(0,0,f)$ with the normal $(0,\sin\delta,\cos\delta)$ the hit is at
+$y'=\dfrac{y_h}{1+\tan\delta\,\tan(\alpha+2\iota)}$, $z'=f-y'\tan\delta$.
+\limitsof{$|h\cos\alpha|<R$, and $|\alpha+2\iota|<\pi/2$: beyond it the reflected photon goes towards positive $z$ and does not come back to the plane.
+$h$ and $\iota$ have a sign ($b=h\cos\alpha$ here can be negative); $h$ and $\alpha$ are independent, $b$ and $\alpha$ are not.}
+
+\section{Series of the hit}
+\label{sec:series}
+
+They show the kind of aberration and give estimates. \textbf{They do not replace the exact formulas}, which are as fast:
+see the accuracy below. Notation: $f=kR/2$, so $k=1$ is the focal plane at $R/2$.
+
+\paragraph{Short form.} $M$ of \eqref{eq:short} for small $\rho_0/R$ and small slopes, with $t^2=t_x^2+t_y^2$ and
+$w=\vr\cdot\mathbf{t}_\gamma/R$: \approxim
+\begin{equation}
+  \begin{gathered}
+  (x_h,y_h)\simeq\frac{kR}{2}\,\mathbf{t}_\gamma+(M_0+M_2+M_4)\,\vr,\\
+  M_0=k-1,\qquad M_2=\frac k2\,t^2-\frac{4-3k}{2}\,\frac{\rho_0^2}{R^2}-2(1-k)\,w,\\
+  M_4=-4\frac{\rho_0^4}{R^4}-7\frac{\rho_0^2}{R^2}w+t^2w-2w^2
+  +k\Bigl(\frac{23}{8}\frac{\rho_0^4}{R^4}+\frac34\frac{\rho_0^2}{R^2}t^2-\frac{t^4}{8}+6\frac{\rho_0^2}{R^2}w+\frac52w^2\Bigr) .
+  \end{gathered}
+  \label{eq:mseries}
+\end{equation}
+$M_0$ gives the hit to the first order, $M_2$ to the third, $M_4$ to the fifth. For the focal plane at $R/2$ the third order is
+\begin{equation}
+  (x_h,y_h)\simeq\frac R2\,\mathbf{t}_\gamma+\frac12\Bigl(t^2-\frac{\rho_0^2}{R^2}\Bigr)\vr .
+\end{equation}
+The first term does not depend on the position: parallel photons meet at $R/2$. The term $t^2$ is the curvature of the focal surface, the
+other the spherical aberration. No term is linear in $\mathbf{t}_\gamma$ and quadratic in $\vr$: there is no coma with respect to the photon through
+$O$. Exactly on this plane the two terms cancel for $i=\theta$ (section~\ref{sec:short}).
+
+\paragraph{With the start point.} The notebook gives the same series for a start $\vp=(x,y,z)$ and the angles. Its long result
+is, with $\mathbf{r}=(x,y)$, $\mathbf{a}=\theta\,(\cos\varphi,\sin\varphi)$ and $\kappa=4-3k$, \approxim
+\begin{equation}
+  \begin{gathered}
+  (x_h,y_h)\simeq(k-1)\,\mathbf{r}+\tfrac12\,[k(R-2z)+2z]\,\mathbf{a}
+  +(c_1r^2+c_2\,\mathbf{r}\cdot\mathbf{a}+c_3a^2)\,\mathbf{r}+(c_4r^2+c_5\,\mathbf{r}\cdot\mathbf{a}+c_6a^2)\,\mathbf{a},\\[2pt]
+  c_1=-\frac{\kappa}{2R^2},\qquad c_2=-\frac{2(1-k)}{R}+\frac{\kappa z}{R^2},\qquad
+  c_3=\frac k2+\frac{2(1-k)z}{R}-\frac{\kappa z^2}{2R^2},\\
+  c_4=\frac{\kappa z}{2R^2},\qquad c_5=\frac{2(1-k)z}{R}-\frac{\kappa z^2}{R^2},\qquad
+  c_6=\frac{kR}{6}+\frac z3-\frac{5kz}{6}-\frac{2(1-k)z^2}{R}+\frac{\kappa z^3}{2R^2} .
+  \end{gathered}
+  \label{eq:six}
+\end{equation}
+It is equal to \eqref{eq:mseries} up to the third order; the terms of higher order that remain are different.
+
+\paragraph{Meridional photon,} $f=R/2$, up to the seventh order in $h/R$ and $\alpha$: \approxim
+\begin{equation}
+  \begin{aligned}
+  y_h\simeq{}&\frac{R\alpha}{2}+\Bigl[\frac{h\alpha^2}{2}+\frac{R\alpha^3}{6}-\frac{h^3}{2R^2}\Bigr]
+  +\Bigl[-\frac{9h^5}{8R^4}-\frac{h^4\alpha}{R^3}+\frac{5h^3\alpha^2}{4R^2}+\frac{h^2\alpha^3}{R}+\frac{5h\alpha^4}{24}+\frac{R\alpha^5}{15}\Bigr]\\
+  &+\Bigl[-\frac{37h^7}{16R^6}-\frac{15h^6\alpha}{4R^5}+\frac{27h^5\alpha^2}{16R^4}+\frac{25h^4\alpha^3}{6R^3}
+  +\frac{67h^3\alpha^4}{48R^2}+\frac{h^2\alpha^5}{4R}+\frac{61h\alpha^6}{720}+\frac{17R\alpha^7}{630}\Bigr] .
+  \end{aligned}
+  \label{eq:mer7}
+\end{equation}
+
+\paragraph{Accuracy.} Largest difference (mm) from the exact hit, for photons with $\gamma=50$~mrad emitted between 1100 and 2100~mm along the
+track, in the two geometries of table~\ref{tab:geo}. $\{V,A\}$: vertical and horizontal angle of the track (rad).
+
+\begin{center}
+\small
+\begin{tabular}{@{}l c c r r r r@{}}
+\toprule
+& largest $\theta$ & largest $\rho_0/R$ & \multicolumn{3}{c}{\eqref{eq:mseries}, order} & \eqref{eq:six} \\
+\cmidrule(lr){4-6}
+Track & (degrees) & & 1st & 3rd & 5th & 3rd \\
+\midrule
+RICH1 2022 $\{0.05,0\}$ & 34 & 0.39 & 175 & 52 & 18 & 2.7 \\
+RICH1 2022 $\{0.05,0.3\}$ & 38 & 0.44 & 253 & 101 & 47 & 5.9 \\
+RICH1 2022 $\{0.25,0\}$ & 46 & 0.56 & 463 & 305 & 238 & 17 \\
+RICH1 2022 $\{0.25,0.3\}$ & 49 & 0.62 & 587 & 478 & 462 & 27 \\
+RICH1 Upg2 $\{0.05,0\}$ & 6 & 0.08 & 0.9 & 0.005 & 0.00003 & 0.0006 \\
+RICH1 Upg2 $\{0.05,0.3\}$ & 20 & 0.24 & 46 & 3.9 & 0.4 & 0.17 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+So: for RICH1 2022 the series are not usable for numbers, because $\theta$ is measured from the normal of the focal plane and is large there.
+For Upg2 \eqref{eq:six} is good to 0.2~mm. The seventh order \eqref{eq:mer7}, $R=3650$~mm: error 0.04~mm at
+$\alpha=28.4^\circ$, $h=-1000$~mm; 1.4~mm at $28.4^\circ$, $-1700$~mm; 2.6~mm at $45^\circ$, $-1700$~mm. The exact aberrations $y_h-R\alpha/2$ at $45^\circ$ are
+$-14.07$ ($h=-1700$) and $-19.08$~mm ($h=-1750$); the seventh order gives $-11.43$ and $-16.99$~mm.
 
 \section{Track and Cherenkov photon}
+\label{sec:track}
 
 \paragraph{Track.} Its direction is $\vt=(\sin\Theta\cos\Phi,\ \sin\Theta\sin\Phi,\ \cos\Theta)$; the emission point at the distance
 $\tau$ from the start $\vt_0$ is $\vp=\vt_0+\tau\,\vt$. For the vertical and horizontal angles $\{V,A\}$ of the track,
@@ -186,7 +415,39 @@ $\tau$ from the start $\vt_0$ is $\vp=\vt_0+\tau\,\vt$. For the vertical and hor
   \vt=(\cos V\sin A,\ \sin V,\ \cos V\cos A),\qquad \cos\Theta=\cos V\cos A .
 \end{equation}
 
-\paragraph{Photon.} With two unit vectors perpendicular to the track,
+\paragraph{Change of angles} (\code{toTP[V,A]}, \code{toHA[$\Theta$,$\Phi$]}). \exact
+\begin{equation}
+  \cos\Theta=\cos V\cos A,\quad \cos\Phi=\frac{\cos V\sin A}{\sin\Theta};\qquad
+  \sin V=\sin\Theta\sin\Phi,\quad \sin A=\frac{\sin\Theta\cos\Phi}{\cos V} .
+\end{equation}
+\limitsof{$|A|<\pi/2$. $\Phi$ must be taken from both $\cos\Phi$ and $\sin\Phi=\sin V/\sin\Theta$: \code{ArcTan[Cos[V] Sin[A], Sin[V]]}, from $-\pi$ to $\pi$. (Until 2026-12-25
+the two functions were right only for $V\ge0$.) For $\Theta=0$ $\Phi$ is not defined.}
+
+\paragraph{From the LHCb frame to the frame of the formulas.} In the LHCb frame $\mathbf{X}=$ \{horizontal, vertical, beam axis\} the
+centre of curvature is $\mathbf{C}$. The axes are moved to $\mathbf{C}$ and turned by $\omega$ around the horizontal axis, so that the focal
+plane is $z=f$: \exact
+\begin{equation}
+  \mathbf{x}=\begin{pmatrix}1&0&0\\0&\cos\omega&\sin\omega\\0&-\sin\omega&\cos\omega\end{pmatrix}(\mathbf{X}-\mathbf{C}) .
+\end{equation}
+A direction is only turned. The turn must be applied to the vector: adding $\omega$ to the vertical angle is right only for $A=0$ (up to 72~mrad off at
+$\{0.25,0.3\}$).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+& $R$ (mm) & $\mathbf{C}$ (mm) & $\omega$ (degrees) & $f$ (mm) & $k=2f/R$ \\
+\midrule
+RICH1 2022 & 3650 & $(0,\ 932.897,\ -1493.285)$ & 28.4004 & 1685.815 & 0.92373 \\
+RICH1 Upg2 & 5161.8795 & $(0,\ 0,\ -3061.8795)$ & 0 & 2584.613 & 1.00142 \\
+\bottomrule
+\end{tabular}
+\caption{The two geometries of the notebook, as typed there. The focal plane is the image of the real one in the flat mirror. The start of the
+tracks, $\mathbf{X}=0$, is $(0,-110.367,1757.275)$ for 2022 and $(0,0,3061.8795)$ for Upg2.}
+\label{tab:geo}
+\end{table}
+
+\paragraph{Photon.} With two unit vectors perpendicular to the track, \exact
 \begin{equation}
   \mathbf{e}_X=\frac{\ez\times\vt}{\sin\Theta},\qquad \mathbf{e}_Y=\vt\times\mathbf{e}_X,\qquad
   \vu=\cos\gamma\;\vt+\sin\gamma\,(\cos\eta\;\mathbf{e}_Y+\sin\eta\;\mathbf{e}_X),
@@ -199,11 +460,27 @@ and in components
   \end{pmatrix},\qquad
   \begin{aligned} c_1&=\cos\gamma\sin\Theta-\sin\gamma\cos\Theta\cos\eta,\\ c_2&=\sin\gamma\sin\eta . \end{aligned}
 \end{equation}
-The angle with the $z$ axis is $|\Theta-\gamma|$ for $\eta=0$ and $\Theta+\gamma$ for $\eta=\pi$. The angles $\theta,\varphi$ of
+The angle with the $z$ axis is given by $\cos\theta=\cos\gamma\cos\Theta+\sin\gamma\sin\Theta\cos\eta$: it is $|\Theta-\gamma|$ for $\eta=0$ and
+$\Theta+\gamma$ for $\eta=\pi$, in the plane of the track and the $z$ axis. The angles $\theta,\varphi$ of
 \eqref{eq:angles} are those of this $\vu$ (\code{toChrRule}). Equation \eqref{eq:hit} does not need them, and works also for a photon
 parallel to the axis, where $\varphi$ is not defined.
 
+\limitsof{For a track along the $z$ axis ($\Theta=0$) $\mathbf{e}_X$ is not defined: take any two perpendicular directions. With $\Theta=\gamma$ and $\eta=0$ the photon is
+parallel to the axis and $\varphi$ is not defined; this is why \code{etaPlot} is 0.001 and not 0.}
+
+\paragraph{Small changes} of $\gamma$ and $\eta$, first order: \approxim
+\begin{equation}
+  \delta\vu=\bigl[-\sin\gamma\;\vt+\cos\gamma\,(\cos\eta\;\mathbf{e}_Y+\sin\eta\;\mathbf{e}_X)\bigr]\,\delta\gamma
+  +\sin\gamma\,(-\sin\eta\;\mathbf{e}_Y+\cos\eta\;\mathbf{e}_X)\,\delta\eta .
+\end{equation}
+
 \paragraph{Ring.} The ring on the focal plane is $\vh(\eta)$, $0\le\eta<2\pi$, from \eqref{eq:chr} and \eqref{eq:hit}.
+
+\paragraph{Impact parameter on the ring.} If $\omega_t$ is the angle between $\vp$ and the track, \exact
+\begin{equation}
+  |\vp|\sin|\omega_t-\gamma|\ \le\ b\ \le\ |\vp|\sin(\omega_t+\gamma)
+\end{equation}
+(for $\omega_t+\gamma\le\pi/2$). It depends only on the angle of the track with $\vp$, not on the choice of the axes.
 
 \section{Emission-point error on the Cherenkov angle}
 \label{sec:error}
@@ -220,6 +497,10 @@ For uniform emission along the length $\Lambda$, the error at the azimuth $\eta$
   \sigma_\gamma(\eta)=\Bigl[\frac1\Lambda\int_{-\Lambda/2}^{\Lambda/2}\delta\gamma(s,\eta)^2\,ds\Bigr]^{1/2},\qquad
   \sigma_\gamma=\frac1{2\pi}\int_0^{2\pi}\sigma_\gamma(\eta)\,d\eta .
 \end{equation}
+\limitsof{Only the emission-point error: pixel size, chromatic error, tracking and multiple scattering are separate. Emission uniform along
+$\Lambda$, with no absorption and no loss at the edge of the mirror. $\sigma_\gamma(\eta)$ is the RMS around zero in \code{emissionPointError} (3 points
+of Gauss, 24 azimuths), around the mean in \code{calcFocusingError} (20 points, 72 azimuths): for the tracks of the notebook they agree within 0.001~mrad. The columns
+\code{$\delta\theta$HlfAve}, \code{$\delta\theta$HlfMax} of \code{calcFocusingError} are not an RMS: the first is 2 to 3 times $\sigma_\gamma$.}
 
 \section{Paraxial matrix around a central ray}
 \label{sec:paraxial}
@@ -228,7 +509,7 @@ This is \code{matrixAfterMirror}. The central ray has the angle of incidence $i$
 $d$ from the mirror to the focal plane. Direction 1 is in the plane of incidence, on the side of the
 normal of the mirror (towards $O$); direction 2 is across it. For a small sideways displacement
 $x_j$ and a small change of direction $a_j$ ($j=1,2$), the position and the direction at the focal plane, measured
-perpendicular to the central ray, are
+perpendicular to the central ray, are \approxim
 \begin{equation}
   x'_j=A_j x_j+B_j a_j,\quad a'_j=C_j x_j+D_j a_j,\qquad
   \begin{aligned}
@@ -270,8 +551,13 @@ $c=\cos i$ and $\kappa=2\sin i/R^2$, for a focal plane perpendicular to the cent
 They vanish at normal incidence. If the focal plane is tilted, with $T_j$ the tangents of the tilt in the two directions,
 $x'_k$ gets also $-(T_1x'_1+T_2x'_2)\,a'_k$, with $x'$ and $a'$ of \eqref{eq:matrix}.
 
+\limitsof{$\cos i>0$; first (or second) order in the displacement and in the change of direction. For the emission-point error of RICH1 (1~m of emission, 50~mrad) the first order is within about
+6\,\% of the exact value for the 6 tracks of the notebook with $\sigma_\gamma>0.08$~mrad; for Upg2 $\{0.05,0\}$, almost in focus, it gives 0.010 instead of 0.006~mrad.
+At normal incidence the two directions are not defined, but then they are equivalent.}
+
 \paragraph{Best screen for many tracks.} \code{bestScreen} moves and tilts the focal plane. It minimises the quadratic mean of the errors
-$\sigma_\gamma$ of the tracks, all with the same weight, with the exact $\sigma_\gamma$ of section~\ref{sec:error}.
+$\sigma_\gamma$ of the tracks, all with the same weight, with the exact $\sigma_\gamma$ of section~\ref{sec:error}. The result depends on the choice of the tracks. The space
+available, the size of the screen and the angle of the light on it are not checked.
 
 \section{Flat mirror and quartz window}
 \label{sec:window}
@@ -281,7 +567,8 @@ real focal plane is replaced by its image, and the formulas above do not change.
 \begin{equation}
   \mathbf{x}'=\mathbf{x}-2\,[\mathbf{f}\cdot(\mathbf{x}-\mathbf{c})]\,\mathbf{f} ,
 \end{equation}
-and for a normal the same with $\mathbf{c}=0$. The image of the hit found in this way is the real hit.
+and for a normal the same with $\mathbf{c}=0$. The image of the hit found in this way is the real hit. \exact
+\limitsof{One flat mirror, after the spherical one, large enough. Curved secondary mirrors (as in the split optics) are not covered.}
 
 \paragraph{Quartz window.} A flat plate before the focal plane: unit normal $\mathbf{w}$ (its image, if there is a flat mirror), thickness
 $t$, index $n$ divided by the one of the gas. The photon leaves it parallel to itself. With $c_w=\vv\cdot\mathbf{w}>0$ its shift is
@@ -291,8 +578,9 @@ $t$, index $n$ divided by the one of the gas. The photon leaves it parallel to i
 \end{equation}
 wherever the window is. The hit (\code{hitAfterMirrorWindow}), also if the window is not parallel to the focal plane, is
 \begin{equation}
-  \vh_w=\vh+\mathbf{s}-\frac{\vn\cdot\mathbf{s}}{\vn\cdot\vv}\,\vv .
+  \vh_w=\vh+\mathbf{s}-\frac{\vn\cdot\mathbf{s}}{\vn\cdot\vv}\,\vv . \qquad\textsf{\small[exact]}
 \end{equation}
+\limitsof{Flat plate with parallel faces and the same gas on both sides; one wavelength ($n$ is a number). No reflection or absorption in the window.}
 
 \paragraph{Window in the matrix.} \code{matrixAfterMirrorWindow}: $A\to A+WC$, $B\to B+WD$; $C$ and $D$ do not change. $W$ is a
 $2\times2$ matrix. With $\tau_j$ the components of $\mathbf{w}$ in the two directions perpendicular to the photon,
@@ -300,22 +588,102 @@ $2\times2$ matrix. With $\tau_j$ the components of $\mathbf{w}$ in the two direc
   W_{jl}=\Bigl(g-\frac{\vn\cdot\mathbf{s}}{\vn\cdot\vv}\Bigr)\delta_{jl}-(g+c_w g')\,\tau_j\tau_l ,\qquad
   g'=\frac{dg}{dc_w}=t\,\Bigl(\frac{1}{c_w^2}-\frac{c_w}{(n^2-1+c_w^2)^{3/2}}\Bigr) .
 \end{equation}
-For light perpendicular to the window $W_{jl}=-t\,(1-1/n)\,\delta_{jl}$: the foci are farther by $t\,(1-1/n)$, 2.55~mm for 8~mm of quartz.
+First order only: the second order with the window is not calculated. For light perpendicular to the window $W_{jl}=-t\,(1-1/n)\,\delta_{jl}$: the foci are farther by $t\,(1-1/n)$, 2.55~mm for 8~mm of quartz.
+
+\section{Tools}
+\label{sec:tools}
+
+Small functions of \code{src/geometricalOptics.wl}. All the formulas are exact.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Function & Formula & Hypotheses and limits \\
+\midrule
+\code{reflect} & $\vu'=\vu-2(\vu\cdot\boldsymbol\nu)\,\boldsymbol\nu$ & $|\boldsymbol\nu|=1$; the sign of $\boldsymbol\nu$ does not matter \\
+\code{refract} & $\vu'=\dfrac{\vu_\perp}{k}+\boldsymbol\nu\,\sigma\sqrt{1-\dfrac{|\vu_\perp|^2}{k^2}}$, $\ k=\dfrac{n_2}{n_1}$ &
+  $\vu_\perp=\vu-(\vu\cdot\boldsymbol\nu)\boldsymbol\nu$, $\sigma$ the sign of $\vu\cdot\boldsymbol\nu$; $|\vu|=|\boldsymbol\nu|=1$. If $|\vu_\perp|>k$: total reflection, not treated (the root is imaginary) \\
+\code{intersectLineToPlane} & $\mathbf{x}=\mathbf{x}_0+\dfrac{\vn\cdot(\mathbf{c}-\mathbf{x}_0)}{\vn\cdot\vu}\,\vu$ & plane through $\mathbf{c}$; 1/0 if the line is parallel to it \\
+\code{calcVectImpaPar} & $(\mathbf{x}_0-\mathbf{c})\times\vu/|\vu|$ & impact vector with respect to $\mathbf{c}$; $\vu$ of any length \\
+\code{calcPeriCentPnt} & $\vu\times[(\mathbf{x}_0-\mathbf{c})\times\vu]/|\vu|^2$ & from $\mathbf{c}$ to the nearest point of the line \\
+\code{theRotation} & $\cos\beta\,\mathbf{x}+\sin\beta\;\mathbf{e}\times\mathbf{x}+(1-\cos\beta)(\mathbf{e}\cdot\mathbf{x})\,\mathbf{e}$ & Rodrigues, turn by $\beta$ around the unit
+  vector $\mathbf{e}$. The code writes it with $\mathbf{e}\times(\mathbf{e}\times\mathbf{x})$: the same \\
+\code{cosAngleLineLine} & $\cos=\dfrac{\vu\cdot\boldsymbol\nu}{|\vu||\boldsymbol\nu|}$ & angle of two lines \\
+\code{cosAngleLinePlane} & $\cos=\dfrac{|\vu\times\boldsymbol\nu|}{|\vu||\boldsymbol\nu|}$ & angle of a line with the plane perpendicular to $\boldsymbol\nu$ \\
+\code{cosAnglePlanePlane} & $\cos=\dfrac{(\boldsymbol\nu_1\times\boldsymbol\nu_2)\cdot(\boldsymbol\nu_3\times\boldsymbol\nu_4)}{|\boldsymbol\nu_1\times\boldsymbol\nu_2||\boldsymbol\nu_3\times\boldsymbol\nu_4|}$ &
+  planes of the pairs of vectors 1,2 and 3,4 \\
+(spherical triangle) & $\cos\alpha=\cos\beta\cos\gamma+\sin\beta\sin\gamma\cos\mathcal{A}$ & three unit vectors; $\mathcal{A}$: angle between the planes, not between the vectors \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Aerogel.} A Cherenkov photon of a track with $\beta=1$ perpendicular to the exit face, $n=1.03$: inside $\gamma=\arccos(1/n)=13.86^\circ$, outside
+$\sin\gamma'=n\sin\gamma=\sqrt{n^2-1}$, $\gamma'=14.29^\circ$. The photon goes to the thinner medium: $k=1/n$. The index of the gas is taken as 1.
+
+\paragraph{Quadric surface.} The line $\mathbf{x}=\vp+s\,\vu$ crosses $x^2/a_x^2+y^2/a_y^2+z^2/a_z^2=1$ (axes of the surface along $x,y,z$, centre in $O$) at
+\begin{equation}
+  s=\frac{-\mathcal{B}\pm\sqrt{\mathcal{B}^2-\mathcal{A}\,\mathcal{C}}}{\mathcal{A}},\quad
+  \mathcal{A}=\sum_j\frac{u_j^2}{a_j^2},\ \ \mathcal{B}=\sum_j\frac{p_ju_j}{a_j^2},\ \ \mathcal{C}=\sum_j\frac{p_j^2}{a_j^2}-1,\qquad
+  \boldsymbol\nu\propto\Bigl(\frac{x}{a_x^2},\ \frac{y}{a_y^2},\ \frac{z}{a_z^2}\Bigr) .
+\end{equation}
+The sign + is the crossing ahead of a photon that starts inside. With this normal and \code{reflect} the ray trace can be done for an ellipsoid; the closed formulas of
+sections \ref{sec:vector} to \ref{sec:series} cannot be used for it.
+
+\section{Which formula to use}
+\label{sec:use}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}X X l@{}}
+\toprule
+To calculate & Use & Section \\
+\midrule
+the hit of one photon, any focal plane, numbers & \code{hitAfterMirror}: exact, no angles, no special cases & \ref{sec:vector} \\
+the same with a formula to read or to derive & the short form \eqref{eq:short} & \ref{sec:short} \\
+flat mirror, quartz window & \code{mirrorImage}, \code{hitAfterMirrorWindow} & \ref{sec:window} \\
+the ring of a track & \eqref{eq:chr} in \code{hitAfterMirror} & \ref{sec:track} \\
+the emission-point error of a track & \code{emissionPointError}: exact & \ref{sec:error} \\
+foci, astigmatism, a quick estimate of the error & \code{matrixAfterMirror}: around the track, so good also at large angles & \ref{sec:paraxial} \\
+position and tilt of the screen & \code{bestScreen} & \ref{sec:paraxial} \\
+the kind of the aberrations, small angles & the series \eqref{eq:mseries}; for numbers \eqref{eq:six}, only if $\theta\lesssim20^\circ$ & \ref{sec:series} \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \section{Checks}
 
-The exact formulas of sections 2 and 3 were compared with a separate ray trace, done step by step, for 50 random photons
-($R=3650$, planes near $f=1700$, tilted planes for the vector form): the largest difference is about $10^{-12}$~mm. The matrix and the second
+All the exact formulas of sections \ref{sec:line} to \ref{sec:angle} were compared with a separate ray trace, done step by step, for 50 to 200 random photons each
+($R=3650$, $f$ from 1500 to 2300~mm, $\theta$ up to $40^\circ$, tilted planes too): the largest difference is about $10^{-11}$~mm. The series \eqref{eq:mseries}, \eqref{eq:six} and \eqref{eq:mer7} agree
+term by term with the outputs of the notebook, and their accuracy was measured against the exact hit. The matrix and the second
 order agree with numerical derivatives of \eqref{eq:hit} to rounding. Section~\ref{sec:window}: 100 random photons in the real positions of
 RICH1 2022, against a trace through the two mirrors and the two faces of the window, agree within about $10^{-12}$~mm; the matrix with the
 window agrees with numerical derivatives.
 
 \paragraph{An example to try.} $R=3650$, $f=1700$, $\vp=(100,-300,500)$, $\theta=0.2$, $\varphi=1$: $b=383.335$, $D=3629.815$,
-$i=6.0285^\circ$, and the hit is $(183.7383,\ 310.8748,\ 1700)$:
+$i=6.0285^\circ$, and the hit is $(183.7383,\ 310.8748,\ 1700)$. In the short form $\vr=(45.2377,\ -385.2873)$ and $M=-0.0542399$:
 
 \smallskip
 \noindent{\small\code{hitAfterMirror[\{100,-300,500\},\{Sin[.2]Cos[1.],Sin[.2]Sin[1.],Cos[.2]\},}\\
 \code{\hspace*{2em}3650,\{0,0,1\},1700]}}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Section & Where it comes from in \code{geometricalOptics.nb} \\
+\midrule
+\ref{sec:line} & GENERIC PHOTON: straight line, impact parameter, point nearest to the centre \\
+\ref{sec:vector} & RESULT in vector form, for any focal plane \\
+\ref{sec:angle} & ROTATION to the meridional plane, and back; RESULT; Meridional photons; OTHER STUDIES (meridional ray, tilted focal plane) \\
+\ref{sec:series} & Meridional photons; Trials: use of the result \\
+\ref{sec:track} & TRACK; CHERENKOV PHOTON; Geometry of RICH1; Geometric transformations \\
+\ref{sec:error}, \ref{sec:paraxial}, \ref{sec:window} & RICH: FOCUSING ERROR; RICH: MATRIX, EMISSION-POINT ERROR AND BEST SCREEN \\
+\ref{sec:tools} & package; Quadric surfaces; AEROGEL \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \bigskip
 \noindent{\small More details in the folder \code{docs}: \code{PARAXIAL\_MATRIX.md}, \code{GEOMETRICAL\_OPTICS\_REVIEW.md},
