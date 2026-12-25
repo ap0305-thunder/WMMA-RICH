@@ -607,10 +607,20 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the first plot of this cell is
   RowBox[{"D", "[", 
    RowBox[{"absAberr", ",", " ", "h"}], "]"}], " ", "//", " ", 
   "FullSimplify"}], "\n", 
+ RowBox[{"(*", " 2026-12-25: corrected. From here on the aberration is the exact one: before, the series to the 7th order gave 5.23 mm for the defocus and -11.43, -16.99 mm for the ", "*)"}], "\n", 
+ RowBox[{"(*", " aberrations at 45 degrees; the exact values are 4.28, -14.07 and -19.08 mm ", "*)"}], "\n", 
+ RowBox[{
+  RowBox[{"exactAberr", "=", 
+   RowBox[{
+    RowBox[{"meridRaySol", "[", 
+     RowBox[{"\[Alpha]", ",", "h", ",", 
+      RowBox[{"r", "/", "2"}]}], "]"}], "-", "paraxialRay"}]}], ";"}], "\n", 
  RowBox[{"defocus", " ", "=", " ", 
   RowBox[{"Abs", "[", 
    RowBox[{
-    RowBox[{"derivAbsAberr", "*", 
+    RowBox[{
+     RowBox[{"D", "[", 
+      RowBox[{"exactAberr", ",", " ", "h"}], "]"}], "*", 
      RowBox[{
       RowBox[{"(", 
        RowBox[{"radLength", "*", 
@@ -620,7 +630,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the first plot of this cell is
  RowBox[{
   RowBox[{
    RowBox[{
-    RowBox[{"absAberr", " ", "/.", " ", 
+    RowBox[{"exactAberr", " ", "/.", " ", 
      RowBox[{"r", " ", "->", " ", "3650"}]}], " ", "/.", " ", 
     RowBox[{"h", " ", "->", " ", 
      RowBox[{"-", "1700"}]}]}], " ", "/.", " ", 
@@ -629,7 +639,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the first plot of this cell is
  RowBox[{
   RowBox[{
    RowBox[{
-    RowBox[{"absAberr", " ", "/.", " ", 
+    RowBox[{"exactAberr", " ", "/.", " ", 
      RowBox[{"r", " ", "->", " ", "3650"}]}], " ", "/.", " ", 
     RowBox[{"h", " ", "->", " ", 
      RowBox[{"-", "1750"}]}]}], " ", "/.", " ", 
@@ -4408,7 +4418,8 @@ Cell["RESULT: position of the hit on the focal plane", "Subsubtitle",
  True,Background->RGBColor[0., 0.8352941176470589, 0.5215686274509804],
  ExpressionUUID->"8261bca2-c5d9-bd49-a12f-62f640a56fd9"],
 
-Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the main formula (result) is right: it agrees with an exact ray trace within 5*10^-13 mm, for 200 random photons ", "*)"}], "\n", 
+Cell[BoxData[{RowBox[{"(*", " 2026-12-25: az must stay 1 (sphere). The normal used here goes to the centre: for an ellipsoid (az not 1) it is wrong, for example by 1.5 degrees for az=1.1, pb=500 mm ", "*)"}], "\n", 
+ RowBox[{"(*", " 2026-12-24, review: the main formula (result) is right: it agrees with an exact ray trace within 5*10^-13 mm, for 200 random photons ", "*)"}], "\n", 
  RowBox[{"(*", " (r=3650, screen at 1700 mm), and also for a photon parallel to the axis (theta=0). There it is toChrRule, that calculates theta and phi, that gives 1/0 ", "*)"}], "\n", 
  RowBox[{
   RowBox[{
@@ -5627,10 +5638,16 @@ In[387]:=",ExpressionUUID->"0b7880e5-8c18-b248-b4af-8ab330102c03"]
 Cell[CellGroupData[{
 
 Cell["TRIALS ON THE MAIN FORMULA", "Subtitle",
- FontFamily->"Calibri",
  CellTags->
-  "START prove",Background->RGBColor[0., 0.6745098039215687, 1.],
+  "START prove",
  ExpressionUUID->"5a2dc008-efea-874b-b49d-f2805e894d90"],
+
+Cell[CellGroupData[{
+
+Cell["Trials: main formulas", "Subsubtitle",
+ FontFamily->"Calibri",
+ Background->RGBColor[0., 0.8352941176470589, 0.5215686274509804],
+ CellTags->"ELABORATE",ExpressionUUID->"0cc9f3a6-9d2a-d145-8b3b-964cb8b477a3"],
 
 Cell[BoxData[{
  RowBox[{"aaa", "=", 
@@ -5781,7 +5798,7 @@ Cell[BoxData[{
   "FullSimplify"}], "\[IndentingNewLine]"}], "Input",
  CellLabel->
   "9/8/26 17:47:01 \
-In[388]:=",Evaluatable->False,
+In[388]:=",
  Background->GrayLevel[0.94],
  ExpressionUUID->"bd971bad-84a8-a743-b520-4a130144618c"],
 
@@ -5798,21 +5815,8 @@ Cell[BoxData[{
      SuperscriptBox[
       RowBox[{"(", 
        RowBox[{"1", "/", "3.6"}], ")"}], "2"]}], ";"}], "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"f", "[", "x_", "]"}], ":=", 
-   RowBox[{"Sqrt", "[", 
-    RowBox[{"1", "+", "x"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"s", "[", 
-   RowBox[{"x_", ",", "n_"}], "]"}], ":=", 
-  RowBox[{"Normal", "@", 
-   RowBox[{"Series", "[", 
-    RowBox[{
-     RowBox[{"Sqrt", "[", 
-      RowBox[{"1", "+", "x"}], "]"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"x", ",", "0", ",", "n"}], "}"}]}], "]"}]}]}], "\n", 
+ RowBox[{"(*", " 2026-12-25: the definitions of f[x] and s[x,n] are removed: they were not used, s is protected, and f[x] gave a wrong result in ruleFactorTwo below ", "*)"}], "\n", 
+ RowBox[{"(*", " here x is (pb/r)^2, but the square root of the formulas is r*Sqrt[1-x]: with that sign the error for x=max is -0.0142, not -0.0104 ", "*)"}], "\n", 
  RowBox[{"Plot", "[", 
   RowBox[{
    RowBox[{
@@ -5855,7 +5859,7 @@ Cell[BoxData[{
       RowBox[{"x", ",", "0", ",", "1"}], "}"}]}], "]"}], "*)"}]}]}], "Input",
  CellLabel->"9/8/26 17:47:10 In[393]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"492aa0ff-872c-154e-a6fe-45d5f24521eb"],
 
@@ -5917,7 +5921,7 @@ Cell[BoxData[{
    "the\[Phi]", ",", "r", ",", "f"}], "]"}]}], "Input",
  CellLabel->
   "9/8/26 17:47:10 \
-In[398]:=",Evaluatable->False,
+In[398]:=",
  Background->GrayLevel[0.94],
  ExpressionUUID->"1ea945d1-55ad-314d-88a2-c097a2916b7d"],
 
@@ -5939,7 +5943,7 @@ Cell[BoxData[
    "Simplify"}], "//", "Normal"}]], "Input",
  CellLabel->
   "9/8/26 17:47:10 \
-In[409]:=",Evaluatable->False,
+In[409]:=",
  Background->GrayLevel[0.94],
  ExpressionUUID->"3616dacd-6dfc-804e-add0-3c42a6e8e6fc"],
 
@@ -6004,20 +6008,21 @@ Cell[BoxData[
     "TableForm"}]}]}]], "Input",
  CellLabel->
   "9/8/26 17:47:36 \
-In[410]:=",Evaluatable->False,
+In[410]:=",
  Background->GrayLevel[0.94],
  ExpressionUUID->"6bac3f10-94aa-b044-a264-fce8b9399689"],
 
-Cell[BoxData[{
+Cell[BoxData[{RowBox[{"(*", " 2026-12-25: corrected. With -> and the name f, that had the definition Sqrt[1+x], Cos[2 phi-2 chi] became Sqrt[1+2 (phi-chi)] ", "*)"}], "\n", 
+
  RowBox[{
   RowBox[{"ruleFactorTwo", "=", 
    RowBox[{"{", 
     RowBox[{
-     RowBox[{"f_", "[", 
+     RowBox[{"fun_", "[", 
       RowBox[{
        RowBox[{"2", "*", "x_"}], " ", "-", " ", 
-       RowBox[{"2", "*", "y_"}]}], "]"}], "->", 
-     RowBox[{"f", "[", 
+       RowBox[{"2", "*", "y_"}]}], "]"}], ":>", 
+     RowBox[{"fun", "[", 
       RowBox[{"2", 
        RowBox[{"(", 
         RowBox[{"x", "-", "y"}], ")"}]}], "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
@@ -6026,7 +6031,7 @@ Cell[BoxData[{
  RowBox[{"pqResult", "/.", "ruleFactorTwo"}]}], "Input",
  CellLabel->"9/8/26 17:47:44 In[418]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"9bf768c4-b667-c441-813b-ffb9690e9a31"],
 
@@ -6073,7 +6078,7 @@ Cell[BoxData[{
      "}"}]}], "]"}], "//", "TableForm"}]}], "Input",
  CellLabel->"9/8/26 17:47:44 In[421]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"000f93e6-89c1-c449-a906-81677f0ce2ff"],
 
@@ -6127,7 +6132,7 @@ Cell[BoxData[{
    "Simplify"}], "//", "TableForm"}]}], "Input",
  CellLabel->"9/8/26 17:47:45 In[428]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"da0003e5-ff6c-584f-b338-83d9f6a2b35f"],
 
@@ -6146,7 +6151,7 @@ Cell[BoxData[
       RowBox[{"1", ";;", "2"}], "]"}], "]"}]}], "]"}]}]], "Input",
  CellLabel->"9/8/26 17:47:47 In[433]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"a5231a69-3965-d243-bf04-39ea220d282d"],
 
@@ -6187,7 +6192,7 @@ Cell[BoxData[
     "}"}]}], "]"}]], "Input",
  CellLabel->"9/8/26 17:47:47 In[434]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"d0c87d60-9773-d944-9491-b93fe479b678"],
 
@@ -6246,7 +6251,7 @@ Cell[BoxData[{
     "TableForm"}], "]"}], ";"}]}], "Input",
  CellLabel->"9/8/26 17:47:47 In[435]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"718b7b02-eb7f-dd4e-a14a-cca93f6af793"],
 
@@ -6304,7 +6309,7 @@ Cell[BoxData[
      RowBox[{"ang1", "+", "ang2"}], "]"}]}]}]}]], "Input",
  CellLabel->"9/8/26 17:47:47 In[444]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"65b1d018-c7a1-6b4f-bd8e-f0a556dc3c93"],
 
@@ -6336,7 +6341,7 @@ Cell[BoxData[
    RowBox[{"FullSimplify", "[", "scapro", "]"}]}]}]], "Input",
  CellLabel->"9/8/26 17:47:51 In[447]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"18fd81b9-cc19-cf40-bb03-bce2a0ffe3fb"],
 
@@ -6398,7 +6403,7 @@ Cell[BoxData[{
       RowBox[{"Sin", "[", "x", "]"}], "2"]}]}]}], "]"}]}], "Input",
  CellLabel->"9/8/26 17:47:52 In[451]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"aa48caa7-f93c-d245-9ca5-effb0573c600"],
 
@@ -6486,7 +6491,7 @@ Cell[BoxData[
    "\[IndentingNewLine]"}]}]], "Input",
  CellLabel->"9/8/26 17:47:52 In[456]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"02e2310d-852c-e14b-b99f-6fe8a53170aa"],
 
@@ -6598,13 +6603,14 @@ Cell[BoxData[
      RowBox[{"pq0z", "->", "0"}]}], "]"}]}]}]], "Input",
  CellLabel->"9/8/26 17:47:57 In[478]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
- ExpressionUUID->"908cddd4-d33d-e84e-9446-bdd403bc01ff"],
+ ExpressionUUID->"908cddd4-d33d-e84e-9446-bdd403bc01ff"]
+}, Open  ]],
 
 Cell[CellGroupData[{
 
-Cell["Trials: simplification and series of the result", "Subsubtitle",
+Cell["Trials: simplification and series of the result - very time consuming", "Subsubtitle",
  FontFamily->"Calibri",
  CellTags->"ELABORATE",Background->RGBColor[0., 0.8352941176470589, 0.5215686274509804],
  ExpressionUUID->"0f65954c-419d-ae4c-9ab2-1abb213112c3"],
@@ -6691,7 +6697,8 @@ Cell[BoxData[{
  Background->RGBColor[0.88, 1, 0.88],
  ExpressionUUID->"16339fd8-dd0f-ea40-98b1-21da4935c018"],
 
-Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the plot of this cell is empty, because zeta and chi have no value ", "*)"}], "\n", 
+Cell[BoxData[{RowBox[{"(*", " 2026-12-25: corrected. In y the last term is -Cos[phi] PPP (it was +, twice): then the distance from the axis depends only on phi-chi, as it must ","*)"}], "\n", 
+ RowBox[{"(*", " the last plot (it was empty) has now zeta=0 and the chi of the crossing with the plane z=0 ", "*)"}], "\n", 
  RowBox[{
   RowBox[{"(*", " ", 
    RowBox[{"random", " ", "numerical", " ", 
@@ -6737,7 +6744,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the plot of this cell is empty
          RowBox[{
           RowBox[{"Sin", "[", "\[Chi]", "]"}], " ", "MMM"}], "+", 
          RowBox[{
-          RowBox[{"Sin", "[", "\[Phi]", "]"}], " ", "NNN"}], "+", 
+          RowBox[{"Sin", "[", "\[Phi]", "]"}], " ", "NNN"}], "-", 
          RowBox[{
           RowBox[{"Cos", "[", "\[Phi]", "]"}], " ", "PPP"}]}], ")"}], "2"]}], 
      "//", "Expand"}], "//", "FullSimplify"}], "\n", 
@@ -6783,7 +6790,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the plot of this cell is empty
          RowBox[{
           RowBox[{"Sin", "[", "\[Chi]", "]"}], " ", "MMM"}], "+", 
          RowBox[{
-          RowBox[{"Sin", "[", "\[Phi]", "]"}], " ", "NNN"}], "+", 
+          RowBox[{"Sin", "[", "\[Phi]", "]"}], " ", "NNN"}], "-", 
          RowBox[{
           RowBox[{"Cos", "[", "\[Phi]", "]"}], " ", "PPP"}]}], ",", "f"}], 
        "}"}], "]"}], "//", "FullSimplify"}]}], "\[IndentingNewLine]", "\n", 
@@ -6832,9 +6839,19 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the plot of this cell is empty
     RowBox[{
      RowBox[{
       RowBox[{
+       RowBox[{
+        RowBox[{
        RowBox[{"ReleaseHold", "@", "pqResult"}], "/.", "ruleParaxFocus"}], "/.", 
       RowBox[{"r", "->", "3650"}]}], "/.", 
-     RowBox[{"\[Rho]", "->", "theCrossXY"}]}]}], "\[IndentingNewLine]", 
+     RowBox[{"\[Rho]", "->", "theCrossXY"}]}], "/.", 
+      RowBox[{"\[Zeta]", "->", "0"}]}], "/.", 
+     RowBox[{"\[Chi]", "->", 
+      RowBox[{"ArcTan", "[", 
+       RowBox[{
+        RowBox[{"crossXY", "[", 
+         RowBox[{"[", "1", "]"}], "]"}], ",", 
+        RowBox[{"crossXY", "[", 
+         RowBox[{"[", "2", "]"}], "]"}]}], "]"}]}]}]}], "\[IndentingNewLine]", 
    RowBox[{"Plot", "[", 
     RowBox[{
      RowBox[{"uuu", "/.", 
@@ -6847,89 +6864,9 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the plot of this cell is empty
  CellChangeTimes->{{3.922029121474954*^9, 3.9220291315426903`*^9}},
  CellLabel->
   "9/8/26 17:48:24 \
-In[498]:=",Evaluatable->False,
+In[498]:=",
  Background->GrayLevel[0.94],
  ExpressionUUID->"cc70ae42-131a-4340-80d4-3b42e7524926"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", " ", 
-   RowBox[{
-    RowBox[{
-    "only", " ", "useful", " ", "for", " ", "paraxial", " ", "optics", " ", 
-     "if", " ", "\[DoubleStruckP]\[DoubleStruckB]"}], "=", 
-    RowBox[{"0", " ", "..."}]}], " ", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{
-   RowBox[{
-    RowBox[{"series0", "=", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"(", 
-        RowBox[{"Series", "[", 
-         RowBox[{"resultSpherical\[DoubleStruckP]\[DoubleStruckB]", ",", 
-          RowBox[{"{", 
-           RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", ",", "pb0", ",", "0"}],
-            "}"}]}], "]"}], ")"}], "//", "Normal"}], "//", "Simplify"}]}], 
-    ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"series1", "=", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"(", 
-        RowBox[{"Series", "[", 
-         RowBox[{"resultSpherical\[DoubleStruckP]\[DoubleStruckB]", ",", 
-          RowBox[{"{", 
-           RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", ",", "pb0", ",", "1"}],
-            "}"}]}], "]"}], ")"}], "//", "Normal"}], "//", "Simplify"}]}], 
-    ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"series2", "=", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"(", 
-        RowBox[{"Series", "[", 
-         RowBox[{"resultSpherical\[DoubleStruckP]\[DoubleStruckB]", ",", 
-          RowBox[{"{", 
-           RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", ",", "pb0", ",", "2"}],
-            "}"}]}], "]"}], ")"}], "//", "Normal"}], "//", "Simplify"}]}], 
-    ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"seriesOrder0", "=", 
-     RowBox[{"series0", "//", "blob"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"seriesOrder1", "=", 
-     RowBox[{
-      RowBox[{"series1", "-", "series0"}], "//", "blob"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"seriesOrder2", "=", 
-     RowBox[{
-      RowBox[{"series2", "-", "series1"}], "//", "blob"}]}], ";"}], 
-   "\[IndentingNewLine]", 
-   RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"Print", "[", 
-     RowBox[{"\"\< \\n seriesOrder0 ================== \\n \>\"", ",", 
-      RowBox[{"Column", "[", 
-       RowBox[{"seriesOrder0", ",", "Left"}], "]"}]}], "]"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"Print", "[", 
-     RowBox[{"\"\< \\n seriesOrder1 ================== \\n \>\"", ",", 
-      RowBox[{"Column", "[", 
-       RowBox[{"seriesOrder1", ",", "Left"}], "]"}]}], "]"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"Print", "[", 
-     RowBox[{"\"\< \\n seriesOrder2 ================== \\n \>\"", ",", 
-      RowBox[{"Column", "[", 
-       RowBox[{"seriesOrder2", ",", "Left"}], "]"}]}], "]"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", "*)"}]}]}]], "Input",
- CellLabel->"9/8/26 17:48:25 In[512]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"38d0bf99-50d0-384f-b519-040bf89f2e30"],
 
 Cell[BoxData[{
  RowBox[{"thePhoB2", "//", "FullSimplify"}], "\[IndentingNewLine]", 
@@ -6944,7 +6881,7 @@ Cell[BoxData[{
   "FullSimplify"}]}], "Input",
  CellLabel->"9/8/26 18:31:39 In[521]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"0c3937a7-17b8-594f-8b34-b61332286442"],
 
@@ -6969,7 +6906,7 @@ Cell[BoxData[{
     RowBox[{"%%", ",", "pq0"}], "]"}]}], "//", "Simplify"}]}], "Input",
  CellLabel->"9/8/26 18:31:44 In[523]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"e8506641-174a-bf42-98e6-6aa6aa40e58b"],
 
@@ -7036,7 +6973,7 @@ Cell[BoxData[
       "2"]}], "//", "blob"}]}]}]], "Input",
  CellLabel->"9/8/26 18:31:44 In[526]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"cc5477b3-00a8-834b-9936-8050842bee31"],
 
@@ -7052,7 +6989,7 @@ Cell[BoxData[{
  RowBox[{"TableForm", "@", "rresult"}]}], "Input",
  CellLabel->"9/8/26 18:31:44 In[527]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"4508ede8-461a-a24c-a875-fa76d9a0cd15"],
 
@@ -7079,7 +7016,7 @@ Cell[BoxData[{
    "*)"}]}]}], "Input",
  CellLabel->"9/8/26 18:31:44 In[529]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"d39d4bc7-8ed0-784d-88eb-d39686757d56"],
 
@@ -7126,7 +7063,7 @@ result = \\n \>\"", ",",
      ";"}], "*)"}]}]}]], "Input",
  CellLabel->"9/8/26 18:31:59 In[533]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"d99b3108-a3a7-3241-bf38-94722e37323f"],
 
@@ -7164,7 +7101,7 @@ Cell[BoxData[
  CellChangeTimes->{3.922029132279548*^9, 3.9220291906971607`*^9},
  CellLabel->"9/8/26 18:31:59 In[537]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"e42ad7c7-a495-6f40-9ad6-b71ccd4a0e4b"],
 
@@ -7239,7 +7176,7 @@ Cell[BoxData[
      "Simplify"}], "//", "TableForm"}]}]}]], "Input",
  CellLabel->"9/8/26 18:31:59 In[538]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"dfb0450f-dc95-764c-aa90-63205a13caf3"],
 
@@ -7258,31 +7195,9 @@ Cell[BoxData[
   "TableForm"}]], "Input",
  CellLabel->"9/8/26 18:32:00 In[545]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"e3668f20-33dd-3149-9b62-ad12693ee7bc"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{
-   RowBox[{
-    RowBox[{"Series", "[", 
-     RowBox[{
-      RowBox[{
-       RowBox[{
-        RowBox[{"resResResultR", "[", 
-         RowBox[{"pq0x", ",", "pq0y"}], "]"}], "//.", "ruleTrig"}], "//", 
-       "Simplify"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"pq0x", ",", "0", ",", "1"}], "}"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"pq0y", ",", "0", ",", "1"}], "}"}]}], "]"}], "//", "Normal"}],
-    "//", "blob"}], "//", "TableForm"}]], "Input",
- CellLabel->"9/8/26 18:32:00 In[546]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"31d4579c-2c3b-fb4a-8b98-ad91a26f6210"],
 
 Cell[BoxData[
  RowBox[{
@@ -7371,7 +7286,7 @@ Cell[BoxData[
    RowBox[{"(*", "*)"}]}]}]], "Input",
  CellLabel->"9/8/26 19:22:48 In[547]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"193b7f52-5612-784b-80c6-84ef9980fbd6"],
 
@@ -7466,7 +7381,7 @@ Cell[BoxData[
    RowBox[{"(*", "*)"}]}]}]], "Input",
  CellLabel->"9/8/26 19:22:52 In[549]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"360dd1e4-f975-254a-9215-bf25549b25d2"],
 
@@ -7561,7 +7476,7 @@ Cell[BoxData[
    RowBox[{"(*", "*)"}]}]}]], "Input",
  CellLabel->"9/8/26 19:22:54 In[552]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"5391582e-2d0a-8e4e-9f18-0f96c548f8fc"],
 
@@ -7616,7 +7531,7 @@ Cell[BoxData[{
     "//", "Simplify"}]}]}], "Input",
  CellLabel->"9/8/26 19:22:56 In[555]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"020cd6c9-c1e1-d843-a511-cc1cd3364b81"],
 
@@ -7640,7 +7555,7 @@ Cell[BoxData[
    "\[IndentingNewLine]"}]}]], "Input",
  CellLabel->"9/8/26 19:25:03 In[559]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"2f80bb32-9bb0-e54e-8b49-62defb5b593a"],
 
@@ -7671,7 +7586,7 @@ Cell[BoxData[
    RowBox[{"PlotRange", "->", "All"}]}], "]"}]], "Input",
  CellLabel->"9/8/26 19:25:03 In[560]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"0e667fda-95d8-2e47-b560-1ead39369480"],
 
@@ -7688,18 +7603,20 @@ Cell[BoxData[{
  RowBox[{"Variables", "[", "cff01", "]"}]}], "Input",
  CellLabel->"9/8/26 19:25:20 In[561]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"7a167460-3d67-414e-b41a-fa4c583c8114"],
 
-Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the plot is empty, because r has no value ", "*)"}], "\n", 
+Cell[BoxData[{RowBox[{"(*", " 2026-12-25: r->3650 added: the plot was empty ", "*)"}], "\n", 
  RowBox[{"Plot", "[", 
   RowBox[{
    RowBox[{
     RowBox[{
      RowBox[{
-      RowBox[{"{", 
+      RowBox[{
+       RowBox[{"{", 
        RowBox[{"s00", ",", "cff10", ",", "cff01"}], "}"}], "/.", 
+       RowBox[{"r", "->", "3650"}]}], "/.", 
       RowBox[{"pq0x", "->", "100"}]}], "/.", 
      RowBox[{"pq0y", "->", "100"}]}], "/.", 
     RowBox[{"\[Theta]", "->", 
@@ -7709,242 +7626,9 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the plot is empty, because r h
      RowBox[{"2", "Pi"}]}], "}"}]}], "]"}]}], "Input",
  CellLabel->"9/8/26 19:25:23 In[565]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"14fdad5f-ab38-014c-8f03-953a14be8c8e"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"resResResult00", "=", 
-   RowBox[{
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{
-        RowBox[{"resResult", "/.", 
-         RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", "->", 
-          RowBox[{"Sqrt", "@", "thePhoB2"}]}]}], "/.", 
-        RowBox[{"pq0x", "->", "\[Delta]"}]}], "/.", 
-       RowBox[{"pq0y", "->", "h"}]}], "/.", 
-      RowBox[{"pq0z", "->", 
-       RowBox[{"r", "/", "2"}]}]}], "/.", "ruleParaxFocus"}], "//", 
-    "Simplify"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"TableForm", "@", 
-  "resResResult00"}], "\[IndentingNewLine]"}], "Input",
- CellLabel->"9/8/26 19:25:23 In[566]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"79156347-5572-2e4b-9b72-009ac2da84a6"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{
-   RowBox[{
-    RowBox[{"Series", "[", 
-     RowBox[{"resResResult00", ",", 
-      RowBox[{"{", 
-       RowBox[{"\[Delta]", ",", "0", ",", "1"}], "}"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"h", ",", "h0", ",", "1"}], "}"}]}], "]"}], "//", "Normal"}], "//",
-    "Simplify"}], "\[IndentingNewLine]"}]], "Input",
- CellChangeTimes->{3.922029133357734*^9},
- CellLabel->"9/8/26 19:25:36 In[568]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"67883e72-820c-5c45-8206-6416f04a579d"],
-
-Cell[BoxData[{
- RowBox[{"resResResult10", "=", "\[IndentingNewLine]", 
-  RowBox[{
-   RowBox[{"(", 
-    RowBox[{
-     RowBox[{"Normal", "@", 
-      RowBox[{"Series", "[", 
-       RowBox[{
-        RowBox[{
-         RowBox[{
-          RowBox[{
-           RowBox[{
-            RowBox[{"resResult", "/.", "ruleASqBSq"}], "/.", 
-            RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", "->", 
-             RowBox[{"Sqrt", "@", "thePhoB2"}]}]}], "/.", 
-           RowBox[{"pq0y", "->", "0"}]}], "/.", 
-          RowBox[{"pq0z", "->", 
-           RowBox[{"r", "/", "2"}]}]}], "/.", "ruleParaxFocus"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0x", ",", "0", ",", "1"}], "}"}]}], "]"}]}], "-", 
-     "resResResult00"}], ")"}], "//", "Simplify"}]}], "\[IndentingNewLine]", 
- RowBox[{"resResResult01", "=", 
-  RowBox[{
-   RowBox[{"(", 
-    RowBox[{
-     RowBox[{"Normal", "@", 
-      RowBox[{"Series", "[", 
-       RowBox[{
-        RowBox[{
-         RowBox[{
-          RowBox[{
-           RowBox[{
-            RowBox[{"resResult", "/.", "ruleASqBSq"}], "/.", 
-            RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", "->", 
-             RowBox[{"Sqrt", "@", "thePhoB2"}]}]}], "/.", 
-           RowBox[{"pq0x", "->", "0"}]}], "/.", 
-          RowBox[{"pq0z", "->", 
-           RowBox[{"r", "/", "2"}]}]}], "/.", "ruleParaxFocus"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0y", ",", "0", ",", "1"}], "}"}]}], "]"}]}], "-", 
-     "resResResult00"}], ")"}], "//", "Simplify"}]}]}], "Input",
- CellLabel->"9/7/26 10:55:12 In[569]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"14f5472a-dc8f-6e4f-b2e0-c0b23948fa12"],
-
-Cell[BoxData[{
- RowBox[{"rrr101", "=", 
-  RowBox[{
-   RowBox[{"resResResult10", "[", 
-    RowBox[{"[", "1", "]"}], "]"}], "//", "Simplify"}]}], "\[IndentingNewLine]", 
- RowBox[{"d101", "=", 
-  RowBox[{"Denominator", "[", "%", "]"}]}], "\[IndentingNewLine]", 
- RowBox[{"n101", "=", 
-  RowBox[{"Numerator", "[", "%%", "]"}]}], "\[IndentingNewLine]", 
- RowBox[{"rrr102", "=", 
-  RowBox[{
-   RowBox[{"resResResult10", "[", 
-    RowBox[{"[", "2", "]"}], "]"}], "//", "Simplify"}]}], "\[IndentingNewLine]", 
- RowBox[{"d102", "=", 
-  RowBox[{"Denominator", "[", "%", "]"}]}], "\[IndentingNewLine]", 
- RowBox[{"n102", "=", 
-  RowBox[{"Numerator", "[", "%%", "]"}]}], "\[IndentingNewLine]", 
- RowBox[{"rrr011", "=", 
-  RowBox[{
-   RowBox[{"resResResult01", "[", 
-    RowBox[{"[", "1", "]"}], "]"}], "//", "Simplify"}]}], "\[IndentingNewLine]", 
- RowBox[{"d011", "=", 
-  RowBox[{"Denominator", "[", "%", "]"}]}], "\[IndentingNewLine]", 
- RowBox[{"n011", "=", 
-  RowBox[{"Numerator", "[", "%%", "]"}]}], "\[IndentingNewLine]", 
- RowBox[{"rrr012", "=", 
-  RowBox[{
-   RowBox[{"resResResult01", "[", 
-    RowBox[{"[", "2", "]"}], "]"}], "//", "Simplify"}]}], "\[IndentingNewLine]", 
- RowBox[{"d012", "=", 
-  RowBox[{"Denominator", "[", "%", "]"}]}], "\[IndentingNewLine]", 
- RowBox[{"n012", "=", 
-  RowBox[{"Numerator", "[", "%%", "]"}]}]}], "Input",
- CellLabel->"9/7/26 12:14:54 In[591]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"0393602a-e279-ac4e-9745-3cbf82ed1a0d"],
-
-Cell[BoxData[{"d101", "\[IndentingNewLine]", "d102", "\[IndentingNewLine]", \
-"d011", "\[IndentingNewLine]", "d012"}], "Input",
- CellLabel->"9/7/26 12:15:19 In[603]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"17b8825b-799d-5744-ab8b-429f72ef6dd3"],
-
-Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the four plots are empty, because r has no value; wPntPCPPhoX, Y, Z get their values only later ", "*)"}], "\n", 
- 
- RowBox[{"Plot", "[", "   ", 
-  RowBox[{
-   RowBox[{"Evaluate", "[", 
-    RowBox[{"Table", "[", "     ", 
-     RowBox[{
-      RowBox[{"rrr101", "/", "pq0x"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"\[Theta]", ",", "0", ",", 
-        RowBox[{"Pi", "/", "4"}], ",", 
-        RowBox[{"Pi", "/", "10"}]}], "}"}]}], "]"}], "]"}], ",", 
-   RowBox[{"{", 
-    RowBox[{"\[Phi]", ",", "0", ",", 
-     RowBox[{"2", "Pi"}]}], "}"}]}], "]"}], "\[IndentingNewLine]", 
- RowBox[{"Plot", "[", "   ", 
-  RowBox[{
-   RowBox[{"Evaluate", "[", 
-    RowBox[{"Table", "[", "     ", 
-     RowBox[{
-      RowBox[{"rrr102", "/", "pq0x"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"\[Theta]", ",", "0", ",", 
-        RowBox[{"Pi", "/", "4"}], ",", 
-        RowBox[{"Pi", "/", "10"}]}], "}"}]}], "]"}], "]"}], ",", 
-   RowBox[{"{", 
-    RowBox[{"\[Phi]", ",", "0", ",", 
-     RowBox[{"2", "Pi"}]}], "}"}]}], "]"}], "\[IndentingNewLine]", 
- RowBox[{"Plot", "[", "   ", 
-  RowBox[{
-   RowBox[{"Evaluate", "[", 
-    RowBox[{"Table", "[", "     ", 
-     RowBox[{
-      RowBox[{"rrr011", "/", "pq0y"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"\[Theta]", ",", "0", ",", 
-        RowBox[{"Pi", "/", "4"}], ",", 
-        RowBox[{"Pi", "/", "10"}]}], "}"}]}], "]"}], "]"}], ",", 
-   RowBox[{"{", 
-    RowBox[{"\[Phi]", ",", "0", ",", 
-     RowBox[{"2", "Pi"}]}], "}"}]}], "]"}], "\[IndentingNewLine]", 
- RowBox[{"Plot", "[", "   ", 
-  RowBox[{
-   RowBox[{"Evaluate", "[", 
-    RowBox[{"Table", "[", "     ", 
-     RowBox[{
-      RowBox[{"rrr012", "/", "pq0y"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"\[Theta]", ",", "0", ",", 
-        RowBox[{"Pi", "/", "4"}], ",", 
-        RowBox[{"Pi", "/", "10"}]}], "}"}]}], "]"}], "]"}], ",", 
-   RowBox[{"{", 
-    RowBox[{"\[Phi]", ",", "0", ",", 
-     RowBox[{"2", "Pi"}]}], "}"}]}], "]"}]}], "Input",
- CellChangeTimes->{{3.9220275437646217`*^9, 3.922027551206694*^9}},
- CellLabel->"9/7/26 12:15:24 In[607]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"48a039dd-8988-e44f-8cc2-accac26bd279"],
-
-Cell[BoxData[{
- RowBox[{"resResResult11", "=", "%"}], "\[IndentingNewLine]", RowBox[{"(*", " 2026-12-24, review: the two plots are empty, because the variables of the formula (alphax, alphay, r) have no value ", "*)"}], "\n", 
- 
- RowBox[{"resResResult00", "=", 
-  RowBox[{
-   RowBox[{"resResResult11", "/.", 
-    RowBox[{"pq0x", "->", "0"}]}], "/.", 
-   RowBox[{"pq0y", "->", "0"}]}]}], "\n", 
- RowBox[{
-  RowBox[{
-   RowBox[{
-    RowBox[{"(", 
-     RowBox[{"resResResult11", "-", "resResResult00"}], ")"}], "/.", 
-    RowBox[{"pq0x", "->", 
-     RowBox[{"\[Alpha]x", "*", "r"}]}]}], "/.", 
-   RowBox[{"pq0y", "->", 
-    RowBox[{"\[Alpha]y", "*", "r"}]}]}], "//", "FullSimplify"}], "\[IndentingNewLine]", 
- RowBox[{"deltaResResResult11", "=", "%"}], "\n", 
- RowBox[{"Plot", "[", 
-  RowBox[{
-   RowBox[{"Evaluate", "[", 
-    RowBox[{"Table", "[", 
-     RowBox[{"deltaResResResult11", ",", 
-      RowBox[{"{", 
-       RowBox[{"\[Theta]", ",", "0", ",", 
-        RowBox[{"Pi", "/", "4"}], ",", 
-        RowBox[{"Pi", "/", "10"}]}], "}"}]}], "]"}], "]"}], ",", 
-   RowBox[{"{", 
-    RowBox[{"\[Phi]", ",", "0", ",", 
-     RowBox[{"2", "Pi"}]}], "}"}]}], "]"}]}], "Input",
- CellLabel->"9/7/26 12:17:50 In[611]:=",
- $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
- Background->GrayLevel[0.94],
- ExpressionUUID->"753916ed-38d3-3d46-849a-ece85ba067b5"],
 
 Cell["\<\
 NB: \[DoubleStruckP]\[DoubleStruckB], for Chr from a fixed track and fixed {\
@@ -7993,7 +7677,7 @@ Cell[BoxData[
 ]}]], "Input",
  CellLabel->"9/7/26 12:18:01 In[616]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"ef765de0-375b-084e-8ff9-83c8c8bbb56c"],
 
@@ -8036,7 +7720,7 @@ Cell[BoxData[
         RowBox[{"\[Phi]", " ", "!!"}], "!"}]}], " ", "*)"}]}]}]}]}]], "Input",
  CellLabel->"9/7/26 12:18:01 In[617]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"e9e65e7a-5a23-3f4f-b8fd-9ff683a8d5c1"],
 
@@ -8051,7 +7735,7 @@ Cell[BoxData[{
     RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY"}], "}"}]}], "]"}]}], "Input",
  CellLabel->"9/7/26 12:18:01 In[620]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"9f609252-d656-3941-a9e0-3d79d34ccb85"],
 
@@ -8059,7 +7743,7 @@ Cell[BoxData[
  RowBox[{"Denominator", "[", "\[Rho]2", "]"}]], "Input",
  CellLabel->"9/7/26 12:18:46 In[622]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"ef2c87d7-6962-2046-b9aa-cddbada5b43c"],
 
@@ -8079,7 +7763,7 @@ Cell[BoxData[{
  RowBox[{"Variables", "[", "%", "]"}]}], "Input",
  CellLabel->"9/7/26 12:18:46 In[623]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"10f12d9f-219d-5e41-a820-052a3ee8b8ee"],
 
@@ -8141,7 +7825,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24: corrected. wPntPCPPhoX, Y, Z are repla
       RowBox[{"\[Phi]", " ", "!!"}], "!"}]}]}], " ", "*)"}]}]}], "Input",
  CellLabel->"9/7/26 12:18:48 In[625]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"7528e0f2-c416-9740-8e95-400385350a71"],
 
@@ -8181,7 +7865,7 @@ Cell[BoxData[{
  RowBox[{"res", "=", "%"}]}], "Input",
  CellLabel->"9/7/26 12:18:48 In[628]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"fdef5801-7a7e-6e4e-925c-882bb0c98964"],
 
@@ -8210,7 +7894,7 @@ Cell[BoxData[{
   "FullSimplify"}]}], "Input",
  CellLabel->"9/7/26 12:18:48 In[631]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"577349e7-0bb5-df46-bae7-26e0f9a43fbf"],
 
@@ -8219,7 +7903,7 @@ Cell[BoxData[
   RowBox[{"\[Theta]", "->", "0"}]}]], "Input",
  CellLabel->"9/7/26 12:18:49 In[633]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"b8518a20-c7f3-ad4b-921d-3dc2d777eb7b"],
 
@@ -8237,7 +7921,7 @@ Cell[BoxData[
   RowBox[{"zE", "->", "0"}]}]], "Input",
  CellLabel->"9/7/26 12:18:49 In[634]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"c258bf68-a2ab-0f49-9c2c-83850e31621a"],
 
@@ -8264,7 +7948,7 @@ Cell[BoxData[
  CellChangeTimes->{{3.9220275528431454`*^9, 3.922027555509392*^9}},
  CellLabel->"9/7/26 12:18:49 In[635]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"41546881-7d92-2c41-b820-f92157405d7b"],
 
@@ -8285,7 +7969,7 @@ Cell[BoxData[{RowBox[{"Plot", "[",
      RowBox[{"2", "Pi"}]}], "}"}]}], "]"}]}], "Input",
  CellLabel->"9/7/26 12:18:50 In[636]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"f5711ac7-eb7a-3d47-9340-68f1d97b9232"],
 
@@ -8318,7 +8002,7 @@ Cell[BoxData[{RowBox[{"ParametricPlot", "[",
    RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], "]"}]}], "Input",
  CellLabel->"9/7/26 12:18:51 In[637]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"8b750011-a002-5e4f-a7a9-77b5806609f1"],
 
@@ -8336,7 +8020,7 @@ Cell[BoxData[{
     "FullSimplify"}], "]"}]}], "Input",
  CellLabel->"9/7/26 12:18:51 In[638]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"48906411-243a-0047-8092-0ff771d003dc"],
 
@@ -8363,7 +8047,7 @@ Cell[BoxData[{
     "FullSimplify"}], "//", "TableForm"}]}], "Input",
  CellLabel->"9/7/26 12:18:51 In[640]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"bf0e3108-24f4-e146-9a14-fd658530791d"],
 
@@ -8507,7 +8191,7 @@ Cell[BoxData[
     "TableForm"}]}]}]], "Input",
  CellLabel->"9/7/26 12:29:58 In[642]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"c8d98d60-ae51-e040-9286-7a91f345aa17"],
 
@@ -8534,7 +8218,7 @@ Cell[BoxData[
      "NotationTemplateTag"], "]"}]}]}]], "Input",
  CellLabel->"9/7/26 12:35:31 In[655]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"6c9f1aba-31ff-6444-ad35-be54c4c64270"],
 
@@ -8559,7 +8243,7 @@ Cell[BoxData[{
  RowBox[{"series2", "//", "TableForm"}]}], "Input",
  CellLabel->"9/7/26 12:35:32 In[659]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"7a6b48d3-ced0-654f-8e87-f7626d20a438"],
 
@@ -8573,14 +8257,15 @@ Cell[BoxData[
   "TableForm"}]], "Input",
  CellLabel->"9/7/26 12:36:02 In[661]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"93d4278c-f0ff-c844-89a2-3a7120408bf1"],
 
-Cell[BoxData[{
+Cell[BoxData[{RowBox[{"(*", " 2026-12-25: t is not cleared here (it is protected). rreess is now the formula and not its TableForm: MonomialList and CoefficientRules work on it, for x, y and z ", "*)"}], "\n", 
+
  RowBox[{
   RowBox[{"Clear", "[", 
-   RowBox[{"t", ",", "x", ",", "y", ",", "z"}], "]"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"x", ",", "y", ",", "z"}], "]"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
    RowBox[{"g", "[", "t_", "]"}], "=", 
@@ -8713,7 +8398,6 @@ Cell[BoxData[{
 \\n      \>\"", "]"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{"rreess", "=", 
   RowBox[{
-   RowBox[{
     RowBox[{
      RowBox[{"Normal", "[", 
       RowBox[{"Series", "[", 
@@ -8721,8 +8405,7 @@ Cell[BoxData[{
         RowBox[{"g", "[", "t", "]"}], ",", 
         RowBox[{"{", 
          RowBox[{"t", ",", "0", ",", "3"}], "}"}]}], "]"}], "]"}], "/.", 
-     RowBox[{"t", "->", "1"}]}], "//", "FullSimplify"}], "//", 
-   "TableForm"}]}], "\[IndentingNewLine]", 
+     RowBox[{"t", "->", "1"}]}], "//", "FullSimplify"}]}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
    RowBox[{
@@ -8750,20 +8433,26 @@ Cell[BoxData[{
  RowBox[{
   RowBox[{"Clear", "[", "k", "]"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
-  RowBox[{"MonomialList", "[", 
-   RowBox[{"rreess", ",", 
-    RowBox[{"{", 
-     RowBox[{"x", ",", "y", ",", "\[Theta]"}], "}"}]}], "]"}], "//", 
+  RowBox[{"Map", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"MonomialList", "[", 
+      RowBox[{"#", ",", 
+       RowBox[{"{", 
+        RowBox[{"x", ",", "y", ",", "\[Theta]"}], "}"}]}], "]"}], "&"}], ",", "rreess"}], "]"}], "//", 
   "TableForm"}], "\[IndentingNewLine]", 
  RowBox[{
-  RowBox[{"CoefficientRules", "[", 
-   RowBox[{"rreess", ",", 
-    RowBox[{"{", 
-     RowBox[{"x", ",", "y", ",", "\[Theta]"}], "}"}]}], "]"}], "//", 
+  RowBox[{"Map", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"CoefficientRules", "[", 
+      RowBox[{"#", ",", 
+       RowBox[{"{", 
+        RowBox[{"x", ",", "y", ",", "\[Theta]"}], "}"}]}], "]"}], "&"}], ",", "rreess"}], "]"}], "//", 
   "TableForm"}]}], "Input",
  CellLabel->"9/7/26 12:37:04 In[662]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"c9f9bdd9-7e11-784a-8f7c-2ebcea14bf5b"],
 
@@ -8820,7 +8509,7 @@ Cell[BoxData[{
    "wPntPCPPhoZ"}], "//", "Simplify"}]}], "Input",
  CellLabel->"9/7/26 12:53:31 In[684]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"b7377d2d-1bc3-5643-82d8-d6d4dd27069b"],
 
@@ -8837,7 +8526,7 @@ Cell[BoxData[
     RowBox[{"\[Theta]", "->", "0"}]}], "//", "FullSimplify"}]}]], "Input",
  CellLabel->"9/7/26 12:53:32 In[691]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"e9c233ce-6113-8e4f-8812-65e9183df743"],
 
@@ -8856,7 +8545,7 @@ Cell[BoxData[{
   RowBox[{"res", ",", "Center"}], "]"}]}], "Input",
  CellLabel->"9/7/26 12:53:32 In[692]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"cc48a425-1530-3c45-9e0f-2228f8dc837b"],
 
@@ -8946,7 +8635,7 @@ Cell[BoxData[
        "FullSimplify"}], ";"}], "\[IndentingNewLine]", "*)"}]}]}]], "Input",
  CellLabel->"9/7/26 12:53:40 In[694]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"7af66a07-7775-4646-a5fb-9e4ed5173aec"],
 
@@ -8956,7 +8645,7 @@ Cell[BoxData[
   "FullSimplify"}]], "Input",
  CellLabel->"9/7/26 12:53:41 In[696]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"614aff91-632c-a94c-93ec-d285beb207fb"],
 
@@ -8987,7 +8676,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24: corrected. The impact parameter pb is 
     RowBox[{"pq0y", "->", "y"}]}], "//", "Simplify"}]}]}], "Input",
  CellLabel->"9/7/26 12:53:45 In[697]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"ee30837a-8f3f-4245-acf5-ef28cd06417d"],
 
@@ -9014,7 +8703,7 @@ Cell[BoxData[{RowBox[{"(*", " 2026-12-24: without FullSimplify: with the right f
       "y"}], "]"}]}]}]}], "Input",
  CellLabel->"9/7/26 12:53:58 In[700]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"2b4188f0-9863-524b-bd4d-8191188084ae"],
 
@@ -9045,7 +8734,7 @@ Cell[BoxData[{
     RowBox[{"pq0y", "->", "y"}]}], "//", "FullSimplify"}]}]}], "Input",
  CellLabel->"9/7/26 12:54:58 In[704]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"1025fb3a-6ac1-bb4a-9c1b-175a5200e505"],
 
@@ -9058,7 +8747,7 @@ Cell[BoxData[
    RowBox[{"pq0z", "->", "\[Zeta]"}]}], "//", "FullSimplify"}]], "Input",
  CellLabel->"9/7/26 12:55:08 In[707]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"cd0585a8-d8d7-7d46-8a7d-69ba02d4f1f9"],
 
@@ -9067,16 +8756,16 @@ Cell[BoxData[
   RowBox[{
   "(*", "*************************************************************************************************)"}\
 ], "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"bigBanner", "[", "\"\< killStop \>\"", "]"}], ";", 
+    "\[IndentingNewLine]", "killStop", ";"}], "*)"}], "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{
-    RowBox[{"bigBanner", "[", "\"\< killStop \>\"", "]"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"killStop", ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-   "(*", "*************************************************************************************************)"}\
-]}]}]], "Input",
+  "(*", "*************************************************************************************************)"}\
+]}]], "Input",
  CellLabel->"9/7/26 12:55:12 In[708]:=",
  $CellContext`InitializationGroup -> 
- True,Evaluatable->False,
+ True,
  Background->GrayLevel[0.94],
  ExpressionUUID->"ff5cb5ea-da43-4b45-97d1-aa316833ae27"]
 }, Open  ]]
@@ -10839,7 +10528,7 @@ known ", "*)"}], "\n",
 
 Cell[CellGroupData[{
 
-Cell["trials", "Subtitle",
+Cell["TRIALS ON RICH FORMULAS", "Subtitle",
  Background->RGBColor[0., 0.6745098039215687, 1.]],
 
 Cell[CellGroupData[{
@@ -10894,7 +10583,7 @@ Cell[BoxData[
  CellChangeTimes->{3.922029138501477*^9},
  CellLabel->
   "9/7/26 13:17:29 \
-In[834]:=",Evaluatable->False,
+In[834]:=",
  ExpressionUUID->"f0c11d39-130b-f247-8a44-abb1093bc387"],
 
 Cell[BoxData[{
@@ -10957,7 +10646,7 @@ Cell[BoxData[{
     RowBox[{"[", "2", "]"}], "]"}], ",", "100"}], "]"}]}], "Input",
  CellLabel->
   "9/7/26 13:17:30 \
-In[835]:=",Evaluatable->False,
+In[835]:=",
  ExpressionUUID->"7fb98362-65f5-ea47-90b6-1756982e9f84"],
 
 Cell[BoxData[{
@@ -10993,7 +10682,7 @@ Cell[BoxData[{
    RowBox[{"theX", ",", "theY"}], "}"}], "//", "Column"}]}], "Input",
  CellLabel->
   "9/7/26 13:17:30 \
-In[843]:=",Evaluatable->False,
+In[843]:=",
  ExpressionUUID->"03ec6654-2bf9-b14f-9e44-3cd6fbef90bd"],
 
 Cell[BoxData[{
@@ -11016,7 +10705,7 @@ Cell[BoxData[{
   "]"}]}], "Input",
  CellLabel->
   "9/7/26 13:18:37 \
-In[846]:=",Evaluatable->False,
+In[846]:=",
  ExpressionUUID->"6ebd1c9a-a830-7743-8684-b9293ea94ada"],
 
 Cell[BoxData[{
@@ -11068,7 +10757,7 @@ Cell[BoxData[{
        "list"}], "]"}]}], "}"}], "]"}], "//", "TableForm"}]}], "Input",
  CellLabel->
   "9/7/26 13:18:37 \
-In[848]:=",Evaluatable->False,
+In[848]:=",
  ExpressionUUID->"cc437721-2f82-6c4d-8e2f-8ed77303a8d1"],
 
 Cell[BoxData[{
@@ -11131,7 +10820,7 @@ Cell[BoxData[{
     "TableForm"}], "]"}], ";"}]}], "Input",
  CellLabel->
   "9/7/26 13:18:38 \
-In[852]:=",Evaluatable->False,
+In[852]:=",
  ExpressionUUID->"4f9041c5-1856-0142-8e62-83d36ba19367"],
 
 Cell[BoxData[{
@@ -11164,7 +10853,7 @@ Cell[BoxData[{
     "TableForm"}], "]"}], ";"}]}], "Input",
  CellLabel->
   "9/7/26 13:55:40 \
-In[854]:=",Evaluatable->False,
+In[854]:=",
  ExpressionUUID->"8c5c14a6-db87-be4d-960f-3afae785c01c"],
 
 Cell[BoxData[
@@ -11238,7 +10927,7 @@ Cell[BoxData[
      "TableForm"}], "]"}], ";"}], "\[IndentingNewLine]", "*)"}]], "Input",
  CellLabel->
   "9/7/26 14:25:27 \
-In[857]:=",Evaluatable->False,
+In[857]:=",
  ExpressionUUID->"80c4b14b-ae51-144f-bf69-a37913da3e59"],
 
 Cell[BoxData[{"dirThePho", "\[IndentingNewLine]", 
@@ -11290,7 +10979,7 @@ Cell[BoxData[{"dirThePho", "\[IndentingNewLine]",
       RowBox[{"dirY", "\[Element]", "Reals"}]}], "}"}]}]}], "]"}]}], "Input",
  CellLabel->
   "9/7/26 14:25:27 \
-In[858]:=",Evaluatable->False,
+In[858]:=",
  ExpressionUUID->"d10908ea-8e6e-e24c-99e2-6e7e4a518664"],
 
 Cell[BoxData[
@@ -11331,7 +11020,7 @@ Cell[BoxData[
  NumberMarks->False,
  CellLabel->
   "9/7/26 14:25:28 \
-In[863]:=",Evaluatable->False,
+In[863]:=",
  ExpressionUUID->"0723c948-c180-2840-a37a-844983ca171f"],
 
 Cell[BoxData[{"dirThePho", "\[IndentingNewLine]", 
@@ -11352,7 +11041,7 @@ Cell[BoxData[{"dirThePho", "\[IndentingNewLine]",
     "ruleTrig"}], "]"}]}], "Input",
  CellLabel->
   "9/7/26 14:25:35 \
-In[864]:=",Evaluatable->False,
+In[864]:=",
  ExpressionUUID->"98f19183-767b-7349-9cba-0643b2c32acc"],
 
 Cell[BoxData[{
@@ -11367,7 +11056,7 @@ Cell[BoxData[{
   "]"}]}], "Input",
  CellLabel->
   "9/7/26 14:25:35 \
-In[866]:=",Evaluatable->False,
+In[866]:=",
  ExpressionUUID->"609eb327-9682-d142-a062-28badfb8612e"],
 
 Cell[BoxData[
@@ -11391,7 +11080,7 @@ Cell[BoxData[
    ";"}]}]], "Input",
  CellLabel->
   "9/7/26 14:25:40 \
-In[868]:=",Evaluatable->False,
+In[868]:=",
  ExpressionUUID->"d11a0055-b54e-4743-9e9a-c168fcbca14f"],
 
 Cell[BoxData[
@@ -11456,7 +11145,7 @@ Cell[BoxData[
           RowBox[{"f", ">", "0"}]}], "}"}]}], "]"}]}]}], "]"}]}]}]], "Input",
  CellLabel->
   "9/7/26 14:25:40 \
-In[869]:=",Evaluatable->False,
+In[869]:=",
  ExpressionUUID->"3bc98c1e-101b-614b-9712-638e833f329f"],
 
 Cell[BoxData[
@@ -11521,7 +11210,7 @@ Cell[BoxData[
           RowBox[{"f", ">", "0"}]}], "}"}]}], "]"}]}]}], "]"}]}]}]], "Input",
  CellLabel->
   "9/7/26 14:25:42 \
-In[873]:=",Evaluatable->False,
+In[873]:=",
  ExpressionUUID->"6c0b7ceb-d0b1-1848-8d43-f4b5d302dd8b"],
 
 Cell[BoxData[
@@ -11586,7 +11275,7 @@ Cell[BoxData[
           RowBox[{"f", ">", "0"}]}], "}"}]}], "]"}]}]}], "]"}]}]}]], "Input",
  CellLabel->
   "9/7/26 14:25:49 \
-In[877]:=",Evaluatable->False,
+In[877]:=",
  ExpressionUUID->"ccaa97a7-9773-c14f-bf39-1a476aefdf7b"],
 
 Cell[BoxData[
@@ -11651,7 +11340,7 @@ Cell[BoxData[
  CellChangeTimes->{3.922029139717159*^9},
  CellLabel->
   "9/7/26 14:26:15 \
-In[881]:=",Evaluatable->False,
+In[881]:=",
  ExpressionUUID->"c102ebca-b38b-e74a-81d1-9267ee9e0b76"],
 
 Cell[BoxData[
@@ -11682,7 +11371,7 @@ Cell[BoxData[
         RowBox[{"{", 
          RowBox[{"\[Theta]", ",", "0.5", ",", "ord"}], "}"}]}], "]"}], "//", 
       "Normal"}], "//", "FullSimplify"}]}], ";"}], 
-  "*)"}]], "Input",Evaluatable->False,
+  "*)"}]], "Input",
  ExpressionUUID->"6f9af19a-b3d7-3e4d-8651-d4caa6818beb"],
 
 Cell[BoxData[
@@ -11715,7 +11404,7 @@ Cell[BoxData[
        RowBox[{"{", 
         RowBox[{"\[Theta]", ",", "\[Theta]0", ",", "ord"}], "}"}]}], "]"}], "//",
       "Normal"}]}]}], 
-  "*)"}]], "Input",Evaluatable->False,
+  "*)"}]], "Input",
  ExpressionUUID->"84dba01f-86bc-894a-a8a7-8fcb7fcacbed"],
 
 Cell[BoxData[
@@ -11740,7 +11429,7 @@ Cell[BoxData[
     "]"}], "//", "Normal"}], "//", "FullSimplify"}]], "Input",
  CellLabel->
   "9/7/26 15:05:11 \
-In[899]:=",Evaluatable->False,
+In[899]:=",
  ExpressionUUID->"a7e8adfa-756c-0643-a7e4-8ac37e8e728b"],
 
 Cell[BoxData[{"calcPhoB2", "\[IndentingNewLine]", 
@@ -11764,7 +11453,7 @@ Cell[BoxData[{"calcPhoB2", "\[IndentingNewLine]",
    RowBox[{"aaa", "==", "0"}], ",", "dpq0z", ",", "Reals"}], "]"}]}], "Input",
  CellLabel->
   "9/7/26 15:05:26 \
-In[900]:=",Evaluatable->False,
+In[900]:=",
  ExpressionUUID->"b0aa95d5-44aa-8c44-b5ae-70cf34f2fe42"],
 
 Cell[BoxData[
@@ -11777,7 +11466,7 @@ Cell[BoxData[
   "FullSimplify"}]], "Input",
  CellLabel->
   "9/7/26 15:05:29 \
-In[904]:=",Evaluatable->False,
+In[904]:=",
  ExpressionUUID->"51a3702c-6ea0-cb4f-b900-2b4182efc7dd"],
 
 Cell[BoxData[
@@ -11793,7 +11482,7 @@ Cell[BoxData[
    RowBox[{"\[CapitalTheta]", "->", "0"}]}], "//", "FullSimplify"}]], "Input",
  CellLabel->
   "9/7/26 15:05:32 \
-In[905]:=",Evaluatable->False,
+In[905]:=",
  ExpressionUUID->"74fd0f41-cea9-6d4b-9486-ec6d1b300147"],
 
 Cell[BoxData[
@@ -11817,7 +11506,7 @@ Cell[BoxData[
        RowBox[{"/.", 
         RowBox[{"pq0z", "->", "\[Zeta]"}]}], "*)"}], "/.", "ruleTrig"}], "//",
       "FullSimplify"}]}], 
-   "*)"}]}]], "Input",Evaluatable->False,
+   "*)"}]}]], "Input",
  ExpressionUUID->"dfb70625-6163-7e4e-aad2-d40659ac0108"],
 
 Cell[BoxData[
@@ -11847,11 +11536,11 @@ Cell[BoxData[
     "FullSimplify"}]}]}]], "Input",
  CellLabel->
   "9/7/26 15:05:35 \
-In[906]:=",Evaluatable->False,
+In[906]:=",
  ExpressionUUID->"64124c0a-92f5-c745-84f2-4c8318f6e61d"],
 
 Cell[BoxData["killStop"], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"a8bcaa22-fcb4-9f45-ab81-6cdabfcf0776"],
 
 Cell[BoxData[
@@ -11954,7 +11643,7 @@ Cell[BoxData[
  CellChangeTimes->{3.9220291406146736`*^9},
  CellLabel->
   "9/7/26 15:05:40 \
-In[907]:=",Evaluatable->False,
+In[907]:=",
  ExpressionUUID->"efd33b7d-23d7-2e40-bdce-da3b6fd0aad6"],
 
 Cell[BoxData[
@@ -11969,7 +11658,7 @@ Cell[BoxData[
    "FullSimplify"}]}]], "Input",
  CellLabel->
   "5/30/23 19:53:38 \
-In[548]:=",Evaluatable->False,
+In[548]:=",
  ExpressionUUID->"c0613cbb-b1c5-1349-adae-c167c34e85dd"],
 
 Cell[BoxData[
@@ -11987,7 +11676,7 @@ Cell[BoxData[
       RowBox[{"[", "2", "]"}], "]"}]}], ")"}], "/.", 
    RowBox[{"\[Theta]", "->", "0"}]}], "//", 
   "FullSimplify"}]], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"3e024f92-dbae-6343-a798-58c202f58e8b"],
 
 Cell[BoxData[{
@@ -12087,7 +11776,7 @@ Cell[BoxData[{
  "CodeToolsOptions"-><|
   "CodeInspect" -> <|
     "Tags" -> <|"UnexpectedLetterlikeCharacter" -> <||>|>|>|>},
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"bdf8e9bd-7859-5348-8fce-80a8076d704c"],
 
 Cell[BoxData[{
@@ -12114,7 +11803,7 @@ Cell[BoxData[{
      RowBox[{"pq0x", ",", "0", ",", "ord"}], "}"}], ",", 
     RowBox[{"{", 
      RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}]}], "]"}], "]"}]}], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"d322f67f-5093-f44b-96f6-dd5411da2d77"],
 
 Cell[BoxData[
@@ -12141,7 +11830,7 @@ Cell[BoxData[
        RowBox[{"{", 
         RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}]}], "]"}], "]"}], "//.", 
     "ruleTrig"}], "//", "Simplify"}], "\[IndentingNewLine]"}]], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"b3ffa8ab-9aeb-954d-aa7d-4ffcfcd5fc77"],
 
 Cell[BoxData[{
@@ -12181,7 +11870,7 @@ Cell[BoxData[{
      RowBox[{"-", "2000"}], ",", 
      RowBox[{"+", "2000"}]}], "}"}], "\[IndentingNewLine]", ",", 
    RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], 
-  "]"}]}], "Input",Evaluatable->False,
+  "]"}]}], "Input",
  ExpressionUUID->"2c233f6d-f6fc-0448-8703-5518c0356a08"],
 
 Cell[BoxData[{
@@ -12233,7 +11922,7 @@ Cell[BoxData[{
        RowBox[{"[", "1", "]"}], "]"}], ",", 
       RowBox[{"pntsList", "[", 
        RowBox[{"[", "2", "]"}], "]"}]}], "]"}], "]"}], "]"}], 
-  "]"}]}], "Input",Evaluatable->False,
+  "]"}]}], "Input",
  ExpressionUUID->"fa963398-05a2-2d46-a4bf-6b84ecd9f361"],
 
 Cell[BoxData[
@@ -12250,7 +11939,7 @@ Cell[BoxData[
       RowBox[{"{", 
        RowBox[{"\[Theta]", ",", "0", ",", "ord"}], "}"}]}], "]"}], "]"}], "//",
     "Simplify"}]}]], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"86dffd50-189c-ee46-924d-8398840a5207"],
 
 Cell[BoxData[{
@@ -12278,7 +11967,7 @@ Cell[BoxData[{
    RowBox[{
    "pq0y", "->", 
     "0"}]}]}]}], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"07512936-e79b-dd4b-8e01-6b4ad7c0a6a1"],
 
 Cell[BoxData[
@@ -12295,7 +11984,7 @@ Cell[BoxData[
       RowBox[{"{", 
        RowBox[{"\[Theta]", ",", "0", ",", "ord"}], "}"}]}], "]"}], "]"}], "//",
     "Simplify"}]}]], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"f709734b-c477-fb41-b857-28f8e256a8c5"],
 
 Cell[BoxData[{
@@ -12323,7 +12012,7 @@ Cell[BoxData[{
    RowBox[{
    "pq0y", "->", 
     "0"}]}]}]}], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"b36c66f2-92b9-b542-afd7-3c92b4b3d1d4"],
 
 Cell[BoxData[{
@@ -12372,7 +12061,7 @@ Cell[BoxData[{
    RowBox[{"{", 
     RowBox[{"pq0y", ",", "0", ",", "1000"}], "}"}], ",", 
    RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], "]"}]}], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"4c0663f2-f4ba-cb40-b7cc-85b57eddbbfb"],
 
 Cell[BoxData[
@@ -12395,7 +12084,7 @@ Cell[BoxData[
     RowBox[{"\[Phi]", ",", "0", ",", 
      RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
    RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], 
-  "]"}]], "Input",Evaluatable->False,
+  "]"}]], "Input",
  ExpressionUUID->"7c8c911c-e0f3-b54a-a5c7-069f387b847e"],
 
 Cell[BoxData[{
@@ -12444,7 +12133,7 @@ Cell[BoxData[{
    RowBox[{"{", 
     RowBox[{"pq0x", ",", "0", ",", "1000"}], "}"}], ",", 
    RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], "]"}]}], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"25ee065c-be8c-0049-9563-4d3514f08950"],
 
 Cell[BoxData[
@@ -12467,7 +12156,7 @@ Cell[BoxData[
     RowBox[{"\[Phi]", ",", "0", ",", 
      RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
    RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], 
-  "]"}]], "Input",Evaluatable->False,
+  "]"}]], "Input",
  ExpressionUUID->"c5fb8914-bac3-7b48-bfb8-d53a2dd3b751"],
 
 Cell[BoxData[
@@ -12477,7 +12166,7 @@ Cell[BoxData[
     RowBox[{"thePhoB2", "/.", 
      RowBox[{"pq0z", "->", "\[Zeta]"}]}], 
     ")"}]}]}]], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"454e0223-a584-e948-86f1-372b5d478616"],
 
 Cell[BoxData[{
@@ -12542,7 +12231,7 @@ Cell[BoxData[{
    RowBox[{"{", 
     RowBox[{"pq0y", ",", "0", ",", "1000"}], "}"}], ",", 
    RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], "]"}]}], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"9cbd6519-a4de-3044-84e6-246160aef66d"],
 
 Cell[BoxData[
@@ -12550,7 +12239,7 @@ Cell[BoxData[
   RowBox[{"(", " ", 
    RowBox[{"thePhoB2", "/.", 
     RowBox[{"pq0z", "->", "\[Zeta]"}]}], ")"}]}]], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"031dab45-c1e8-9d49-9a70-b0ba391e37a5"],
 
 Cell[BoxData[
@@ -12601,7 +12290,7 @@ Cell[BoxData[
          RowBox[{"{", 
           RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}]}], "]"}], "]"}], "/.",
        "ruleParaxFocus"}], "//", "Simplify"}]}]}]}]], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"c8e070fa-9abe-4b45-b7fd-8b98c80e1d72"],
 
 Cell[BoxData[
@@ -12647,12 +12336,12 @@ Cell[BoxData[
           RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}]}], "]"}], "]"}], "/.",
        "ruleParaxFocus"}], "//", 
      "Simplify"}]}]}]}]], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"8ca63a87-f1d9-e140-a130-fcdeff41ae41"],
 
 Cell[BoxData[
  RowBox[{"rewrite", "[", "result", 
-  "]"}]], "Input",Evaluatable->False,
+  "]"}]], "Input",
  ExpressionUUID->"6bc71232-bf62-ab4e-b4ed-d915eebfabe7"],
 
 Cell[BoxData[{
@@ -12679,7 +12368,7 @@ Cell[BoxData[{
     RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", ",", "0", ",", "100"}], "}"}],
     ",", 
    RowBox[{"PlotRange", "->", "All"}]}], "]"}]}], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"e1aa6d63-f601-d84c-a59c-42863fe20e7d"],
 
 Cell[BoxData[{
@@ -12716,7 +12405,7 @@ Cell[BoxData[{
    RowBox[{"{", 
     RowBox[{"\[Phi]", ",", "0", ",", 
      RowBox[{"2", "\[Pi]"}]}], "}"}]}], " ", "]"}]}], "Input",
- NumberMarks->False,Evaluatable->False,
+ NumberMarks->False,
  ExpressionUUID->"881116ed-cddd-5e40-9c89-102604c023e6"],
 
 Cell[BoxData[
@@ -12786,7 +12475,7 @@ Cell[BoxData[
     RowBox[{"D", "[", 
      RowBox[{"g", ",", "t"}], "]"}], "//", 
     "FullSimplify"}]}]}]], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"4b84dc6f-8300-e747-9e06-4102acfa6824"],
 
 Cell[BoxData[
@@ -12820,7 +12509,7 @@ Cell[BoxData[
     RowBox[{"D", "[", 
      RowBox[{"g", ",", "t"}], "]"}], "//", 
     "FullSimplify"}]}]}]], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"ef3ccdbc-9a17-7541-bc8d-6f1f2c2d3742"]
 }, Open  ]],
 
@@ -12859,7 +12548,7 @@ Cell[BoxData[
      RowBox[{"[", "3", "]"}], "]"}]}]}], "]"}]], "Input",
  CellLabel->
   "5/30/23 20:32:58 \
-In[585]:=",Evaluatable->False,
+In[585]:=",
  ExpressionUUID->"02bcdf22-8461-1e4c-992e-2da8f241e5f8"],
 
 Cell[BoxData[{
@@ -13155,7 +12844,7 @@ Cell[BoxData[{
      RowBox[{"Back", ",", "Left"}], "}"}]}]}], "]"}]}], "Input",
  CellLabel->
   "5/30/23 20:33:10 \
-In[586]:=",Evaluatable->False,
+In[586]:=",
  ExpressionUUID->"64eab051-7c2d-bb47-a653-e04652a179ce"],
 
 Cell[BoxData[{
@@ -13183,7 +12872,7 @@ Cell[BoxData[{
  RowBox[{"Variables", "[", "%", "]"}]}], "Input",
  CellLabel->
   "5/30/23 20:33:32 \
-In[592]:=",Evaluatable->False,
+In[592]:=",
  ExpressionUUID->"50ed334d-c2a9-9548-806a-2158f45f05ea"],
 
 Cell[BoxData[
@@ -13229,7 +12918,7 @@ Cell[BoxData[
        RowBox[{"\[Delta]", "+", "\[CapitalPhi]"}], "]"}], "2"]}]}], "/.", 
    "ruleTrig"}], "//", 
   "FullSimplify"}]], \
-"Input",Evaluatable->False,
+"Input",
  ExpressionUUID->"cf88fdc2-ec1b-c248-82af-8fba36161651"],
 
 Cell["OTHER STUDIES", "Chapter",
@@ -14850,15 +14539,14 @@ Cell[BoxData[{
  CellLabel->
   "4/27/24 21:37:34 \
 In[612]:=",ExpressionUUID->"fe699afc-e39c-9e49-b97f-034feba25865"]
-}, Closed]]
 }, Closed]],
 
 Cell[CellGroupData[{
 
-Cell["Meridional ray: numerical example", "Subtitle",
+Cell["Meridional ray: numerical example", "Subsubtitle",
  CellTags->
   "Example numerics for meridional \
-ray",Background->RGBColor[0., 0.6745098039215687, 1.],
+ray",
  ExpressionUUID->"762eb00b-27de-c140-8ebc-3695a747531a"],
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24: corrected. This cell used theRay, \
@@ -14986,6 +14674,7 @@ that plane (mm); it was typed as -4.39 ", "*)"}], "\n",
          "Automatic"}], ",", RowBox[{"GridLines", "->", "Automatic"}], ",", 
        RowBox[{"Axes", "->", "True"}], ",", RowBox[{"AxesOrigin", "->", 
          RowBox[{"{", RowBox[{"0", ",", "0"}], "}"}]}]}], "]"}]}], "Input"]
+}, Closed]]
 }, Closed]],
 
 Cell[CellGroupData[{
@@ -16040,7 +15729,19 @@ Cell[BoxData[{
   "8/28/22 19:28:33 \
 In[819]:=",ExpressionUUID->"7cfedc4a-3a24-5246-a276-9189cd9a48be"],
 
-Cell[BoxData[{
+Cell[BoxData[{RowBox[{"(*", " 2026-12-25: datRay is the old data, defined here before its first use (it was 5 cells below). The name data is also a table of inputDataForRICH.wl, and was overwritten ", "*)"}], "\n", 
+ RowBox[{"(*", " its rule for d is left out: d=0 is set above, so the rule was 0->1.76 and changed every 0 ", "*)"}], "\n", 
+ RowBox[{
+  RowBox[{"datRay", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"\[Alpha]", "->", "alphaZeroOffsetRef"}], ",", 
+     RowBox[{"\[CapitalTheta]", "->", 
+      RowBox[{"15", "Degree"}]}], ",", 
+     RowBox[{"\[CapitalPhi]", "->", "0"}], ",", 
+     RowBox[{"\[Gamma]", "->", "0.05"}], ",", 
+     RowBox[{"theH", "->", "hRef"}], ",", 
+     RowBox[{"theZ", "->", "zRef"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
    RowBox[{"elevate", "[", "\[Alpha]_", "]"}], "=", 
@@ -16051,7 +15752,7 @@ Cell[BoxData[{
     RowBox[{
      RowBox[{"elevate", "[", 
       RowBox[{"-", "alphaZeroOffsetRef"}], "]"}], "[", "theBCOTra", "]"}], "/.",
-     "data"}], "//", "Chop"}]}], "\[IndentingNewLine]", 
+     "datRay"}], "//", "Chop"}]}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
    RowBox[{"elevate", "[", 
@@ -16103,24 +15804,24 @@ Cell[BoxData[{
  RowBox[{"tf", "=", 
   RowBox[{
    RowBox[{"{", 
-    RowBox[{"theBCO", ",", " ", "vect"}], "}"}], "/.", "data"}]}], "\[IndentingNewLine]", 
+    RowBox[{"theBCO", ",", " ", "vect"}], "}"}], "/.", "datRay"}]}], "\[IndentingNewLine]", 
  RowBox[{"tf", "=", 
   RowBox[{
    RowBox[{"Simplify", "@", 
-    RowBox[{"matTra", "[", "tf", "]"}]}], "/.", "data"}]}], "\[IndentingNewLine]", 
+    RowBox[{"matTra", "[", "tf", "]"}]}], "/.", "datRay"}]}], "\[IndentingNewLine]", 
  RowBox[{"tf", "=", 
   RowBox[{
    RowBox[{"Simplify", "@", 
-    RowBox[{"matRot1", "[", "tf", "]"}]}], "/.", "data"}]}], "\[IndentingNewLine]", 
+    RowBox[{"matRot1", "[", "tf", "]"}]}], "/.", "datRay"}]}], "\[IndentingNewLine]", 
  RowBox[{"tf", "=", 
   RowBox[{
    RowBox[{"Simplify", "@", 
-    RowBox[{"matRot2", "[", "tf", "]"}]}], "/.", "data"}]}], "\[IndentingNewLine]", 
+    RowBox[{"matRot2", "[", "tf", "]"}]}], "/.", "datRay"}]}], "\[IndentingNewLine]", 
  RowBox[{"tf", "=", 
   RowBox[{
    RowBox[{
     RowBox[{"Simplify", "@", 
-     RowBox[{"matRot3", "[", "tf", "]"}]}], "/.", "data"}], 
+     RowBox[{"matRot3", "[", "tf", "]"}]}], "/.", "datRay"}], 
    RowBox[{"(*", 
     RowBox[{
      RowBox[{
@@ -16141,7 +15842,7 @@ Cell[BoxData[{
    RowBox[{
     RowBox[{"First", "@", "tf"}], "/.", 
     RowBox[{"\[Alpha]", "->", 
-     RowBox[{"Pi", "/", "4"}]}]}], "/.", "data"}]}], "\n", 
+     RowBox[{"Pi", "/", "4"}]}]}], "/.", "datRay"}]}], "\n", 
  RowBox[{
   RowBox[{"dir", "=", 
    RowBox[{
@@ -16209,22 +15910,8 @@ Cell[BoxData[
  True,ExpressionUUID->"1b45de7f-05e4-364c-90a2-ff719a669a93"],
 
 Cell[BoxData[{
- RowBox[{
-  RowBox[{"data", "=", 
-   RowBox[{"{", 
-    RowBox[{
-     RowBox[{"d", "->", 
-      RowBox[{
-       RowBox[{"Norm", "[", "newOriginInLHCbFrame", "]"}], "/", "1000"}]}], ",", 
-     RowBox[{"\[Alpha]", "->", "alphaZeroOffsetRef"}], ",", 
-     RowBox[{"\[CapitalTheta]", "->", 
-      RowBox[{"15", "Degree"}]}], ",", 
-     RowBox[{"\[CapitalPhi]", "->", "0"}], ",", 
-     RowBox[{"\[Gamma]", "->", "0.05"}], ",", 
-     RowBox[{"theH", "->", "hRef"}], ",", 
-     RowBox[{"theZ", "->", "zRef"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"x0", "/.", "data"}], "\[IndentingNewLine]", 
- RowBox[{"dirTheTrkRot", "/.", "data"}], "\[IndentingNewLine]", 
+ RowBox[{"x0", "/.", "datRay"}], "\[IndentingNewLine]", 
+ RowBox[{"dirTheTrkRot", "/.", "datRay"}], "\[IndentingNewLine]", 
  RowBox[{"Print", "@", 
   RowBox[{"Graphics3D", "[", 
    RowBox[{
@@ -16270,7 +15957,7 @@ Cell[BoxData[{
            RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
           RowBox[{"{", 
            RowBox[{"eX", ",", 
-            RowBox[{"theBCOTraElv", "/.", "data"}]}], "}"}]}], "]"}]}], "}"}],
+            RowBox[{"theBCOTraElv", "/.", "datRay"}]}], "}"}]}], "]"}]}], "}"}],
        ",", "\[IndentingNewLine]", 
       RowBox[{"{", 
        RowBox[{
@@ -16308,7 +15995,7 @@ Cell[BoxData[{
          RowBox[{
           RowBox[{"{", 
            RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
-          RowBox[{"x0", "/.", "data"}]}], "}"}], "]"}], "]"}], ",", 
+          RowBox[{"x0", "/.", "datRay"}]}], "}"}], "]"}], "]"}], ",", 
       "\[IndentingNewLine]", 
       RowBox[{"Directive", "[", 
        RowBox[{"Black", ",", "Dotted"}], "]"}]}], 
@@ -16322,29 +16009,29 @@ Cell[BoxData[{
             RowBox[{"Arrow", "[", 
              RowBox[{"{", 
               RowBox[{
-               RowBox[{"x0", "/.", "data"}], ",", 
+               RowBox[{"x0", "/.", "datRay"}], ",", 
                RowBox[{
                 RowBox[{"(", 
-                 RowBox[{"x0", "/.", "data"}], ")"}], "+", 
+                 RowBox[{"x0", "/.", "datRay"}], ")"}], "+", 
                 RowBox[{"(", 
                  RowBox[{
                   RowBox[{
-                   RowBox[{"4", "dirTheTrkRot"}], "/.", "data"}], "/.", 
+                   RowBox[{"4", "dirTheTrkRot"}], "/.", "datRay"}], "/.", 
                   RowBox[{"\[CapitalPhi]", "->", 
                    RowBox[{"j", "*", "Degree"}]}]}], ")"}]}]}], "}"}], "]"}], 
             ",", "\[IndentingNewLine]", 
             RowBox[{"Arrow", "[", 
              RowBox[{"{", 
               RowBox[{
-               RowBox[{"x0", "/.", "data"}], ",", 
+               RowBox[{"x0", "/.", "datRay"}], ",", 
                RowBox[{
                 RowBox[{"(", 
-                 RowBox[{"x0", "/.", "data"}], ")"}], "+", 
+                 RowBox[{"x0", "/.", "datRay"}], ")"}], "+", 
                 RowBox[{"(", 
                  RowBox[{
                   RowBox[{
                    RowBox[{
-                    RowBox[{"2", "dirTheChrRot"}], "/.", "data"}], "/.", 
+                    RowBox[{"2", "dirTheChrRot"}], "/.", "datRay"}], "/.", 
                    RowBox[{"\[CapitalPhi]", "->", 
                     RowBox[{"j", "*", "Degree"}]}]}], "/.", 
                   RowBox[{"\[Eta]", "->", 
@@ -16374,7 +16061,7 @@ Cell[BoxData[{
        RowBox[{"{", 
         RowBox[{"0", ",", "4"}], "}"}]}], "}"}]}], ",", "\[IndentingNewLine]", 
     RowBox[{
-     RowBox[{"ViewCenter", "->", "x0"}], "/.", "data"}], ",", 
+     RowBox[{"ViewCenter", "->", "x0"}], "/.", "datRay"}], ",", 
     "\[IndentingNewLine]", 
     RowBox[{"ViewPoint", "->", 
      RowBox[{"{", 
@@ -18358,7 +18045,8 @@ Cell[BoxData[{
     RowBox[{"\[ScriptW]", "<", "r"}]}]}], "]"}]}], "Input",
  NumberMarks->False,ExpressionUUID->"30ff7f43-28e2-9644-8dd5-b3c01166a042"],
 
-Cell[BoxData[{"rulePhiPntPQ0PhoXY", "\n", 
+Cell[BoxData[{RowBox[{"(*", " 2026-12-25: corrected: g[...] in the TableForm, it was f[...], that has no such definition; and Clear[g], because g is defined with 5 arguments also in a cell above ", "*)"}], "\n", 
+"rulePhiPntPQ0PhoXY", "\n", 
  RowBox[{
   RowBox[{"pbpb", "/.", 
    RowBox[{"\[Zeta]", "->", "0"}]}], "/.", 
@@ -18382,6 +18070,8 @@ Cell[BoxData[{"rulePhiPntPQ0PhoXY", "\n",
    RowBox[{
     RowBox[{"-", "Pi"}], "/", "2"}]}]}], "\[IndentingNewLine]", 
  RowBox[{
+  RowBox[{"Clear", "[", "g", "]"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
   RowBox[{
    RowBox[{"g", "[", 
     RowBox[{"\[Rho]_", ",", "\[Theta]_", ",", "\[Phi]_", ",", "r_", ",", 
@@ -18396,7 +18086,7 @@ Cell[BoxData[{"rulePhiPntPQ0PhoXY", "\n",
      RowBox[{
       RowBox[{"-", "Pi"}], "/", "2"}]}]}]}], ";"}], "\[IndentingNewLine]", 
  RowBox[{"TableForm", "@", 
-  RowBox[{"f", "[", 
+  RowBox[{"g", "[", 
    RowBox[{"\[Rho]", ",", "\[Theta]", ",", "\[Phi]", ",", "r", ",", "f"}], 
    "]"}]}], "\n", 
  RowBox[{
