@@ -17,7 +17,7 @@ availableSettings::usage = "availableSettings[] returns the list of names accept
 bannerLine::usage = "bannerLine[char:\"-\", width:98] returns char repeated width times (at least once) as a String and does not print.";
 bigBanner::usage = "bigBanner[msg:\"\", char:\"=\", width:98] prints two banner lines above and below an optional message and returns msg.";
 cellsByStyle::usage = "cellsByStyle[styles] returns CellObject expressions from the evaluation notebook whose current CellStyle is a member of the supplied list of style names.";
-cellStylesEditorPalette::usage = "cellStylesEditorPalette creates and returns the interactive Cell Style Editor palette for the current input notebook. Temporary preview backgrounds are restored when the preview is cleared or the palette closes.";
+cellStylesEditorPalette::usage = "cellStylesEditorPalette creates and returns the interactive Cell Style Editor palette for the current input notebook. Find looks for the cells with a style and a property together (\"Any\" does not filter), in the whole notebook or only within the selected cells; Scan, Previous and Next go to the cells found, one at a time; the buttons then set formatting, style and properties of the cells found, or of the cells selected with the mouse. Temporary preview backgrounds are restored when the preview is cleared or the palette closes.";
 cellStylesScannerPalette::usage = "cellStylesScannerPalette creates and returns the interactive Cell Style Scanner palette for the current input notebook. It scans by style or exact Boolean cell property and restores its temporary highlight when the scan changes or the palette closes.";
 checkNewCreatedSymbols::usage = "checkNewCreatedSymbols[pattern:\"Global`*\", \"Show\" -> Automatic] shows (prints) the symbol names newly matching pattern since the previous call, and returns Null. \"Show\" -> True always shows them, False never; Automatic (the default) shows them when the debug flag base`debugPrintEnabledFlag is True (switch \"print diagnostics\"). The first call with a pattern only takes its snapshot.";
 checkProtection::usage = "checkProtection[symbol] returns an Association describing the held symbol's name, context, and Protected state. checkProtection[{symbols...}] operates elementwise. Invalid input produces a message and returns $Failed.";
@@ -1759,7 +1759,8 @@ saveAsPdfAllOutputCells[dir_: Automatic, imageSize_: Scaled[.8]] := Module[
 
 ClearAll[
   cellStylesEditorPalette, cellStylesScannerPalette,
-  explicitCellBackground, restoreCellBackgrounds, cellOptionValueQ
+  explicitCellBackground, restoreCellBackgrounds, cellOptionValueQ,
+  $editorProperties, editorFindCells, editorSearchBase, editorSetStyle, $editorCommonStyles
 ];
 
 explicitCellBackground[cell_CellObject] := Module[{rules},
@@ -1782,6 +1783,59 @@ restoreCellBackgrounds[cells_List, backgrounds_List] := Module[{count},
 cellOptionValueQ[cell_CellObject, option_, desired : (True | False)] :=
   TrueQ[Quiet @ Check[CurrentValue[cell, option], $Failed] === desired];
 
+(* 2026-12-24: for the Edit panel: search by style and property together, also only within the selection; change of the style *)
+
+(* the properties in the menu of the panel: option of the cell and value searched; "Any" does not filter *)
+$editorProperties = {
+  "Evaluatable" -> {Evaluatable, True},
+  "Non-Evaluatable" -> {Evaluatable, False},
+  "Initialization" -> {InitializationCell, True},
+  "Non-Initialization" -> {InitializationCell, False},
+  "Editable" -> {Editable, True},
+  "Non-Editable" -> {Editable, False},
+  "Open" -> {CellOpen, True},
+  "Closed" -> {CellOpen, False}
+};
+
+(* styles always offered by Set Style, together with those of the notebook *)
+$editorCommonStyles = {"Title", "Subtitle", "Chapter", "Section", "Subsection", "Subsubsection", "Text", "Input", "Code"};
+
+(* the cells of the list with the given style AND the given property; "Any" accepts all of them *)
+editorFindCells[list_List, style_String, prop_String] := Module[{cells = list, option, value},
+  If[style =!= "Any",
+    cells = Select[cells, MemberQ[Flatten[{CurrentValue[#, CellStyle]}], style] &]
+  ];
+  If[prop =!= "Any",
+    {option, value} = prop /. $editorProperties;
+    cells = Select[cells, cellOptionValueQ[#, option, value] &]
+  ];
+  cells
+];
+
+(* where Find searches: all the cells of the notebook, or, with within True, the cells selected in it *)
+(* (the bracket of a section selects all its cells). Scan, Previous and Next select one cell (shown), and Set Style leaves *)
+(* no selection: in these cases the search stays in the cells selected before (oldBase) *)
+editorSearchBase[notebook_, within : (True | False), shown_, oldBase_List] := Module[{selected},
+  If[! within, Return[Cells[notebook]]];
+  selected = SelectedCells[notebook];
+  If[selected === {} || selected === {shown}, oldBase, selected]
+];
+
+(* gives a new style to the cells, keeping their content and their other options; it returns the cells after the change *)
+(* the front end has no option for the style of a cell: the cell is read, its style is replaced, and it is written back *)
+(* the written cell is a new CellObject, at the same place: so the cells are found again by their position *)
+editorSetStyle[notebook_, cells_List, newStyle_String] := Module[{positions, content},
+  positions = Flatten[Position[Cells[notebook], #, {1}, Heads -> False] & /@ cells];
+  Do[
+    content = NotebookRead[cell];
+    If[MatchQ[content, Cell[_, _String, ___]] && content[[2]] =!= newStyle,
+      NotebookWrite[cell, ReplacePart[content, 2 -> newStyle]]
+    ],
+    {cell, cells}
+  ];
+  Cells[notebook][[positions]]
+];
+
 cellStylesEditorPalette :=
   CreatePalette[
     DynamicModule[
@@ -1790,6 +1844,10 @@ cellStylesEditorPalette :=
         targetCells = {}, previewing = False,
         previewCells = {}, previewBackups = {},
         minimized = False, selectionMode = "By Style",
+        prop = "Any", within = False, newStyle = "Text",   (* 2026-12-24 *)
+        (* cells searched last, position in the cells found of the cell shown by Scan, Previous, Next, and that cell *)
+        baseCells = {}, position = 0, shownCell = None,
+        propNames = Prepend[First /@ $editorProperties, "Any"], commonStyles = $editorCommonStyles,
         bgColor = Lighter[Yellow, 0.6],
         fmtOptions = {
           Background, FontColor, FontSize, FontWeight, FontSlant,
@@ -1801,8 +1859,6 @@ cellStylesEditorPalette :=
 
       Column[
         {
-          Style["Cell Batch Editor", Bold, 14],
-
           Row[
             {
               "Target: ",
@@ -1820,7 +1876,7 @@ cellStylesEditorPalette :=
                     previewBackups = {};
                   ]
                 ],
-                {"By Style", "Mouse Selection"}
+                {"By Style" -> "Search", "Mouse Selection"}
               ]
             },
             Alignment -> Center
@@ -1889,13 +1945,50 @@ cellStylesEditorPalette :=
                               previewBackups = {};
                             ]
                           ],
-                          Thread[styles -> styles],
-                          FieldSize -> 16,
+                          Prepend[styles, "Any"],
+                          FieldSize -> 14,
                           Enabled -> Dynamic[selectionMode === "By Style"]
                         ]
                       },
                       Alignment -> Center
                     ]
+                  ],
+
+                  (* 2026-12-24: Find looks for the cells with this style and this property *)
+                  Row[
+                    {
+                      "Property: ",
+                      PopupMenu[
+                        Dynamic[
+                          prop,
+                          Function[newProp,
+                            If[previewing,
+                              restoreCellBackgrounds[previewCells, previewBackups]
+                            ];
+                            prop = newProp;
+                            targetCells = {};
+                            previewing = False;
+                            previewCells = {};
+                            previewBackups = {};
+                          ]
+                        ],
+                        propNames,
+                        FieldSize -> 14,
+                        Enabled -> Dynamic[selectionMode === "By Style"]
+                      ]
+                    },
+                    Alignment -> Center
+                  ],
+
+                  Row[
+                    {
+                      Checkbox[
+                        Dynamic[within, (within = #; targetCells = {}) &],
+                        Enabled -> Dynamic[selectionMode === "By Style"]
+                      ],
+                      " only within the selected cells"
+                    },
+                    Alignment -> Center
                   ],
 
                   Row[
@@ -1911,7 +2004,7 @@ cellStylesEditorPalette :=
                           rawStyles = Quiet[CurrentValue[cells, CellStyle]];
                           styles = Sort @ DeleteDuplicates @ Cases[Flatten @ {rawStyles}, _String];
                           If[styles === {}, styles = {"Input"}];
-                          If[!MemberQ[styles, style], style = First[styles]];
+                          If[style =!= "Any" && !MemberQ[styles, style], style = First[styles]];
                           targetCells = {};
                           previewing = False;
                           previewCells = {};
@@ -1933,16 +2026,63 @@ cellStylesEditorPalette :=
                             previewing = False;
                             previewCells = {};
 
-                            targetCells =
-                              Select[
-                                Cells[nb],
-                                MemberQ[Flatten @ {CurrentValue[#, CellStyle]}, style] &
-                              ];
+                            baseCells = editorSearchBase[nb, within, shownCell, baseCells];
+                            targetCells = editorFindCells[baseCells, style, prop];
+                            position = 0;
 
                             previewBackups = {};
                           ];
                         ],
                         ImageSize -> 80,
+                        Enabled -> Dynamic[selectionMode === "By Style"]
+                      ]
+                    },
+                    Alignment -> Center
+                  ],
+
+                  (* 2026-12-24: Scan: Find, and go to the first cell found; Previous, Next: go to the other ones. The cell is selected *)
+                  Row[
+                    {
+                      Button[
+                        "Scan",
+                        nb = InputNotebook[];
+                        If[previewing,
+                          restoreCellBackgrounds[previewCells, previewBackups];
+                          previewing = False;
+                          previewCells = {};
+                          previewBackups = {};
+                        ];
+                        baseCells = editorSearchBase[nb, within, shownCell, baseCells];
+                        targetCells = editorFindCells[baseCells, style, prop];
+                        position = 0;
+                        If[targetCells =!= {},
+                          position = 1;
+                          shownCell = First[targetCells];
+                          SelectionMove[shownCell, All, Cell]
+                        ],
+                        ImageSize -> 66,
+                        Enabled -> Dynamic[selectionMode === "By Style"]
+                      ],
+
+                      Button[
+                        "Previous",
+                        If[targetCells =!= {},
+                          position = If[position <= 1, Length[targetCells], position - 1];
+                          shownCell = targetCells[[position]];
+                          SelectionMove[shownCell, All, Cell]
+                        ],
+                        ImageSize -> 66,
+                        Enabled -> Dynamic[selectionMode === "By Style"]
+                      ],
+
+                      Button[
+                        "Next",
+                        If[targetCells =!= {},
+                          position = If[position >= Length[targetCells], 1, position + 1];
+                          shownCell = targetCells[[position]];
+                          SelectionMove[shownCell, All, Cell]
+                        ],
+                        ImageSize -> 66,
                         Enabled -> Dynamic[selectionMode === "By Style"]
                       ]
                     },
@@ -1963,9 +2103,10 @@ cellStylesEditorPalette :=
                         selectionMode === "Mouse Selection",
                         ToString[Length[cells]] <> " mouse-selected cell(s).",
                         targetCells === {},
-                        "No active selection. Click Find first.",
+                        "No cells: click Find, or change the search.",
                         True,
-                        ToString[Length[targetCells]] <> " cell(s) with style \"" <> style <> "\""
+                        If[position > 0, "Cell " <> ToString[position] <> " of ", ""] <> ToString[Length[targetCells]] <>
+                          " found" <> If[within, ", within " <> ToString[Length[baseCells]] <> " cells", ""]
                       ]
                     ]
                   ],
@@ -2005,56 +2146,61 @@ cellStylesEditorPalette :=
                       {
                         Style["Apply to all matching cells", Bold, 11, GrayLevel[0.25]],
 
-                        Button[
-                          "Clear All Formatting",
-                          Module[{cells},
-                            cells =
-                              If[selectionMode === "Mouse Selection",
-                                SelectedCells[InputNotebook[]],
-                                targetCells
-                              ];
+                        Row[
+                          {
+                            Button[
+                              "Clear Format",
+                              Module[{cells},
+                                cells =
+                                  If[selectionMode === "Mouse Selection",
+                                    SelectedCells[InputNotebook[]],
+                                    targetCells
+                                  ];
 
-                            If[previewing,
-                              restoreCellBackgrounds[previewCells, previewBackups];
-                              previewing = False;
-                              previewCells = {};
-                              previewBackups = {};
-                            ];
+                                If[previewing,
+                                  restoreCellBackgrounds[previewCells, previewBackups];
+                                  previewing = False;
+                                  previewCells = {};
+                                  previewBackups = {};
+                                ];
 
-                            Do[
-                              Quiet[SetOptions[c, Thread[fmtOptions -> Inherited]]],
-                              {c, cells}
-                            ];
+                                Do[
+                                  Quiet[SetOptions[c, Thread[fmtOptions -> Inherited]]],
+                                  {c, cells}
+                                ];
 
-                            MessageDialog[
-                              ToString[Length[cells]] <> " cell(s) formatting cleared."
-                            ];
-                          ],
-                          ImageSize -> 205
-                        ],
+                                MessageDialog[
+                                  ToString[Length[cells]] <> " cell(s) formatting cleared."
+                                ];
+                              ],
+                              ImageSize -> 100
+                            ],
 
-                        Button[
-                          "Clear Background Only",
-                          Module[{cells},
-                            cells =
-                              If[selectionMode === "Mouse Selection",
-                                SelectedCells[InputNotebook[]],
-                                targetCells
-                              ];
+                            Button[
+                              "Clear Backgr.",
+                              Module[{cells},
+                                cells =
+                                  If[selectionMode === "Mouse Selection",
+                                    SelectedCells[InputNotebook[]],
+                                    targetCells
+                                  ];
 
-                            If[previewing,
-                              restoreCellBackgrounds[previewCells, previewBackups];
-                              previewing = False;
-                              previewCells = {};
-                              previewBackups = {};
-                            ];
+                                If[previewing,
+                                  restoreCellBackgrounds[previewCells, previewBackups];
+                                  previewing = False;
+                                  previewCells = {};
+                                  previewBackups = {};
+                                ];
 
-                            Do[
-                              Quiet[SetOptions[c, Background -> Inherited]],
-                              {c, cells}
-                            ];
-                          ],
-                          ImageSize -> 205
+                                Do[
+                                  Quiet[SetOptions[c, Background -> Inherited]],
+                                  {c, cells}
+                                ];
+                              ],
+                              ImageSize -> 100
+                            ]
+                          },
+                          Alignment -> Center
                         ],
 
                         Row[
@@ -2087,7 +2233,44 @@ cellStylesEditorPalette :=
                           Alignment -> Center
                         ],
 
-                        Delimiter,
+                        (* 2026-12-24: change of the style; the other options of the cells are kept *)
+                        Row[
+                          {
+                            Button[
+                              "Set Style",
+                              Module[{cells, changed},
+                                cells =
+                                  If[selectionMode === "Mouse Selection",
+                                    SelectedCells[InputNotebook[]],
+                                    targetCells
+                                  ];
+
+                                If[previewing,
+                                  restoreCellBackgrounds[previewCells, previewBackups];
+                                  previewing = False;
+                                  previewCells = {};
+                                  previewBackups = {};
+                                ];
+
+                                If[cells =!= {},
+                                  changed = editorSetStyle[ParentNotebook[First[cells]], cells, newStyle];
+                                  (* the changed cells are new objects: replace the old ones also here *)
+                                  If[Length[changed] === Length[cells],
+                                    {baseCells, shownCell} = {baseCells, shownCell} /. Thread[cells -> changed]
+                                  ];
+                                  (* the same cells stay the target, so that a property can be set after the style *)
+                                  If[selectionMode === "By Style", targetCells = changed];
+                                ];
+                              ],
+                              ImageSize -> 80,
+                              Method -> "Queued"
+                            ],
+                            Dynamic[
+                              PopupMenu[Dynamic[newStyle], Union[commonStyles, styles], FieldSize -> 10]
+                            ]
+                          },
+                          Alignment -> Center
+                        ],
 
                         Row[
                           {
@@ -2233,10 +2416,10 @@ cellStylesEditorPalette :=
                           Alignment -> Center
                         ]
                       },
-                      Spacings -> 0.9,
+                      Spacings -> 0.4,
                       Alignment -> Center
                     ],
-                    FrameMargins -> 8,
+                    FrameMargins -> 4,
                     RoundingRadius -> 5,
                     FrameStyle -> Directive[GrayLevel[0.65], Dashed]
                   ],
@@ -2272,13 +2455,13 @@ cellStylesEditorPalette :=
                     Alignment -> Center
                   ]
                 },
-                Spacings -> 1.2,
+                Spacings -> 0.5,
                 Alignment -> Center
               ]
             ]
           ]
         },
-        Spacings -> 1.2,
+        Spacings -> 0.5,
         Alignment -> Center
       ],
 
@@ -2289,7 +2472,7 @@ cellStylesEditorPalette :=
           rawStyles = Quiet[CurrentValue[cells, CellStyle]];
           styles = Sort @ DeleteDuplicates @ Cases[Flatten @ {rawStyles}, _String];
           If[styles === {}, styles = {"Input"}];
-          If[!MemberQ[styles, style], style = First[styles]]
+          If[style =!= "Any" && !MemberQ[styles, style], style = First[styles]]
         ]
       ),
 
