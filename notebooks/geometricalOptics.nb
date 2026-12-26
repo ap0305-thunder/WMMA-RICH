@@ -13023,7 +13023,7 @@ In[477]:=",ExpressionUUID->"632779c3-d74a-c048-9bcb-75299129f43e"],
 
 Cell[CellGroupData[{
 
-Cell["theRay0, calculation 1: analytic ray tracing to the FS", "Chapter",
+Cell["theRay0, calculation 1: analytic ray tracing to the FS", "Section",
  Background->RGBColor[0.88, 1, 0.88],
  ExpressionUUID->"34d3df22-96f3-e349-9efd-64f00b9f2c0d"],
 
@@ -13185,7 +13185,7 @@ In[490]:=",ExpressionUUID->"e9fe16c7-689b-294b-b3de-57adc54d1a40"]
 
 Cell[CellGroupData[{
 
-Cell["theRay0, calculation 2: analytic ray tracing to the FS", "Chapter",
+Cell["theRay0, calculation 2: analytic ray tracing to the FS", "Section",
  Background->RGBColor[0.88, 1, 0.88],
  ExpressionUUID->"7d8b6a46-83b0-5942-91e6-c50bc30ce72f"],
 
@@ -13409,7 +13409,7 @@ In[535]:=",ExpressionUUID->"4418123c-d0c9-714f-b18d-f67caf00f678"],
 
 Cell[CellGroupData[{
 
-Cell["theRay1, calculation 1: analytic ray tracing to the FS", "Chapter",
+Cell["theRay1, calculation 1: analytic ray tracing to the FS", "Section",
  Background->RGBColor[0.88, 1, 0.88],
  ExpressionUUID->"b0f904e9-0531-7e43-a0e9-d54f8897a79d"],
 
@@ -13570,7 +13570,7 @@ In[538]:=",ExpressionUUID->"639b343a-36b3-d04a-8e5d-b838c0ec60dd"]
 
 Cell[CellGroupData[{
 
-Cell["theRay1, calculation 2: analytic ray tracing to the FS", "Chapter",
+Cell["theRay1, calculation 2: analytic ray tracing to the FS", "Section",
  Background->RGBColor[0.88, 1, 0.88],
  ExpressionUUID->"d13df502-c014-6c47-81fc-993ca4f930ea"],
 
