@@ -17,8 +17,8 @@ availableSettings::usage = "availableSettings[] returns the list of names accept
 bannerLine::usage = "bannerLine[char:\"-\", width:98] returns char repeated width times (at least once) as a String and does not print.";
 bigBanner::usage = "bigBanner[msg:\"\", char:\"=\", width:98] prints two banner lines above and below an optional message and returns msg.";
 cellsByStyle::usage = "cellsByStyle[styles] returns CellObject expressions from the evaluation notebook whose current CellStyle is a member of the supplied list of style names.";
-cellStylesEditorPalette::usage = "cellStylesEditorPalette creates and returns the interactive Cell Style Editor palette for the current input notebook. Find looks for the cells with a style and a property together (\"Any\" does not filter), in the whole notebook or only within the selected cells; Scan, Previous and Next go to the cells found, one at a time; the buttons then set formatting, style and properties of the cells found, or of the cells selected with the mouse. Temporary preview backgrounds are restored when the preview is cleared or the palette closes.";
-cellStylesScannerPalette::usage = "cellStylesScannerPalette creates and returns the interactive Cell Style Scanner palette for the current input notebook. It scans by style or exact Boolean cell property and restores its temporary highlight when the scan changes or the palette closes.";
+cellStylesEditorPalette::usage = "cellStylesEditorPalette creates and returns the interactive Cell Style Editor palette for the current input notebook. Find looks for the cells with a style, a property and a text together (\"Any\", or no text, does not filter), in the whole notebook or only within the selected cells; Scan, Previous and Next go to the cells found, one at a time; the buttons then set formatting, style and properties of the cells found, or of the cells selected with the mouse. Temporary preview backgrounds are restored when the preview is cleared or the palette closes.";
+cellStylesScannerPalette::usage = "cellStylesScannerPalette opens the Cell Style Editor palette (cellStylesEditorPalette), which replaced the Cell Style Scanner on 2026-12-25. The name is kept for the toolbars saved in the notebooks.";
 checkNewCreatedSymbols::usage = "checkNewCreatedSymbols[pattern:\"Global`*\", \"Show\" -> Automatic] shows (prints) the symbol names newly matching pattern since the previous call, and returns Null. \"Show\" -> True always shows them, False never; Automatic (the default) shows them when the debug flag base`debugPrintEnabledFlag is True (switch \"print diagnostics\"). The first call with a pattern only takes its snapshot.";
 checkProtection::usage = "checkProtection[symbol] returns an Association describing the held symbol's name, context, and Protected state. checkProtection[{symbols...}] operates elementwise. Invalid input produces a message and returns $Failed.";
 clearAllProtected::usage = "clearAllProtected[symbol] unprotects and ClearAll-clears one non-System symbol, returning Null. A list of symbols is handled elementwise. It holds its argument and refuses System symbols; invalid input returns $Failed.";
@@ -30,7 +30,7 @@ exportGraphicsToPDF::usage = "exportGraphicsToPDF[graphics, what:\"what\", type:
 $exportGraphicsToPDFMode::usage = "$exportGraphicsToPDFMode controls exportGraphicsToPDF. \"Button\" (the default) prints a button that performs the export when clicked, \"Immediate\" exports at once, and \"Disabled\" only returns the resolved output filename.";
 goBack::usage = "goBack[] selects and removes the most recently recorded CellObject from the RICH docked-toolbar navigation history. It returns the selected CellObject, or $Failed when the history is empty.";
 initialContexts::usage = "initialContexts is the de-duplicated list of contexts observed when myNotebookInit initializes; showContextInfo[] uses it as its baseline.";
-installDockedCells::usage = "installDockedCells[notebook:Automatic] installs the RICH navigation and evaluation toolbar in a notebook. Automatic uses EvaluationNotebook[]. It requires a notebook front end and returns the target NotebookObject, or $Failed on failure.";
+installDockedCells::usage = "installDockedCells[notebook:Automatic] installs the RICH navigation and evaluation toolbar in a notebook, with the drop-down table of contents. Automatic uses EvaluationNotebook[]. It requires a notebook front end and returns the target NotebookObject, or $Failed on failure.";
 killStop::usage = "killStop prints a stop banner and the current MSG/Message cells, then requests EvaluatorAbort through the front end. It is a delayed symbol and is not a reliable headless kernel control-flow mechanism.";
 listInitializationCells::usage = "listInitializationCells[] returns InputForm Strings for Input or Code cells marked as initialization cells in the evaluation notebook.";
 loadMyFile::usage = "loadMyFile[file, dir:Automatic] loads dir/file exclusively when dir is an explicit directory String. With Automatic it tries Directory[]/file and then the evaluation notebook directory/file. It evaluates the resolved file with Get and returns its full path on success. Messages emitted by Get remain visible but do not by themselves cause failure. A missing file, aborted Get, or Get result of $Failed emits a detailed loadMyFile message, prints diagnostics, and returns $Failed; definitions created before a failure are not rolled back.";
@@ -1760,11 +1760,13 @@ saveAsPdfAllOutputCells[dir_: Automatic, imageSize_: Scaled[.8]] := Module[
 ClearAll[
   cellStylesEditorPalette, cellStylesScannerPalette,
   explicitCellBackground, restoreCellBackgrounds, cellOptionValueQ,
-  $editorProperties, editorFindCells, editorSearchBase, editorSetStyle, $editorCommonStyles
+  $editorProperties, editorEvaluatedQ, editorTagQ, editorCellText, editorNoSpaces, editorFindCells, editorNotebook, editorSearchBase, editorShowCell, editorSetStyle, $editorCommonStyles
 ];
 
 explicitCellBackground[cell_CellObject] := Module[{rules},
-  rules = Quiet @ Check[Options[cell, Background], {}];
+  (* 2026-12-25: Options[cell], only the options set in the cell. Options[cell, Background] gives the default colour also when *)
+  (* the cell has no background, and after a preview that colour stayed written in the cell *)
+  rules = Quiet @ Check[Options[cell], {}];
   Replace[rules, {
     {___, Background -> value_, ___} :> value,
     _ :> Inherited
@@ -1785,7 +1787,17 @@ cellOptionValueQ[cell_CellObject, option_, desired : (True | False)] :=
 
 (* 2026-12-24: for the Edit panel: search by style and property together, also only within the selection; change of the style *)
 
-(* the properties in the menu of the panel: option of the cell and value searched; "Any" does not filter *)
+(* 2026-12-25: evaluated: the cell has a label In[n]. The label is saved with the notebook, so it can be of an earlier session; *)
+(* the front end takes it away when the cell is changed *)
+editorEvaluatedQ[cell_CellObject] := Module[{label = Quiet[CurrentValue[cell, CellLabel]]},
+  StringQ[label] && StringStartsQ[label, "In["]
+];
+
+(* 2026-12-25: the cell has at least one tag *)
+editorTagQ[cell_CellObject] := MemberQ[Flatten[{Quiet[CurrentValue[cell, CellTags]]}], tag_String /; tag =!= ""];
+
+(* the properties in the menu of the panel: option of the cell and value searched, or a function that is True for the cells searched; *)
+(* "Any" does not filter *)
 $editorProperties = {
   "Evaluatable" -> {Evaluatable, True},
   "Non-Evaluatable" -> {Evaluatable, False},
@@ -1794,22 +1806,62 @@ $editorProperties = {
   "Editable" -> {Editable, True},
   "Non-Editable" -> {Editable, False},
   "Open" -> {CellOpen, True},
-  "Closed" -> {CellOpen, False}
+  "Closed" -> {CellOpen, False},
+  (* 2026-12-25: from the old Scan panel *)
+  "Deletable" -> {Deletable, True},
+  "Non-Deletable" -> {Deletable, False},
+  (* 2026-12-25: Not Evaluated: only the cells that can be evaluated. Generated: outputs, prints, messages. Init. Group: the option *)
+  (* InitializationGroup of the front end (its name is a string because the kernel has no such symbol), not InitializationCell *)
+  (* a cell written in the file with $CellContext`InitializationGroup does not have it: the front end ignores that name *)
+  "Evaluated" -> editorEvaluatedQ,
+  "Not Evaluated" -> (cellOptionValueQ[#, Evaluatable, True] && ! editorEvaluatedQ[#] &),
+  "Generated" -> {GeneratedCell, True},
+  "Not Generated" -> {GeneratedCell, False},
+  "Init. Group" -> {"InitializationGroup", True},
+  "Not Init. Group" -> {"InitializationGroup", False},
+  "With Tag" -> editorTagQ,
+  "Without Tag" -> (! editorTagQ[#] &)
 };
 
 (* styles always offered by Set Style, together with those of the notebook *)
 $editorCommonStyles = {"Title", "Subtitle", "Chapter", "Section", "Subsection", "Subsubsection", "Text", "Input", "Code"};
 
+(* 2026-12-25: the text of a cell, for the search: the strings of its boxes, one after the other. Powers, indices, fractions and roots *)
+(* are written x^2, x_i, a/b, Sqrt[x]; the options (colours, fonts) are left out. Spaces and new lines are taken away by editorNoSpaces *)
+editorCellText[Cell[content_, ___]] := StringJoin[Cases[
+  content /. {_Rule | _RuleDelayed -> Nothing} //. {
+    SuperscriptBox[a_, b_, ___] :> {a, "^", b},
+    SubscriptBox[a_, b_, ___] :> {a, "_", b},
+    FractionBox[a_, b_, ___] :> {a, "/", b},
+    SqrtBox[a_, ___] :> {"Sqrt[", a, "]"}
+  },
+  _String, {0, Infinity}]];
+editorCellText[_] := "";
+
+editorNoSpaces[text_String] := StringReplace[text, WhitespaceCharacter | "\[IndentingNewLine]" -> ""];
+
 (* the cells of the list with the given style AND the given property; "Any" accepts all of them *)
-editorFindCells[list_List, style_String, prop_String] := Module[{cells = list, option, value},
+(* 2026-12-25: AND with the given text in them (capital and small letters are the same, spaces do not count); "" accepts all of them *)
+editorFindCells[list_List, style_String, prop_String, text_String] := Module[{cells = list, test, words},
   If[style =!= "Any",
     cells = Select[cells, MemberQ[Flatten[{CurrentValue[#, CellStyle]}], style] &]
   ];
   If[prop =!= "Any",
-    {option, value} = prop /. $editorProperties;
-    cells = Select[cells, cellOptionValueQ[#, option, value] &]
+    test = prop /. $editorProperties;
+    cells = If[ListQ[test], Select[cells, cellOptionValueQ[#, test[[1]], test[[2]]] &], Select[cells, test]]
+  ];
+  words = editorNoSpaces[text];
+  If[words =!= "" && cells =!= {},
+    (* reading the cells takes the time: with 1000 cells a few seconds for the first search, less than one for the next ones *)
+    cells = Pick[cells, StringContainsQ[editorNoSpaces[editorCellText[#]], words, IgnoreCase -> True] & /@ NotebookRead[cells]]
   ];
   cells
+];
+
+(* 2026-12-25: the notebook to search: the input notebook. After typing in the panel this could be the panel itself, or none: *)
+(* then it is the notebook searched before *)
+editorNotebook[old_] := Module[{new = InputNotebook[]},
+  If[Head[new] =!= NotebookObject || CurrentValue[new, WindowFrame] === "Palette", old, new]
 ];
 
 (* where Find searches: all the cells of the notebook, or, with within True, the cells selected in it *)
@@ -1819,6 +1871,16 @@ editorSearchBase[notebook_, within : (True | False), shown_, oldBase_List] := Mo
   If[! within, Return[Cells[notebook]]];
   selected = SelectedCells[notebook];
   If[selected === {} || selected === {shown}, oldBase, selected]
+];
+
+(* 2026-12-25: for Scan, Previous and Next: select the cell and give it a temporary yellow background; it returns the background *)
+(* that the cell had, for restoreCellBackgrounds. The panel treats it as a preview of one cell: all that ends a preview *)
+(* (a new search, a change of the cells, Unpreview, closing the panel) also takes the yellow away *)
+editorShowCell[cell_CellObject] := Module[{background},
+  background = explicitCellBackground[cell];
+  SelectionMove[cell, All, Cell];
+  Quiet[SetOptions[cell, Background -> Lighter[Yellow, 0.7]]];
+  background
 ];
 
 (* gives a new style to the cells, keeping their content and their other options; it returns the cells after the change *)
@@ -1845,6 +1907,7 @@ cellStylesEditorPalette :=
         previewCells = {}, previewBackups = {},
         minimized = False, selectionMode = "By Style",
         prop = "Any", within = False, newStyle = "Text",   (* 2026-12-24 *)
+        text = "",   (* 2026-12-25: text searched in the cells *)
         (* cells searched last, position in the cells found of the cell shown by Scan, Previous, Next, and that cell *)
         baseCells = {}, position = 0, shownCell = None,
         propNames = Prepend[First /@ $editorProperties, "Any"], commonStyles = $editorCommonStyles,
@@ -1980,6 +2043,21 @@ cellStylesEditorPalette :=
                     Alignment -> Center
                   ],
 
+                  (* 2026-12-25: and that contain this text; empty: any text *)
+                  Row[
+                    {
+                      "Contains: ",
+                      InputField[
+                        Dynamic[text, (text = #; targetCells = {}) &],
+                        String,
+                        FieldSize -> 14,
+                        ContinuousAction -> True,
+                        Enabled -> Dynamic[selectionMode === "By Style"]
+                      ]
+                    },
+                    Alignment -> Center
+                  ],
+
                   Row[
                     {
                       Checkbox[
@@ -1999,7 +2077,7 @@ cellStylesEditorPalette :=
                           If[previewing,
                             restoreCellBackgrounds[previewCells, previewBackups]
                           ];
-                          nb = InputNotebook[];
+                          nb = editorNotebook[nb];
                           cells = Cells[nb];
                           rawStyles = Quiet[CurrentValue[cells, CellStyle]];
                           styles = Sort @ DeleteDuplicates @ Cases[Flatten @ {rawStyles}, _String];
@@ -2017,7 +2095,7 @@ cellStylesEditorPalette :=
                         "Find",
                         Module[{},
                           If[selectionMode === "By Style",
-                            nb = InputNotebook[];
+                            nb = editorNotebook[nb];
 
                             If[previewing,
                               restoreCellBackgrounds[previewCells, previewBackups];
@@ -2027,7 +2105,7 @@ cellStylesEditorPalette :=
                             previewCells = {};
 
                             baseCells = editorSearchBase[nb, within, shownCell, baseCells];
-                            targetCells = editorFindCells[baseCells, style, prop];
+                            targetCells = editorFindCells[baseCells, style, prop, text];
                             position = 0;
 
                             previewBackups = {};
@@ -2041,11 +2119,12 @@ cellStylesEditorPalette :=
                   ],
 
                   (* 2026-12-24: Scan: Find, and go to the first cell found; Previous, Next: go to the other ones. The cell is selected *)
+                  (* 2026-12-25: and has a yellow background, as in the old Scan panel, until the next search or Unpreview *)
                   Row[
                     {
                       Button[
                         "Scan",
-                        nb = InputNotebook[];
+                        nb = editorNotebook[nb];
                         If[previewing,
                           restoreCellBackgrounds[previewCells, previewBackups];
                           previewing = False;
@@ -2053,12 +2132,14 @@ cellStylesEditorPalette :=
                           previewBackups = {};
                         ];
                         baseCells = editorSearchBase[nb, within, shownCell, baseCells];
-                        targetCells = editorFindCells[baseCells, style, prop];
+                        targetCells = editorFindCells[baseCells, style, prop, text];
                         position = 0;
                         If[targetCells =!= {},
                           position = 1;
                           shownCell = First[targetCells];
-                          SelectionMove[shownCell, All, Cell]
+                          previewBackups = {editorShowCell[shownCell]};
+                          previewCells = {shownCell};
+                          previewing = True
                         ],
                         ImageSize -> 66,
                         Enabled -> Dynamic[selectionMode === "By Style"]
@@ -2067,9 +2148,12 @@ cellStylesEditorPalette :=
                       Button[
                         "Previous",
                         If[targetCells =!= {},
+                          If[previewing, restoreCellBackgrounds[previewCells, previewBackups]];
                           position = If[position <= 1, Length[targetCells], position - 1];
                           shownCell = targetCells[[position]];
-                          SelectionMove[shownCell, All, Cell]
+                          previewBackups = {editorShowCell[shownCell]};
+                          previewCells = {shownCell};
+                          previewing = True
                         ],
                         ImageSize -> 66,
                         Enabled -> Dynamic[selectionMode === "By Style"]
@@ -2078,9 +2162,12 @@ cellStylesEditorPalette :=
                       Button[
                         "Next",
                         If[targetCells =!= {},
+                          If[previewing, restoreCellBackgrounds[previewCells, previewBackups]];
                           position = If[position >= Length[targetCells], 1, position + 1];
                           shownCell = targetCells[[position]];
-                          SelectionMove[shownCell, All, Cell]
+                          previewBackups = {editorShowCell[shownCell]};
+                          previewCells = {shownCell};
+                          previewing = True
                         ],
                         ImageSize -> 66,
                         Enabled -> Dynamic[selectionMode === "By Style"]
@@ -2487,429 +2574,16 @@ cellStylesEditorPalette :=
   ];
 
 
-ClearAll[cellStylesScannerPalette];
-
-cellStylesScannerPalette :=
-  CreatePalette[
-    DynamicModule[
-      {
-        nb = InputNotebook[], styles = {}, style = "Message",
-        matches = {}, index = 0, prop = "Initialization",
-        propMatches = {}, propIndex = 0,
-        highlightedCell = None, oldBackground = Inherited,
-        propList = {
-          "Initialization", "Evaluatable", "Editable", "Open", "Deletable",
-          "Non-Initialization", "Non-Evaluatable", "Non-Editable", "Closed", "Non-Deletable"
-        },
-        propOptionMap = <|
-          "Initialization" -> {InitializationCell, True},
-          "Evaluatable" -> {Evaluatable, True},
-          "Editable" -> {Editable, True},
-          "Open" -> {CellOpen, True},
-          "Deletable" -> {Deletable, True},
-          "Non-Initialization" -> {InitializationCell, False},
-          "Non-Evaluatable" -> {Evaluatable, False},
-          "Non-Editable" -> {Editable, False},
-          "Closed" -> {CellOpen, False},
-          "Non-Deletable" -> {Deletable, False}
-        |>,
-        minimized = False
-      },
-
-      Column[
-        {
-          Style["Cell Style Scanner", Bold, 14],
-
-          Dynamic[
-            If[
-              minimized,
-
-              Column[
-                {
-                  Style["Palette minimized", GrayLevel[0.4], 10],
-
-                  Row[
-                    {
-                      Button[
-                        Style["-", White, FontSize -> 10, Bold],
-                        minimized = False,
-                        ImageSize -> {42, 18},
-                        Background -> RGBColor[0.2, 0.65, 0.25],
-                        Method -> "Queued"
-                      ],
-
-                      Spacer[8],
-
-                      Button[
-                        Style["\[Times]", White, FontSize -> 10, Bold],
-                        (
-                          If[highlightedCell =!= None,
-                            Quiet[SetOptions[highlightedCell, Background -> oldBackground]];
-                            highlightedCell = None;
-                            oldBackground = Inherited;
-                          ];
-                          NotebookClose[EvaluationNotebook[]]
-                        ),
-                        ImageSize -> {42, 18},
-                        Background -> RGBColor[0.78, 0.18, 0.18],
-                        Method -> "Queued"
-                      ]
-                    },
-                    Alignment -> Center
-                  ]
-                },
-                Spacings -> 1.0,
-                Alignment -> Center
-              ],
-
-              Column[
-                {
-                  Button[
-                    "Refresh Styles",
-                    Module[{cells, rawStyles},
-                      If[highlightedCell =!= None,
-                        Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-                      ];
-                      highlightedCell = None;
-                      oldBackground = Inherited;
-                      matches = {};
-                      index = 0;
-                      propMatches = {};
-                      propIndex = 0;
-                      nb = InputNotebook[];
-                      cells = Cells[nb];
-                      rawStyles = Quiet[CurrentValue[cells, CellStyle]];
-                      styles = Sort @ DeleteDuplicates @ Cases[Flatten @ {rawStyles}, _String];
-                      If[styles === {}, styles = {"Input"}];
-                      If[!MemberQ[styles, style], style = First[styles]];
-                    ],
-                    ImageSize -> 120
-                  ],
-
-                  Dynamic[
-                    Row[
-                      {
-                        "Style: ",
-                        PopupMenu[
-                          Dynamic[
-                            style,
-                            Function[newStyle,
-                              If[highlightedCell =!= None,
-                                Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-                              ];
-                              highlightedCell = None;
-                              oldBackground = Inherited;
-                              matches = {};
-                              index = 0;
-                              propMatches = {};
-                              propIndex = 0;
-                              style = newStyle;
-                            ]
-                          ],
-                          Thread[styles -> styles],
-                          FieldSize -> 16
-                        ]
-                      },
-                      Alignment -> Center
-                    ]
-                  ],
-
-                  Row[
-                    {
-                      Button[
-                        "Scan",
-                        Module[{},
-                          nb = InputNotebook[];
-                          matches = Cells[nb, CellStyle -> style];
-                          propMatches = {};
-                          propIndex = 0;
-                          index = If[matches === {}, 0, 1];
-
-                          If[highlightedCell =!= None,
-                            Quiet[SetOptions[highlightedCell, Background -> oldBackground]];
-                            highlightedCell = None;
-                            oldBackground = Inherited;
-                          ];
-
-                          If[matches === {},
-                            MessageDialog["No cells found with style \"" <> style <> "\"."],
-                            SelectionMove[matches[[index]], All, Cell];
-                            oldBackground = explicitCellBackground[matches[[index]]];
-                            Quiet[SetOptions[matches[[index]], Background -> Lighter[Yellow, 0.7]]];
-                            highlightedCell = matches[[index]];
-                          ];
-                        ],
-                        ImageSize -> 100
-                      ],
-
-                      Button[
-                        "Count",
-                        MessageDialog[
-                          "Found " <>
-                            ToString[Length[Cells[nb, CellStyle -> style]]] <>
-                            " cell(s) with style \"" <> style <> "\"."
-                        ],
-                        ImageSize -> 100
-                      ]
-                    },
-                    Alignment -> Center
-                  ],
-
-                  Framed[
-                    Column[
-                      {
-                        Style["Cell Property Filter", Bold, 11, GrayLevel[0.25]],
-
-                        Dynamic[
-                          Row[
-                            {
-                              "Property: ",
-                              PopupMenu[
-                                Dynamic[
-                                  prop,
-                                  Function[newProp,
-                                    If[highlightedCell =!= None,
-                                      Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-                                    ];
-                                    highlightedCell = None;
-                                    oldBackground = Inherited;
-                                    matches = {};
-                                    index = 0;
-                                    propMatches = {};
-                                    propIndex = 0;
-                                    prop = newProp;
-                                  ]
-                                ],
-                                propList,
-                                FieldSize -> 16
-                              ]
-                            },
-                            Alignment -> Center
-                          ]
-                        ],
-
-                        Row[
-                          {
-                            Button[
-                              "Scan",
-                              Module[{optName, desired},
-                                nb = InputNotebook[];
-                                {optName, desired} = propOptionMap[prop];
-                                propMatches = Select[
-                                  Cells[nb],
-                                  cellOptionValueQ[#, optName, desired] &
-                                ];
-                                matches = {};
-                                index = 0;
-                                propIndex = If[propMatches === {}, 0, 1];
-
-                                If[highlightedCell =!= None,
-                                  Quiet[SetOptions[highlightedCell, Background -> oldBackground]];
-                                  highlightedCell = None;
-                                  oldBackground = Inherited;
-                                ];
-
-                                If[propMatches === {},
-                                  MessageDialog["No cells found with property \"" <> prop <> "\"."],
-                                  SelectionMove[propMatches[[propIndex]], All, Cell];
-                                  oldBackground = explicitCellBackground[propMatches[[propIndex]]];
-                                  Quiet[SetOptions[propMatches[[propIndex]], Background -> Lighter[Orange, 0.7]]];
-                                  highlightedCell = propMatches[[propIndex]];
-                                ];
-                              ],
-                              ImageSize -> 100
-                            ],
-
-                            Button[
-                              "Count",
-                              Module[{optName, desired},
-                                {optName, desired} = propOptionMap[prop];
-                                MessageDialog[
-                                  "Found " <>
-                                    ToString[
-                                      Length[
-                                        Select[
-                                          Cells[nb],
-                                          cellOptionValueQ[#, optName, desired] &
-                                        ]
-                                      ]
-                                    ] <>
-                                    " cell(s) with property \"" <> prop <> "\"."
-                                ]
-                              ],
-                              ImageSize -> 100
-                            ]
-                          },
-                          Alignment -> Center
-                        ]
-                      },
-                      Spacings -> 0.9,
-                      Alignment -> Center
-                    ],
-                    FrameMargins -> 8,
-                    RoundingRadius -> 5,
-                    FrameStyle -> Directive[GrayLevel[0.65], Dashed]
-                  ],
-
-                  Row[
-                    {
-                      Button[
-                        "Previous",
-                        If[propMatches =!= {},
-                          If[highlightedCell =!= None,
-                            Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-                          ];
-                          propIndex = If[propIndex <= 1, Length[propMatches], propIndex - 1];
-                          SelectionMove[propMatches[[propIndex]], All, Cell];
-                          oldBackground = explicitCellBackground[propMatches[[propIndex]]];
-                          Quiet[SetOptions[propMatches[[propIndex]], Background -> Lighter[Orange, 0.7]]];
-                          highlightedCell = propMatches[[propIndex]],
-
-                          If[matches =!= {},
-                            If[highlightedCell =!= None,
-                              Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-                            ];
-                            index = If[index <= 1, Length[matches], index - 1];
-                            SelectionMove[matches[[index]], All, Cell];
-                            oldBackground = explicitCellBackground[matches[[index]]];
-                            Quiet[SetOptions[matches[[index]], Background -> Lighter[Yellow, 0.7]]];
-                            highlightedCell = matches[[index]]
-                          ]
-                        ],
-                        ImageSize -> 100
-                      ],
-
-                      Button[
-                        "Next",
-                        If[propMatches =!= {},
-                          If[highlightedCell =!= None,
-                            Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-                          ];
-                          propIndex = If[propIndex >= Length[propMatches], 1, propIndex + 1];
-                          SelectionMove[propMatches[[propIndex]], All, Cell];
-                          oldBackground = explicitCellBackground[propMatches[[propIndex]]];
-                          Quiet[SetOptions[propMatches[[propIndex]], Background -> Lighter[Orange, 0.7]]];
-                          highlightedCell = propMatches[[propIndex]],
-
-                          If[matches =!= {},
-                            If[highlightedCell =!= None,
-                              Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-                            ];
-                            index = If[index >= Length[matches], 1, index + 1];
-                            SelectionMove[matches[[index]], All, Cell];
-                            oldBackground = explicitCellBackground[matches[[index]]];
-                            Quiet[SetOptions[matches[[index]], Background -> Lighter[Yellow, 0.7]]];
-                            highlightedCell = matches[[index]]
-                          ]
-                        ],
-                        ImageSize -> 100
-                      ]
-                    },
-                    Alignment -> Center
-                  ],
-
-                  Button[
-                    "Clear Highlight",
-                    (
-                      If[highlightedCell =!= None,
-                        Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-                      ];
-                      highlightedCell = None;
-                      oldBackground = Inherited;
-                      matches = {};
-                      index = 0;
-                      propMatches = {};
-                      propIndex = 0;
-                    ),
-                    ImageSize -> 205
-                  ],
-
-                  Dynamic[
-                    If[
-                      styles === {},
-                      "Click Refresh Styles to detect styles.",
-                      "Available styles: " <> ToString[Length[styles]]
-                    ]
-                  ],
-
-                  Dynamic[
-                    Which[
-                      propMatches =!= {},
-                      "Prop match " <> ToString[propIndex] <> " of " <> ToString[Length[propMatches]],
-                      matches =!= {},
-                      "Match " <> ToString[index] <> " of " <> ToString[Length[matches]],
-                      True,
-                      "No active scan."
-                    ]
-                  ],
-
-                  Row[
-                    {
-                      Button[
-                        Style["-", White, FontSize -> 10, Bold],
-                        minimized = True,
-                        ImageSize -> {42, 18},
-                        Background -> RGBColor[0.2, 0.65, 0.25],
-                        Method -> "Queued"
-                      ],
-
-                      Spacer[8],
-
-                      Button[
-                        Style["\[Times]", White, FontSize -> 10, Bold],
-                        (
-                          If[highlightedCell =!= None,
-                            Quiet[SetOptions[highlightedCell, Background -> oldBackground]];
-                            highlightedCell = None;
-                            oldBackground = Inherited;
-                          ];
-                          NotebookClose[EvaluationNotebook[]]
-                        ),
-                        ImageSize -> {42, 18},
-                        Background -> RGBColor[0.78, 0.18, 0.18],
-                        Method -> "Queued"
-                      ]
-                    },
-                    Alignment -> Center
-                  ]
-                },
-                Spacings -> 1.2,
-                Alignment -> Center
-              ]
-            ]
-          ]
-        },
-        Spacings -> 1.2,
-        Alignment -> Center
-      ],
-
-      Initialization :> (
-        nb = InputNotebook[];
-        Module[{cells, rawStyles},
-          cells = Cells[nb];
-          rawStyles = Quiet[CurrentValue[cells, CellStyle]];
-          styles = Sort @ DeleteDuplicates @ Cases[Flatten @ {rawStyles}, _String];
-          If[styles === {}, styles = {"Message"}];
-          If[!MemberQ[styles, style], style = First[styles]];
-        ]
-      ),
-
-      Deinitialization :> (
-        If[highlightedCell =!= None,
-          Quiet[SetOptions[highlightedCell, Background -> oldBackground]]
-        ]
-      )
-    ],
-
-    WindowTitle -> "Cell Style Scanner"
-  ];
+(* 2026-12-25: the Scan panel is removed: the Edit panel now does all that it did. The toolbars saved in the notebooks *)
+(* still have its button, until SETUP makes the toolbar again: so the old name opens the Edit panel *)
+cellStylesScannerPalette := cellStylesEditorPalette;
 
 
 (* Optional RICH docked-cell toolbar. Loading myNotebookInit does not install
    it; top-level notebook bootstraps call installDockedCells explicitly. *)
 ClearAll[
   resolveDockedCellsNotebook, dockedCellsLabel, dockedCellsToolbar,
-  dockedCellsNavigationHistory,
+  dockedCellsNavigationHistory, contentsStyles, contentsText, contentsMenu,
   installDockedCells, removeDockedCells, pushHistory, goBack
 ];
 
@@ -2933,8 +2607,41 @@ dockedCellsLabel[text_String, color_, background_] := Style[
   text, 10, FontColor -> color, Bold, Background -> background
 ];
 
-dockedCellsToolbar[] := Cell[
-  BoxData @ ToBoxes @ ButtonBar[
+(* 2026-12-26: the table of contents is back at the top of the notebook: a drop-down button with all the
+   headings. Until the restructuring of August 2026 it was made by ResourceFunction["NotebookOutlineMenu"],
+   that needs the network the first time; its calls had stayed as comments in base.wl and RICH.wl.
+   A click on a heading goes there, and opens the closed groups around it. It works also during a run.
+   The list is made by SETUP: after a change of the headings use its first line, "refresh this list" *)
+(* the headings in the list, from the highest level to the lowest (order of myStyle.nb) *)
+contentsStyles = {"Title", "Subtitle", "Subsubtitle", "Chapter", "Section", "Subsection"};
+(* the text of a heading, on one line, not longer than 100 characters *)
+contentsText[Cell[text_, ___]] := Module[{line},
+  line = StringJoin[Cases[{text} /. _Rule -> Nothing, _String, Infinity]];
+  line = StringTrim[StringReplace[line, WhitespaceCharacter .. -> " "]];
+  If[StringLength[line] > 100, StringTake[line, 97] <> "...", line]
+];
+contentsMenu[notebook_NotebookObject] := Module[{headings, lines},
+  headings = Cells[notebook, CellStyle -> contentsStyles];
+  (* each line: the text moved to the right by its level :> go to the cell with that identifier *)
+  lines = Table[
+    With[{
+      label = StringJoin[Table["      ", {First[FirstPosition[contentsStyles, CurrentValue[heading, "CellStyleName"], {1}]] - 1}]] <>
+        contentsText[NotebookRead[heading]],
+      id = CurrentValue[heading, ExpressionUUID]},
+      label :> NotebookFind[EvaluationNotebook[], id, All, ExpressionUUID, AutoScroll -> True]
+    ],
+    {heading, headings}
+  ];
+  ActionMenu[
+    dockedCellsLabel["Contents", RGBColor[0, 0.4, 0.8], RGBColor[0.88, 0.94, 1]],
+    Join[{"refresh this list" :> myNotebookInit`installDockedCells[], Delimiter}, lines]
+  ]
+];
+(* without a notebook (the checks of validation/ in a plain kernel): only the buttons *)
+contentsMenu[_] := "";
+
+dockedCellsToolbar[notebook_: None] := Cell[
+  BoxData @ ToBoxes @ Row[{contentsMenu[notebook], ButtonBar[
     {
       dockedCellsLabel["Evl Cel", RGBColor[0, 2/3, 0], RGBColor[0.88, 1, 0.88]] :>
         FrontEndTokenExecute["EvaluateCells"],
@@ -2950,8 +2657,6 @@ dockedCellsToolbar[] := Cell[
         FrontEndTokenExecute["CellGroup"],
       dockedCellsLabel["Sav", RGBColor[0, 2/3, 0], RGBColor[0.88, 1, 0.88]] :>
         FrontEndTokenExecute["Save"],
-      dockedCellsLabel["Scan", RGBColor[0, 0.4, 0.8], RGBColor[0.88, 0.94, 1]] :>
-        myNotebookInit`cellStylesScannerPalette,
       dockedCellsLabel["Edit", RGBColor[0, 0.4, 0.8], RGBColor[0.88, 0.94, 1]] :>
         myNotebookInit`cellStylesEditorPalette,
       dockedCellsLabel["Mark", RGBColor[0, 0.4, 0.8], RGBColor[0.88, 0.94, 1]] :>
@@ -2973,7 +2678,7 @@ dockedCellsToolbar[] := Cell[
     },
     FrameMargins -> 1,
     Appearance -> {Automatic}
-  ],
+  ]}, " "],
   "DockedCell",
   Background -> RGBColor[1, 0.992, 0.866]
 ];
@@ -2985,7 +2690,7 @@ installDockedCells[notebook_:Automatic] := Module[{target, result},
     Return[$Failed]
   ];
   result = Quiet @ Check[
-    SetOptions[target, DockedCells -> {dockedCellsToolbar[]}],
+    SetOptions[target, DockedCells -> {dockedCellsToolbar[target]}],
     $Failed
   ];
   If[result === $Failed,

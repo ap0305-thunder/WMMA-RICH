@@ -419,7 +419,8 @@ toolbarCell = Quiet @ Check[
 If[
   toolbarCell === $Failed ||
     ! MatchQ[toolbarCell, _Cell] ||
-    FreeQ[toolbarCell, HoldPattern[myNotebookInit`cellStylesScannerPalette], Heads -> True] ||
+    (* 2026-12-25: the Scan button is removed from the toolbar *)
+    ! FreeQ[toolbarCell, HoldPattern[myNotebookInit`cellStylesScannerPalette], Heads -> True] ||
     FreeQ[toolbarCell, HoldPattern[myNotebookInit`cellStylesEditorPalette], Heads -> True] ||
     FreeQ[toolbarCell, HoldPattern[myNotebookInit`pushHistory], Heads -> True] ||
     FreeQ[toolbarCell, HoldPattern[myNotebookInit`goBack], Heads -> True],
