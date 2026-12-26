@@ -38,6 +38,8 @@ Print[" loading geometricalOptics "]
 
 (* ::Input::Initialization:: *)
 (* Temporary assumptions for the init part vector analysis *)
+(* 2026-12-26: the assumptions found here are put back at the end of the package. Before, the temporary ones stayed after the load *)
+geometricalOptics`Private`assumptionsBefore=$Assumptions;
 $Assumptions={(a|b|c|\[Alpha]|\[Alpha]1|\[Alpha]2|\[Nu]|p0|x0|xp|rc|p1|p2|n|u|n0)\[Element]Vectors[3,Reals],(k|t|t1|t2)\[Element]Reals};
 
 
@@ -186,7 +188,6 @@ Graphics[{Circle[{0,0},30]},Frame->True,GridLines->grids]
 
 (* ::Input::Initialization:: *)
 swap[v_]:=Module[{},If[Length[v]!=2,Print["ERROR"];Return[],Return[{v[[2]],v[[1]]}]]];
-xyDist[v_List,w_List]:=If[(Length@v==2)&&(Length@w==2),Norm[v-w],Print["ERROR"]];
 
 
 (* ::Input::Initialization:: *)
@@ -243,7 +244,6 @@ intersectLineToPlane[norm,pnt0,start,velo]
 
 
 (* ::Input::Initialization:: *)
-brute[x_]:=Normal[x,ConditionalExpression];
 blob[x_]:=Rationalize@Chop@FullSimplify[x,$Assumptions];
 
 
@@ -259,7 +259,6 @@ calcPeriCentPnt[pole_,strt_,dir_]:=Cross[dir,calcVectImpaPar[pole,strt,dir]]/Nor
 
 (* ::Input::Initialization:: *)
 distancePointToLine[xp_,x0_,n_]:=Norm[calcPeriCentPnt[xp,x0,n]]
-lineByTwoPoints[p1__,p2__]:=p1+t*(p2-p1);
 
 
 (* ::Input::Initialization:: *)
@@ -542,6 +541,9 @@ Return[<|"move"->mvBest,"tilt"->tlBest,"errorsNow"->errNow,"errorsBest"->errBest
 (* LHCb RICH1-2022 optics data *)
 (**************************************************************************************************)
 (**************************************************************************************************)
+(* 2026-12-26: only data for reference: no function of the package uses them. Lengths in mm, {z, transverse} in the LHCb frame.
+   tiltPlanMirr: tilt of the plane mirror; zPlanMirr, xPlanMirr: its centre; centerSpheMirr: centre of curvature of the spherical mirror;
+   tiltScreen: tilt of the screen from the beam line, 57.8 degrees = 90 degrees - 0.561996 rad *)
 tiltPlanMirr=14.699805192 Degree;
 zPlanMirr=+1211.27468;
 xPlanMirr=+764.94494;
@@ -660,7 +662,6 @@ Print[" output ",N[res,dg]];
 Print[" delta  ",res-N[{\[CapitalTheta],\[CapitalPhi]},dg]];
 ]
 ]
-checkUnityTP[Pi/180,Pi/8];
 checkUnityAA[\[ScriptCapitalH]_,\[ScriptCapitalA]_]:=Module[{res,dg=5},
 Print[">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>."];
 res=toHA[toTP[\[ScriptCapitalH],\[ScriptCapitalA]][[1]],toTP[\[ScriptCapitalH],\[ScriptCapitalA]][[2]]];
@@ -676,31 +677,8 @@ Print[" output ",N[res,dg]];
 Print[" delta  ",res-N[{\[ScriptCapitalH],\[ScriptCapitalA]},dg]];
 ]
 ]
-checkUnityAA[Pi/180,Pi/8]
-
-
-(* ::Input::Initialization:: *)
-num=13;
-Map[checkUnityTP[#[[1]],#[[2]]]&,Transpose[{RandomReal[{0,\[Pi]/2},{num}],RandomReal[{0,\[Pi]},{num}]}]];
-num=13;
-Map[checkUnityAA[#[[1]],#[[2]]]&,Transpose[{RandomReal[{0,\[Pi]/2},{num}],RandomReal[{-\[Pi]/2,+\[Pi]/2},{num}]}]];
-
-
-(* ::Input::Initialization:: *)
-nf[toTP[0.25,+0.3],10,5]
-nf[toTP[0.25,0.00],10,5]
-nf[toTP[0.25,-0.3],10,5]
-
-
-(* ::Input::Initialization:: *)
-nf[toTP[0.00001,+Pi/2],10,5]
-nf[toTP[0.00001,0.00],10,5]
-nf[toTP[0.00001,-Pi/2],10,5]
-
-
-(* ::Input::Initialization:: *)
-Table[nf[toTP[0.25000,k],10,5],{k,-0.30,+0.30,0.05}]//TableForm
-Table[nf[toTP[0.00001,k],10,5],{k,-0.30,+0.30,0.05}]//TableForm
+(* 2026-12-26: at every load these two checks were run 28 times, some with random angles, and printed OK. They are now only in
+   tests/GeometricalOpticsTests.wlt (test angle-checks, 201 pairs of angles). Here, to try one: checkUnityTP[Pi/180,Pi/8] *)
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)
@@ -716,6 +694,10 @@ Table[nf[toTP[0.00001,k],10,5],{k,-0.30,+0.30,0.05}]//TableForm
 
 
 (* ::Input::Initialization:: *)
+(**)
+(* 2026-12-26: the variables of the examples above are cleared, and the assumptions of before the load are put back *)
+Clear[ap,bp,cp,assumptions,ser,rule,eq,tra,rot,rotMat,x,sol,thePoint,theTime,dirTheRay];
+$Assumptions=geometricalOptics`Private`assumptionsBefore;
 (**)
 Begin["`Private`"] (* Begin Private Context *)
 

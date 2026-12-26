@@ -28,6 +28,15 @@ VerificationTest[
   TestID -> "geometricalOptics-loads"
 ]
 
+(* 2026-12-26: after the load only the reference data of the 2022 mirrors and screen have a value. Before, 14 variables of the examples of
+   the package had one too (rule, sol, eq, rot, ...) *)
+VerificationTest[
+  Select[Names["geometricalOptics`*"], ToExpression[#, InputForm, OwnValues] =!= {} &],
+  {"center", "centerSpheMirr", "tiltPlanMirr", "tiltScreen", "tiltScreenDegree", "xPlanMirr", "zPlanMirr"},
+  SameTest -> (Map[Last[StringSplit[#, "`"]] &, #1] === #2 &),
+  TestID -> "geometricalOptics-leaves-no-values"
+]
+
 (* the exact trace. The mirror point: |goStart + goPath*u| = goR, the solution after the start *)
 goTrace[start_, dir_, rMirr_, normal_, pointOfPlane_] := Module[{u, path, mirr, mirrNormal, refl},
   u = Normalize[dir];
@@ -191,7 +200,7 @@ VerificationTest[
 
 (* the 2022 screen of geometricalOptics.nb, in the frame with the origin in the centre of curvature and the screen perpendicular to z:
    centre of the screen, and tracks {middle emission point, direction} for the angles {V, H} (rad) *)
-goRotate = RotationMatrix[28.400390713*Degree, {-1, 0, 0}];
+goRotate = RotationMatrix[28.4*Degree, {-1, 0, 0}];
 goScreen = goRotate . ({0., 1113.78218, 520.99240} - {0., 932.89711, -1493.28501});
 goTrack[v_, h_] := Module[{d = goRotate . {Cos[v]*Sin[h], Sin[v], Cos[v]*Cos[h]}},
   {goRotate . {0., -932.89711, 1493.28501} + 1600.*d, d}];
