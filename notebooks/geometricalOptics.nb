@@ -9998,13 +9998,13 @@ Cell["stop necessary calculations", \
 Cell[CellGroupData[{
 
 Cell["RICH: MATRIX, EMISSION-POINT ERROR AND BEST SCREEN, WITH THE FUNCTIONS OF THE PACKAGE", "Subtitle",
- Background->RGBColor[0., 0.6745098039215687, 1.]],
+ Background->RGBColor[0., 0.6745098039215687, 1.],ExpressionUUID->"0b7ad403-adf8-455a-bb91-6674aa107326"],
 
 Cell["Run SETUP first, then the cells of this section in order: about 25 s in all. The rest of the notebook is not needed.", "Text"],
 
 Cell[CellGroupData[{
 
-Cell["Geometry and tracks (choose here)", "Subsubtitle"],
+Cell["Geometry and tracks (choose here)", "Subsubtitle",ExpressionUUID->"289ea7c8-bcc0-4a63-bbcf-d3d34d2f5548"],
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24: this section uses the functions of \
 src/geometricalOptics.wl: matrixAfterMirror, emissionPointError, bestScreen, \
@@ -10124,7 +10124,7 @@ spherical mirror, turned so that the screen is perpendicular to z ", "*)"}],
 
 Cell[CellGroupData[{
 
-Cell["Paraxial matrix, foci and best distance for each track", "Subsubtitle"],
+Cell["Paraxial matrix, foci and best distance for each track", "Subsubtitle",ExpressionUUID->"a0d33622-f8ae-421b-bb6c-d85b5e220981"],
 
 Cell[BoxData[{RowBox[{"(*", " the paraxial matrix around each track, without \
 the window. Direction 1: in the plane of incidence; direction 2: across it ", 
@@ -10178,7 +10178,7 @@ of parallel light, positive away from the mirror ", "*)"}], "\n",
 
 Cell[CellGroupData[{
 
-Cell["Best screen for all the tracks, with and without the quartz window", "Subsubtitle"],
+Cell["Best screen for all the tracks, with and without the quartz window", "Subsubtitle",ExpressionUUID->"7a2ec48c-5336-44b5-825d-a90f02d6a958"],
 
 Cell[BoxData[{RowBox[{"(*", " the best flat screen for all the tracks \
 together, all with the same weight: some 5 seconds for each of the \
@@ -10270,7 +10270,7 @@ horizontal}: now, and with the best screen (move and tilt)\"", "]"}], ";"}],
 
 Cell[CellGroupData[{
 
-Cell["Error against the position of the screen", "Subsubtitle"],
+Cell["Error against the position of the screen", "Subsubtitle",ExpressionUUID->"9543fd44-9499-4da3-956f-89af492d7d94"],
 
 Cell[BoxData[{RowBox[{"(*", " the error of each track, and the quadratic mean \
 (black, dashed), against the position of the screen; no tilt ", "*)"}], "\n", 
@@ -10321,7 +10321,7 @@ positive: away from the mirror ", "*)"}], "\n",
 
 Cell[CellGroupData[{
 
-Cell["The best screen in the real positions (2022, example only)", "Subsubtitle"],
+Cell["The best screen in the real positions (2022, example only)", "Subsubtitle",ExpressionUUID->"0a50005a-f9e3-4448-b3f3-c4db88faca49"],
 
 Cell[BoxData[{RowBox[{"(*", " the best screen (move and tilt) back in the \
 real positions, LHCb frame. Only for rich1-2022: here the flat mirror is \
@@ -10368,7 +10368,7 @@ known ", "*)"}], "\n",
 Cell[CellGroupData[{
 
 Cell["TRIALS ON RICH FORMULAS", "Subtitle",
- Background->RGBColor[0., 0.6745098039215687, 1.]],
+ Background->RGBColor[0., 0.6745098039215687, 1.],ExpressionUUID->"2159b37a-c9e6-4781-97fc-1ab091a8d218"],
 
 Cell[CellGroupData[{
 
@@ -14058,7 +14058,7 @@ that plane (mm); it was typed as -4.39 ", "*)"}], "\n",
 Cell[CellGroupData[{
 
 Cell["end", "Subtitle",
- Background->RGBColor[0., 0.6745098039215687, 1.]],
+ Background->RGBColor[0., 0.6745098039215687, 1.],ExpressionUUID->"e87ef5b2-873d-4c60-9d91-6bd789c9002d"],
 
 Cell[BoxData[{
  RowBox[{"endEvalPrintOut", "[", "]"}], "\n", "killStop"}], "Input"]
@@ -18517,180 +18517,302 @@ WindowSize->{
   Scaled[1.]},
 WindowMargins->{{-5.5, Automatic}, {Automatic, -5.5}},
 WindowTitle->" ------- geometricalOptics",
-DockedCells->{
-  Cell[
-   BoxData[
-    InterpretationBox[
-     GridBox[{{
-        ButtonBox[
-         StyleBox["\"Evl Cel\"", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
-          StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["EvaluateCells"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox["\"GTo Evl\"", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
-          StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["FindEvaluatingCell"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox["\"Sel All\"", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
-          StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["SelectAll"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox["\"Clo Sel\"", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
-          StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["SelectionCloseAllGroups"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox["\"Opn Sel\"", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
-          StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["SelectionOpenAllGroups"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox["\"Cel Grp\"", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
-          StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["CellGroup"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox["\"Sav\"", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
-          StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["Save"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Scan\"", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-          RGBColor[0.88, 0.94, 1], StripOnInput -> False], ButtonFunction :> 
-         myNotebookInit`cellStylesScannerPalette, FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Edit\"", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-          RGBColor[0.88, 0.94, 1], StripOnInput -> False], ButtonFunction :> 
-         myNotebookInit`cellStylesEditorPalette, FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Mark\"", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-          RGBColor[0.88, 0.94, 1], StripOnInput -> False], ButtonFunction :> 
-         myNotebookInit`pushHistory[], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Back\"", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-          RGBColor[0.88, 0.94, 1], StripOnInput -> False], ButtonFunction :> 
-         myNotebookInit`goBack[], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Evl Ini\"", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
-          Background -> RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
-         ButtonFunction :> FrontEndTokenExecute["EvaluateInitialization"], 
-         FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, Evaluator -> 
-         Automatic, Method -> "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Evl Ntb\"", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
-          Background -> RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
-         ButtonFunction :> FrontEndTokenExecute["EvaluateNotebook"], 
-         FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, Evaluator -> 
-         Automatic, Method -> "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Del Out\"", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
-          Background -> RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
-         ButtonFunction :> FrontEndTokenExecute["DeleteGeneratedCells"], 
-         FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, Evaluator -> 
-         Automatic, Method -> "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Cel Mrg\"", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
-          Background -> RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
-         ButtonFunction :> FrontEndTokenExecute["CellMerge"], FrameMargins -> 
-         1, Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
-         Method -> "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Abort\"", 10, FontColor -> RGBColor[1, 0, 0], Bold, Background -> 
-          RGBColor[1, 0.85, 0.85], StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["EvaluatorAbort"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"], 
-        ButtonBox[
-         StyleBox[
-         "\"Quit\"", 10, FontColor -> RGBColor[1, 0, 0], Bold, Background -> 
-          RGBColor[1, 0.85, 0.85], StripOnInput -> False], ButtonFunction :> 
-         FrontEndTokenExecute["EvaluatorQuit"], FrameMargins -> 1, 
-         Appearance -> {"AbuttingLeft"}, Evaluator -> Automatic, Method -> 
-         "Preemptive"]}}, AutoDelete -> False, 
-      GridBoxItemSize -> {
-       "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, ColumnSpacings -> 
-      0], 
-     ButtonBar[{Style["Evl Cel", 10, FontColor -> RGBColor[0, 
-           Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-       FrontEndTokenExecute["EvaluateCells"], 
-       Style["GTo Evl", 10, FontColor -> RGBColor[0, 
-           Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-       FrontEndTokenExecute["FindEvaluatingCell"], 
-       Style["Sel All", 10, FontColor -> RGBColor[0, 
-           Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-       FrontEndTokenExecute["SelectAll"], 
-       Style["Clo Sel", 10, FontColor -> RGBColor[0, 
-           Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-       FrontEndTokenExecute["SelectionCloseAllGroups"], 
-       Style["Opn Sel", 10, FontColor -> RGBColor[0, 
-           Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-       FrontEndTokenExecute["SelectionOpenAllGroups"], 
-       Style["Cel Grp", 10, FontColor -> RGBColor[0, 
-           Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-       FrontEndTokenExecute["CellGroup"], 
-       Style["Sav", 10, FontColor -> RGBColor[0, 
-           Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-       FrontEndTokenExecute["Save"], 
-       Style["Scan", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-         RGBColor[0.88, 0.94, 1]] :> myNotebookInit`cellStylesScannerPalette, 
-       Style["Edit", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-         RGBColor[0.88, 0.94, 1]] :> myNotebookInit`cellStylesEditorPalette, 
-       Style["Mark", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-         RGBColor[0.88, 0.94, 1]] :> myNotebookInit`pushHistory[], 
-       Style["Back", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-         RGBColor[0.88, 0.94, 1]] :> myNotebookInit`goBack[], 
-       Style["Evl Ini", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
-         Background -> RGBColor[1, 0.9, 0.8]] :> 
-       FrontEndTokenExecute["EvaluateInitialization"], 
-       Style["Evl Ntb", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
-         Background -> RGBColor[1, 0.9, 0.8]] :> 
-       FrontEndTokenExecute["EvaluateNotebook"], 
-       Style["Del Out", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
-         Background -> RGBColor[1, 0.9, 0.8]] :> 
-       FrontEndTokenExecute["DeleteGeneratedCells"], 
-       Style["Cel Mrg", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
-         Background -> RGBColor[1, 0.9, 0.8]] :> 
-       FrontEndTokenExecute["CellMerge"], 
-       Style["Abort", 10, FontColor -> RGBColor[1, 0, 0], Bold, Background -> 
-         RGBColor[1, 0.85, 0.85]] :> FrontEndTokenExecute["EvaluatorAbort"], 
-       Style["Quit", 10, FontColor -> RGBColor[1, 0, 0], Bold, Background -> 
-         RGBColor[1, 0.85, 0.85]] :> FrontEndTokenExecute["EvaluatorQuit"]}, 
-      FrameMargins -> 1, Appearance -> {Automatic}]]], "DockedCell", 
-   Background -> RGBColor[1, 0.992, 0.866]]},
+DockedCells->{Cell[BoxData[TemplateBox[{"\[ThinSpace]", "\" \"", 
+     ActionMenuBox[StyleBox["\"Contents\"", 10, FontColor -> 
+        RGBColor[0, 0.4, 0.8], Bold, Background -> RGBColor[0.88, 0.94, 1], 
+       StripOnInput -> False], {"\"refresh this list\"" :> 
+        installDockedCells[], Delimiter, "\"---... SETUP\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "9b6b60b5-af63-3a48-9b51-9cc00f39bb0c", All, ExpressionUUID, 
+         AutoScroll -> True], "\"THIS NOTEBOOK\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "f512ee07-1ebc-4747-b84d-68890eba3d34", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      GENERAL PHOTON: EXACT POSITION OF THE \
+HIT, BY ROTATION TO A MERIDIONAL PHOTON\"" :> NotebookFind[
+         EvaluationNotebook[], "cd215d6f-19ee-2149-9990-609713d184a6", All, 
+         ExpressionUUID, AutoScroll -> True], "\"            Meridional \
+photons: formula and aberrations (warm-up)\"" :> NotebookFind[
+         EvaluationNotebook[], "fbc9cefd-47c9-fa45-9dc5-e6d0fce7fa81", All, 
+         ExpressionUUID, AutoScroll -> True], 
+       "\"            Definitions, assumptions and rules\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "95a61a48-85c7-f54d-84c0-282666dab1b8", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            TRACK: straight line of the emitting particle\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "29f713c0-4f74-5740-a47d-5860c469d78c", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            GENERIC PHOTON: straight line, \
+impact parameter, point nearest to the centre\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "1c12f0cb-8d43-3c4d-a8aa-6b7b476cf592", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            CHERENKOV PHOTON emitted by the track\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "38d9da74-0c1b-3040-a9b9-95dac01be8d0", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            ROTATION to the meridional plane, and back\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "9a2a2679-2c15-e941-a4c1-18cd4383cc14", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            RESULT: position of the hit on the focal plane\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "8261bca2-c5d9-bd49-a12f-62f640a56fd9", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            RESULT in vector form, for any \
+focal plane (function hitAfterMirror)\"" :> NotebookFind[
+         EvaluationNotebook[], "f288b4d2-cfd4-7c43-952a-e599a4461cc9", All, 
+         ExpressionUUID, AutoScroll -> True], 
+       "\"            END INIT RUN - run initialization cells up to here\"" \
+:> NotebookFind[EvaluationNotebook[], "ac4367aa-8fe9-ea48-8ec9-57cf34279923", 
+         All, ExpressionUUID, AutoScroll -> True], 
+       "\"      TRIALS ON THE MAIN FORMULA\"" :> NotebookFind[
+         EvaluationNotebook[], "5a2dc008-efea-874b-b49d-f2805e894d90", All, 
+         ExpressionUUID, AutoScroll -> True], 
+       "\"            Trials: main formulas\"" :> NotebookFind[
+         EvaluationNotebook[], "0cc9f3a6-9d2a-d145-8b3b-964cb8b477a3", All, 
+         ExpressionUUID, AutoScroll -> True], "\"            Trials: \
+simplification and series of the result - very time consuming\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "0f65954c-419d-ae4c-9ab2-1abb213112c3", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            Trials: use of the result \
+(cylindrical symmetry, series, plots)\"" :> NotebookFind[
+         EvaluationNotebook[], "5450c3e3-1a29-e74f-9af5-bd38df024af8", All, 
+         ExpressionUUID, AutoScroll -> True], 
+       "\"      RICH: FOCUSING ERROR FOR THE PHOTONS EMITTED BY A TRACK\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "0acc375d-e533-2c4c-838f-801d0f3bc175", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            Geometry of RICH1 (2022 and \
+Upg2) and functions for the ring\"" :> NotebookFind[EvaluationNotebook[], 
+         "d46a7d25-f06d-8b48-bee1-e91e78b6f3aa", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            Calculation of the focusing \
+error (calcFocusingError)\"" :> NotebookFind[EvaluationNotebook[], 
+         "6ddde6f0-5580-4243-b0f4-d7a5e19f5ecb", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      RICH: MATRIX, EMISSION-POINT ERROR AND \
+BEST SCREEN, WITH THE FUNCTIONS OF THE PACKAGE\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "0b7ad403-adf8-455a-bb91-6674aa107326", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Geometry and tracks (choose here)\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "289ea7c8-bcc0-4a63-bbcf-d3d34d2f5548", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            Paraxial matrix, foci and best \
+distance for each track\"" :> NotebookFind[EvaluationNotebook[], 
+         "a0d33622-f8ae-421b-bb6c-d85b5e220981", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            Best screen for all the tracks, \
+with and without the quartz window\"" :> NotebookFind[EvaluationNotebook[], 
+         "7a2ec48c-5336-44b5-825d-a90f02d6a958", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Error against the position of the screen\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "9543fd44-9499-4da3-956f-89af492d7d94", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            The best screen in the real \
+positions (2022, example only)\"" :> NotebookFind[EvaluationNotebook[], 
+         "0a50005a-f9e3-4448-b3f3-c4db88faca49", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      TRIALS ON RICH FORMULAS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "2159b37a-c9e6-4781-97fc-1ab091a8d218", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            Trials: series of the result, \
+photons parallel to the axis, plots\"" :> NotebookFind[EvaluationNotebook[], 
+         "12fbff08-75f6-0142-826e-b3b83f9d51c1", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Trials: Cherenkov photons in 3D\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "f8b1ab83-d9dc-8e41-b7ff-f8cb60c980a6", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      Meridional ray, focal surface (FS) at \
+any position and tilt: full analytic solution\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "09246383-f533-ee4a-9b2a-0443c1455a14", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Definitions for the meridional ray\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "f7cf5a36-b3d2-614d-b64d-ac3ae75510a4", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            theRay0: ray from a point and a direction\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "e2925788-14ba-8847-9a0c-db0720f3c4c4", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        theRay0, calculation \
+1: analytic ray tracing to the FS\"" :> NotebookFind[EvaluationNotebook[], 
+         "34d3df22-96f3-e349-9efd-64f00b9f2c0d", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        theRay0, calculation \
+2: analytic ray tracing to the FS\"" :> NotebookFind[EvaluationNotebook[], 
+         "7d8b6a46-83b0-5942-91e6-c50bc30ce72f", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            theRay1: ray from its point nearest to the centre\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "402530f2-8388-eb49-b5d5-32f6bb405917", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        theRay1, calculation \
+1: analytic ray tracing to the FS\"" :> NotebookFind[EvaluationNotebook[], 
+         "b0f904e9-0531-7e43-a0e9-d54f8897a79d", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        theRay1, calculation \
+2: analytic ray tracing to the FS\"" :> NotebookFind[EvaluationNotebook[], 
+         "d13df502-c014-6c47-81fc-993ca4f930ea", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Result, and comparison of theRay0 with theRay1\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "dfb95c87-c8f4-ab4e-9903-df8f60a0034b", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Meridional ray: numerical example\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "762eb00b-27de-c140-8ebc-3695a747531a", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      end\"" :> NotebookFind[
+         EvaluationNotebook[], "e87ef5b2-873d-4c60-9d91-6bd789c9002d", All, 
+         ExpressionUUID, AutoScroll -> True], "\"WORK UNFINISHED\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "67dafb83-75bf-4942-b541-0ac27164010b", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"      General ray in Cartesian coordinates\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "b2fcbbf2-1be1-bd4a-b350-536d52d066ea", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"      Checks at particular angles (eta = 0, Pi, Pi/2, 3 Pi/2)\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "6b9ebd17-63aa-1d45-9093-06012d181d0c", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"      Geometric transformations: LHCb frame, rotations, angles\"" \
+:> NotebookFind[EvaluationNotebook[], "4dcbf587-b6ea-f844-9b07-e7f5be53fe1b", 
+         All, ExpressionUUID, AutoScroll -> True], 
+       "\"            Trials: impact parameter, focusing, series\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "16c3a358-6831-bb49-b8a2-7f6b276f079e", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Quadric surfaces: crossing with a ray\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "07597eb9-77ee-8d46-ba85-350f98d88da7", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"      AEROGEL: refraction of the photon at the exit\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "15efa43a-0c77-d344-bfc1-2f356e532c80", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      RUMENTA\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "870a45ba-0908-a947-af89-efb511f07a6b", All, ExpressionUUID, 
+         AutoScroll -> True]}], InterpretationBox[
+      GridBox[{{ButtonBox[StyleBox["\"Evl Cel\"", 10, FontColor -> 
+            RGBColor[0, 2/3, 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "EvaluateCells"], FrameMargins -> 1, Appearance -> 
+           {"AbuttingRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"GTo Evl\"", 10, 
+           FontColor -> RGBColor[0, 2/3, 0], Bold, Background -> 
+            RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
+          ButtonFunction :> FrontEndTokenExecute["FindEvaluatingCell"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Sel All\"", 10, FontColor -> 
+            RGBColor[0, 2/3, 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "SelectAll"], FrameMargins -> 1, Appearance -> 
+           {"AbuttingLeftRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"Clo Sel\"", 10, 
+           FontColor -> RGBColor[0, 2/3, 0], Bold, Background -> 
+            RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
+          ButtonFunction :> FrontEndTokenExecute["SelectionCloseAllGroups"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Opn Sel\"", 10, FontColor -> 
+            RGBColor[0, 2/3, 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "SelectionOpenAllGroups"], FrameMargins -> 1, 
+          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"Cel Grp\"", 10, 
+           FontColor -> RGBColor[0, 2/3, 0], Bold, Background -> 
+            RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
+          ButtonFunction :> FrontEndTokenExecute["CellGroup"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Sav\"", 10, FontColor -> RGBColor[0, 2/3, 0], 
+           Bold, Background -> RGBColor[0.88, 1, 0.88], StripOnInput -> 
+            False], ButtonFunction :> FrontEndTokenExecute["Save"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Edit\"", 10, FontColor -> RGBColor[0, 0.4, 
+             0.8], Bold, Background -> RGBColor[0.88, 0.94, 1], 
+           StripOnInput -> False], ButtonFunction :> cellStylesEditorPalette, 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Mark\"", 10, FontColor -> RGBColor[0, 0.4, 
+             0.8], Bold, Background -> RGBColor[0.88, 0.94, 1], 
+           StripOnInput -> False], ButtonFunction :> pushHistory[], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Back\"", 10, FontColor -> RGBColor[0, 0.4, 
+             0.8], Bold, Background -> RGBColor[0.88, 0.94, 1], 
+           StripOnInput -> False], ButtonFunction :> goBack[], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Evl Ini\"", 10, FontColor -> 
+            RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "EvaluateInitialization"], FrameMargins -> 1, 
+          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"Evl Ntb\"", 10, 
+           FontColor -> RGBColor[1, 0.5, 0], Bold, Background -> 
+            RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
+          ButtonFunction :> FrontEndTokenExecute["EvaluateNotebook"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Del Out\"", 10, FontColor -> 
+            RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "DeleteGeneratedCells"], FrameMargins -> 1, 
+          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"Cel Mrg\"", 10, 
+           FontColor -> RGBColor[1, 0.5, 0], Bold, Background -> 
+            RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
+          ButtonFunction :> FrontEndTokenExecute["CellMerge"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Abort\"", 10, FontColor -> RGBColor[1, 0, 0], 
+           Bold, Background -> RGBColor[1, 0.85, 0.85], StripOnInput -> 
+            False], ButtonFunction :> FrontEndTokenExecute["EvaluatorAbort"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Quit\"", 10, FontColor -> RGBColor[1, 0, 0], 
+           Bold, Background -> RGBColor[1, 0.85, 0.85], StripOnInput -> 
+            False], ButtonFunction :> FrontEndTokenExecute["EvaluatorQuit"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeft"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"]}}, 
+       AutoDelete -> False, GridBoxItemSize -> {"Columns" -> {{Automatic}}, 
+         "Rows" -> {{Automatic}}}, ColumnSpacings -> 0], 
+      ButtonBar[{Style["Evl Cel", 10, FontColor -> RGBColor[0, 2/3, 0], Bold, 
+          Background -> RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute[
+          "EvaluateCells"], Style["GTo Evl", 10, FontColor -> 
+           RGBColor[0, 2/3, 0], Bold, Background -> RGBColor[0.88, 1, 
+            0.88]] :> FrontEndTokenExecute["FindEvaluatingCell"], 
+        Style["Sel All", 10, FontColor -> RGBColor[0, 2/3, 0], Bold, 
+          Background -> RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute[
+          "SelectAll"], Style["Clo Sel", 10, FontColor -> RGBColor[0, 2/3, 
+            0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
+         FrontEndTokenExecute["SelectionCloseAllGroups"], 
+        Style["Opn Sel", 10, FontColor -> RGBColor[0, 2/3, 0], Bold, 
+          Background -> RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute[
+          "SelectionOpenAllGroups"], Style["Cel Grp", 10, 
+          FontColor -> RGBColor[0, 2/3, 0], Bold, Background -> 
+           RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute["CellGroup"], 
+        Style["Sav", 10, FontColor -> RGBColor[0, 2/3, 0], Bold, 
+          Background -> RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute[
+          "Save"], Style["Edit", 10, FontColor -> RGBColor[0, 0.4, 0.8], 
+          Bold, Background -> RGBColor[0.88, 0.94, 1]] :> 
+         cellStylesEditorPalette, Style["Mark", 10, FontColor -> 
+           RGBColor[0, 0.4, 0.8], Bold, Background -> RGBColor[0.88, 0.94, 
+            1]] :> pushHistory[], Style["Back", 10, FontColor -> 
+           RGBColor[0, 0.4, 0.8], Bold, Background -> RGBColor[0.88, 0.94, 
+            1]] :> goBack[], Style["Evl Ini", 10, FontColor -> 
+           RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8]] :> 
+         FrontEndTokenExecute["EvaluateInitialization"], 
+        Style["Evl Ntb", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
+          Background -> RGBColor[1, 0.9, 0.8]] :> FrontEndTokenExecute[
+          "EvaluateNotebook"], Style["Del Out", 10, FontColor -> 
+           RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8]] :> 
+         FrontEndTokenExecute["DeleteGeneratedCells"], 
+        Style["Cel Mrg", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
+          Background -> RGBColor[1, 0.9, 0.8]] :> FrontEndTokenExecute[
+          "CellMerge"], Style["Abort", 10, FontColor -> RGBColor[1, 0, 0], 
+          Bold, Background -> RGBColor[1, 0.85, 0.85]] :> 
+         FrontEndTokenExecute["EvaluatorAbort"], 
+        Style["Quit", 10, FontColor -> RGBColor[1, 0, 0], Bold, 
+          Background -> RGBColor[1, 0.85, 0.85]] :> FrontEndTokenExecute[
+          "EvaluatorQuit"]}, FrameMargins -> 1, Appearance -> {Automatic}]]}, 
+    "RowWithSeparators"]], "DockedCell", 
+  Background -> RGBColor[1, 0.992, 0.866]]},
 PrivateNotebookOptions->{"FileOutlineCache"->False,
 "SafeFileOpen"->"IgnoreCache"},
 TaggingRules-><|

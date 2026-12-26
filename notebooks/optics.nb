@@ -20239,95 +20239,455 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
      CurrentValue[EvaluationNotebook[], "NotebookDirectory"], ")"]], 
    Evaluator -> None], WindowStatusArea -> "", 
  DockedCells -> 
-  {Cell[BoxData[InterpretationBox[GridBox[
-       {{ButtonBox[StyleBox["\"Evl Cel\"", 10, FontColor -> 
-            RGBColor[0, Rational[2, 3], 0], Bold, Background -> 
-            RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
-          ButtonFunction :> FrontEndTokenExecute["EvaluateCells"], 
-          FrameMargins -> 1, Appearance -> {"AbuttingRight"}, 
-          Evaluator -> Automatic, Method -> "Preemptive"], 
-         ButtonBox[StyleBox["\"GTo Evl\"", 10, FontColor -> 
-            RGBColor[0, Rational[2, 3], 0], Bold, Background -> 
+  {Cell[BoxData[TemplateBox[{"\[ThinSpace]", "\" \"", 
+     ActionMenuBox[StyleBox["\"Contents\"", 10, FontColor -> 
+        RGBColor[0, 0.4, 0.8], Bold, Background -> RGBColor[0.88, 0.94, 1], 
+       StripOnInput -> False], {"\"refresh this list\"" :> 
+        installDockedCells[], Delimiter, "\"---... SETUP\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "48eb934d-7d30-4b43-b940-982a03ba8d96", All, ExpressionUUID, 
+         AutoScroll -> True], "\"RUN CONTROL PANEL\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "53064a4d-045d-0a49-9238-3195959a1b23", All, ExpressionUUID, 
+         AutoScroll -> True], "\"OPTICAL SYSTEM DESIGN\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "3c9a7752-6ec3-42cb-93f8-187d4c943fd8", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      SYSTEM DEFINITION\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "84326465-f51a-4371-a40e-302dad986221", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            help\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "6bbd54f9-9832-443f-a83a-dac1550f5900", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            INIT\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "84dfce52-2d35-42c9-a45b-3226ddaa1d5a", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        *** DEFINE RUN OPTIONS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "a0197218-94b0-43a4-93a0-291382f9404e", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        set thisTimeStamp \
+TAG for output file names\"" :> NotebookFind[EvaluationNotebook[], 
+         "a76b58a5-635f-e549-824b-3489dc43f1c7", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        variables management\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "95fc9d8e-9da1-4b1c-8640-242a5a0f9c19", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              superClearSet\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "b4e5ad73-ed45-7649-b375-2d6afeb7194e", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              utilities for variables\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "e4d5c8eb-2d1e-a74d-bc41-7af26b33ce58", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              definitions of derived variables\"" \
+:> NotebookFind[EvaluationNotebook[], "f20a6e60-1585-1145-adb6-295905a65539", 
+         All, ExpressionUUID, AutoScroll -> True], "\"                        \
+groups of optics variables - to be cleaned/fixed\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "d27f7b88-afd4-49e6-bb52-0306e55dda09", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        *** DEFINE GLOBAL GEOMETRY PARAMETERS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "f22e68d8-6e55-8641-805d-648722dcf66e", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        Cherenkov\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "61730c9c-6678-4f6f-82f1-543a0a2ab9d0", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        full dataset\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "644076ef-4c10-5a40-adcc-71073b9a5159", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            OPTICS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "8b9435fc-7696-4440-978b-a0b4167b5ca2", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        INIT\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "08c80b33-b830-5242-b647-01e67f197dc4", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        CUSTOM SURFACES\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "1c7492ff-676e-4a51-b084-70d49acf318e", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        OLD\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "15cc87d5-5a00-8343-b53a-fce8bc8635b7", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              OLD --- \
+CURRENT LS2/RUN3 OPTICS for RICH=1\"" :> NotebookFind[EvaluationNotebook[], 
+         "c1cdda2d-3513-4cd1-98c5-a473126b091d", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              OLD --- \
+CURRENT LS2/RUN3 OPTICS for RICH=2\"" :> NotebookFind[EvaluationNotebook[], 
+         "4a75da1f-77f6-45ae-9052-13f691bcb7b4", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        NON -SPLIT \
+(monolithic) OPTICS (including LS2/RUN3 OPTICS @ 2022)\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "14470767-e8ac-4b67-8f98-18d4a6c2b7cb", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              LHCb22Upg1\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "eed2038a-ba24-814a-a74f-945b05e059b0", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              FTDR optics\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "dbfa2f51-6e6e-2245-9174-242c752f4ff2", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        SPLIT optics\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "95d5be35-6adf-0e4d-b5b7-8478825ee11f", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              INIT\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "c7361bfb-554a-bb41-b28d-8f4ec3c8f235", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              LOAD THE \
+OPTICS DEFINITION FILE (every detector, from the detector list \
+src/detectors.wl; 2026-11...\"" :> NotebookFind[EvaluationNotebook[], 
+         "bfb4e156-7590-2047-8a0b-45df6427424e", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              CHECK THAT AN \
+OPTICS DEFINITION WAS LOADED (2026-11-13, was: rich2)\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "c3000c34-6876-a945-99a2-32c2d7db6e30", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        full tests test - \
+non evaluatable by default\"" :> NotebookFind[EvaluationNotebook[], 
+         "5f63f516-9af3-714e-bdb3-c905623e7af0", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            LIGHT\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "dcf66d3b-eee8-5a41-b328-51ffa403a517", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        COMMON SETTINGS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "a53c8fc1-ce8c-4bac-b7f5-877a4086b1ed", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        SOURCE CHECK (every detector)\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "457204d2-d9ff-124d-9bcb-7c686df3be1a", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        SINGLE PARTICLE \
+CHERENKOV EMISSION (whichSource = \\\"chr\\\")\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "9f33070c-8d53-453e-8cb5-57b381cb6d8c", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        PARTICLE GUNS - \
+several types (whichSource = \\\"gun\\\")\"" :> NotebookFind[
+         EvaluationNotebook[], "7b0791a8-d3fc-084e-9cff-f976097f6726", All, 
+         ExpressionUUID, AutoScroll -> True], "\"                        LINE \
+SOURCE AS FOR PER RAYLEIGH SCATTERING (whichSource = \\\"line\\\")\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "431310ee-8a82-477c-9dce-847ae825b5d2", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        RECTANGULAR GRID \
+(whichSource = \\\"grd\\\")\"" :> NotebookFind[EvaluationNotebook[], 
+         "602ac34d-cfae-4162-b1a4-c7136a64f4e1", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            summary data export\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "13505ead-f237-0049-a784-0f9891972141", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            RayTracing DEBUG\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "073d882b-db90-6340-bf21-677cae58d071", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      System pre - processing\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "34126d04-eaa8-499f-babd-3e72029d40d7", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        FULL DETAILED \
+VERBOSE SUMMARY - to cleanup\"" :> NotebookFind[EvaluationNotebook[], 
+         "4d071182-9934-5649-8e7b-e8c12bca373b", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            END\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "27a5bf6d-ef89-d64c-97fd-978f4bbc61fa", All, ExpressionUUID, 
+         AutoScroll -> True], "\"OPTICS ANALYSIS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "b26d1fd1-8ff4-e846-a175-d9deccfdd65c", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      RAY-TRACING\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "549e15a8-a79d-4e73-b8d7-cc9ad7263010", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            PREAMBLE - to always exec before ray-tracing\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "41631497-67d9-4fc5-baef-8e5b3bf11637", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            ANALYZESYSTEM\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "7404ab15-0343-4251-a1ca-275ff8c8b554", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        LHCb\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "8d309f52-1748-4940-90bd-4fbcd891742e", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        ARC\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "82aa92a6-422d-5d4e-aded-41b6f669572a", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            TURBOPLOT\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "971a6df7-d5b4-4beb-8477-11e75603f930", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            SYSTEM GRAPHICS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "4ba25a50-0f23-48ad-bf6f-439052609b33", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        NEW --- SIDE VIEW \
+WITH GRID - ALL OPTICS\"" :> NotebookFind[EvaluationNotebook[], 
+         "085c57db-966e-4281-8335-f226a2b01a83", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              NEW CLEANED \
+UPGRADED VERSION // FOR all optics\"" :> NotebookFind[EvaluationNotebook[], 
+         "41886094-46b7-1748-8c2b-f993dc26168d", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        OLD -- \
+\[OpenCurlyDoubleQuote]ELEVATED\[CloseCurlyDoubleQuote] GRAPHICS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "7ccc6aa6-2264-9a40-87bf-b1454efeff23", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        OLD --- SIDE VIEW \
+WITH GRID -- for reference and double-check\"" :> NotebookFind[
+         EvaluationNotebook[], "5620e370-919c-f34e-8f90-dd86d9c400b1", All, 
+         ExpressionUUID, AutoScroll -> True], "\"                             \
+ SIDE VIEW WITH GRID - SPLIT OPTICS // was working...\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "52ee0651-c58e-e348-8f49-7ebf907f0d27", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              ORIGINAL OLD partial // SPLIT\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "07239930-4938-8a41-a8a8-68b754207a70", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              ORIGINAL OLD \
+partial // NON-SPLIT\"" :> NotebookFind[EvaluationNotebook[], 
+         "12c9c5c1-b7d2-394d-8790-2fb036ea4bc1", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            ANALYZE HITS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "e1249cb9-2eb9-424d-8cc0-cac4acee4b3c", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        LHCb\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "de532739-6729-d84b-b383-24c7c383708c", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              GENERAL // all hits\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "c7d6fd6f-79b6-4bea-8b1d-2a2080a80faf", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              hits onTheFS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "b3664f32-b08a-0b46-ac7b-6afd09da4508", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              all traced points\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "45e3f1cf-d1f2-954c-afb8-106e59a1b03c", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        ARC\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "ef392d26-02d9-9843-9972-c46ed5f0149d", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            SIZE OF PDA\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "ea2cd08b-efc8-8c41-9f5d-4aa44e2307e3", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        rich1\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "b02e63f7-671f-6047-ab71-f5131057f846", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        rich2\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "78b17c8e-6b96-904b-8eac-428961fe4b71", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            NON evaluatable .. gas radiator \
+path length - new ESP - to fix\"" :> NotebookFind[EvaluationNotebook[], 
+         "e028ed23-83b0-4ec2-a277-af84d3272f25", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            NON evaluatable .. gas radiator \
+path length - old AP - to fix\"" :> NotebookFind[EvaluationNotebook[], 
+         "c6e41916-df24-1649-8977-b22668c6877f", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            EXPORT SUMMARY RESULTS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "f767326f-c2c1-344e-ba91-6592787bd992", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            optics geometry printout/export\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "6928e12e-6f6b-e34e-be23-120a7de1e5ce", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            END\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "6fdca33d-7943-f64c-9fea-6278977e4867", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"      SINGLE HIGH-MOMENTUM TRACK PERFORMANCE\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "127572e5-a954-4d44-aa99-d7933c48220b", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            INIT\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "822a4ac0-f26c-6c4c-b28a-d79438aa2438", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            doEvalOpticsPerformance\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "6723d970-5a9b-164a-b648-92a2ff7ac551", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        definitions\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "6395d69f-a10d-f040-b6b7-40c6390a3ade", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              init\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "b3df32be-5495-c54e-b340-34d1ff6817f8", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                              fits\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "9113bd24-21d2-da42-9277-da9f89066ec8", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        \
+doEvalOpticsPerformance (traditional working fine)\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "4ec88313-5b5f-1848-a955-d1385fb22617", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        do calc results\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "f7753071-af03-874c-8a55-2604b84313fb", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        ELAB RESULTS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "10816119-ea58-8d42-9233-ccd0e2d17907", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        EllipseFit\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "c4af34b0-80cc-b146-acf8-437ad9022a7f", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        compare rich1 and rich2\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "d239224f-149c-374e-a19a-111add2acea3", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        PixelError\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "6198b456-e68c-46ff-8112-754ae05e1afd", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        SAVE AND RELOAD DATA\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "d5baf29f-38f3-7c42-af70-cfe6b000b952", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            QUARTIC BACK-TRACING\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "5dbac407-f98e-244b-849e-8e7b8c7179bf", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            PARAXIAL MATRIX\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "72c159db-88c1-a145-9106-502fabec9645", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            END\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "8a4ccf91-222d-f44e-a067-5844fb2467f1", All, ExpressionUUID, 
+         AutoScroll -> True], "\"OPTICS OPTIMIZATION\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "445ee38a-9c72-d94f-a50d-ceccd21aee88", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      OPTIMIZATION\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "dab62e3d-1b16-4353-9050-f32f4ca0e047", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            optimization scan\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "3596ad45-d115-4f77-a262-0a19683c1bb3", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        INIT\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "b430a8c5-b2d6-c940-9ab8-580e5e2dd79c", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        Definitions\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "d6280c9f-c8e5-b04f-9f6a-345d89249904", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        TEST ONE SINGLE \
+TRACK AND ITS CHERENKOV PHOTONS AT FIXED AZIMUTH\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "2f45080b-7d89-e949-89fb-12a12b148057", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                        Track and azimuth scan\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "27db2beb-ed32-3148-bb74-d1fdf5b462c6", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        ELAB results\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "7a32ac4b-4525-a044-9c17-cffb610e383d", All, ExpressionUUID, 
+         AutoScroll -> True], "\"                        Fit\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "ff29df4b-5520-9943-b28c-431c8a2def64", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              fitted plane L\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "e662aed6-3f01-754b-83a8-e4d1c1a003f0", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"                              fitted plane H\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "499052dd-fbbd-2f4a-be18-0e89f8c6b5b9", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            OTTO FIGURE\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "1bd76535-c4df-1743-9ee9-190737ea1890", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            OPTIMIZE - to be fixed\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "5959456f-d3bf-4439-8483-bf22b69cad9b", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      MANIPULATE SYSTEM\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "3d5f0093-6f65-204e-bc3e-786e18a9a38a", All, ExpressionUUID, 
+         AutoScroll -> True], "\"MORE OPTICS ANALYSYS\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "64c1adae-6544-b94e-b49e-4dcaf5ec57c7", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      CHROMATIC ERROR\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "6893f4d2-802d-4d11-8c24-4ceb0d386511", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            INFO\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "3b0ba85b-3a92-4b56-8071-30d1072b89af", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            SIM\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "8643bb0e-3b8c-4897-be67-226f2b099dd3", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            Estimate\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "60757040-fdb3-4c0d-b5fa-d9c7f5ccc50b", All, ExpressionUUID, 
+         AutoScroll -> True], "\"            Altre prove estimate\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "403bb3ac-4dcc-460a-8170-4bf1e8f2cd3c", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            momentum evolution - da correggere\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "3ef23646-7bbe-4ab5-ba4c-9bbea46914fa", All, ExpressionUUID, 
+         AutoScroll -> True], "\"      RAYLEIGH SCATTERING\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "a777bf79-2c8e-2d4e-af56-196ac2fc8117", All, ExpressionUUID, 
+         AutoScroll -> True], "\"work\"" :> NotebookFind[
+         EvaluationNotebook[], "51d03e1f-fd7f-6e44-b797-0e9c6c0431e0", All, 
+         ExpressionUUID, AutoScroll -> True], "\"work\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "9ef2fe70-024c-104d-93ae-1c95ced8ac14", All, ExpressionUUID, 
+         AutoScroll -> True]}], InterpretationBox[
+      GridBox[{{ButtonBox[StyleBox["\"Evl Cel\"", 10, FontColor -> 
+            RGBColor[0, 2/3, 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "EvaluateCells"], FrameMargins -> 1, Appearance -> 
+           {"AbuttingRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"GTo Evl\"", 10, 
+           FontColor -> RGBColor[0, 2/3, 0], Bold, Background -> 
             RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
           ButtonFunction :> FrontEndTokenExecute["FindEvaluatingCell"], 
           FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
           Evaluator -> Automatic, Method -> "Preemptive"], 
          ButtonBox[StyleBox["\"Sel All\"", 10, FontColor -> 
-            RGBColor[0, Rational[2, 3], 0], Bold, Background -> 
-            RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
-          ButtonFunction :> FrontEndTokenExecute["SelectAll"], 
-          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
-          Evaluator -> Automatic, Method -> "Preemptive"], 
-         ButtonBox[StyleBox["\"Clo Sel\"", 10, FontColor -> 
-            RGBColor[0, Rational[2, 3], 0], Bold, Background -> 
+            RGBColor[0, 2/3, 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "SelectAll"], FrameMargins -> 1, Appearance -> 
+           {"AbuttingLeftRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"Clo Sel\"", 10, 
+           FontColor -> RGBColor[0, 2/3, 0], Bold, Background -> 
             RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
           ButtonFunction :> FrontEndTokenExecute["SelectionCloseAllGroups"], 
           FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
           Evaluator -> Automatic, Method -> "Preemptive"], 
          ButtonBox[StyleBox["\"Opn Sel\"", 10, FontColor -> 
-            RGBColor[0, Rational[2, 3], 0], Bold, Background -> 
-            RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
-          ButtonFunction :> FrontEndTokenExecute["SelectionOpenAllGroups"], 
-          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
-          Evaluator -> Automatic, Method -> "Preemptive"], 
-         ButtonBox[StyleBox["\"Cel Grp\"", 10, FontColor -> 
-            RGBColor[0, Rational[2, 3], 0], Bold, Background -> 
+            RGBColor[0, 2/3, 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "SelectionOpenAllGroups"], FrameMargins -> 1, 
+          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"Cel Grp\"", 10, 
+           FontColor -> RGBColor[0, 2/3, 0], Bold, Background -> 
             RGBColor[0.88, 1, 0.88], StripOnInput -> False], 
           ButtonFunction :> FrontEndTokenExecute["CellGroup"], 
           FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
           Evaluator -> Automatic, Method -> "Preemptive"], 
-         ButtonBox[StyleBox["\"Sav\"", 10, FontColor -> RGBColor[0, 
-             Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 0.88], 
-           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
-            "Save"], FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+         ButtonBox[StyleBox["\"Sav\"", 10, FontColor -> RGBColor[0, 2/3, 0], 
+           Bold, Background -> RGBColor[0.88, 1, 0.88], StripOnInput -> 
+            False], ButtonFunction :> FrontEndTokenExecute["Save"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
           Evaluator -> Automatic, Method -> "Preemptive"], 
-         ButtonBox[StyleBox["\"Scan\"", 10, FontColor -> RGBColor[0, 0.4, 
+         ButtonBox[StyleBox["\"Edit\"", 10, FontColor -> RGBColor[0, 0.4, 
              0.8], Bold, Background -> RGBColor[0.88, 0.94, 1], 
-           StripOnInput -> False], ButtonFunction :> 
-           myNotebookInit`cellStylesScannerPalette, FrameMargins -> 1, 
-          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
-          Method -> "Preemptive"], ButtonBox[StyleBox["\"Edit\"", 10, 
-           FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-            RGBColor[0.88, 0.94, 1], StripOnInput -> False], 
-          ButtonFunction :> myNotebookInit`cellStylesEditorPalette, 
+           StripOnInput -> False], ButtonFunction :> cellStylesEditorPalette, 
           FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
           Evaluator -> Automatic, Method -> "Preemptive"], 
          ButtonBox[StyleBox["\"Mark\"", 10, FontColor -> RGBColor[0, 0.4, 
              0.8], Bold, Background -> RGBColor[0.88, 0.94, 1], 
-           StripOnInput -> False], ButtonFunction :> 
-           myNotebookInit`pushHistory[], FrameMargins -> 1, 
-          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
-          Method -> "Preemptive"], ButtonBox[StyleBox["\"Back\"", 10, 
-           FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-            RGBColor[0.88, 0.94, 1], StripOnInput -> False], 
-          ButtonFunction :> myNotebookInit`goBack[], FrameMargins -> 1, 
-          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
-          Method -> "Preemptive"], ButtonBox[StyleBox["\"Evl Ini\"", 10, 
-           FontColor -> RGBColor[1, 0.5, 0], Bold, Background -> 
-            RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
-          ButtonFunction :> FrontEndTokenExecute["EvaluateInitialization"], 
+           StripOnInput -> False], ButtonFunction :> pushHistory[], 
           FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
           Evaluator -> Automatic, Method -> "Preemptive"], 
-         ButtonBox[StyleBox["\"Evl Ntb\"", 10, FontColor -> 
-            RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8], 
-           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
-            "EvaluateNotebook"], FrameMargins -> 1, Appearance -> 
-           {"AbuttingLeftRight"}, Evaluator -> Automatic, 
-          Method -> "Preemptive"], ButtonBox[StyleBox["\"Del Out\"", 10, 
-           FontColor -> RGBColor[1, 0.5, 0], Bold, Background -> 
-            RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
-          ButtonFunction :> FrontEndTokenExecute["DeleteGeneratedCells"], 
+         ButtonBox[StyleBox["\"Back\"", 10, FontColor -> RGBColor[0, 0.4, 
+             0.8], Bold, Background -> RGBColor[0.88, 0.94, 1], 
+           StripOnInput -> False], ButtonFunction :> goBack[], 
           FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
           Evaluator -> Automatic, Method -> "Preemptive"], 
-         ButtonBox[StyleBox["\"Cel Mrg\"", 10, FontColor -> 
+         ButtonBox[StyleBox["\"Evl Ini\"", 10, FontColor -> 
             RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8], 
            StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
-            "CellMerge"], FrameMargins -> 1, Appearance -> 
-           {"AbuttingLeftRight"}, Evaluator -> Automatic, 
-          Method -> "Preemptive"], ButtonBox[StyleBox["\"Abort\"", 10, 
-           FontColor -> RGBColor[1, 0, 0], Bold, Background -> 
-            RGBColor[1, 0.85, 0.85], StripOnInput -> False], 
-          ButtonFunction :> FrontEndTokenExecute["EvaluatorAbort"], 
+            "EvaluateInitialization"], FrameMargins -> 1, 
+          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"Evl Ntb\"", 10, 
+           FontColor -> RGBColor[1, 0.5, 0], Bold, Background -> 
+            RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
+          ButtonFunction :> FrontEndTokenExecute["EvaluateNotebook"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Del Out\"", 10, FontColor -> 
+            RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8], 
+           StripOnInput -> False], ButtonFunction :> FrontEndTokenExecute[
+            "DeleteGeneratedCells"], FrameMargins -> 1, 
+          Appearance -> {"AbuttingLeftRight"}, Evaluator -> Automatic, 
+          Method -> "Preemptive"], ButtonBox[StyleBox["\"Cel Mrg\"", 10, 
+           FontColor -> RGBColor[1, 0.5, 0], Bold, Background -> 
+            RGBColor[1, 0.9, 0.8], StripOnInput -> False], 
+          ButtonFunction :> FrontEndTokenExecute["CellMerge"], 
+          FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
+          Evaluator -> Automatic, Method -> "Preemptive"], 
+         ButtonBox[StyleBox["\"Abort\"", 10, FontColor -> RGBColor[1, 0, 0], 
+           Bold, Background -> RGBColor[1, 0.85, 0.85], StripOnInput -> 
+            False], ButtonFunction :> FrontEndTokenExecute["EvaluatorAbort"], 
           FrameMargins -> 1, Appearance -> {"AbuttingLeftRight"}, 
           Evaluator -> Automatic, Method -> "Preemptive"], 
          ButtonBox[StyleBox["\"Quit\"", 10, FontColor -> RGBColor[1, 0, 0], 
@@ -20337,42 +20697,34 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
           Evaluator -> Automatic, Method -> "Preemptive"]}}, 
        AutoDelete -> False, GridBoxItemSize -> {"Columns" -> {{Automatic}}, 
          "Rows" -> {{Automatic}}}, ColumnSpacings -> 0], 
-      ButtonBar[{Style["Evl Cel", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 
-            0.88]] :> FrontEndTokenExecute["EvaluateCells"], 
-        Style["GTo Evl", 10, FontColor -> RGBColor[0, Rational[2, 3], 0], 
-          Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-         FrontEndTokenExecute["FindEvaluatingCell"], 
-        Style["Sel All", 10, FontColor -> RGBColor[0, Rational[2, 3], 0], 
-          Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
-         FrontEndTokenExecute["SelectAll"], Style["Clo Sel", 10, 
-          FontColor -> RGBColor[0, Rational[2, 3], 0], Bold, 
+      ButtonBar[{Style["Evl Cel", 10, FontColor -> RGBColor[0, 2/3, 0], Bold, 
           Background -> RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute[
-          "SelectionCloseAllGroups"], Style["Opn Sel", 10, 
-          FontColor -> RGBColor[0, Rational[2, 3], 0], Bold, 
+          "EvaluateCells"], Style["GTo Evl", 10, FontColor -> 
+           RGBColor[0, 2/3, 0], Bold, Background -> RGBColor[0.88, 1, 
+            0.88]] :> FrontEndTokenExecute["FindEvaluatingCell"], 
+        Style["Sel All", 10, FontColor -> RGBColor[0, 2/3, 0], Bold, 
+          Background -> RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute[
+          "SelectAll"], Style["Clo Sel", 10, FontColor -> RGBColor[0, 2/3, 
+            0], Bold, Background -> RGBColor[0.88, 1, 0.88]] :> 
+         FrontEndTokenExecute["SelectionCloseAllGroups"], 
+        Style["Opn Sel", 10, FontColor -> RGBColor[0, 2/3, 0], Bold, 
           Background -> RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute[
           "SelectionOpenAllGroups"], Style["Cel Grp", 10, 
-          FontColor -> RGBColor[0, Rational[2, 3], 0], Bold, 
+          FontColor -> RGBColor[0, 2/3, 0], Bold, Background -> 
+           RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute["CellGroup"], 
+        Style["Sav", 10, FontColor -> RGBColor[0, 2/3, 0], Bold, 
           Background -> RGBColor[0.88, 1, 0.88]] :> FrontEndTokenExecute[
-          "CellGroup"], Style["Sav", 10, FontColor -> RGBColor[0, 
-            Rational[2, 3], 0], Bold, Background -> RGBColor[0.88, 1, 
-            0.88]] :> FrontEndTokenExecute["Save"], 
-        Style["Scan", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, 
-          Background -> RGBColor[0.88, 0.94, 1]] :> 
-         myNotebookInit`cellStylesScannerPalette, 
-        Style["Edit", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, 
-          Background -> RGBColor[0.88, 0.94, 1]] :> 
-         myNotebookInit`cellStylesEditorPalette, 
-        Style["Mark", 10, FontColor -> RGBColor[0, 0.4, 0.8], Bold, 
-          Background -> RGBColor[0.88, 0.94, 1]] :> 
-         myNotebookInit`pushHistory[], Style["Back", 10, 
-          FontColor -> RGBColor[0, 0.4, 0.8], Bold, Background -> 
-           RGBColor[0.88, 0.94, 1]] :> myNotebookInit`goBack[], 
-        Style["Evl Ini", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
+          "Save"], Style["Edit", 10, FontColor -> RGBColor[0, 0.4, 0.8], 
+          Bold, Background -> RGBColor[0.88, 0.94, 1]] :> 
+         cellStylesEditorPalette, Style["Mark", 10, FontColor -> 
+           RGBColor[0, 0.4, 0.8], Bold, Background -> RGBColor[0.88, 0.94, 
+            1]] :> pushHistory[], Style["Back", 10, FontColor -> 
+           RGBColor[0, 0.4, 0.8], Bold, Background -> RGBColor[0.88, 0.94, 
+            1]] :> goBack[], Style["Evl Ini", 10, FontColor -> 
+           RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8]] :> 
+         FrontEndTokenExecute["EvaluateInitialization"], 
+        Style["Evl Ntb", 10, FontColor -> RGBColor[1, 0.5, 0], Bold, 
           Background -> RGBColor[1, 0.9, 0.8]] :> FrontEndTokenExecute[
-          "EvaluateInitialization"], Style["Evl Ntb", 10, 
-          FontColor -> RGBColor[1, 0.5, 0], Bold, Background -> 
-           RGBColor[1, 0.9, 0.8]] :> FrontEndTokenExecute[
           "EvaluateNotebook"], Style["Del Out", 10, FontColor -> 
            RGBColor[1, 0.5, 0], Bold, Background -> RGBColor[1, 0.9, 0.8]] :> 
          FrontEndTokenExecute["DeleteGeneratedCells"], 
@@ -20383,8 +20735,9 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
          FrontEndTokenExecute["EvaluatorAbort"], 
         Style["Quit", 10, FontColor -> RGBColor[1, 0, 0], Bold, 
           Background -> RGBColor[1, 0.85, 0.85]] :> FrontEndTokenExecute[
-          "EvaluatorQuit"]}, FrameMargins -> 1, Appearance -> {Automatic}]]], 
-    "DockedCell", Background -> RGBColor[1, 0.992, 0.866]]}, 
+          "EvaluatorQuit"]}, FrameMargins -> 1, Appearance -> {Automatic}]]}, 
+    "RowWithSeparators"]], "DockedCell", 
+  Background -> RGBColor[1, 0.992, 0.866]]}, 
  LightDark -> "Light", PrintingCopies -> 1, 
  PrintingPageRange -> {Automatic, Automatic}, 
  PrintingOptions -> {"Magnification" -> 1., "PaperOrientation" -> "Portrait", 
