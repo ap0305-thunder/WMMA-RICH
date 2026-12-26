@@ -4068,7 +4068,7 @@ available):\",StringRiffle[hdr[[cols]],\"\\t\"]},\nStringRiffle[If[IntegerQ[#\
 ],ToString[#],ToString[N[#],InputForm]]&/@#,\"\\t\"]&/@rows[[All,cols]]]]]];\
 \n(*2026-12-20: the quartic back-tracing of this run (SINGLE HIGH-MOMENTUM \
 TRACK PERFORMANCE > QUARTIC BACK-TRACING; \
-docs/BACKTRACING.md)*)\nlines=Join[lines,runSummaryBlock[\"QUARTIC \
+docs/optics/optics.pdf, section 8)*)\nlines=Join[lines,runSummaryBlock[\"QUARTIC \
 BACK-TRACING\",If[ValueQ[backTraceResults]&&AssociationQ[backTraceResults]&&b\
 ackTraceResults[\"runStamp\"]===thisTimeStamp,backTraceSummaryLines[backTrace\
 Results],{\"not evaluated in this run (SINGLE HIGH-MOMENTUM TRACK PERFORMANCE \
@@ -16947,7 +16947,7 @@ with debugPrintEnabledFlag=True (\"debug print\" in the run panel)*)", "\n",
           Closed]], Cell[CellGroupData[{Cell["QUARTIC BACK-TRACING", 
             "Subsubtitle", ExpressionUUID -> 
              "5dbac407-f98e-244b-849e-8e7b8c7179bf"], Cell["2026-12-20 \
-(docs/BACKTRACING.md, step 4). The photons of this run are back-traced from \
+(docs/optics/optics.pdf, section 8). The photons of this run are back-traced from \
 their hits on the focal surface to an emission point on their track, with the \
 quartic solution for the spherical primary mirror (the flat mirrors as mirror \
 images; the quartz window corrected in a few rounds). The functions are in \
@@ -16967,8 +16967,8 @@ doEvalOpticsPerformance and its pixel error \
 (1000/Sqrt[12]/focalLengthEffective, scaled to the same pixel size). Gun and \
 chr sources only. The results go into the run summary (END).", "Text", 
             ExpressionUUID -> "5f78c479-8350-a04f-b8a2-6681902a98e3"], 
-           Cell["(*2026-12-20: QUARTIC BACK-TRACING (docs/BACKTRACING.md, \
-step 4): parameters*)\nbackTraceFracOfTrackPath=0.5;(*2026-12-21: it was \
+           Cell["(*2026-12-20: QUARTIC BACK-TRACING (docs/optics/optics.pdf, \
+section 8): parameters*)\nbackTraceFracOfTrackPath=0.5;(*2026-12-21: it was \
 backTraceF (owner: f renamed fracOfTrackPath). fracOfTrackPath, the assumed \
 emission point: the fraction of the track path, 0 at the track entrance (z = \
 zFrstEmission), 1 at its end on the primary \
@@ -16984,7 +16984,7 @@ tables printed: \"Tracks\" (the summary and one column per track), \
 a RICH2 run)*)\nbackTracePrintTrackNumbers=All;(*2026-12-21: All, or a list \
 of track numbers (the row \"track number\" of the track table): the tracks \
 printed*)\nbackTraceEmissionMatrix=True;(*2026-12-21: the emission-point \
-matrix (docs/BACKTRACING.md): azimuth by azimuth, the thetaC error of the \
+matrix (docs/optics/optics.pdf, section 8): azimuth by azimuth, the thetaC error of the \
 photon emitted at each true fracOfTrackPath (rows: the emission points of the \
 source) back-traced from each assumed fracOfTrackPath (columns); and its RMS \
 over the azimuths, track by track. It costs nTrue + n1 more back-traces per \
@@ -17072,7 +17072,7 @@ only: skipped\"]\n];", "Input", CellTags -> "RICHBackTrace",
 USAGE of the back-tracing functions (owner's request). Copy a line into a new \
 cell to use it; they work on backTraceResults, after the cells above. \
 Definitions, with all the formulas: src/quarticBackTraceOptics.wl; method: \
-docs/BACKTRACING.md\n\n1) RUN: backTraceOpticsRun[analyzedSystem, \
+docs/optics/optics.pdf, section 8\n\n1) RUN: backTraceOpticsRun[analyzedSystem, \
 fracOfTrackPath, pixel size (mm), rounds of the window correction, n1]\n     \
 fracOfTrackPath: the assumed emission point, 0 = track entrance, 1 = on the \
 primary mirror; n1: extra assumed points of the emission-point matrix, None = \
@@ -17118,7 +17118,7 @@ with the quartz window\n*)", "Input", CellTags -> "RICHBackTraceUsage",
              "fd972833-9a06-fa4e-a4dd-4137c72ff88b"]}, Closed]], 
         Cell[CellGroupData[{Cell["PARAXIAL MATRIX", "Subsubtitle", 
             ExpressionUUID -> "72c159db-88c1-a145-9106-502fabec9645"], 
-           Cell["2026-12-23 (docs/PARAXIAL_MATRIX.md, step 1). First-order \
+           Cell["2026-12-23 (docs/optics/optics.pdf, section 5). First-order \
 (ABCD) matrix, with the second-order term, around the central ray of the \
 photons of each track and primary mirror: the two foci measured from the \
 screen, the astigmatism, the screen move that focuses best, and the error \
@@ -17138,7 +17138,7 @@ MATRIX: LHCb optics traced with PropagateSystem only: skipped\"", "]"}]}],
              "1c479d58-4216-a040-b4de-3df20aed1f0c"], Cell["(*2026-12-23: \
 USAGE of the paraxial-matrix functions (owner's request). Copy a line into a \
 new cell to use it. Definitions: src/paraxialMatrixOptics.wl; method and \
-results: docs/PARAXIAL_MATRIX.md\n\n1) RUN AND PRINT (gun and chr sources; \
+results: docs/optics/optics.pdf, sections 5 and 9\n\n1) RUN AND PRINT (gun and chr sources; \
 curved secondary mirrors are fine here)\n     \
 paraxialResults=paraxialOpticsRun[analyzedSystem];     a few seconds to 30 \
 s\n     paraxialPrint[paraxialResults]                         one column per \
