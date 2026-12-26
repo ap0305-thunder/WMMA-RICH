@@ -504,6 +504,42 @@ Return[<|"move"->mvBest,"tilt"->tlBest,"errorsNow"->errNow,"errorsBest"->errBest
 ];
 
 
+(* 2026-12-26: one Cherenkov photon in RICH1 2022: where it arrives on the focal plane, exact and with the paraxial matrix (owner's request).
+     thetaCher         Cherenkov angle (rad)
+     phiCher           azimuth of the photon around the track (rad): eta of toChrRule, 0 on the side of the z axis of the frame below
+     fracOfTrackPath   emission point, as in optics.nb: 0 where the track enters the gas (z=1099 mm), 1 on the spherical mirror
+     track             {vertical, horizontal} angle of the track (rad), from the interaction point; it can be left out: {0.124,0}
+   It returns the arrival points "exact" and "paraxial", {x,y} in mm on the focal plane, and the paraxial matrices "A", "B", "C", "D".
+   Frame: origin in the centre of curvature of the mirror, turned by 28.4 degrees: the focal plane is z=1685.823 mm, x is horizontal; the
+   centre of the screen is {0,1117.154}. The focal plane is the image of the real screen in the flat mirror; no quartz window.
+   exact: hitAfterMirror. paraxial, first order: the central ray is the track, from the emission point, so the photon has no sideways
+   displacement (A is not needed) and its position is B . ang, with ang the tangents of its angles with the track.
+   Along the track A and C do not change; B and D do. The two directions of the matrices: see matrixAfterMirror.
+   Example, a ring: Table[hitExactParaxial[0.05,phi,0.5]["exact"],{phi,0.,2*Pi,Pi/36}] *)
+Clear[hitExactParaxial];
+hitExactParaxial[thetaCher_,phiCher_,fracOfTrackPath_,track_:{0.124,0.}]:=Module[
+{rMirr=3650.,hPlane=1685.823,norm={0,0,1},trkStart={0.,-110.379,1757.274},vert,horiz,trkDir,entrance,pathLen,emisPnt,eX,eY,phoDir,exact,mat,ang,pos,paraxial},
+{vert,horiz}=track;
+(* the track: its direction, the entrance in the gas, the path from there to the mirror, the emission point *)
+trkDir=RotationMatrix[28.4*Degree,{-1,0,0}] . {Cos[vert]*Sin[horiz],Sin[vert],Cos[vert]*Cos[horiz]};
+entrance=trkStart+1099./(Cos[vert]*Cos[horiz])*trkDir;
+pathLen=-entrance . trkDir+Sqrt[(entrance . trkDir)^2-entrance . entrance+rMirr^2];
+emisPnt=entrance+fracOfTrackPath*pathLen*trkDir;
+(* the direction of the photon around the track *)
+eX=Normalize[Cross[{0,0,1},trkDir]];
+eY=Cross[trkDir,eX];
+phoDir=Cos[thetaCher]*trkDir+Sin[thetaCher]*(Cos[phiCher]*eY+Sin[phiCher]*eX);
+(* exact *)
+exact=hitAfterMirror[emisPnt,phoDir,rMirr,norm,hPlane];
+(* paraxial: the position is perpendicular to the central ray; then along this ray to the focal plane *)
+mat=matrixAfterMirror[emisPnt,trkDir,rMirr,norm,hPlane];
+ang=mat["frameIn"] . phoDir/(trkDir . phoDir);
+pos=(mat["B"] . ang) . mat["frameOut"];
+paraxial=mat["hit"]+pos-(norm . pos)/(norm . mat["direction"])*mat["direction"];
+Return[<|"exact"->Take[exact,2],"paraxial"->Take[paraxial,2],"A"->mat["A"],"B"->mat["B"],"C"->mat["C"],"D"->mat["D"]|>]
+];
+
+
 (* ::Text::Initialization:: *)
 (*Move[PRI-MIR-NOW,{{zSpheMirrVar,2104.5326523},{xSpheMirrVar,317.91087325}},{tiltSpheMirrVar,170.3}];Move[SEC-MIR-NOW,{{zPlanMirrVar,1211.2746805},{xPlanMirrVar,764.94493772}},{tiltPlanMirrVar,14.699805192}];Move[QUA-WIN-NOW,{{zScreenVar,1534.841748},{xScreenVar,1238.4773647}},{tiltScreenVar,57.800001097}];Move[THE-PDA-NOW,{{zScreenVar,1641.417},{xScreenVar,1407.716}},{tiltScreenVar,57.800001097}];*)
 (**LEGENDA=========================================================================================================transverseCoordinate==perpendicular to beam-line,towards the PD-PLANE,that is:y,for vertical RICH*)

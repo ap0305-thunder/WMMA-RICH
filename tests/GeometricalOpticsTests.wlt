@@ -281,6 +281,33 @@ VerificationTest[
   TestID -> "flat-mirror-and-window-2022-real-positions"
 ]
 
+(* 2026-12-26: one photon in RICH1 2022, exact and paraxial. The exact point against the trace goTrace, with the geometry written again here
+   from the numbers in the LHCb frame; the fraction 1 is on the mirror; the paraxial point: its difference from the exact one is of second
+   order (4 times smaller for half of the Cherenkov angle); the matrices: B changes along the track by -(path)*A, A and C do not change *)
+goEmission[frac_, {v_, h_}] := Module[{entrance = 1099.*{Tan[h], Tan[v]/Cos[h], 1.}, dir = {Cos[v]*Sin[h], Sin[v], Cos[v]*Cos[h]}, w, path},
+  w = entrance - {0., 932.897, -1493.285};
+  path = -w . dir + Sqrt[(w . dir)^2 - w . w + goR^2];
+  {goRotate . (w + frac*path*dir), goRotate . dir, path}];
+VerificationTest[
+  Module[{tracks = {{0.124, 0.}, {0.25, 0.3}, {0.05, -0.2}}, new = geometricalOptics`hitExactParaxial, exact, half, whole, first, last},
+    exact = Table[Module[{pnt, d, len, zPart, dir},
+        {pnt, d, len} = goEmission[frac, track];
+        (* phi = 0: the part of the z axis perpendicular to the track; then turned around the track *)
+        zPart = Normalize[{0., 0., 1.} - d[[3]]*d];
+        dir = RotationMatrix[-phi, d] . (RotationMatrix[0.05, Cross[d, zPart]] . d);
+        Norm[new[0.05, phi, frac, track]["exact"] - Most[goTrace[pnt, dir, goR, {0, 0, 1}, {0., 0., 1685.823}]]]],
+      {track, tracks}, {frac, {0., 0.5, 1.}}, {phi, {0., 1., 4.}}];
+    whole = Table[Norm[Subtract @@ Lookup[new[0.02, phi, 0.5], {"exact", "paraxial"}]], {phi, {0., 1., 4.}}];
+    half = Table[Norm[Subtract @@ Lookup[new[0.01, phi, 0.5], {"exact", "paraxial"}]], {phi, {0., 1., 4.}}];
+    first = new[0.05, 0., 0.]; last = new[0.05, 0., 1.];
+    {Max[exact] < 0.002, Max[Abs[whole/half - 4]] < 0.2, Norm[goEmission[1., tracks[[2]]][[1]]] - goR < 1.*^-9,
+      Max[Abs[last["B"] - (first["B"] - goEmission[0., tracks[[1]]][[3]]*first["A"])]] < 0.001,
+      Max[Abs[{last["A"] - first["A"], last["C"] - first["C"]}]] < 1.*^-9,
+      new[0.05, 1., 0.5] === new[0.05, 1., 0.5, {0.124, 0.}]}],
+  {True, True, True, True, True, True},
+  TestID -> "hitExactParaxial-2022"
+]
+
 (* the matrix with the window, parallel to the screen and not: against the numerical derivatives of hitAfterMirrorWindow *)
 VerificationTest[
   Map[Function[plateNormal, Module[{start = {100, -300, 500}, n = {1/10, 1/5, 1}, plate, m, pos, eps = 10^-8, e = IdentityMatrix[4]},
