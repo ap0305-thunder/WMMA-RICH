@@ -1,17 +1,18 @@
 RICH OPTICS RUN SUMMARY
 notebook                                     optics.nb
-written                                      2026-12-23  15:54:36
-tagString                                    RICH2_gun_LHCb22Upg1_Ale_validation
-run time stamp (thisTimeStamp)               --2026-12-23--152254
+written                                      2026-12-26  18:39:08
+tagString                                    RICH2_gun_focus_LHCb22Upg1_Ale_validation
+run time stamp (thisTimeStamp)               --2026-12-26--181241
 run options from                             cell *** DEFINE RUN OPTIONS
-output folder                                <project>\validation\results\optics-run-check--LHCb-RICH2_LHCb22Upg1_Ale--2026-12-23--1521\exports
+output folder                                <project>\validation\results\exports--2026-12-26--181114-27384
 Wolfram Language                             15.0.1 for Microsoft Windows (64-bit) (July 2, 2026)
 
 ==== RUN OPTIONS =============================================================
 iRICH                                        2
 whichOptics                                  "LHCb22Upg1"
-opticsVersion                                "Ale"
-sourceType                                   "gun"
+opticsType                                   "Ale"
+whichSource                                  "gun"
+sourceType                                   "focus"
 theSensor                                    "MAPMT22"
 resonate                                     False
 propagateSystemYes                           True
@@ -24,7 +25,7 @@ debugPrintEnabledFlag                        False
 ==== OPTICS DEFINITION =======================================================
 optics definition file                       optics-def-LHCb22Upg1-rich2.wl
 path                                         <project>\src\optics-def-LHCb22Upg1-rich2.wl
-file last modified                           2026-12-22  15:18:31
+file last modified                           2026-12-23  19:51:08
 useQuartzPlate                               True
 number of entries of myOptics                4
 priMirrorNumber                              1
@@ -36,6 +37,22 @@ boxNumber                                    5
 
 ==== GEOMETRY (full precision; tilts = Optica rotation angles; (not defined) = not used by this optics) ===
 boxNumber                                    5
+zFrstEmission                                9578.
+zMin                                         9578.
+zMax                                         11705.
+zBoxMin                                      9578.
+zBoxMax                                      11705.
+zFrstCentralEdgePrimaryMirror                11220.
+thrdDimAcc                                   0.1
+trnsvrsAcc                                   0.12
+minAcc                                       0.02
+PDADepth                                     200
+useQuartzPlate                               True
+distanceQuartzPlateFromPD                    -200
+quartzPlateThick                             8
+tiltScreenAddToQuartzPlateDegrees            0
+zQuartzPlateDist                             10664.099157653089
+xQuartzPlateDist                             3717.042214370269
 priMirrorNumber                              1
 secMirrorNumber                              2
 terMirrorNumber                              0
@@ -73,20 +90,13 @@ centerSecMirRefl                             (not defined)
 thetaMinSecMir                               0.12425533587803288
 zScreen                                      10761.
 xScreen                                      3892.
+tiltScreen                                   1.065   (rad;  = 61.02000518143267 deg)
 sizeTrnsvrsScreen                            681.9999999999998
 sizeThrdDimScreen                            1500.
 dirVectScreen                                (not defined)
 dirVectScreenAxis                            (not defined)
 dirVectScreenAngleDegree                     (not defined)
 wxyz                                         (not defined)
-   -- additional --
-tiltScreen                                   1.065   (rad;  = 61.02000518143267 deg)
-PDADepth                                     200
-distanceQuartzPlateFromPD                    -200
-quartzPlateThick                             8
-tiltScreenAddToQuartzPlateDegrees            0
-zQuartzPlateDist                             10664.099157653089
-xQuartzPlateDist                             3717.042214370269
 
 ==== RADIATOR, CHERENKOV, SENSOR (calcRICHYield) =============================
 CherenkovTAG                                             TAG-C1F04-980-293-200-700-R2-MAPMT22-2000
@@ -157,18 +167,18 @@ effInReco                                                1.
 effInAna                                                 1.
 effInAllTheOverallMarginFactor                           1.
 
-==== SOURCE (gun) ============================================================
+==== SOURCE (gun, focus) =====================================================
 number of tracks (Length[theThetas])         14
 minAcc                                       0.02
-numStepsThrdDim                              2
+stepThrdDim                                  49.
 minThrdDim                                   0
 maxThrdDim                                   0.1
-numStepsTrnsvrs                              4
+stepTrnsvrs                                  29.
 minTrnsvrs                                   0
 maxTrnsvrs                                   0.12
 numPhoAlongTrack                             17
 numPhoInAzimuth                              12
-azimuthAngleTwist                            135.
+azimuthAngleTwist                            0
 minWavLenSim                                 0.2
 medWavLenSim                                 0.313
 maxWavLenSim                                 0.7000000000000001
@@ -228,7 +238,7 @@ emission-point error (thetaC rec - true, fracOfTrackPath assumed)  mean 0.004,  
 pixel error (true emission point, pixel centre)                    sd 0.217,  median of the sd by track 0.206 mrad
 emission-point and pixel error                                     sd 0.321,  median of the sd by track 0.310 mrad
 chromatic spread of the true thetaC (by track)                     median of the sd by track 0.000 mrad
-time (s)                                                           706.0
+time (s)                                                           487.2
 
 by track (each error next to its counterpart in doEvalOpticsPerformance; formulas in src/quarticBackTraceOptics.wl):
   thetaC error = thetaC back-traced - thetaC true; fracOfTrackPath = the fraction of the track path at the emission point (0 at the track entrance, 1 on the primary mirror); split optics: H and L

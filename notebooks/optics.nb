@@ -2101,7 +2101,25 @@ panel)*)", "\n", RowBox[{RowBox[{RowBox[{"debugPrint", "[",
                          "\"resonate\"", ",", "\[IndentingNewLine]", 
                          "\"propagateSystemYes\"", ",", 
                          "\[IndentingNewLine]", "\"turboTraceYes\"", ",", 
-                         "\[IndentingNewLine]", "\"boxNumber\"", ",", 
+                         "\[IndentingNewLine]", "\"boxNumber\"", ",",
+                         "\[IndentingNewLine]", RowBox[{"(*", "2026-12-26: entrance of the track in the gas (zFrstEmission = zMin, set with the source), limits of the gas and of the mirrors, acceptance", "*)"}],
+                         "\[IndentingNewLine]", "\"zFrstEmission\"", ",",
+                         "\[IndentingNewLine]", "\"zMin\"", ",",
+                         "\[IndentingNewLine]", "\"zMax\"", ",",
+                         "\[IndentingNewLine]", "\"zBoxMin\"", ",",
+                         "\[IndentingNewLine]", "\"zBoxMax\"", ",",
+                         "\[IndentingNewLine]", "\"zFrstCentralEdgePrimaryMirror\"", ",",
+                         "\[IndentingNewLine]", "\"thrdDimAcc\"", ",",
+                         "\[IndentingNewLine]", "\"trnsvrsAcc\"", ",",
+                         "\[IndentingNewLine]", "\"minAcc\"", ",",
+                         "\[IndentingNewLine]", RowBox[{"(*", "2026-12-26: photodetector and quartz window", "*)"}],
+                         "\[IndentingNewLine]", "\"PDADepth\"", ",",
+                         "\[IndentingNewLine]", "\"useQuartzPlate\"", ",",
+                         "\[IndentingNewLine]", "\"distanceQuartzPlateFromPD\"", ",",
+                         "\[IndentingNewLine]", "\"quartzPlateThick\"", ",",
+                         "\[IndentingNewLine]", "\"tiltScreenAddToQuartzPlateDegrees\"", ",",
+                         "\[IndentingNewLine]", "\"zQuartzPlateDist\"", ",",
+                         "\[IndentingNewLine]", "\"xQuartzPlateDist\"", ",",
                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
                          "\[IndentingNewLine]", 
                          "\"placeHolderFromGenToSplit\"", ",", 
@@ -2147,7 +2165,8 @@ panel)*)", "\n", RowBox[{RowBox[{RowBox[{"debugPrint", "[",
                          "\[IndentingNewLine]", "\"thetaMinSecMir\"", ",", 
                          "\[IndentingNewLine]", RowBox[{"(*", "Screen", 
                           "*)"}], "\[IndentingNewLine]", "\"zScreen\"", ",", 
-                         "\[IndentingNewLine]", "\"xScreen\"", ",", 
+                         "\[IndentingNewLine]", "\"xScreen\"", ",",
+                         "\[IndentingNewLine]", "\"tiltScreen\"", ",",
                          "\[IndentingNewLine]", "\"sizeTrnsvrsScreen\"", ",", 
                          "\[IndentingNewLine]", "\"sizeThrdDimScreen\"", ",", 
                          "\[IndentingNewLine]", "\"dirVectScreen\"", ",", 
@@ -3958,8 +3977,7 @@ ls}],NumericQ[#]&&#!=-1&]},\nStringPadRight[label,44]<>\" \
 \"<>runSummaryNumber[Median[v]]<>\nIf[Length[v]>1,\"   sd = \
 \"<>runSummaryNumber[StandardDeviation[v]],\"\"]<>\"   min = \
 \"<>runSummaryNumber[Min[v]]<>\"   max = \
-\"<>runSummaryNumber[Max[v]]]];\nrunSummaryText[]:=Module[{split=(whichOptics\
-==\"LHCb35Upg2Split\"),runOpt,file,srcDir,path,names,vals,src,hdr,rows,cols,t\
+\"<>runSummaryNumber[Max[v]]]];\nrunSummaryText[]:=Module[{runOpt,file,srcDir,path,names,vals,src,hdr,rows,cols,t\
 hisRun,lines},\nrunOpt={\"iRICH\",\"whichOptics\",\"opticsType\",\"whichSourc\
 e\",\"sourceType\",\"theSensor\",\"resonate\",\"propagateSystemYes\",\"turboT\
 raceYes\",\"simulateCherenkovLightYield\",\"numQuantiles\",\"addTag\",\"debug\
@@ -3990,18 +4008,12 @@ ear\",\"-\",\"Month\",\"-\",\"Day\",\"  \
 eQuartzPlate\"],\nrunSummaryLine[\"number of entries of \
 myOptics\",If[ListQ[myOptics],Length[myOptics],\"-\"]]},\nrunSummaryLine/@{\"\
 priMirrorNumber\",\"secMirrorNumber\",\"terMirrorNumber\",\"quartzPlateNumber\
-\",\"focalSurfaceNumber\",\"boxNumber\"}]]];\n(*geometry*)\nlines=Join[lines,\
-runSummaryBlock[\"GEOMETRY (full precision; tilts = Optica rotation angles; \
-(not defined) = not used by this \
-optics)\",\nJoin[If[ListQ[opticalSystemDefVars],runSummaryLine/@Select[optica\
+\",\"focalSurfaceNumber\",\"boxNumber\"}]]];\n(*geometry. 2026-12-26: all the names are in opticalSystemDefVarsBase (full\
+ dataset), with those of the additional lines that were here*)\nlines=Join[lines,runSummaryBlock[\"GEOMETRY (full precision; tilts = Optica rotation angles; \
+(not defined) = not used by this optics)\",\nIf[ListQ[opticalSystemDefVars],runSummaryLine/@Select[optica\
 lSystemDefVars,StringQ[#]&&!MemberQ[Join[runOpt,{\"tagString\",\"placeHolderF\
 romGenToSplit\"}],#]&],{\"(opticalSystemDefVars not defined: evaluate OPTICAL \
-SYSTEM DESIGN > SYSTEM DEFINITION > INIT > full dataset)\"}],\n{\"   -- \
-additional \
---\"},\nrunSummaryLine/@If[split,{\"tiltScreenL\",\"tiltScreenH\",\"PDADepth\
-\"},\n{\"tiltScreen\",\"PDADepth\",\"distanceQuartzPlateFromPD\",\"quartzPlat\
-eThick\",\"tiltScreenAddToQuartzPlateDegrees\",\"zQuartzPlateDist\",\"xQuartz\
-PlateDist\"}]]]];\n(*radiator, Cherenkov and sensor: same numbers as \
+SYSTEM DESIGN > SYSTEM DEFINITION > INIT > full dataset)\"}]]];\n(*radiator, Cherenkov and sensor: same numbers as \
 rich-detector-data-*.txt*)\nnames=First[Select[Quiet[ToExpression/@Names[\"*`\
 detectorResultsNames\"]],ListQ],$Failed];\nvals=If[ValueQ[resultsCalcRICHYiel\
 d],resultsCalcRICHYield,$Failed];\nlines=Join[lines,runSummaryBlock[\"RADIATO\

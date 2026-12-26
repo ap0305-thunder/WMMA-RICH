@@ -21,21 +21,23 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 | LHCb-RICH2, LHCb35Upg2Split, Ale | completed, but see below | 2 | 3 |
 
 The table above is the first version; the history at the end says what changed since. Current baselines
-(2026-12-23, `notebooks/optics.nb` MD5 `008893a62dde01327b658fac5770becf`, 17 emission points along each gun track):
+(2026-12-26, `notebooks/optics.nb` MD5 `9706f1d5f63acdff89cadf37b36ab52e`, 17 emission points along each gun track):
 
 | Configuration | Run | Gun tracks (with hits) | Focal-surface hits | Back-tracing: photons, time |
 |---|---|---|---|---|
-| LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 1224 | 1224, 215 s |
-| LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 706 s |
-| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed | 8 (8) | 1466 | 1466, 87 s |
-| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 14 (14) | 2700 | 2700, 140 s |
-| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1365 | 1365, 67 s |
-| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 14 (14) | 2616 | 2616, 149 s |
+| LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 1224 | 1224, 201 s |
+| LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 487 s |
+| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed | 8 (8) | 1466 | 1466, 62 s |
+| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 14 (14) | 2700 | 2700, 133 s |
+| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1365 | 1365, 63 s |
+| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 14 (14) | 2616 | 2616, 128 s |
 
 Files: `<configuration>.wxf` is the `results.wxf` of the run (run options, optics file, geometry, calcRICHYield
 results, source, hits on the focal surface, per-track performance table `allResults`, focusing error, ellipse fits;
 since 2026-12-20 also `BackTrace`, the quartic back-tracing: its parameters, counts, geometry checks, statistics and
-per-track table); `<configuration>--run-summary.txt` is the run summary the notebook writes.
+per-track table); `<configuration>--run-summary.txt` is the run summary the notebook writes. Since 2026-12-26 the geometry is complete
+in both files, with the entrance of the track in the gas (`zFrstEmission`): `geometryFromRun` of `src/geometricalOptics.wl` reads it
+from `<configuration>.wxf`.
 
 Compare a new run with its baseline:
 
@@ -211,3 +213,11 @@ History:
   - Back-tracing: exact with the true emission point (at most 1e-12 rad), but for 5 photons of LHCb22Upg1 RICH2 at thetaY 116 mrad that enter the window
     through its side (up to 1.7 mrad; flagged in the summary, 5.6e-13 rad without them).
   - LHCb22Upg1 RICH1, RICH1 Split and RICH2 Split run twice: ALL AGREE.
+- 2026-12-26: all six regenerated, to have the full geometry in the files (`notebooks/optics.nb` MD5 `9706f1d5f63acdff89cadf37b36ab52e`,
+  `src/` of commit `ca46472`). `opticalSystemDefVarsBase` now has also the entrance of the track in the gas (`zFrstEmission`, `zMin`), the limits of
+  the gas and of the mirrors (`zBoxMin`, `zBoxMax`, `zMax`, `zFrstCentralEdgePrimaryMirror`), the acceptance (`thrdDimAcc`, `trnsvrsAcc`,
+  `minAcc`), the tilt of the screen, the depth of the PDA and the quartz window; before, the last three were only in the run summary (the lines
+  "additional", no longer there). Values at the end of the run. Five kernels at a time: 8.2 to 16.6 min each, LHCb22Upg1 RICH2 28.0 min; peak 1.7 GB.
+  - Everything else is identical to the baselines of 2026-12-23, all six: hits, calcRICHYield, performance tables, ellipses, back-tracing. In the
+    geometry only names: those added, and the two renamed on 2026-12-23 (`opticsVersion` is `opticsType`; `sourceType` gun is `whichSource` gun, with
+    `sourceType` focus).
