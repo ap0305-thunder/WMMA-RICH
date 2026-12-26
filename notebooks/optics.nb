@@ -9324,72 +9324,84 @@ Median[resTheta]}\n{1529.16, 1478.41, 572.863, 1340.33, -16.586, 53.5496}",
                   3.982494846221689*^9}}, Background -> RGBColor[
                  0.3686274509803922, 0.7098039215686275, 0.9333333333333333], 
                ExpressionUUID -> "08e2c27e-40b4-e54c-8809-f79e73097469"], 
-              Cell[BoxData[{RowBox[{"(*2026-12-24: the technical prints of \
-this cell only with debugPrintEnabledFlag=True (\"debug print\" in the run \
-panel)*)", "\n", RowBox[{RowBox[{"lenTrnsvrs", "=", "572.9"}], ";"}]}], "\n", 
-                 RowBox[{RowBox[{"lenThrdDim", "=", RowBox[{"1340.3", "/", 
-                       "2"}]}], ";"}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{"printD", "@", "maxAccR1Hor"}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
-                     "maxAccR1Ver"}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{"Block", "[", RowBox[{RowBox[{"{", RowBox[{"p", ",", 
-                         "q", ",", "xx", ",", "x", ",", "yy", ",", "fff1", 
-                         ",", "sol1", ",", "sol2", ",", 
-                         "focLenScaleFactor"}], "}"}], ",", 
-                     "\[IndentingNewLine]", RowBox[{RowBox[{"eq", "=", 
-                         RowBox[{RowBox[{"p", "*", "xx"}], "+", "q", "-", 
+              Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"!", 
+                        RowBox[{RowBox[{"@", "#$"}], "%", " ", "to", " ", 
+                          "add", " ", "only", " ", "valid", " ", "for", " ", 
+                          "present", " ", "lhcb", " ", "upg1"}]}], "//", 
+                      "rich1"}], "*)"}], "\[IndentingNewLine]", RowBox[
+                   {"(*", RowBox[{RowBox[{RowBox[{"2026", "-", "12", "-", 
+                          "24"}], ":", " ", RowBox[{"the", " ", "technical", 
+                          " ", "prints", " ", "of", " ", "this", " ", "cell", 
+                          " ", "only", " ", "with", " ", 
+                          "debugPrintEnabledFlag"}]}], "=", RowBox[{"True", 
+                        " ", RowBox[{"(", RowBox[{"\"debug print\"", " ", 
+                          "in", " ", "the", " ", "run", " ", "panel"}], 
+                          ")"}]}]}], "*)"}], "\[IndentingNewLine]", 
+                  RowBox[{RowBox[{RowBox[{"ringRadius1", "=", "100"}], ";"}], 
+                    "\n", RowBox[{RowBox[{"lenTrnsvrs", "=", "572.9"}], 
+                      ";"}], "\n", RowBox[{RowBox[{"lenThrdDim", "=", 
+                        RowBox[{"1340.3", "/", "2"}]}], ";"}], 
+                    "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
+                        "maxAccR1Hor"}], ";"}], "\[IndentingNewLine]", 
+                    RowBox[{RowBox[{"printD", "@", "maxAccR1Ver"}], ";"}], 
+                    "\[IndentingNewLine]", RowBox[{"Block", "[", RowBox[
+                       {RowBox[{"{", RowBox[{"p", ",", "q", ",", "xx", ",", 
+                          "x", ",", "yy", ",", "fff1", ",", "sol1", ",", 
+                          "sol2", ",", "focLenScaleFactor"}], "}"}], ",", 
+                        "\[IndentingNewLine]", RowBox[{RowBox[{"eq", "=", 
+                          RowBox[{RowBox[{"p", "*", "xx"}], "+", "q", "-", 
                           "yy"}]}], ";", "\[IndentingNewLine]", RowBox[
-                        {"sol1", "=", RowBox[{"First", "@", RowBox[{"Solve", 
-                          "[", RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[
-                          {RowBox[{"p", "*", "0"}], "+", "q", "-", "rad1"}], 
-                          "==", "0"}], ",", RowBox[{RowBox[{RowBox[{"p", "*", 
-                          RowBox[{"(", RowBox[{"1000", "*", "maxAccR1Hor"}], 
-                          ")"}]}], "+", "q", "-", "lenThrdDim"}], "==", 
-                          "0"}]}], "}"}], ",", RowBox[{"{", RowBox[{"p", ",", 
-                          "q"}], "}"}]}], "]"}]}]}], ";", 
-                       "\[IndentingNewLine]", RowBox[{"debugPrintD", "@", 
-                         "sol1"}], ";", "\[IndentingNewLine]", RowBox[
-                        {"sol2", "=", RowBox[{"First", "@", RowBox[{"Solve", 
-                          "[", RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[
-                          {RowBox[{"p", "*", "0"}], "+", "q", "-", "rad1"}], 
-                          "==", "0"}], ",", RowBox[{RowBox[{RowBox[{"p", "*", 
-                          RowBox[{"(", RowBox[{"1000", "*", "maxAccR1Ver"}], 
-                          ")"}]}], "+", "q", "-", "lenTrnsvrs"}], "==", 
-                          "0"}]}], "}"}], ",", RowBox[{"{", RowBox[{"p", ",", 
-                          "q"}], "}"}]}], "]"}]}]}], ";", 
-                       "\[IndentingNewLine]", RowBox[{"debugPrintD", "@", 
-                         "sol2"}], ";", "\[IndentingNewLine]", RowBox[
-                        {"printD", "@", RowBox[{"Mean", "[", RowBox[{"{", 
+                          {"sol1", "=", RowBox[{"First", "@", RowBox[
+                          {"Solve", "[", RowBox[{RowBox[{"{", RowBox[{RowBox[
+                          {RowBox[{RowBox[{"p", "*", "0"}], "+", "q", "-", 
+                          "ringRadius1"}], "==", "0"}], ",", RowBox[{RowBox[
+                          {RowBox[{"p", "*", RowBox[{"(", RowBox[{"1000", 
+                          "*", "maxAccR1Hor"}], ")"}]}], "+", "q", "-", 
+                          "lenThrdDim"}], "==", "0"}]}], "}"}], ",", RowBox[
+                          {"{", RowBox[{"p", ",", "q"}], "}"}]}], "]"}]}]}], 
+                          ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", 
+                          "@", "sol1"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"sol2", "=", RowBox[{"First", "@", RowBox[
+                          {"Solve", "[", RowBox[{RowBox[{"{", RowBox[{RowBox[
+                          {RowBox[{RowBox[{"p", "*", "0"}], "+", "q", "-", 
+                          "ringRadius1"}], "==", "0"}], ",", RowBox[{RowBox[
+                          {RowBox[{"p", "*", RowBox[{"(", RowBox[{"1000", 
+                          "*", "maxAccR1Ver"}], ")"}]}], "+", "q", "-", 
+                          "lenTrnsvrs"}], "==", "0"}]}], "}"}], ",", RowBox[
+                          {"{", RowBox[{"p", ",", "q"}], "}"}]}], "]"}]}]}], 
+                          ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", 
+                          "@", "sol2"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"printD", "@", RowBox[{"Mean", "[", RowBox[{"{", 
                           RowBox[{RowBox[{"(", RowBox[{"p", "/.", "sol1"}], 
                           ")"}], ",", RowBox[{"(", RowBox[{"p", "/.", 
                           "sol2"}], ")"}]}], "}"}], "]"}]}], ";", 
-                       "\[IndentingNewLine]", RowBox[{"printD", "@", RowBox[
-                          {"Mean", "[", RowBox[{"{", RowBox[{RowBox[{"(", 
-                          RowBox[{"q", "/.", "sol1"}], ")"}], ",", RowBox[
-                          {"(", RowBox[{"q", "/.", "sol2"}], ")"}]}], "}"}], 
-                          "]"}]}], ";", "\[IndentingNewLine]", RowBox[
-                        {RowBox[{"fff1", "[", "x_", "]"}], ":=", RowBox[
-                          {RowBox[{RowBox[{"Mean", "[", RowBox[{"{", RowBox[
-                          {RowBox[{"(", RowBox[{"p", "/.", "sol1"}], ")"}], 
-                          ",", RowBox[{"(", RowBox[{"p", "/.", "sol2"}], 
-                          ")"}]}], "}"}], "]"}], "*", "x"}], "+", RowBox[
-                          {"Mean", "[", RowBox[{"{", RowBox[{RowBox[{"(", 
-                          RowBox[{"q", "/.", "sol1"}], ")"}], ",", RowBox[
-                          {"(", RowBox[{"q", "/.", "sol2"}], ")"}]}], "}"}], 
-                          "]"}]}]}], ";", "\[IndentingNewLine]", RowBox[
-                        {"debugPrintD", "[", RowBox[{"fff1", "[", "x", "]"}], 
-                         "]"}], ";", "\[IndentingNewLine]", RowBox[
-                        {"debugPrintD", "[", RowBox[{"fff1", "[", "100", 
-                          "]"}], "]"}], ";", "\[IndentingNewLine]", RowBox[
-                        {"Print", "[", "\[IndentingNewLine]", RowBox[
-                          {RowBox[{"4", "*", SuperscriptBox[RowBox[{"(", 
-                          RowBox[{"fff1", "[", "100", "]"}], ")"}], "2"], 
-                          "*", RowBox[{SuperscriptBox[RowBox[{"(", 
+                          "\[IndentingNewLine]", RowBox[{"printD", "@", 
+                          RowBox[{"Mean", "[", RowBox[{"{", RowBox[{RowBox[
+                          {"(", RowBox[{"q", "/.", "sol1"}], ")"}], ",", 
+                          RowBox[{"(", RowBox[{"q", "/.", "sol2"}], ")"}]}], 
+                          "}"}], "]"}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{RowBox[{"fff1", "[", "x_", "]"}], ":=", 
+                          RowBox[{RowBox[{RowBox[{"Mean", "[", RowBox[{"{", 
+                          RowBox[{RowBox[{"(", RowBox[{"p", "/.", "sol1"}], 
+                          ")"}], ",", RowBox[{"(", RowBox[{"p", "/.", 
+                          "sol2"}], ")"}]}], "}"}], "]"}], "*", "x"}], "+", 
+                          RowBox[{"Mean", "[", RowBox[{"{", RowBox[{RowBox[
+                          {"(", RowBox[{"q", "/.", "sol1"}], ")"}], ",", 
+                          RowBox[{"(", RowBox[{"q", "/.", "sol2"}], ")"}]}], 
+                          "}"}], "]"}]}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"debugPrintD", "[", RowBox[{"fff1", "[", 
+                          "x", "]"}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"debugPrintD", "[", RowBox[{"fff1", "[", 
+                          "100", "]"}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"Print", "[", "\[IndentingNewLine]", 
+                          RowBox[{RowBox[{"4", "*", SuperscriptBox[RowBox[
+                          {"(", RowBox[{"fff1", "[", "100", "]"}], ")"}], 
+                          "2"], "*", RowBox[{SuperscriptBox[RowBox[{"(", 
                           "focLenScaleFactor", ")"}], "2"], "/", 
                           "1000000"}]}], "/.", RowBox[{"focLenScaleFactor", 
                           "->", RowBox[{"Sqrt", "[", "2", "]"}]}]}], 
-                         "\[IndentingNewLine]", "]"}], ";", 
-                       "\[IndentingNewLine]", RowBox[{"Plot", "[", RowBox[
+                          "\[IndentingNewLine]", "]"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"Plot", "[", RowBox[
                           {RowBox[{"fff1", "[", "x", "]"}], ",", RowBox[
                           {"{", RowBox[{"x", ",", "0", ",", RowBox[{"(", 
                           RowBox[{"1000", "*", "maxAccR1Hor"}], ")"}]}], 
@@ -9410,8 +9422,7 @@ scales with \!\(\*SuperscriptBox[\(f\), \(2\)]\)\"", ",", "14", ",",
                           "in", " ", "data", " ", "coordinates"}], "*)"}], 
                           "Center"}], RowBox[{"(*", "alignment", "*)"}], 
                           "]"}], "}"}]}]}], "]"}]}]}], "\[IndentingNewLine]", 
-                   "]"}]}], "Input", Evaluatable -> True, CellLabel -> 
-                "In[440]:=", ExpressionUUID -> 
+                      "]"}]}]}]], "Input", ExpressionUUID -> 
                 "59978b16-9119-9a47-9cd5-419fd038c470"], Cell[BoxData[
                 RowBox[{"\[IndentingNewLine]", "\[IndentingNewLine]", 
                   "\[IndentingNewLine]"}]], "Input", CellLabel -> 
@@ -9455,72 +9466,84 @@ edian[resThetaProj],Median[resTheta]}\n{10667.3,3943.9,678.686,1328.43,-117.1\
               Cell[BoxData["\[IndentingNewLine]"], "Input", CellLabel -> 
                 "In[446]:=", ExpressionUUID -> 
                 "b2baa131-1f16-8d42-aca2-1c271ff8cfa2"], Cell[BoxData[
-                {RowBox[{"(*2026-12-24: the technical prints of this cell \
-only with debugPrintEnabledFlag=True (\"debug print\" in the run panel)*)", 
-                   "\n", RowBox[{RowBox[{"lenTrnsvrs", "=", "678.7"}], 
-                     ";"}]}], "\n", RowBox[{RowBox[{"lenThrdDim", "=", 
-                     RowBox[{"1328.4", "/", "2"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
-                     "maxAccR2Hor"}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"printD", "@", "maxAccR2Ver"}], ";"}], "\n", 
-                 RowBox[{"Block", "[", RowBox[{RowBox[{"{", RowBox[{"p", ",", 
-                         "q", ",", "xx", ",", "x", ",", "yy", ",", "fff1", 
-                         ",", "sol1", ",", "sol2", ",", 
-                         "focLenScaleFactor"}], "}"}], ",", 
-                     "\[IndentingNewLine]", RowBox[{RowBox[{"eq", "=", 
-                         RowBox[{RowBox[{"p", "*", "xx"}], "+", "q", "-", 
+                RowBox[{RowBox[{"(*", RowBox[{RowBox[{"!", RowBox[
+                         {RowBox[{"@", "#$"}], "%", " ", "to", " ", "add", 
+                          " ", "only", " ", "valid", " ", "for", " ", 
+                          "present", " ", "lhcb", " ", "upg1"}]}], "//", 
+                      "rich2"}], "*)"}], "\[IndentingNewLine]", RowBox[
+                   {"(*", RowBox[{RowBox[{RowBox[{"2026", "-", "12", "-", 
+                          "24"}], ":", " ", RowBox[{"the", " ", "technical", 
+                          " ", "prints", " ", "of", " ", "this", " ", "cell", 
+                          " ", "only", " ", "with", " ", 
+                          "debugPrintEnabledFlag"}]}], "=", RowBox[{"True", 
+                        " ", RowBox[{"(", RowBox[{"\"debug print\"", " ", 
+                          "in", " ", "the", " ", "run", " ", "panel"}], 
+                          ")"}]}]}], "*)"}], "\[IndentingNewLine]", 
+                  RowBox[{RowBox[{RowBox[{"ringRadius2", "=", "90"}], ";"}], 
+                    "\n", RowBox[{RowBox[{"lenTrnsvrs", "=", "678.7"}], 
+                      ";"}], "\n", RowBox[{RowBox[{"lenThrdDim", "=", 
+                        RowBox[{"1328.4", "/", "2"}]}], ";"}], 
+                    "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
+                        "maxAccR2Hor"}], ";"}], "\[IndentingNewLine]", 
+                    RowBox[{RowBox[{"printD", "@", "maxAccR2Ver"}], ";"}], 
+                    "\n", RowBox[{"Block", "[", RowBox[{RowBox[{"{", RowBox[
+                          {"p", ",", "q", ",", "xx", ",", "x", ",", "yy", 
+                          ",", "fff1", ",", "sol1", ",", "sol2", ",", 
+                          "focLenScaleFactor"}], "}"}], ",", 
+                        "\[IndentingNewLine]", RowBox[{RowBox[{"eq", "=", 
+                          RowBox[{RowBox[{"p", "*", "xx"}], "+", "q", "-", 
                           "yy"}]}], ";", "\[IndentingNewLine]", RowBox[
-                        {"sol1", "=", RowBox[{"First", "@", RowBox[{"Solve", 
-                          "[", RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[
-                          {RowBox[{"p", "*", "0"}], "+", "q", "-", "rad1"}], 
-                          "==", "0"}], ",", RowBox[{RowBox[{RowBox[{"p", "*", 
-                          RowBox[{"(", RowBox[{"1000", "*", "maxAccR2Ver"}], 
-                          ")"}]}], "+", "q", "-", "lenThrdDim"}], "==", 
-                          "0"}]}], "}"}], ",", RowBox[{"{", RowBox[{"p", ",", 
-                          "q"}], "}"}]}], "]"}]}]}], ";", 
-                       "\[IndentingNewLine]", RowBox[{"debugPrintD", "@", 
-                         "sol1"}], ";", "\[IndentingNewLine]", RowBox[
-                        {"sol2", "=", RowBox[{"First", "@", RowBox[{"Solve", 
-                          "[", RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[
-                          {RowBox[{"p", "*", "0"}], "+", "q", "-", "rad1"}], 
-                          "==", "0"}], ",", RowBox[{RowBox[{RowBox[{"p", "*", 
-                          RowBox[{"(", RowBox[{"1000", "*", "maxAccR2Hor"}], 
-                          ")"}]}], "+", "q", "-", "lenTrnsvrs"}], "==", 
-                          "0"}]}], "}"}], ",", RowBox[{"{", RowBox[{"p", ",", 
-                          "q"}], "}"}]}], "]"}]}]}], ";", 
-                       "\[IndentingNewLine]", RowBox[{"debugPrintD", "@", 
-                         "sol2"}], ";", "\[IndentingNewLine]", RowBox[
-                        {"printD", "@", RowBox[{"Mean", "[", RowBox[{"{", 
+                          {"sol1", "=", RowBox[{"First", "@", RowBox[
+                          {"Solve", "[", RowBox[{RowBox[{"{", RowBox[{RowBox[
+                          {RowBox[{RowBox[{"p", "*", "0"}], "+", "q", "-", 
+                          "ringRadius2"}], "==", "0"}], ",", RowBox[{RowBox[
+                          {RowBox[{"p", "*", RowBox[{"(", RowBox[{"1000", 
+                          "*", "maxAccR2Ver"}], ")"}]}], "+", "q", "-", 
+                          "lenThrdDim"}], "==", "0"}]}], "}"}], ",", RowBox[
+                          {"{", RowBox[{"p", ",", "q"}], "}"}]}], "]"}]}]}], 
+                          ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", 
+                          "@", "sol1"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"sol2", "=", RowBox[{"First", "@", RowBox[
+                          {"Solve", "[", RowBox[{RowBox[{"{", RowBox[{RowBox[
+                          {RowBox[{RowBox[{"p", "*", "0"}], "+", "q", "-", 
+                          "ringRadius2"}], "==", "0"}], ",", RowBox[{RowBox[
+                          {RowBox[{"p", "*", RowBox[{"(", RowBox[{"1000", 
+                          "*", "maxAccR2Hor"}], ")"}]}], "+", "q", "-", 
+                          "lenTrnsvrs"}], "==", "0"}]}], "}"}], ",", RowBox[
+                          {"{", RowBox[{"p", ",", "q"}], "}"}]}], "]"}]}]}], 
+                          ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", 
+                          "@", "sol2"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"printD", "@", RowBox[{"Mean", "[", RowBox[{"{", 
                           RowBox[{RowBox[{"(", RowBox[{"p", "/.", "sol1"}], 
                           ")"}], ",", RowBox[{"(", RowBox[{"p", "/.", 
                           "sol2"}], ")"}]}], "}"}], "]"}]}], ";", 
-                       "\[IndentingNewLine]", RowBox[{"printD", "@", RowBox[
-                          {"Mean", "[", RowBox[{"{", RowBox[{RowBox[{"(", 
-                          RowBox[{"q", "/.", "sol1"}], ")"}], ",", RowBox[
-                          {"(", RowBox[{"q", "/.", "sol2"}], ")"}]}], "}"}], 
-                          "]"}]}], ";", "\[IndentingNewLine]", RowBox[
-                        {RowBox[{"fff1", "[", "x_", "]"}], ":=", RowBox[
-                          {RowBox[{RowBox[{"Mean", "[", RowBox[{"{", RowBox[
-                          {RowBox[{"(", RowBox[{"p", "/.", "sol1"}], ")"}], 
-                          ",", RowBox[{"(", RowBox[{"p", "/.", "sol2"}], 
-                          ")"}]}], "}"}], "]"}], "*", "x"}], "+", RowBox[
-                          {"Mean", "[", RowBox[{"{", RowBox[{RowBox[{"(", 
-                          RowBox[{"q", "/.", "sol1"}], ")"}], ",", RowBox[
-                          {"(", RowBox[{"q", "/.", "sol2"}], ")"}]}], "}"}], 
-                          "]"}]}]}], ";", "\[IndentingNewLine]", RowBox[
-                        {"debugPrintD", "[", RowBox[{"fff1", "[", "x", "]"}], 
-                         "]"}], ";", "\[IndentingNewLine]", RowBox[
-                        {"debugPrintD", "[", RowBox[{"fff1", "[", "100", 
-                          "]"}], "]"}], ";", "\[IndentingNewLine]", RowBox[
-                        {"Print", "[", "\[IndentingNewLine]", RowBox[
-                          {RowBox[{"4", "*", SuperscriptBox[RowBox[{"(", 
-                          RowBox[{"fff1", "[", "100", "]"}], ")"}], "2"], 
-                          "*", RowBox[{SuperscriptBox[RowBox[{"(", 
+                          "\[IndentingNewLine]", RowBox[{"printD", "@", 
+                          RowBox[{"Mean", "[", RowBox[{"{", RowBox[{RowBox[
+                          {"(", RowBox[{"q", "/.", "sol1"}], ")"}], ",", 
+                          RowBox[{"(", RowBox[{"q", "/.", "sol2"}], ")"}]}], 
+                          "}"}], "]"}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{RowBox[{"fff1", "[", "x_", "]"}], ":=", 
+                          RowBox[{RowBox[{RowBox[{"Mean", "[", RowBox[{"{", 
+                          RowBox[{RowBox[{"(", RowBox[{"p", "/.", "sol1"}], 
+                          ")"}], ",", RowBox[{"(", RowBox[{"p", "/.", 
+                          "sol2"}], ")"}]}], "}"}], "]"}], "*", "x"}], "+", 
+                          RowBox[{"Mean", "[", RowBox[{"{", RowBox[{RowBox[
+                          {"(", RowBox[{"q", "/.", "sol1"}], ")"}], ",", 
+                          RowBox[{"(", RowBox[{"q", "/.", "sol2"}], ")"}]}], 
+                          "}"}], "]"}]}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"debugPrintD", "[", RowBox[{"fff1", "[", 
+                          "x", "]"}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"debugPrintD", "[", RowBox[{"fff1", "[", 
+                          "100", "]"}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"Print", "[", "\[IndentingNewLine]", 
+                          RowBox[{RowBox[{"4", "*", SuperscriptBox[RowBox[
+                          {"(", RowBox[{"fff1", "[", "100", "]"}], ")"}], 
+                          "2"], "*", RowBox[{SuperscriptBox[RowBox[{"(", 
                           "focLenScaleFactor", ")"}], "2"], "/", 
                           "1000000"}]}], "/.", RowBox[{"focLenScaleFactor", 
                           "->", RowBox[{"Sqrt", "[", "2", "]"}]}]}], 
-                         "\[IndentingNewLine]", "]"}], ";", 
-                       "\[IndentingNewLine]", RowBox[{"Plot", "[", RowBox[
+                          "\[IndentingNewLine]", "]"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"Plot", "[", RowBox[
                           {RowBox[{"fff1", "[", "x", "]"}], ",", RowBox[
                           {"{", RowBox[{"x", ",", "0", ",", RowBox[{"(", 
                           RowBox[{"1000", "*", "maxAccR2Hor"}], ")"}]}], 
@@ -9541,8 +9564,7 @@ scales with \!\(\*SuperscriptBox[\(f\), \(2\)]\)\"", ",", "14", ",",
                           "in", " ", "data", " ", "coordinates"}], "*)"}], 
                           "Center"}], RowBox[{"(*", "alignment", "*)"}], 
                           "]"}], "}"}]}]}], "]"}]}]}], "\[IndentingNewLine]", 
-                   "]"}]}], "Input", Evaluatable -> True, CellLabel -> 
-                "In[447]:=", ExpressionUUID -> 
+                      "]"}]}]}]], "Input", ExpressionUUID -> 
                 "16d3d231-9319-524e-9391-77ca93315537"]}, Closed]]}, 
           Closed]], Cell[CellGroupData[
           {Cell[
@@ -20166,7 +20188,46 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
        "c112d0ac-41ee-6e44-80f6-ed9ebeb30eb9"], 
      Cell[BoxData[RowBox[{"endEvalPrintOut", "[", "]"}]], "Input", 
       CellLabel -> "11/8/26 09:33:59 In[968]:=", ExpressionUUID -> 
-       "e9e2d5e0-14a7-5e4a-9d4a-143b91237978"]}, Closed]]}, 
+       "e9e2d5e0-14a7-5e4a-9d4a-143b91237978"], 
+     Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[
+            {RowBox[{"all", " ", "generated", " ", "cells"}], ",", 
+             RowBox[{"counted", " ", "by", " ", "style"}]}], "*)"}], 
+         RowBox[{RowBox[{RowBox[{"scanNb", "=", RowBox[{"EvaluationNotebook", 
+                 "[", "]"}]}], ";"}], "\n", RowBox[
+            {RowBox[{"scanCells", "=", RowBox[{"Cells", "[", RowBox[
+                  {"scanNb", ",", RowBox[{"GeneratedCell", "->", "True"}]}], 
+                 "]"}]}], ";"}], "\n", RowBox[{"Counts", "[", 
+             RowBox[{RowBox[{RowBox[{"CurrentValue", "[", RowBox[{"#", ",", 
+                     "\"CellStyleName\""}], "]"}], "&"}], "/@", 
+               "scanCells"}], "]"}]}]}]], "Input", ExpressionUUID -> 
+       "cdfa1049-c236-334a-846b-603dfc81c2af"], 
+     Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[
+            {RowBox[{RowBox[{"only", " ", "the", " ", "cells", " ", "that", 
+                 " ", "contain", " ", "a", " ", "plot"}], ";", RowBox[
+                {"it", " ", "reads", " ", "all", " ", "cells"}]}], ",", 
+             RowBox[{"so", " ", "it", " ", "may", " ", "take", " ", "a", " ", 
+               "while"}]}], "*)"}], RowBox[
+          {RowBox[{RowBox[{"scanPlots", "=", RowBox[{"Select", "[", 
+                 RowBox[{"scanCells", ",", RowBox[{RowBox[{"!", RowBox[
+                        {"FreeQ", "[", RowBox[{RowBox[{"NotebookRead", "[", 
+                          "#", "]"}], ",", RowBox[{"GraphicsBox", "|", 
+                          "Graphics3DBox", "|", "RasterBox"}]}], "]"}]}], 
+                     "&"}]}], "]"}]}], ";"}], "\n", 
+           RowBox[{"Multicolumn", "[", RowBox[{RowBox[{"Table", "[", 
+                 RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[
+                          {RowBox[{"c", "=", RowBox[{"scanPlots", "[", RowBox[
+                          {"[", "i", "]"}], "]"}]}], ",", RowBox[{"s", "=", 
+                          RowBox[{"CurrentValue", "[", RowBox[{RowBox[
+                          {"scanPlots", "[", RowBox[{"[", "i", "]"}], "]"}], 
+                          ",", "\"CellStyleName\""}], "]"}]}]}], "}"}], ",", 
+                       RowBox[{"Button", "[", RowBox[{RowBox[{"Row", "[", 
+                          RowBox[{"{", RowBox[{"i", ",", "\" \"", ",", "s"}], 
+                          "}"}], "]"}], ",", RowBox[{"SelectionMove", "[", 
+                          RowBox[{"c", ",", "All", ",", "Cell"}], "]"}]}], 
+                         "]"}]}], "]"}], ",", RowBox[{"{", RowBox[{"i", ",", 
+                       RowBox[{"Length", "[", "scanPlots", "]"}]}], "}"}]}], 
+                 "]"}], ",", "8"}], "]"}]}]}]], "Input", 
+      ExpressionUUID -> "f2522b7b-2366-e049-bc84-7b52025a3c02"]}, Closed]]}, 
  AutoGeneratedPackage -> None, WindowToolbars -> {}, 
  InitializationCellEvaluation -> False, InitializationCellWarning -> False, 
  CellGrouping -> Automatic, WindowSize -> {Scaled[3/4], Scaled[1.]}, 
