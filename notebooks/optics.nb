@@ -20232,9 +20232,11 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
  InitializationCellEvaluation -> False, InitializationCellWarning -> False, 
  CellGrouping -> Automatic, WindowSize -> {Scaled[3/4], Scaled[1.]}, 
  WindowMargins -> {{0, Automatic}, {Automatic, 0}}, 
- WindowTitle -> Dynamic[StringJoin[" ------- ", 
-    CurrentValue[EvaluationNotebook[], "NotebookFileName"], "   (", 
-    CurrentValue[EvaluationNotebook[], "NotebookDirectory"], ")"], 
+ WindowTitle -> Dynamic[If[
+    CurrentValue[EvaluationNotebook[], "NotebookDirectory"] === $Failed, 
+    " ------- UnsavedNotebook", StringJoin[" ------- ", 
+     CurrentValue[EvaluationNotebook[], "NotebookFileName"], "   (", 
+     CurrentValue[EvaluationNotebook[], "NotebookDirectory"], ")"]], 
    Evaluator -> None], WindowStatusArea -> "", 
  DockedCells -> 
   {Cell[BoxData[InterpretationBox[GridBox[

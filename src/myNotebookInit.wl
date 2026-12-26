@@ -1224,9 +1224,14 @@ safeNotebookBaseName[] := Module[{fn = safeNotebookFileName[]},
    (Evaluator -> None, no kernel): it is saved in the notebook as an expression, not as a fixed string, so a copy of the
    file in another folder (the sync of the test environment) shows its own folder as soon as it is opened, before
    SETUP runs. The file name first: Windows cuts long titles at the end. *)
+(* 2026-12-26: the folder is checked first. While a notebook is being opened, and in the temporary copies that the front
+   end makes (export, picture of a cell), there is no file yet: the folder is $Failed, and StringJoin gave the message
+   StringJoin::string in the console *)
 safeNotebookWindowTitle[] := If[StringQ[safeNotebookFileName[]],
-  Dynamic[StringJoin[" ------- ", CurrentValue[EvaluationNotebook[], "NotebookFileName"], "   (",
-    CurrentValue[EvaluationNotebook[], "NotebookDirectory"], ")"], Evaluator -> None],
+  Dynamic[If[CurrentValue[EvaluationNotebook[], "NotebookDirectory"] === $Failed,
+    " ------- UnsavedNotebook",
+    StringJoin[" ------- ", CurrentValue[EvaluationNotebook[], "NotebookFileName"], "   (",
+      CurrentValue[EvaluationNotebook[], "NotebookDirectory"], ")"]], Evaluator -> None],
   " ------- UnsavedNotebook"];
 
 (* backward-compatible symbol aliases (delayed so they re-evaluate each time) *)
