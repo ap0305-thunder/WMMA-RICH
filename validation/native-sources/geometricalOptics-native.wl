@@ -1698,29 +1698,88 @@ Return[<|"move"->mvBest,"tilt"->tlBest,"errorsNow"->errNow,"errorsBest"->errBest
 ];
 
 
-(* 2026-12-26: one Cherenkov photon in RICH1 2022: where it arrives on the focal plane, exact and with the paraxial matrix (owner's request).
+(* 2026-12-26: the geometry of a RICH, read from the reference runs of optics.nb (owner's request): the table "Geometry" of the files
+   tests/reference/optics/LHCb-<rich>_<optics>_Ale.wxf (the same numbers are in the --run-summary.txt files, to be read by eye).
+     rich      "RICH1" or "RICH2"
+     optics    "LHCb22Upg1", "LHCb35Upg2FTDR" or "LHCb35Upg2Split"
+     side      only for the split optics, that have two spherical mirrors, flat mirrors and screens: "L" or "H"
+   It returns, in the frame used by the functions above (origin in the centre of curvature of the spherical mirror, turned so that the
+   focal plane is z=hPlane; x is across the plane of the two mirrors, y in this plane):
+     "rMirr"          radius of curvature of the spherical mirror (mm)
+     "hPlane"         focal plane: the image of the screen in the flat mirror, z=hPlane (mm)
+     "screenCentre"   centre of the screen on it, {x,y,hPlane}
+     "trkStart"       interaction point, where the tracks start
+     "turn"           the rotation from the LHCb axes {x,y,z}, y in the plane of the two mirrors: vertical in RICH1, horizontal in RICH2
+     "zEntrance"      z of the entrance of the track in the gas: zFrstEmission of optics.nb (LHCb frame, from the interaction point)
+   The test environment does not have the folder tests: there the files are read from the project folder next to it.
+   A geometry is read once and kept: run SETUP again after a change of the files. *)
+geometricalOptics`Private`runsFolder=FileNameJoin[{StringReplace[ParentDirectory[DirectoryName[$InputFileName]],"-test-environment"~~EndOfString->""],"tests","reference","optics"}];
+Clear[geometryFromRun];
+geometryFromRun[rich_,optics_]:=geometryFromRun[rich,optics,""];
+geometryFromRun[rich_,optics_,side_]:=Module[{runFile,runGeo,val,ry,mirrCen,flatCen,flatNorm,imageCen,imageNorm,turn},
+runFile=FileNameJoin[{geometricalOptics`Private`runsFolder,"LHCb-"<>rich<>"_"<>optics<>"_Ale.wxf"}];
+If[!FileExistsQ[runFile],Print[" ERROR in geometryFromRun: there is no file ",runFile];Return[$Failed]];
+runGeo=Import[runFile]["Geometry"];
+(* the value of a variable of optics.nb; the split optics have two of each, with L or H at the end of the name *)
+val[name_]:=runGeo[name<>side];
+If[!NumericQ[val["radiusPriMir"]],Print[" ERROR in geometryFromRun: ",optics,": the side must be \"L\" or \"H\" for the split optics, nothing for the others"];Return[$Failed]];
+(* the files have {z,y} of the points and the angle of the normals from the z axis *)
+ry[zy_]:={0.,zy[[2]],zy[[1]]};
+mirrCen=ry[val["centerPriMir"]];
+flatCen=ry[{val["zSecMir"],val["xSecMir"]}];
+flatNorm=ry[{Cos[val["tiltSecMir"]],Sin[val["tiltSecMir"]]}];
+(* the image of the screen in the flat mirror: its centre from the centre of curvature, and its normal, pointing away from there *)
+imageCen=mirrorImage[ry[{val["zScreen"],val["xScreen"]}],flatCen,flatNorm]-mirrCen;
+imageNorm=mirrorImage[ry[{Cos[val["tiltScreen"]],Sin[val["tiltScreen"]]}],{0,0,0},flatNorm];
+If[imageNorm . imageCen<0,imageNorm=-imageNorm];
+turn={{1.,0.,0.},{0.,imageNorm[[3]],-imageNorm[[2]]},{0.,imageNorm[[2]],imageNorm[[3]]}};
+Return[geometryFromRun[rich,optics,side]=<|"rMirr"->N[val["radiusPriMir"]],"hPlane"->imageNorm . imageCen,"screenCentre"->turn . imageCen,
+"trkStart"->turn . (-mirrCen),"turn"->turn,"zEntrance"->N[runGeo["zFrstEmission"]]|>]
+];
+
+
+(* 2026-12-26: one Cherenkov photon in a RICH: where it arrives on the focal plane, exact and with the paraxial matrix (owner's request).
+   ALL THE ANGLES ARE IN rad, NOT IN mrad: 50 mrad is written 0.050. The lengths are in mm.
      thetaCher         Cherenkov angle (rad)
      phiCher           azimuth of the photon around the track (rad): eta of toChrRule, 0 on the side of the z axis of the frame below
-     fracOfTrackPath   emission point, as in optics.nb: 0 where the track enters the gas (z=1099 mm), 1 on the spherical mirror
+     fracOfTrackPath   emission point, as in optics.nb: 0 where the track enters the gas, 1 on the spherical mirror. Split optics: on the mirror
+                       of the side chosen (optics.nb: on the mirror L or H where the track arrives, that can be the other one)
      track             {vertical, horizontal} angle of the track (rad), from the interaction point; it can be left out: {0.124,0}
-   It returns the arrival points "exact" and "paraxial", {x,y} in mm on the focal plane, and the paraxial matrices "A", "B", "C", "D".
-   Frame: origin in the centre of curvature of the mirror, turned by 28.4 degrees: the focal plane is z=1685.823 mm, x is horizontal; the
-   centre of the screen is {0,1117.154}. The focal plane is the image of the real screen in the flat mirror; no quartz window.
+     geometry          {rich, optics} or, for the split optics, {rich, optics, side}: see geometryFromRun. It can be left out: RICH1 2022
+   It returns the arrival points "exact" and "paraxial", {x,y} in mm on the focal plane, and the paraxial matrices
+   (A and D have no unit, B is in mm/rad, C in rad/mm):
+     "A", "B", "C", "D"   around the track: the same for all the photons emitted there, whatever thetaCher and phiCher. "paraxial" uses these
+     "Aphoton", "Bphoton", "Cphoton", "Dphoton"   around the photon: they change with thetaCher and phiCher. They are for small changes of
+                          the photon itself, for example another emission point or a small error of its direction
+   Frame: see geometryFromRun, that gives also the centre of the screen. In RICH1 x is horizontal; in RICH2 x is vertical, and there phiCher
+   turns in the opposite sense. No quartz window: in the 2022 optics it moves the photons by up to 0.3 mm in RICH1 and 0.6 mm in RICH2. For
+   the optics without window the exact point is that of Optica (tests/GeometricalOpticsTests.wlt).
+   Not checked: if the photon is inside the edges of the mirrors and of the screen, and, for the split optics, if it goes to the mirror L or H.
    exact: hitAfterMirror. paraxial, first order: the central ray is the track, from the emission point, so the photon has no sideways
    displacement (A is not needed) and its position is B . ang, with ang the tangents of its angles with the track.
-   Along the track A and C do not change; B and D do. The two directions of the matrices: see matrixAfterMirror.
-   Example, a ring: Table[hitExactParaxial[0.05,phi,0.5]["exact"],{phi,0.,2*Pi,Pi/36}] *)
+   Along the track A and C do not change; B and D do. The two directions of the matrices: see matrixAfterMirror; direction 1 is in the plane
+   of incidence of the ray in the centre, so it is not the same for the track and for the photon.
+   Examples, a ring in RICH1 2022 and one in RICH2, split optics:
+     Table[hitExactParaxial[0.05,phi,0.5]["exact"],{phi,0.,2*Pi,Pi/36}]
+     Table[hitExactParaxial[0.03,phi,0.5,{0.,0.06},{"RICH2","LHCb35Upg2Split","H"}]["exact"],{phi,0.,2*Pi,Pi/36}] *)
 Clear[hitExactParaxial];
-hitExactParaxial[thetaCher_,phiCher_,fracOfTrackPath_,track_:{0.124,0.}]:=Module[
-{rMirr=3650.,hPlane=1685.823,norm={0,0,1},trkStart={0.,-110.379,1757.274},vert,horiz,trkDir,entrance,pathLen,emisPnt,eX,eY,phoDir,exact,mat,ang,pos,paraxial},
+hitExactParaxial[thetaCher_,phiCher_,fracOfTrackPath_,track_:{0.124,0.},geometry_:{"RICH1","LHCb22Upg1"}]:=Module[
+{geo,rMirr,hPlane,norm={0,0,1},vert,horiz,trkDir,entrance,pathLen,emisPnt,eX,eY,phoDir,exact,mat,ang,pos,paraxial,matPho},
+geo=geometryFromRun@@geometry;
+If[geo===$Failed,Return[$Failed]];
+rMirr=geo["rMirr"];
+hPlane=geo["hPlane"];
 {vert,horiz}=track;
 (* the track: its direction, the entrance in the gas, the path from there to the mirror, the emission point *)
-trkDir=RotationMatrix[28.4*Degree,{-1,0,0}] . {Cos[vert]*Sin[horiz],Sin[vert],Cos[vert]*Cos[horiz]};
-entrance=trkStart+1099./(Cos[vert]*Cos[horiz])*trkDir;
+trkDir={Cos[vert]*Sin[horiz],Sin[vert],Cos[vert]*Cos[horiz]};
+If[geometry[[1]]=="RICH2",trkDir=trkDir[[{2,1,3}]]];
+entrance=geo["trkStart"]+geo["zEntrance"]/trkDir[[3]]*geo["turn"] . trkDir;
+trkDir=geo["turn"] . trkDir;
 pathLen=-entrance . trkDir+Sqrt[(entrance . trkDir)^2-entrance . entrance+rMirr^2];
 emisPnt=entrance+fracOfTrackPath*pathLen*trkDir;
-(* the direction of the photon around the track *)
-eX=Normalize[Cross[{0,0,1},trkDir]];
+(* the direction of the photon around the track; for a track along the z axis any two directions are good *)
+eX=Cross[{0,0,1},trkDir];
+eX=If[Norm[eX]<10^-9,{1,0,0},Normalize[eX]];
 eY=Cross[trkDir,eX];
 phoDir=Cos[thetaCher]*trkDir+Sin[thetaCher]*(Cos[phiCher]*eY+Sin[phiCher]*eX);
 (* exact *)
@@ -1730,7 +1789,10 @@ mat=matrixAfterMirror[emisPnt,trkDir,rMirr,norm,hPlane];
 ang=mat["frameIn"] . phoDir/(trkDir . phoDir);
 pos=(mat["B"] . ang) . mat["frameOut"];
 paraxial=mat["hit"]+pos-(norm . pos)/(norm . mat["direction"])*mat["direction"];
-Return[<|"exact"->Take[exact,2],"paraxial"->Take[paraxial,2],"A"->mat["A"],"B"->mat["B"],"C"->mat["C"],"D"->mat["D"]|>]
+(* the matrices with the photon as central ray *)
+matPho=matrixAfterMirror[emisPnt,phoDir,rMirr,norm,hPlane];
+Return[<|"exact"->Take[exact,2],"paraxial"->Take[paraxial,2],"A"->mat["A"],"B"->mat["B"],"C"->mat["C"],"D"->mat["D"],
+"Aphoton"->matPho["A"],"Bphoton"->matPho["B"],"Cphoton"->matPho["C"],"Dphoton"->matPho["D"]|>]
 ];
 
 

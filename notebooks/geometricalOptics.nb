@@ -14057,6 +14057,214 @@ that plane (mm); it was typed as -4.39 ", "*)"}], "\n",
 
 Cell[CellGroupData[{
 
+Cell["Exact and paraxial results for one photon", "Subtitle",
+ ExpressionUUID->"f93a670e-f7d4-4787-83c5-2d61493e4a46"],
+
+Cell[CellGroupData[{
+
+Cell["The functions, and how to print the results", "Subsubtitle",
+ ExpressionUUID->"3514e599-a0bd-439a-b9ff-15eb505c5c62"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " 2026-12-26: the tests of hitExactParaxial, put in order \
+(owner's section). The two functions are in src/geometricalOptics.wl, with \
+their full description ", "*)"}], "\n", 
+RowBox[{"(*", " \
+hitExactParaxial[thetaCher,phiCher,fracOfTrackPath,track,geometry]: where a \
+photon arrives on the focal plane, exact and paraxial, and the matrices ", 
+  "*)"}], "\n", 
+RowBox[{"(*", "    thetaCher, phiCher (rad): Cherenkov angle, and azimuth of \
+the photon around the track ", "*)"}], "\n", 
+RowBox[{"(*", "    fracOfTrackPath: emission point, from 0 (entrance of the \
+track in the gas) to 1 (spherical mirror) ", "*)"}], "\n", 
+RowBox[{"(*", "    track (rad): {vertical,horizontal} angles of the track; it \
+can be left out: {0.124,0} ", "*)"}], "\n", 
+RowBox[{"(*", "    geometry: {\"RICH1\" or \"RICH2\",optics}, and for the \
+split optics also \"L\" or \"H\"; it can be left out: \
+{\"RICH1\",\"LHCb22Upg1\"} ", "*)"}], "\n", 
+RowBox[
+ {"(*", 
+  "    optics: \"LHCb22Upg1\", \"LHCb35Upg2FTDR\" or \"LHCb35Upg2Split\" ", 
+  "*)"}], "\n", 
+RowBox[{"(*", " geometryFromRun[rich,optics,side]: the geometry they use, \
+read from the reference runs of optics.nb ", "*)"}], "\n", 
+RowBox[{"(*", " ALL THE ANGLES ARE IN rad, NOT IN mrad: 50 mrad is written \
+0.050. Lengths in mm. A and D have no unit, B is in mm/rad, C in rad/mm ", 
+  "*)"}], "\n", 
+RowBox[{"(*", " ", "*)"}], "\n", 
+RowBox[{"(*", " showResult[res]: prints the results in rows, 6 digits: first \
+the points and the matrices around the track, then the matrices around the \
+photon ", "*)"}], "\n", 
+RowBox[{"(*", " showResult[res,names]: only some of them. showResult[matrix]: \
+only one matrix ", "*)"}], "\n", 
+RowBox[{RowBox[{"Clear", "[", "showResult", "]"}], ";"}], "\n", 
+RowBox[{RowBox[{RowBox[{"showResult", "[", "res_Association", "]"}], ":=", 
+    RowBox[{"Module", "[", RowBox[{RowBox[{"{", "one", "}"}], ",", "\n", 
+        "  ", RowBox[{RowBox[{RowBox[{"one", "[", "name_", "]"}], ":=", 
+            RowBox[{"Row", "[", RowBox[{"{", RowBox[{"name", ",", "\" = \"", 
+                  ",", RowBox[{"NumberForm", "[", RowBox[{RowBox[{"If", "[", 
+                        RowBox[{RowBox[{"MatrixQ", "[", RowBox[{"res", "[", 
+                          "name", "]"}], "]"}], ",", RowBox[{"MatrixForm", 
+                          "[", RowBox[{"res", "[", "name", "]"}], "]"}], ",", 
+                          RowBox[{"res", "[", "name", "]"}]}], "]"}], ",", 
+                      "6"}], "]"}]}], "}"}], "]"}]}], ";", "\n", "  ", 
+          RowBox[{"Column", "[", RowBox[{RowBox[{"Map", "[", RowBox[
+                 {RowBox[{RowBox[{"Row", "[", RowBox[{RowBox[{"Map", "[", 
+                          RowBox[{"one", ",", "#"}], "]"}], ",", "\"   \""}], 
+                      "]"}], "&"}], ",", RowBox[{"GatherBy", "[", RowBox[
+                     {RowBox[{"Keys", "[", "res", "]"}], ",", RowBox[
+                       {RowBox[{"StringEndsQ", "[", RowBox[{"#", ",", 
+                          "\"photon\""}], "]"}], "&"}]}], "]"}]}], "]"}], 
+              ",", RowBox[{"Spacings", "->", "1"}]}], "]"}]}]}], "]"}]}], 
+  ";"}], "\n", 
+RowBox[
+ {RowBox[{RowBox[{"showResult", "[", RowBox[{"res_Association", ",", 
+        "names_"}], "]"}], ":=", RowBox[{"showResult", "[", 
+      RowBox[{"KeyTake", "[", RowBox[{"res", ",", "names"}], "]"}], "]"}]}], 
+  ";"}], "\n", 
+RowBox[{RowBox[{RowBox[{"showResult", "[", RowBox[{"mat_", "?", "MatrixQ"}], 
+      "]"}], ":=", RowBox[{"NumberForm", "[", 
+      RowBox[{RowBox[{"MatrixForm", "[", "mat", "]"}], ",", "6"}], "]"}]}], 
+  ";"}]}], "Input"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Examples: the photon, the emission point, the track", "Subsubtitle",
+ ExpressionUUID->"cb73ad37-a5d8-4927-9e5b-8978b0796719"],
+
+Cell[BoxData[{
+ RowBox[
+ {"(*", " a photon of 50 mrad from the middle of the track, in RICH1 2022 ", 
+  "*)"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+    RowBox[{"0.050", ",", "0.7", ",", "0.5"}], "]"}], "]"}], "\n", 
+RowBox[{"(*", " another azimuth: the points and the matrices around the \
+photon change. The matrices around the track do not: they do not depend on \
+the photon ", "*)"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+    RowBox[{"0.050", ",", "1.7", ",", "0.5"}], "]"}], "]"}], "\n", 
+RowBox[{"(*", " another emission point, near the mirror: around the track A \
+and C do not change, B and D do ", "*)"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+    RowBox[{"0.050", ",", "0.7", ",", "0.9"}], "]"}], "]"}]}], "Input"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " two tracks close to each other, out of the vertical plane: \
+all the matrices change ", "*)"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+    RowBox[{"0.050", ",", "0.7", ",", "0.5", ",", 
+      RowBox[{"{", RowBox[{"0.11", ",", "0.10"}], "}"}]}], "]"}], "]"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+    RowBox[{"0.050", ",", "0.7", ",", "0.5", ",", 
+      RowBox[{"{", RowBox[{"0.12", ",", "0.10"}], "}"}]}], "]"}], "]"}], "\n", 
+RowBox[{"(*", " only the matrices around the track; only one matrix ", "*)"}], "\n", 
+RowBox[{"showResult", "[", 
+  RowBox[{RowBox[{"hitExactParaxial", "[", RowBox[{"0.050", ",", "0.7", ",", 
+        "0.5"}], "]"}], ",", 
+    RowBox[{"{", RowBox[{"\"A\"", ",", "\"B\"", ",", "\"C\"", ",", "\"D\""}], 
+      "}"}]}], "]"}], "\n", 
+RowBox[{"showResult", "[", 
+  RowBox[{RowBox[{"hitExactParaxial", "[", RowBox[{"0.050", ",", "1.7", ",", 
+        "0.5", ",", RowBox[{"{", RowBox[{"0.125", ",", "0."}], "}"}]}], 
+      "]"}], "[", "\"A\"", "]"}], "]"}]}], "Input"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Examples: other optics, RICH2, and the geometry", "Subsubtitle",
+ ExpressionUUID->"d840d76e-785b-420d-88d6-730095bce0e6"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " RICH1 with the FTDR optics, and RICH2 with the split optics, \
+side H (there 30 mrad) ", "*)"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+    RowBox[{"0.050", ",", "0.7", ",", "0.5", ",", 
+      RowBox[{"{", RowBox[{"0.124", ",", "0."}], "}"}], ",", 
+      RowBox[{"{", RowBox[{"\"RICH1\"", ",", "\"LHCb35Upg2FTDR\""}], "}"}]}], 
+    "]"}], "]"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+    RowBox[{"0.030", ",", "0.7", ",", "0.5", ",", 
+      RowBox[{"{", RowBox[{"0.", ",", "0.06"}], "}"}], ",", 
+      RowBox[{"{", RowBox[{"\"RICH2\"", ",", "\"LHCb35Upg2Split\"", ",", 
+          "\"H\""}], "}"}]}], "]"}], "]"}], "\n", 
+RowBox[{"(*", " the geometry: radius of the mirror, focal plane, centre of \
+the screen, start of the tracks, rotation from the LHCb axes, entrance in the \
+gas ", "*)"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"geometryFromRun", "[", 
+    RowBox[{"\"RICH1\"", ",", "\"LHCb22Upg1\""}], "]"}], "]"}], "\n", 
+RowBox[{"showResult", "[", RowBox[{"geometryFromRun", "[", 
+    RowBox[{"\"RICH2\"", ",", "\"LHCb35Upg2Split\"", ",", "\"H\""}], "]"}], 
+  "]"}]}], "Input"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Example: a ring, exact and paraxial", "Subsubtitle",
+ ExpressionUUID->"13bfaf92-c24c-49fc-a372-c53673105397"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " a ring of 50 mrad from the middle of the track, in RICH1 \
+2022: one photon every 5 degrees ", "*)"}], "\n", 
+RowBox[{RowBox[{"phiValues", "=", RowBox[{"Range", "[", 
+      RowBox[{"0.", ",", RowBox[{"2", "*", "Pi"}], ",", 
+        RowBox[{"Pi", "/", "36"}]}], "]"}]}], ";"}], "\n", 
+RowBox[{RowBox[{"ringPhotons", "=", 
+    RowBox[{"Map", "[", RowBox[
+       {RowBox[{RowBox[{"hitExactParaxial", "[", RowBox[{"0.050", ",", "#", 
+              ",", "0.5"}], "]"}], "&"}], ",", "phiValues"}], "]"}]}], ";"}], "\n", 
+RowBox[{RowBox[{"ringExact", "=", 
+    RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[{"#", "[", "\"exact\"", "]"}], 
+          "&"}], ",", "ringPhotons"}], "]"}]}], ";"}], "\n", 
+RowBox[{RowBox[{"ringParax", "=", 
+    RowBox[{"Map", "[", RowBox[
+       {RowBox[{RowBox[{"#", "[", "\"paraxial\"", "]"}], "&"}], ",", 
+        "ringPhotons"}], "]"}]}], ";"}], "\n", 
+RowBox[
+ {"(*", " ringDiff (mm): distance between the exact and the paraxial point ", 
+  "*)"}], "\n", 
+RowBox[{RowBox[{"ringDiff", "=", 
+    RowBox[{"Map", "[", RowBox[{"Norm", ",", RowBox[{"ringExact", "-", 
+          "ringParax"}]}], "]"}]}], ";"}], "\n", 
+RowBox[
+ {RowBox[{"Print", "[", 
+    RowBox[{"\"distance between exact and paraxial point (mm): largest \"", 
+      ",", RowBox[{"Max", "[", "ringDiff", "]"}], ",", "\", mean \"", ",", 
+      RowBox[{"Mean", "[", "ringDiff", "]"}]}], "]"}], ";"}], "\n", 
+RowBox[{"(*", " the two rings on the focal plane: line exact, red points \
+paraxial. At this scale they look the same ", "*)"}], "\n", 
+RowBox[{"ListPlot", "[", 
+  RowBox[{RowBox[{"{", RowBox[{"ringExact", ",", "ringParax"}], "}"}], ",", 
+    RowBox[{"Joined", "->", RowBox[{"{", RowBox[{"True", ",", "False"}], 
+        "}"}]}], ",", RowBox[{"PlotStyle", "->", 
+      RowBox[{"{", RowBox[{"Blue", ",", RowBox[
+           {"{", RowBox[{"Red", ",", RowBox[{"PointSize", "[", "0.012", 
+                "]"}]}], "}"}]}], "}"}]}], ",", 
+    RowBox[{"AspectRatio", "->", "Automatic"}], ",", 
+    RowBox[{"PlotLabel", "->", "\"ring: exact (line), paraxial (points)\""}], 
+    ",", RowBox[{"Epilog", "->", RowBox[{"{", "}"}]}], ",", 
+    RowBox[{"Frame", "->", "True"}], ",", RowBox[{"Axes", "->", "False"}], 
+    ",", "\n", "  ", RowBox[{"FrameLabel", "->", 
+      RowBox[{"{", RowBox[{"\"x (mm)\"", ",", "\"y (mm)\""}], "}"}]}], ",", 
+    RowBox[{"ImageSize", "->", "400"}]}], "]"}], "\n", 
+RowBox[{"(*", " their distance along the ring ", "*)"}], "\n", 
+RowBox[{"ListPlot", "[", 
+  RowBox[{RowBox[{"Transpose", "[", 
+      RowBox[{"{", RowBox[{"phiValues", ",", "ringDiff"}], "}"}], "]"}], ",", 
+    RowBox[{"Joined", "->", "True"}], ",", 
+    RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[{"0", ",", "All"}], 
+        "}"}]}], ",", RowBox[{"PlotLabel", "->", 
+      "\"distance exact - paraxial\""}], ",", 
+    RowBox[{"Epilog", "->", RowBox[{"{", "}"}]}], ",", 
+    RowBox[{"Frame", "->", "True"}], ",", RowBox[{"Axes", "->", "False"}], 
+    ",", "\n", "  ", RowBox[{"FrameLabel", "->", 
+      RowBox[{"{", RowBox[{"\"phiCher (rad)\"", ",", "\"distance (mm)\""}], 
+        "}"}]}], ",", RowBox[{"ImageSize", "->", "400"}]}], "]"}]}], "Input"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
 Cell["end", "Subtitle",
  Background->RGBColor[0., 0.6745098039215687, 1.],ExpressionUUID->"e87ef5b2-873d-4c60-9d91-6bd789c9002d"],
 
@@ -18653,7 +18861,27 @@ any position and tilt: full analytic solution\"" :>
        "\"            Meridional ray: numerical example\"" :> 
         NotebookFind[EvaluationNotebook[], 
          "762eb00b-27de-c140-8ebc-3695a747531a", All, ExpressionUUID, 
-         AutoScroll -> True], "\"      end\"" :> NotebookFind[
+         AutoScroll -> True], "\"      Exact and paraxial results for one photon\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "f93a670e-f7d4-4787-83c5-2d61493e4a46", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            The functions, and how to print the results\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "3514e599-a0bd-439a-b9ff-15eb505c5c62", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Examples: the photon, the emission point, the track\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "cb73ad37-a5d8-4927-9e5b-8978b0796719", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Examples: other optics, RICH2, and the geometry\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "d840d76e-785b-420d-88d6-730095bce0e6", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Example: a ring, exact and paraxial\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "13bfaf92-c24c-49fc-a372-c53673105397", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"      end\"" :> NotebookFind[
          EvaluationNotebook[], "e87ef5b2-873d-4c60-9d91-6bd789c9002d", All, 
          ExpressionUUID, AutoScroll -> True], "\"WORK UNFINISHED\"" :> 
         NotebookFind[EvaluationNotebook[], 
