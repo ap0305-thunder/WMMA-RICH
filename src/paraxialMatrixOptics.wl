@@ -1,6 +1,6 @@
 (* ::Package:: *)
 (* paraxialMatrixOptics.wl -- the paraxial (ABCD) matrix of an optics.nb run: where the best focus is, for each track and
-   mirror half. Created 2026-12-23 (owner's request; docs/PARAXIAL_MATRIX.md).
+   mirror half. Created 2026-12-23 (owner's request; docs/optics/optics.pdf, sections 5 and 9).
 
    optics.nb calls paraxialOpticsRun (section SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > PARAXIAL MATRIX), after the ray trace.
    For each track and half (L, H; M for the non-split optics):
@@ -229,7 +229,7 @@ paraxialPrint[results_] := Module[{rows, cell, lines, get},
     Join[{"focusing error, doEvalOpticsPerformance (mrad)"}, cell[If[ListQ[#["existing"]], #["existing"][[1]]] &, 3]],
     Join[{"emission-point error on thetaC, screen at the best, first order (mrad)"}, cell[#["errorAtBest"] &, 3]],
     Join[{"emission-point error on thetaC, screen at the best, second order (mrad)"}, cell[#["error2AtBest"] &, 3]]};
-  Print[" PARAXIAL MATRIX (around the central ray of each track and mirror; docs/PARAXIAL_MATRIX.md)"];
+  Print[" PARAXIAL MATRIX (around the central ray of each track and mirror; docs/optics/optics.pdf, section 5)"];
   Print[Grid[lines, Alignment -> {{Left, {Right}}}, Frame -> All, ItemSize -> {{26, {Automatic}}}]];
   Print[" moves and foci: positive = farther along the light than the screen, negative = before it. One move per track and half:",
     " a common one, or a tilt, is a compromise"];

@@ -1,6 +1,6 @@
 (* ::Package:: *)
 (* quarticBackTrace.wl -- back-tracing of a photon hit on the focal surface to an assumed emission point on the track
-   (docs/BACKTRACING.md). Created 2026-12-20, step 4 of the back-tracing plan.
+   (docs/optics/optics.pdf, section 8). Created 2026-12-20, step 4 of the back-tracing plan.
 
    The reflection point on the spherical mirror is the root of a quartic; flat mirrors are replaced by the mirror images
    of the hit; the quartz window in front of the photodetectors is corrected in a few rounds. These functions were

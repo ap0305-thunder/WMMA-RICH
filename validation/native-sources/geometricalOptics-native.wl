@@ -1457,7 +1457,7 @@ distancePointToLine[xp_,x0_,n_]:=Norm[calcPeriCentPnt[xp,x0,n]]
 
 (* ::Input::Initialization:: *)
 (* 2026-12-24: where a photon hits a plane, after one reflection on a spherical mirror: the vector formula of
-   geometricalOptics.nb, section "elab results", written as a function (step 2 of docs/GEOMETRICAL_OPTICS_REVIEW.md).
+   geometricalOptics.nb, section "elab results", written as a function (step 2 of docs/archive/GEOMETRICAL_OPTICS_REVIEW.md).
    The origin of the coordinates is the centre of curvature of the mirror.
      strt     {x,y,z} of a point of the photon path before the mirror, for example the emission point
      dir      direction of the photon, of any length
@@ -1484,7 +1484,7 @@ sss=2*halfChord*(norm . strt)+zzz*(norm . u);
 Return[((2*hPlane*halfChord-rMirr^2*(norm . u))*strt+(rMirr^2*(norm . strt)+hPlane*zzz)*u)/sss]
 ];
 
-(* 2026-12-24: the paraxial matrix (docs/PARAXIAL_MATRIX.md) as formulas, for the same optics as hitAfterMirror: one reflection on
+(* 2026-12-24: the paraxial matrix (docs/optics/optics.pdf, section 5) as formulas, for the same optics as hitAfterMirror: one reflection on
    a spherical mirror, then a flat screen. They are the first and second derivatives of hitAfterMirror around a central ray.
    Same arguments: strt and dir are now the start and the direction of the central ray. Use numbers, not symbols.
    The central ray:
@@ -1659,7 +1659,7 @@ Return[1000*Mean[allErrs]]
 ];
 
 
-(* 2026-12-24: the flat screen that is best for many tracks together (docs/PARAXIAL_MATRIX.md, "Best screen for many tracks"):
+(* 2026-12-24: the flat screen that is best for many tracks together (docs/optics/optics.pdf, section 5.6):
    the smallest quadratic mean of the emissionPointError of the tracks, all with the same weight. The mirror is fixed.
      tracks    list of {strt,trkDir}, as in emissionPointError
      chrAngle, emisLen, rMirr   as above

@@ -142,7 +142,7 @@ Cell["Meridional photons: formula and aberrations (warm-up)", "Subsubtitle",
  ExpressionUUID->"fbc9cefd-47c9-fa45-9dc5-e6d0fce7fa81"],
 
 Cell[BoxData[{RowBox[{"(*", " 2026-12-24, review: the findings of the review are written in comments that start with these words: search them to go from one to the next ", "*)"}], "\n", 
- RowBox[{"(*", " The full text is in docs/GEOMETRICAL_OPTICS_REVIEW.md. In short: ", "*)"}], "\n", 
+ RowBox[{"(*", " The full text is in docs/archive/GEOMETRICAL_OPTICS_REVIEW.md. In short: ", "*)"}], "\n", 
  RowBox[{"(*", " - right: the main formula and the vector formula (the two sections RESULT), both checked against a separate exact ray trace ", "*)"}], "\n", 
  RowBox[{"(*", " - corrected: calcFocusingError, with its results in a table above the function; src/geometricalOptics.wl; the mistakes in the other sections ", "*)"}], "\n", 
  RowBox[{"(*", " - the saved outputs are deleted: the old ones were made before the corrections ", "*)"}], "\n", 
@@ -10011,7 +10011,7 @@ src/geometricalOptics.wl: matrixAfterMirror, emissionPointError, bestScreen, \
 mirrorImage ", "*)"}], "\n", RowBox[{"(*", " and the same with the quartz \
 window. Only SETUP is needed before it. All its variables start with scr ", 
      "*)"}], "\n", RowBox[{"(*", " Formulas and results: \
-docs/PARAXIAL_MATRIX.md and docs/geometrical-optics-formulas ", "*)"}], "\n", 
+docs/optics/optics.pdf ", "*)"}], "\n", 
    RowBox[{"(*", " CHOOSE HERE: the geometry, the Cherenkov angle (rad), the \
 emission length (mm) and the distance of its middle point from the start of \
 the track ", "*)"}], "\n", 

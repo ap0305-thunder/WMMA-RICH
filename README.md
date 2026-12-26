@@ -7,7 +7,9 @@
 - `tests/`: smoke-test scaffold
 - `validation/`: clean-kernel original/restructured behavioural comparison
 - `legacy-original/`: supplied archival files, with project-wide naming normalization only
-- `docs/RESTRUCTURING_REPORT.md`: scope, limitations and validation procedure
+- `docs/optics/optics.pdf`: the optics of the RICH detectors: formulas, limits, functions, results
+- `docs/archive/`: old documents, kept for their history (list in its `README.md`)
+- `docs/archive/RESTRUCTURING_REPORT.md`: scope, limitations and validation procedure
 
 The sole working copy of the project stylesheet is `myStyle.nb` in the project
 root. Working notebooks and generated sources resolve that canonical copy;

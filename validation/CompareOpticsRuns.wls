@@ -57,7 +57,7 @@ items = {
   {"AllResults", ref["AllResults"], run["AllResults"]},
   {"FocusingErrorAngleRingAll", ref["FocusingErrorAngleRingAll"], run["FocusingErrorAngleRingAll"]},
   {"Ellipse", ref["Ellipse"], run["Ellipse"]},
-  (* 2026-12-20: the back-tracing (docs/BACKTRACING.md, step 4). Its residuals with the true emission point are rounding
+  (* 2026-12-20: the back-tracing (docs/archive/BACKTRACING.md, step 4). Its residuals with the true emission point are rounding
      noise (1e-13 rad, 1e-12 mm): the absolute floor of diff (numbers below 1 compared to relTol absolute) takes them.
      A reference written before 2026-12-20 has no BackTrace: not compared. *)
   If[KeyExistsQ[ref, "BackTrace"],

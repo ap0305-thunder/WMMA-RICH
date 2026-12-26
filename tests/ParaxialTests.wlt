@@ -1,6 +1,6 @@
 (* ::Package:: *)
 
-(* ParaxialTests.wlt -- tests of the paraxial matrix (src/paraxialMatrixOptics.wl, docs/PARAXIAL_MATRIX.md).
+(* ParaxialTests.wlt -- tests of the paraxial matrix (src/paraxialMatrixOptics.wl, docs/optics/optics.pdf, section 5).
    Created 2026-12-23. Fast, no Optica: the rays are traced here (a spherical mirror hit at an angle, then a flat screen).
    Exact formulas for one spherical mirror of radius R hit at the angle i from its normal, at the distance L from the start,
    with the screen at the distance d after it: the power is 2/(R Cos[i]) in the plane of incidence and 2 Cos[i]/R across it;

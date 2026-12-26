@@ -2,7 +2,7 @@
 
 > Generated 2026-10-27 by static analysis of `calculator--2026-10-26-fixes.nb` and `src/*.wl`; nothing was evaluated. Names, cell numbers, signatures, result-vector layouts and the dependency tables are computed from the source; the one-line descriptions come from reading the definitions. Cell numbers are positions in the notebook's list of heading, text and input cells and change when the notebook is edited. How to regenerate: §8.
 
-**Basis.** `calculator--2026-10-26-fixes.nb` is the Oct 26 notebook with fixes A1, A2, A3 and B1 (`docs/calculator--2026-10-26-fixes.diff`); the tracked `notebooks/calculator.nb` (Aug 24) is the version before them. It has 759 input cells.
+**Basis.** `calculator--2026-10-26-fixes.nb` is the Oct 26 notebook with fixes A1, A2, A3 and B1 (`docs/archive/calculator--2026-10-26-fixes.diff`); the tracked `notebooks/calculator.nb` (Aug 24) is the version before them. It has 759 input cells.
 
 ## 1. Where the code lives
 

@@ -1,6 +1,6 @@
 (* ::Package:: *)
 
-(* GeometricalOpticsTests.wlt -- tests of src/geometricalOptics.wl (docs/GEOMETRICAL_OPTICS_REVIEW.md).
+(* GeometricalOpticsTests.wlt -- tests of src/geometricalOptics.wl (docs/optics/optics.pdf, sections 2 to 6).
    Created 2026-12-24. Fast, no Optica.
    hitAfterMirror (the hit of a photon on a plane after a spherical mirror) against:
      - an exact ray trace written here, step by step: mirror point, reflected direction, crossing of the plane;

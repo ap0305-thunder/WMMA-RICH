@@ -1,6 +1,6 @@
 (* ::Package:: *)
-(* quarticBackTraceOptics.wl -- the quartic back-tracing of the photons of an optics.nb run (docs/BACKTRACING.md,
-   step 4). Created 2026-12-20.
+(* quarticBackTraceOptics.wl -- the quartic back-tracing of the photons of an optics.nb run (docs/optics/optics.pdf,
+   section 8). Created 2026-12-20.
 
    optics.nb calls backTraceOpticsRun (section SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING), after the
    ray trace and doEvalOpticsPerformance. It reads the run, and the functions of the package quarticBackTrace`
@@ -117,7 +117,7 @@ backTraceReadPhotons[system_, conf_Association, tracks_List] := Module[
      that enters the plate through its side (near its edge; Optica: no refraction there) has only the back face: the
      plate correction (two parallel faces, a sideways shift) does not apply to it. Seen in LHCb22Upg1 RICH2, where the
      window is 200 mm in front of the photodetector plane: a few photons of the large-angle tracks, about 1.5 mrad off
-     with the true emission point (docs/BACKTRACING.md, steps 3 and 4). *)
+     with the true emission point (docs/archive/BACKTRACING.md, steps 3 and 4). *)
   winKeys = If[AssociationQ[win],
     Map[Sort[Round[#]] &, GroupBy[backTraceRead[system, {SurfaceNumber, SourceID, RaySourceNumber, WaveLength}, {ComponentNumber -> win["component"]}],
       key -> First]],
@@ -210,7 +210,7 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := M
   If[curved =!= {},
     Print[" QUARTIC BACK-TRACING: NOT DONE, a mirror after the primary is curved: ",
       StringRiffle[Map[#[[1]] <> " = " <> ToString[#[[2]]] <> " mm" &, curved], ", "],
-      ". The method is valid for flat ones only (radius 0; docs/BACKTRACING.md, section 2)"];
+      ". The method is valid for flat ones only (radius 0; docs/optics/optics.pdf, section 8)"];
     Return[Missing["CurvedMirror"]]];
   tracks = backTraceTracks[];
   read = backTraceReadPhotons[system, conf, tracks];

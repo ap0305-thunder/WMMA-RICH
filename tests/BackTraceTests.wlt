@@ -1,6 +1,6 @@
 (* ::Package:: *)
 
-(* BackTraceTests.wlt -- tests of the quartic back-tracing package src/quarticBackTrace.wl (docs/BACKTRACING.md).
+(* BackTraceTests.wlt -- tests of the quartic back-tracing package src/quarticBackTrace.wl (docs/optics/optics.pdf, section 8).
    Created 2026-12-20. Fast (a few seconds), no Optica, no project load: the package depends on nothing. Run with the
    other tests:
      wolframscript -file tests/RunTests.wls   (or -quick)

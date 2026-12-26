@@ -1,7 +1,7 @@
 Notebook[{Cell["Quartic back-tracing (temporary development notebook)", 
    "Title"], Cell["2026-12-19. Back-tracing of a hit on the focal surface to \
 an assumed emission point on the track, with the quartic solution for one \
-spherical mirror and any number of flat mirrors (docs/BACKTRACING.md, \
+spherical mirror and any number of flat mirrors (docs/archive/BACKTRACING.md, \
 sections 2 and 6). Temporary: when it is ready, the code moves into \
 optics.nb, after the single-track performance section.", "Text"], 
   Cell["How to use: evaluate LOAD OPTICA and FUNCTIONS, then the checks. \
@@ -3264,7 +3264,7 @@ the other primary mirror (f = 0.5): |thetaC other - expected|: min \"", ",",
                    " ", "0.25", ",", " ", "0.5", ",", " ", "0.75", ",", " ", 
                    "0.98"}], "}"}], ",", " ", "16"}], "]"}]}], ";"}]}], 
      "\n"}], "Input"], Cell["NEXT", "Section"], 
-  Cell["Step 4 of docs/BACKTRACING.md, section 6: the code moves into \
+  Cell["Step 4 of docs/archive/BACKTRACING.md, section 6: the code moves into \
 optics.nb, after the single-track performance section: thetaC residuals per \
 track with an assumed f (the emission-point error), with pixelized hits (the \
 pixel error), lines in the run summary; then the headless baselines \

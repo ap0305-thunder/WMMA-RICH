@@ -50,10 +50,10 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   type and definition-file registry is `src/detectors.wl`.
 - Run options (2026-12-23), two names each: `whichOptics`, `opticsType` (was `opticsVersion`); `whichSource` (`gun`, `chr`, ...; was
   `sourceType`), `sourceType` (its kind: `focus`, `chromatic`, ...). The choices are in `src/detectors.wl`.
-- Quartic back-tracing (`docs/BACKTRACING.md`): `quarticBackTrace.wl` (package, functions of their arguments, no
+- Quartic back-tracing (`docs/optics/optics.pdf`, section 8): `quarticBackTrace.wl` (package, functions of their arguments, no
   Optica) and `quarticBackTraceOptics.wl` (`` Global` ``: reads the rays and geometry of an `optics.nb` run), both in
   the optics case; `optics.nb` calls `backTraceOpticsRun` in SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING.
-- Paraxial matrix (`docs/PARAXIAL_MATRIX.md`): `paraxialMatrixOptics.wl` (`` Global` ``), loaded after them; `optics.nb` calls
+- Paraxial matrix (`docs/optics/optics.pdf`, sections 5 and 9): `paraxialMatrixOptics.wl` (`` Global` ``), loaded after them; `optics.nb` calls
   `paraxialOpticsRun` in the next section, PARAXIAL MATRIX.
 - The calculator's main code (`doCalcAllExperiment`, `doSetExperiment`, `doCalcExperiment`,
   `doCalcSignificance`, `experimentTable`, ...) is in the CALCULATOR BODY of `notebooks/calculator.nb`,

@@ -123,7 +123,7 @@ History:
     before these baselines (`!ListQ[y]` in its test).
 - 2026-12-20: all six regenerated (`notebooks/optics.nb` MD5 `717dc6dfd3ede11ec5e75c937e62109c`), run in parallel,
   one kernel each (`RunOpticsCheck.ps1` once per configuration, `-MaxMemoryGB 8`: peak 1.3 GB, 3 to 11 min each).
-  - The quartic back-tracing in `optics.nb` (docs/BACKTRACING.md, step 4: `src/quarticBackTrace.wl`,
+  - The quartic back-tracing in `optics.nb` (docs/archive/BACKTRACING.md, step 4: `src/quarticBackTrace.wl`,
     `src/quarticBackTraceOptics.wl`, the section SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING). The
     run summaries gain its block; `results.wxf` gains `BackTrace` (`validation/RunOpticsCheck.wls`), which
     `validation/CompareOpticsRuns.wls` compares (its time left out; the residuals with the true emission point,
@@ -165,12 +165,12 @@ History:
     `doEvalOpticsPerformance`; the photon rows keep the 2D hit. `results.wxf` keeps its form (`BackTrace` unchanged:
     the azimuths of `doEvalOpticsPerformance` are kept apart from the per-track table).
 - 2026-12-21: the headings of the back-tracing tables spelled out and the options of `backTracePrint` renamed
-  (`src/quarticBackTraceOptics.wl`, docs/BACKTRACING.md). The run summaries of the baselines above keep the old headings
+  (`src/quarticBackTraceOptics.wl`, docs/archive/BACKTRACING.md). The run summaries of the baselines above keep the old headings
   of the QUARTIC BACK-TRACING block; a new run writes the new ones and one more line (the legend), with the same
   numbers. `results.wxf` keeps no headings: the comparison is not affected. `notebooks/optics.nb` now prints the tables
   by azimuth and by photon too (`backTracePrintTables`), so its run log is longer.
 - 2026-12-21: `results.wxf` gains `BackTraceEmissionMatrix`, the emission-point matrix of the back-tracing
-  (docs/BACKTRACING.md), a key of its own: these baselines have none, so `CompareOpticsRuns.wls` does not compare it
+  (docs/archive/BACKTRACING.md), a key of its own: these baselines have none, so `CompareOpticsRuns.wls` does not compare it
   until they are regenerated; `BackTrace` is unchanged. `RunOpticsCheck.wls` takes `notebook=<path>` (a candidate copy
   of `optics.nb`). LHCb22Upg1 RICH1 and LHCb35Upg2Split RICH2 run with the matrix on: ALL AGREE with these baselines.
 - 2026-12-21, later: the owner's source change (`CherenkovPhotonsXYTrack`: a margin after the track entrance too, as
