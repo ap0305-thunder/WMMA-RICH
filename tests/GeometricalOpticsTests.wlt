@@ -14,6 +14,7 @@
    the geometry of the 2022 mirrors, the normal to a surface, the check of the angles.
    geometryFromRun and hitExactParaxial (the geometry read from the reference runs of optics.nb; one photon, exact and paraxial): RICH1 2022
    against the trace in the real positions, the optics without window of RICH1 and RICH2 against the hits of Optica.
+   trackMatrices, matrixSequence, matrixParameterization, matrixFromFit (the matrices of many tracks and their fit): against matrixAfterMirror.
    Lengths in mm. The origin is the centre of curvature of the mirror. *)
 
 Get[FileNameJoin[{DirectoryName[$InputFileName], "RegressionHelpers.wl"}]];
@@ -394,6 +395,57 @@ VerificationTest[
     geometricalOptics`hitExactParaxial[0.05, 0., 0.5, {0.124, 0.}, {"RICH1", "LHCb35Upg2Split"}]}],
   {$Failed, $Failed, $Failed},
   TestID -> "geometryFromRun-errors"
+]
+
+(* 2026-12-26: the matrices of a track: those of hitExactParaxial; the emission point does not change A and C and changes B and D linearly; the
+   formulas of matrixFromPaths, from the three quantities, give the same matrices *)
+VerificationTest[
+  Module[{geometry = {"RICH2", "LHCb35Upg2Split", "H"}, track = {0.04, 0.09}, m0, m3, m1, close},
+    close[a_, b_] := Max[Abs[a - b]/Max[Abs[b]]] < 1.*^-12;
+    {m0, m3, m1} = Map[geometricalOptics`trackMatrices[#, track, geometry] &, {0., 0.3, 1.}];
+    {close[geometricalOptics`hitExactParaxial[0.03, 1., 0.3, track, geometry][#], m3[#]] & /@ {"A", "B", "C", "D"}, close[m0["A"], m1["A"]], close[m0["C"], m1["C"]],
+      close[0.7*m0["B"] + 0.3*m1["B"], m3["B"]], close[0.7*m0["D"] + 0.3*m1["D"], m3["D"]],
+      close[geometricalOptics`matrixFromPaths[m3["cosIncidence"], m3["pathGas"], m3["pathScreen"], 0.3,
+          (geometricalOptics`geometryFromRun @@ geometry)["rMirr"]][#], m3[#]] & /@ {"A", "B", "C", "D"}}],
+  {{True, True, True, True}, True, True, True, True, {True, True, True, True}},
+  TestID -> "trackMatrices"
+]
+
+(* 2026-12-26: a sequence: one row for each track and emission point, in this order; one number and one track are accepted too *)
+VerificationTest[
+  Module[{rows = geometricalOptics`matrixSequence[{0., 1.}, {{0.1, 0.}, {0.2, 0.3}}], one = geometricalOptics`matrixSequence[0.5, {0.2, 0.3}],
+     mat = geometricalOptics`trackMatrices[0.5, {0.2, 0.3}]},
+    {Map[{#["frac"], #["vert"], #["horiz"]} &, rows], Length[one], {one[[1]]["B1"], one[[1]]["D2"]} === {mat["B"][[1, 1]], mat["D"][[2, 2]]}}],
+  {{{0., 0.1, 0.}, {1., 0.1, 0.}, {0., 0.2, 0.3}, {1., 0.2, 0.3}}, 1, True},
+  TestID -> "matrixSequence"
+]
+
+(* 2026-12-26: the parameterization, for the eight optics over the angles of their tracks: on 40 tracks that are not in the fit, of both signs of the
+   angle across the plane of the mirrors, B is right within 3 mm/rad (0.15 mm for 50 mrad) with order 2 and 0.4 mm/rad with order 3 *)
+VerificationTest[
+  BlockRandom[
+    Module[{cases = {{{"RICH1", "LHCb22Upg1"}, 0., 0.25}, {{"RICH1", "LHCb35Upg2FTDR"}, 0., 0.25}, {{"RICH1", "LHCb35Upg2Split", "L"}, 0., 0.13},
+         {{"RICH1", "LHCb35Upg2Split", "H"}, 0.13, 0.25}, {{"RICH2", "LHCb22Upg1"}, 0., 0.12}, {{"RICH2", "LHCb35Upg2FTDR"}, 0., 0.12},
+         {{"RICH2", "LHCb35Upg2Split", "L"}, 0., 0.023}, {{"RICH2", "LHCb35Upg2Split", "H"}, 0.023, 0.12}}, error},
+      error[{geometry_, from_, to_}, order_] := Module[{first = geometry[[1]] === "RICH1", grid, some, fit},
+        grid = Tuples[{Subdivide[from, to, 7], Subdivide[0., If[first, 0.3, 0.1], 7]}];
+        some = Table[{RandomReal[{from, to}], RandomReal[If[first, {-0.3, 0.3}, {-0.1, 0.1}]]}, {40}];
+        If[! first, {grid, some} = {Map[Reverse, grid], Map[Reverse, some]}];
+        fit = geometricalOptics`matrixParameterization[grid, geometry, order];
+        Max[Map[Abs[geometricalOptics`matrixFromFit[fit, 0.3, #]["B"] - geometricalOptics`trackMatrices[0.3, #, geometry]["B"]] &, some]]];
+      {Max[Map[error[#, 2] &, cases]] < 3., Max[Map[error[#, 3] &, cases]] < 0.4}],
+    RandomSeeding -> 20261226],
+  {True, True},
+  TestID -> "matrixParameterization-all-optics"
+]
+
+(* 2026-12-26: a track outside the angles of the fit gives a message, and a result *)
+VerificationTest[
+  Module[{fit = geometricalOptics`matrixParameterization[Tuples[{Subdivide[0., 0.2, 5], Subdivide[0., 0.2, 5]}]]},
+    MatrixQ[geometricalOptics`matrixFromFit[fit, 0.5, {0.25, 0.}]["B"], NumericQ]],
+  True,
+  {geometricalOptics`matrixFromFit::range},
+  TestID -> "matrixFromFit-range"
 ]
 
 (* the matrix with the window, parallel to the screen and not: against the numerical derivatives of hitAfterMirrorWindow *)

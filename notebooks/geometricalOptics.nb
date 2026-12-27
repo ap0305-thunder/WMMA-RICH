@@ -14099,15 +14099,14 @@ RowBox[{"(*", " showResult[res,names]: only some of them. showResult[matrix]: \
 only one matrix ", "*)"}], "\n", 
 RowBox[{RowBox[{"Clear", "[", "showResult", "]"}], ";"}], "\n", 
 RowBox[{RowBox[{RowBox[{"showResult", "[", "res_Association", "]"}], ":=", 
-    RowBox[{"Module", "[", RowBox[{RowBox[{"{", "one", "}"}], ",", "\n", 
-        "  ", RowBox[{RowBox[{RowBox[{"one", "[", "name_", "]"}], ":=", 
+    RowBox[{"Module", "[", RowBox[{RowBox[{"{", "one", "}"}], ",", "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"one", "[", "name_", "]"}], ":=", 
             RowBox[{"Row", "[", RowBox[{"{", RowBox[{"name", ",", "\" = \"", 
                   ",", RowBox[{"NumberForm", "[", RowBox[{RowBox[{"If", "[", 
                         RowBox[{RowBox[{"MatrixQ", "[", RowBox[{"res", "[", 
                           "name", "]"}], "]"}], ",", RowBox[{"MatrixForm", 
                           "[", RowBox[{"res", "[", "name", "]"}], "]"}], ",", 
                           RowBox[{"res", "[", "name", "]"}]}], "]"}], ",", 
-                      "6"}], "]"}]}], "}"}], "]"}]}], ";", "\n", "  ", 
+                      "6"}], "]"}]}], "}"}], "]"}]}], ";", "\[IndentingNewLine]", 
           RowBox[{"Column", "[", RowBox[{RowBox[{"Map", "[", RowBox[
                  {RowBox[{RowBox[{"Row", "[", RowBox[{RowBox[{"Map", "[", 
                           RowBox[{"one", ",", "#"}], "]"}], ",", "\"   \""}], 
@@ -14115,7 +14114,7 @@ RowBox[{RowBox[{RowBox[{"showResult", "[", "res_Association", "]"}], ":=",
                      {RowBox[{"Keys", "[", "res", "]"}], ",", RowBox[
                        {RowBox[{"StringEndsQ", "[", RowBox[{"#", ",", 
                           "\"photon\""}], "]"}], "&"}]}], "]"}]}], "]"}], 
-              ",", RowBox[{"Spacings", "->", "1"}]}], "]"}]}]}], "]"}]}], 
+              ",", RowBox[{"Spacings", "->", "1"}]}], "]"}]}]}], "\[IndentingNewLine]", "]"}]}], 
   ";"}], "\n", 
 RowBox[
  {RowBox[{RowBox[{"showResult", "[", RowBox[{"res_Association", ",", 
@@ -14260,6 +14259,435 @@ RowBox[{"ListPlot", "[",
     ",", "\n", "  ", RowBox[{"FrameLabel", "->", 
       RowBox[{"{", RowBox[{"\"phiCher (rad)\"", ",", "\"distance (mm)\""}], 
         "}"}]}], ",", RowBox[{"ImageSize", "->", "400"}]}], "]"}]}], "Input"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["How the paraxial matrices change with the track and the emission point", "Subtitle",
+ ExpressionUUID->"c86f58ca-864c-423c-b23a-a9cf1a265fab"],
+
+Cell[CellGroupData[{
+
+Cell["The functions, the optics and the tracks", "Subsubtitle",
+ ExpressionUUID->"584eb1bb-ed13-4354-ab65-0169f59835dc"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " 2026-12-26: how much the paraxial matrices around the track \
+change with the angles of the track and with the emission point (owner's \
+request) ", "*)"}], "\n", 
+RowBox[{"(*", " The functions trackMatrices, matrixSequence, \
+matrixParameterization and matrixFromFit are in src/geometricalOptics.wl, \
+with their description ", "*)"}], "\n", 
+RowBox[{"(*", " All the elements come from three quantities of the track: \
+cosIncidence, pathGas, pathScreen. Angles in rad, lengths in mm ", "*)"}], "\n", 
+RowBox[{"(*", "    A=1-pathScreen*p, B=pathScreen+ll*A, C=-p, D=1-ll*p, with \
+ll=(1-frac)*pathGas ", "*)"}], "\n", 
+RowBox[{"(*", "    p=2/(rMirr*cosIncidence) for the direction 1 (plane of \
+incidence), p=2*cosIncidence/rMirr for the direction 2 ", "*)"}], "\n", 
+RowBox[{"(*", " The emission point does not change A and C, and changes B and \
+D linearly: exact ", "*)"}], "\n", 
+RowBox[{"(*", " ", "*)"}], "\n", 
+RowBox[{"(*", " the optics and the angles of the tracks: change them here ", 
+  "*)"}], "\n", 
+RowBox[{RowBox[{"scanGeometry", "=", 
+    RowBox[{"{", RowBox[{"\"RICH1\"", ",", "\"LHCb22Upg1\""}], "}"}]}], ";"}], "\n", 
+RowBox[{RowBox[{"scanVert", "=", RowBox[{"Subdivide", "[", 
+      RowBox[{"0.", ",", "0.25", ",", "10"}], "]"}]}], ";"}], "\n", 
+RowBox[{RowBox[{"scanHoriz", "=", 
+    RowBox[{"{", RowBox[{"0.", ",", "0.1", ",", "0.2", ",", "0.3"}], "}"}]}], 
+  ";"}], "\n", 
+RowBox[{"(*", " changeTable[seq]: smallest and largest value of each element \
+in a sequence, and their difference, also in % of the mean (not for A, that \
+is near 0) ", "*)"}], "\n", 
+RowBox[{RowBox[{"Clear", "[", "changeTable", "]"}], ";"}], "\n", 
+RowBox[{RowBox[{RowBox[{"changeTable", "[", "seq_", "]"}], ":=", 
+    RowBox[{"Module", "[", RowBox[
+       {RowBox[{"{", RowBox[{"oneLine", ",", RowBox[{"names", "=", 
+              RowBox[{"{", RowBox[{"\"A1\"", ",", "\"A2\"", ",", "\"B1\"", 
+                  ",", "\"B2\"", ",", "\"C1\"", ",", "\"C2\"", ",", "\"D1\"", 
+                  ",", "\"D2\"", ",", "\"cosIncidence\"", ",", "\"pathGas\"", 
+                  ",", "\"pathScreen\""}], "}"}]}]}], "}"}], ",", "\n", "  ", 
+        RowBox[{RowBox[{RowBox[{"oneLine", "[", "name_", "]"}], ":=", 
+            RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[{"val", "=", 
+                    RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[{"#", "[", 
+                          "name", "]"}], "&"}], ",", "seq"}], "]"}]}], "}"}], 
+                ",", "\n", "    ", RowBox[{"{", RowBox[{"name", ",", 
+                    RowBox[{"Min", "[", "val", "]"}], ",", RowBox[{"Max", 
+                      "[", "val", "]"}], ",", RowBox[{"If", "[", RowBox[
+                       {RowBox[{RowBox[{RowBox[{"Max", "[", "val", "]"}], 
+                          "-", RowBox[{"Min", "[", "val", "]"}]}], "<", 
+                          RowBox[{RowBox[{"10", "^", RowBox[{"-", "9"}]}], 
+                          "*", RowBox[{"Max", "[", RowBox[{"Abs", "[", "val", 
+                          "]"}], "]"}]}]}], ",", "0", ",", RowBox[
+                         {RowBox[{"Max", "[", "val", "]"}], "-", RowBox[
+                          {"Min", "[", "val", "]"}]}]}], "]"}], ",", 
+                    RowBox[{"If", "[", RowBox[{RowBox[{"StringStartsQ", "[", 
+                          RowBox[{"name", ",", "\"A\""}], "]"}], ",", "\"\"", 
+                        ",", RowBox[{"Round", "[", RowBox[{RowBox[{"100", 
+                          "*", RowBox[{RowBox[{"(", RowBox[{RowBox[{"Max", 
+                          "[", "val", "]"}], "-", RowBox[{"Min", "[", "val", 
+                          "]"}]}], ")"}], "/", RowBox[{"Abs", "[", RowBox[
+                          {"Mean", "[", "val", "]"}], "]"}]}]}], ",", 
+                          "0.1"}], "]"}]}], "]"}]}], "}"}]}], "]"}]}], ";", 
+          "\n", "  ", RowBox[{"NumberForm", "[", RowBox[
+             {RowBox[{"TableForm", "[", RowBox[{RowBox[{"Map", "[", 
+                    RowBox[{"oneLine", ",", "names"}], "]"}], ",", 
+                  RowBox[{"TableHeadings", "->", RowBox[{"{", RowBox[
+                       {"None", ",", RowBox[{"{", RowBox[{"\"\"", ",", 
+                          "\"smallest\"", ",", "\"largest\"", ",", 
+                          "\"change\"", ",", "\"change (%)\""}], "}"}]}], 
+                      "}"}]}]}], "]"}], ",", "4"}], "]"}]}]}], "]"}]}], ";"}], "\n", 
+RowBox[{"(*", " matrixPlot[seq,xName,xLabel,lineName]: the four matrices \
+against xName, one colour for each value of lineName, light to dark ", "*)"}], "\n", 
+RowBox[
+ {"(*", 
+  " full lines: direction 1 (in the plane of incidence); dashed: direction 2 \
+", "*)"}], "\n", 
+RowBox[{RowBox[{"Clear", "[", "matrixPlot", "]"}], ";"}], "\n", 
+RowBox[
+ {RowBox[{RowBox[{"matrixPlot", "[", RowBox[{"seq_", ",", "xName_", ",", 
+        "xLabel_", ",", "lineName_"}], "]"}], ":=", 
+    RowBox[{"Module", "[", RowBox[
+       {RowBox[{"{", RowBox[{RowBox[{"groups", "=", RowBox[{"KeySort", "[", 
+                RowBox[{"GroupBy", "[", RowBox[{"seq", ",", RowBox[
+                     {RowBox[{"#", "[", "lineName", "]"}], "&"}]}], "]"}], 
+                "]"}]}], ",", "colours", ",", "panel"}], "}"}], ",", "\n", 
+        "  ", RowBox[{RowBox[{"colours", "=", RowBox[{RowBox[{"Table", "[", 
+                RowBox[{RowBox[{"Blend", "[", RowBox[{RowBox[{"{", RowBox[
+                         {RowBox[{"RGBColor", "[", "\"#84b9f3\"", "]"}], ",", 
+                          RowBox[{"RGBColor", "[", "\"#0e3d7e\"", "]"}]}], 
+                        "}"}], ",", "t"}], "]"}], ",", RowBox[{"{", 
+                    RowBox[{"t", ",", RowBox[{"Subdivide", "[", RowBox[
+                         {"0.", ",", "1.", ",", RowBox[{"Max", "[", RowBox[
+                          {"1", ",", RowBox[{RowBox[{"Length", "[", "groups", 
+                          "]"}], "-", "1"}]}], "]"}]}], "]"}]}], "}"}]}], 
+                "]"}], "[", RowBox[{"[", RowBox[{"1", ";;", RowBox[
+                   {"Length", "[", "groups", "]"}]}], "]"}], "]"}]}], ";", 
+          "\n", "  ", RowBox[{RowBox[{"panel", "[", RowBox[{"name_", ",", 
+                "unit_"}], "]"}], ":=", RowBox[{"ListPlot", "[", 
+              RowBox[{RowBox[{"Join", "[", RowBox[{RowBox[{"Values", "[", 
+                      RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[{"Map", "[", 
+                          RowBox[{RowBox[{RowBox[{"{", RowBox[{RowBox[{"#", 
+                          "[", "xName", "]"}], ",", RowBox[{"#", "[", RowBox[
+                          {"name", "<>", "\"1\""}], "]"}]}], "}"}], "&"}], 
+                          ",", "#"}], "]"}], "&"}], ",", "groups"}], "]"}], 
+                      "]"}], ",", RowBox[{"Values", "[", RowBox[{"Map", "[", 
+                        RowBox[{RowBox[{RowBox[{"Map", "[", RowBox[{RowBox[
+                          {RowBox[{"{", RowBox[{RowBox[{"#", "[", "xName", 
+                          "]"}], ",", RowBox[{"#", "[", RowBox[{"name", "<>", 
+                          "\"2\""}], "]"}]}], "}"}], "&"}], ",", "#"}], 
+                          "]"}], "&"}], ",", "groups"}], "]"}], "]"}]}], 
+                  "]"}], ",", "\n", "    ", RowBox[{"Joined", "->", "True"}], 
+                ",", RowBox[{"PlotStyle", "->", RowBox[{"Join", "[", 
+                    RowBox[{RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
+                          {"Directive", "[", RowBox[{"#", ",", RowBox[
+                          {"AbsoluteThickness", "[", "2", "]"}]}], "]"}], 
+                          "&"}], ",", "colours"}], "]"}], ",", RowBox[
+                       {"Map", "[", RowBox[{RowBox[{RowBox[{"Directive", "[", 
+                          RowBox[{"#", ",", RowBox[{"AbsoluteThickness", "[", 
+                          "2", "]"}], ",", "Dashed"}], "]"}], "&"}], ",", 
+                          "colours"}], "]"}]}], "]"}]}], ",", "\n", "    ", 
+                RowBox[{"PlotRange", "->", "All"}], ",", RowBox[{"PlotLabel", 
+                  "->", RowBox[{"name", "<>", "unit"}]}], ",", 
+                RowBox[{"FrameLabel", "->", RowBox[{"{", RowBox[{"xLabel", 
+                      ",", "None"}], "}"}]}], ",", RowBox[{"Frame", "->", 
+                  "True"}], ",", RowBox[{"Axes", "->", "False"}], ",", 
+                RowBox[{"Epilog", "->", RowBox[{"{", "}"}]}], ",", 
+                RowBox[{"ImageSize", "->", "360"}]}], "]"}]}], ";", "\n", 
+          "  ", RowBox[{"Column", "[", RowBox[{"{", RowBox[{RowBox[
+                 {"Row", "[", RowBox[{RowBox[{"{", RowBox[{RowBox[
+                         {"LineLegend", "[", RowBox[{RowBox[{"Map", "[", 
+                          RowBox[{RowBox[{RowBox[{"Directive", "[", RowBox[
+                          {"#", ",", RowBox[{"AbsoluteThickness", "[", "2", 
+                          "]"}]}], "]"}], "&"}], ",", "colours"}], "]"}], 
+                          ",", RowBox[{"Keys", "[", "groups", "]"}], ",", 
+                          RowBox[{"LegendLabel", "->", RowBox[{"lineName", 
+                          "<>", "\" (rad)\""}]}], ",", RowBox[
+                          {"LegendLayout", "->", "\"Row\""}]}], "]"}], ",", 
+                        "\n", "      ", RowBox[{"LineLegend", "[", RowBox[
+                          {RowBox[{"{", RowBox[{RowBox[{"Directive", "[", 
+                          RowBox[{"Black", ",", RowBox[{"AbsoluteThickness", 
+                          "[", "2", "]"}]}], "]"}], ",", RowBox[{"Directive", 
+                          "[", RowBox[{"Black", ",", RowBox[{
+                          "AbsoluteThickness", "[", "2", "]"}], ",", 
+                          "Dashed"}], "]"}]}], "}"}], ",", RowBox[{"{", 
+                          RowBox[{"\"direction 1\"", ",", 
+                          "\"direction 2\""}], "}"}], ",", RowBox[
+                          {"LegendLayout", "->", "\"Row\""}]}], "]"}]}], 
+                      "}"}], ",", "\"      \""}], "]"}], ",", "\n", "    ", 
+                RowBox[{"Grid", "[", RowBox[{"{", RowBox[{RowBox[{"{", 
+                        RowBox[{RowBox[{"panel", "[", RowBox[{"\"A\"", ",", 
+                          "\"\""}], "]"}], ",", RowBox[{"panel", "[", RowBox[
+                          {"\"B\"", ",", "\" (mm/rad)\""}], "]"}]}], "}"}], 
+                      ",", RowBox[{"{", RowBox[{RowBox[{"panel", "[", RowBox[
+                          {"\"C\"", ",", "\" (rad/mm)\""}], "]"}], ",", 
+                          RowBox[{"panel", "[", RowBox[{"\"D\"", ",", 
+                          "\"\""}], "]"}]}], "}"}]}], "}"}], "]"}]}], "}"}], 
+            "]"}]}]}], "]"}]}], ";"}]}], "Input"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Change with the angles of the track", "Subsubtitle",
+ ExpressionUUID->"2fb049e8-c12c-479b-b33a-b2864d46157b"],
+
+Cell[BoxData[{
+ RowBox[
+ {"(*", " the track changes, the emission point is always in the middle ", 
+  "*)"}], "\n", 
+RowBox[{RowBox[{"scanTracks", "=", RowBox[{"matrixSequence", "[", 
+      RowBox[{"0.5", ",", RowBox[{"Tuples", "[", 
+          RowBox[{"{", RowBox[{"scanVert", ",", "scanHoriz"}], "}"}], "]"}], 
+        ",", "scanGeometry"}], "]"}]}], ";"}], "\n", 
+RowBox[{"changeTable", "[", "scanTracks", "]"}], "\n", 
+RowBox[{"matrixPlot", "[", RowBox[{"scanTracks", ",", "\"vert\"", ",", 
+    "\"vertical angle (rad)\"", ",", "\"horiz\""}], "]"}]}], "Input"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Change with the emission point", "Subsubtitle",
+ ExpressionUUID->"e9c25e06-2030-4309-b81d-85e7c22e89b1"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " the emission point changes from the entrance in the gas (0) \
+to the mirror (1), for some tracks with the horizontal angle 0 ", "*)"}], "\n", 
+RowBox[
+ {"(*", " the table is for one track of 0.125 rad: A and C do not change ", 
+  "*)"}], "\n", 
+RowBox[{RowBox[{"scanEmission", "=", RowBox[{"matrixSequence", "[", 
+      RowBox[{RowBox[{"Subdivide", "[", RowBox[{"0.", ",", "1.", ",", "4"}], 
+          "]"}], ",", RowBox[{"{", RowBox[
+           {RowBox[{"{", RowBox[{"0.", ",", "0."}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"0.125", ",", "0."}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"0.25", ",", "0."}], "}"}]}], "}"}], ",", 
+        "scanGeometry"}], "]"}]}], ";"}], "\n", 
+RowBox[{"changeTable", "[", RowBox[{"Select", "[", 
+    RowBox[{"scanEmission", ",", 
+      RowBox[{RowBox[{RowBox[{"#", "[", "\"vert\"", "]"}], "==", "0.125"}], 
+        "&"}]}], "]"}], "]"}], "\n", 
+RowBox[{"matrixPlot", "[", RowBox[{"scanEmission", ",", "\"frac\"", ",", 
+    "\"emission point (fraction of the path)\"", ",", "\"vert\""}], "]"}]}], "Input"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Parameterization for many tracks", "Subsubtitle",
+ ExpressionUUID->"5c214064-183e-40ab-aff6-bf9757834945"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " the fit on a grid of 100 tracks, order 2: 4 coefficients for \
+each of the three quantities ", "*)"}], "\n", 
+RowBox[{RowBox[{"fitTracks", "=", RowBox[{"Tuples", "[", 
+      RowBox[{"{", RowBox[{RowBox[{"Subdivide", "[", 
+            RowBox[{"0.", ",", "0.25", ",", "9"}], "]"}], ",", 
+          RowBox[{"Subdivide", "[", RowBox[{"0.", ",", "0.30", ",", "9"}], 
+            "]"}]}], "}"}], "]"}]}], ";"}], "\n", 
+RowBox[{RowBox[{"fitMatrices", "=", RowBox[{"matrixParameterization", "[", 
+      RowBox[{"fitTracks", ",", "scanGeometry", ",", "2"}], "]"}]}], ";"}], "\n", 
+RowBox[{"(*", " vert, horiz (rad): the angles of the track ", "*)"}], "\n", 
+RowBox[{RowBox[{"Clear", "[", RowBox[{"vert", ",", "horiz"}], "]"}], ";"}], "\n", 
+RowBox[{"Column", "[", RowBox[{"Map", "[", 
+    RowBox[{RowBox[{RowBox[{"Row", "[", RowBox[
+           {"{", RowBox[{"#", ",", "\" = \"", ",", RowBox[{"NumberForm", "[", 
+                RowBox[{RowBox[{RowBox[{"fitMatrices", "[", "#", "]"}], "[", 
+                    RowBox[{"vert", ",", "horiz"}], "]"}], ",", "6"}], 
+                "]"}]}], "}"}], "]"}], "&"}], ",", 
+      RowBox[{"{", RowBox[{"\"cosIncidence\"", ",", "\"pathGas\"", ",", 
+          "\"pathScreen\""}], "}"}]}], "]"}], "]"}], "\n", 
+RowBox[{"(*", " the largest errors for each order; error of B, times 0.050 \
+rad: error on the position of a photon of 50 mrad ", "*)"}], "\n", 
+RowBox[{"TableForm", "[", 
+  RowBox[{RowBox[{"Table", "[", 
+      RowBox[{RowBox[{"Module", "[", RowBox[
+           {RowBox[{"{", RowBox[{"err", "=", RowBox[{RowBox[
+                   {"matrixParameterization", "[", RowBox[{"fitTracks", ",", 
+                      "scanGeometry", ",", "order"}], "]"}], "[", 
+                  "\"largestErrors\"", "]"}]}], "}"}], ",", "\n", "    ", 
+            RowBox[{"{", RowBox[{"order", ",", RowBox[{"ScientificForm", "[", 
+                  RowBox[{RowBox[{"err", "[", "\"A\"", "]"}], ",", "2"}], 
+                  "]"}], ",", RowBox[{"NumberForm", "[", RowBox[
+                   {RowBox[{"err", "[", "\"B\"", "]"}], ",", "2"}], "]"}], 
+                ",", RowBox[{"NumberForm", "[", RowBox[{RowBox[{"0.050", "*", 
+                      RowBox[{"err", "[", "\"B\"", "]"}]}], ",", "2"}], 
+                  "]"}], ",", RowBox[{"ScientificForm", "[", RowBox[
+                   {RowBox[{"err", "[", "\"C\"", "]"}], ",", "2"}], "]"}], 
+                ",", RowBox[{"ScientificForm", "[", RowBox[{RowBox[{"err", 
+                      "[", "\"D\"", "]"}], ",", "2"}], "]"}]}], "}"}]}], 
+          "]"}], ",", RowBox[{"{", RowBox[{"order", ",", "1", ",", "4"}], 
+          "}"}]}], "]"}], ",", "\n", "  ", 
+    RowBox[{"TableHeadings", "->", 
+      RowBox[{"{", RowBox[{"None", ",", RowBox[
+           {"{", RowBox[{"\"order\"", ",", "\"A\"", ",", "\"B (mm/rad)\"", 
+              ",", "\"B*50 mrad (mm)\"", ",", "\"C (rad/mm)\"", ",", 
+              "\"D\""}], "}"}]}], "}"}]}]}], "]"}]}], "Input"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " the matrices of any track from the fit: here 1000 random \
+tracks and emission points, against the exact ones ", "*)"}], "\n", 
+RowBox[{RowBox[{"SeedRandom", "[", "1", "]"}], ";"}], "\n", 
+RowBox[{RowBox[{"testTracks", "=", 
+    RowBox[{"Table", "[", RowBox[
+       {RowBox[{"{", RowBox[{RowBox[{"RandomReal", "[", "]"}], ",", 
+            RowBox[{"{", RowBox[{RowBox[{"RandomReal", "[", RowBox[
+                   {"{", RowBox[{"0.", ",", "0.25"}], "}"}], "]"}], ",", 
+                RowBox[{"RandomReal", "[", RowBox[{"{", RowBox[
+                     {RowBox[{"-", "0.30"}], ",", "0.30"}], "}"}], "]"}]}], 
+              "}"}]}], "}"}], ",", RowBox[{"{", "1000", "}"}]}], "]"}]}], 
+  ";"}], "\n", 
+RowBox[{RowBox[{"testDiff", "=", 
+    RowBox[{"Map", "[", RowBox[
+       {RowBox[{RowBox[{RowBox[{RowBox[{"matrixFromFit", "[", RowBox[
+                 {"fitMatrices", ",", RowBox[{"#", "[", RowBox[{"[", "1", 
+                      "]"}], "]"}], ",", RowBox[{"#", "[", RowBox[{"[", "2", 
+                      "]"}], "]"}]}], "]"}], "[", "\"B\"", "]"}], "-", 
+            RowBox[{RowBox[{"trackMatrices", "[", RowBox[{RowBox[{"#", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], ",", RowBox[{"#", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], ",", "scanGeometry"}], 
+                "]"}], "[", "\"B\"", "]"}]}], "&"}], ",", "testTracks"}], 
+      "]"}]}], ";"}], "\n", 
+RowBox[
+ {RowBox[{"Print", "[", 
+    RowBox[{"\"B from the fit, 1000 tracks: largest error \"", ",", 
+      RowBox[{"Max", "[", RowBox[{"Abs", "[", "testDiff", "]"}], "]"}], ",", 
+      "\" mm/rad, typical (rms) \"", ",", 
+      RowBox[{"Sqrt", "[", RowBox[{"Mean", "[", 
+          RowBox[{RowBox[{"Flatten", "[", RowBox[{"Map", "[", RowBox[
+                 {"Diagonal", ",", "testDiff"}], "]"}], "]"}], "^", "2"}], 
+          "]"}], "]"}], ",", "\" mm/rad\""}], "]"}], ";"}], "\n", 
+RowBox[{"(*", " one track in full ", "*)"}], "\n", 
+RowBox[{"Map", "[", 
+  RowBox[
+   {RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{"MatrixQ", "[", "#", "]"}], 
+          ",", RowBox[{"NumberForm", "[", RowBox[{RowBox[{"MatrixForm", "[", 
+                "#", "]"}], ",", "6"}], "]"}], ",", "#"}], "]"}], "&"}], ",", 
+    RowBox[{"matrixFromFit", "[", RowBox[{"fitMatrices", ",", "0.5", ",", 
+        RowBox[{"{", RowBox[{"0.124", ",", "0.10"}], "}"}]}], "]"}]}], "]"}]}], "Input"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Parameterization of all the optics", "Subsubtitle",
+ ExpressionUUID->"38feda33-a469-4928-81f5-2ff741d27ce0"],
+
+Cell[BoxData[{
+ RowBox[{"(*", " {optics, smallest and largest angle in the plane where the \
+mirrors are tilted}: vertical in RICH1, horizontal in RICH2 ", "*)"}], "\n", 
+RowBox[{"(*", " split optics: the mirror L ends at 265 mm, that is 0.13 rad \
+in RICH1 and 0.023 rad in RICH2; H starts there ", "*)"}], "\n", 
+RowBox[{RowBox[{"allOptics", "=", 
+    RowBox[{"{", RowBox[
+       {RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"\"RICH1\"", ",", 
+                "\"LHCb22Upg1\""}], "}"}], ",", "0.", ",", "0.25"}], "}"}], 
+        ",", RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"\"RICH1\"", ",", 
+                "\"LHCb35Upg2FTDR\""}], "}"}], ",", "0.", ",", "0.25"}], 
+          "}"}], ",", RowBox[{"{", RowBox[
+           {RowBox[{"{", RowBox[{"\"RICH1\"", ",", "\"LHCb35Upg2Split\"", 
+                ",", "\"L\""}], "}"}], ",", "0.", ",", "0.13"}], "}"}], ",", 
+        RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"\"RICH1\"", ",", 
+                "\"LHCb35Upg2Split\"", ",", "\"H\""}], "}"}], ",", "0.13", 
+            ",", "0.25"}], "}"}], ",", "\n", "  ", 
+        RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"\"RICH2\"", ",", 
+                "\"LHCb22Upg1\""}], "}"}], ",", "0.", ",", "0.12"}], "}"}], 
+        ",", RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"\"RICH2\"", ",", 
+                "\"LHCb35Upg2FTDR\""}], "}"}], ",", "0.", ",", "0.12"}], 
+          "}"}], ",", RowBox[{"{", RowBox[
+           {RowBox[{"{", RowBox[{"\"RICH2\"", ",", "\"LHCb35Upg2Split\"", 
+                ",", "\"L\""}], "}"}], ",", "0.", ",", "0.023"}], "}"}], ",", 
+        RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"\"RICH2\"", ",", 
+                "\"LHCb35Upg2Split\"", ",", "\"H\""}], "}"}], ",", "0.023", 
+            ",", "0.12"}], "}"}]}], "}"}]}], ";"}], "\n", 
+RowBox[{"(*", " across that plane the tracks go to 0.30 rad in RICH1 and 0.10 \
+rad in RICH2 ", "*)"}], "\n", 
+RowBox[{RowBox[{"Clear", "[", "fitOptics", "]"}], ";"}], "\n", 
+RowBox[
+ {RowBox[{RowBox[{"fitOptics", "[", 
+      RowBox[{RowBox[{"{", RowBox[{"geometry_", ",", "from_", ",", "to_"}], 
+          "}"}], ",", "order_"}], "]"}], ":=", 
+    RowBox[{"If", "[", RowBox[
+       {RowBox[{RowBox[{"geometry", "[", RowBox[{"[", "1", "]"}], "]"}], 
+          "==", "\"RICH1\""}], ",", "\n", "  ", 
+        RowBox[{"matrixParameterization", "[", 
+          RowBox[{RowBox[{"Tuples", "[", RowBox[{"{", RowBox[
+                 {RowBox[{"Subdivide", "[", RowBox[{"from", ",", "to", ",", 
+                      "9"}], "]"}], ",", RowBox[{"Subdivide", "[", 
+                    RowBox[{"0.", ",", "0.30", ",", "9"}], "]"}]}], "}"}], 
+              "]"}], ",", "geometry", ",", "order"}], "]"}], ",", "\n", "  ", 
+        RowBox[{"matrixParameterization", "[", 
+          RowBox[{RowBox[{"Tuples", "[", RowBox[{"{", RowBox[
+                 {RowBox[{"Subdivide", "[", RowBox[{"0.", ",", "0.10", ",", 
+                      "9"}], "]"}], ",", RowBox[{"Subdivide", "[", 
+                    RowBox[{"from", ",", "to", ",", "9"}], "]"}]}], "}"}], 
+              "]"}], ",", "geometry", ",", "order"}], "]"}]}], "]"}]}], ";"}], "\n", 
+RowBox[{RowBox[{"allFits", "=", 
+    RowBox[{"Map", "[", RowBox[
+       {RowBox[{RowBox[{"fitOptics", "[", RowBox[{"#", ",", "2"}], "]"}], 
+          "&"}], ",", "allOptics"}], "]"}]}], ";"}], "\n", 
+RowBox[{"(*", " the coefficients: tilt is the angle in the plane of the \
+mirrors, across the other one ", "*)"}], "\n", 
+RowBox[{RowBox[{"Clear", "[", "coefLine", "]"}], ";"}], "\n", 
+RowBox[{RowBox[{RowBox[{"coefLine", "[", RowBox[{"fit_", ",", "name_"}], 
+      "]"}], ":=", RowBox[{"Module", "[", 
+      RowBox[{RowBox[{"{", RowBox[{"tilt", ",", "across", ",", "poly"}], 
+          "}"}], ",", "\n", "  ", RowBox[
+         {RowBox[{"poly", "=", RowBox[{"If", "[", RowBox[{RowBox[
+                 {RowBox[{RowBox[{"fit", "[", "\"geometry\"", "]"}], "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "==", "\"RICH1\""}], ",", 
+                RowBox[{RowBox[{"fit", "[", "name", "]"}], "[", RowBox[
+                   {"tilt", ",", "across"}], "]"}], ",", RowBox[
+                 {RowBox[{"fit", "[", "name", "]"}], "[", RowBox[{"across", 
+                    ",", "tilt"}], "]"}]}], "]"}]}], ";", "\n", "  ", 
+          RowBox[{"Join", "[", RowBox[{RowBox[{"{", RowBox[
+                 {RowBox[{"Row", "[", RowBox[{RowBox[{"fit", "[", 
+                        "\"geometry\"", "]"}], ",", "\" \""}], "]"}], ",", 
+                  "name"}], "}"}], ",", RowBox[{"Map", "[", RowBox[
+                 {RowBox[{RowBox[{"NumberForm", "[", RowBox[{"#", ",", "6"}], 
+                      "]"}], "&"}], ",", RowBox[{"{", RowBox[{RowBox[
+                       {"Coefficient", "[", RowBox[{RowBox[{"Coefficient", 
+                          "[", RowBox[{"poly", ",", "tilt", ",", "0"}], 
+                          "]"}], ",", "across", ",", "0"}], "]"}], ",", 
+                      RowBox[{"Coefficient", "[", RowBox[{"poly", ",", 
+                          "tilt"}], "]"}], ",", RowBox[{"Coefficient", "[", 
+                        RowBox[{"poly", ",", "tilt", ",", "2"}], "]"}], ",", 
+                      RowBox[{"Coefficient", "[", RowBox[{"poly", ",", 
+                          "across", ",", "2"}], "]"}]}], "}"}]}], "]"}]}], 
+            "]"}]}]}], "]"}]}], ";"}], "\n", 
+RowBox[{"TableForm", "[", 
+  RowBox[{RowBox[{"Flatten", "[", 
+      RowBox[{RowBox[{"Table", "[", RowBox[{RowBox[{"coefLine", "[", 
+              RowBox[{"fit", ",", "name"}], "]"}], ",", 
+            RowBox[{"{", RowBox[{"fit", ",", "allFits"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"name", ",", RowBox[{"{", RowBox[
+                   {"\"cosIncidence\"", ",", "\"pathGas\"", ",", 
+                    "\"pathScreen\""}], "}"}]}], "}"}]}], "]"}], ",", "1"}], 
+      "]"}], ",", RowBox[{"TableHeadings", "->", 
+      RowBox[{"{", RowBox[{"None", ",", RowBox[
+           {"{", RowBox[{"\"optics\"", ",", "\"\"", ",", "\"1\"", ",", 
+              "\"tilt\"", ",", "\"tilt^2\"", ",", "\"across^2\""}], "}"}]}], 
+        "}"}]}]}], "]"}], "\n", 
+RowBox[
+ {"(*", " the largest error of B (mm/rad) with order 2 and with order 3 ", 
+  "*)"}], "\n", 
+RowBox[{"TableForm", "[", 
+  RowBox[{RowBox[{"Table", "[", 
+      RowBox[{RowBox[{"{", RowBox[{RowBox[{"Row", "[", RowBox[{
+                RowBox[{"allOptics", "[", RowBox[{"[", RowBox[{"k", ",", 
+                      "1"}], "]"}], "]"}], ",", "\" \""}], "]"}], ",", 
+            RowBox[{"NumberForm", "[", RowBox[{RowBox[{RowBox[
+                   {RowBox[{"allFits", "[", RowBox[{"[", "k", "]"}], "]"}], 
+                    "[", "\"largestErrors\"", "]"}], "[", "\"B\"", "]"}], 
+                ",", "2"}], "]"}], ",", RowBox[{"NumberForm", "[", 
+              RowBox[{RowBox[{RowBox[{RowBox[{"fitOptics", "[", RowBox[
+                       {RowBox[{"allOptics", "[", RowBox[{"[", "k", "]"}], 
+                          "]"}], ",", "3"}], "]"}], "[", "\"largestErrors\"", 
+                    "]"}], "[", "\"B\"", "]"}], ",", "2"}], "]"}]}], "}"}], 
+        ",", RowBox[{"{", RowBox[{"k", ",", RowBox[{"Length", "[", 
+              "allOptics", "]"}]}], "}"}]}], "]"}], ",", "\n", "  ", 
+    RowBox[{"TableHeadings", "->", 
+      RowBox[{"{", RowBox[{"None", ",", RowBox[
+           {"{", RowBox[{"\"optics\"", ",", "\"order 2\"", ",", 
+              "\"order 3\""}], "}"}]}], "}"}]}]}], "]"}]}], "Input"]
 }, Open  ]]
 }, Open  ]],
 
@@ -18880,6 +19308,30 @@ any position and tilt: full analytic solution\"" :>
        "\"            Example: a ring, exact and paraxial\"" :> 
         NotebookFind[EvaluationNotebook[], 
          "13bfaf92-c24c-49fc-a372-c53673105397", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"      How the paraxial matrices change with the track and the emission point\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "c86f58ca-864c-423c-b23a-a9cf1a265fab", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            The functions, the optics and the tracks\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "584eb1bb-ed13-4354-ab65-0169f59835dc", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Change with the angles of the track\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "2fb049e8-c12c-479b-b33a-b2864d46157b", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Change with the emission point\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "e9c25e06-2030-4309-b81d-85e7c22e89b1", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Parameterization for many tracks\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "5c214064-183e-40ab-aff6-bf9757834945", All, ExpressionUUID, 
+         AutoScroll -> True], 
+       "\"            Parameterization of all the optics\"" :> 
+        NotebookFind[EvaluationNotebook[], 
+         "38feda33-a469-4928-81f5-2ff741d27ce0", All, ExpressionUUID, 
          AutoScroll -> True], 
        "\"      end\"" :> NotebookFind[
          EvaluationNotebook[], "e87ef5b2-873d-4c60-9d91-6bd789c9002d", All, 

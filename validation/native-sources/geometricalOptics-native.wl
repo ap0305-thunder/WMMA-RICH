@@ -1738,6 +1738,20 @@ Return[geometryFromRun[rich,optics,side]=<|"rMirr"->N[val["radiusPriMir"]],"hPla
 ];
 
 
+(* 2026-12-26: a track in the gas, in the frame of geometryFromRun: the common part of the functions below. track, geometry: as in hitExactParaxial.
+   It returns {entrance of the track in the gas, its direction, length of its path from there to the spherical mirror} *)
+Clear[trackInGas];
+trackInGas[track_,geometry_]:=Module[{geo,vert,horiz,trkDir,entrance},
+geo=geometryFromRun@@geometry;
+{vert,horiz}=track;
+trkDir={Cos[vert]*Sin[horiz],Sin[vert],Cos[vert]*Cos[horiz]};
+If[geometry[[1]]=="RICH2",trkDir=trkDir[[{2,1,3}]]];
+entrance=geo["trkStart"]+geo["zEntrance"]/trkDir[[3]]*geo["turn"] . trkDir;
+trkDir=geo["turn"] . trkDir;
+Return[{entrance,trkDir,-entrance . trkDir+Sqrt[(entrance . trkDir)^2-entrance . entrance+geo["rMirr"]^2]}]
+];
+
+
 (* 2026-12-26: one Cherenkov photon in a RICH: where it arrives on the focal plane, exact and with the paraxial matrix (owner's request).
    ALL THE ANGLES ARE IN rad, NOT IN mrad: 50 mrad is written 0.050. The lengths are in mm.
      thetaCher         Cherenkov angle (rad)
@@ -1764,18 +1778,13 @@ Return[geometryFromRun[rich,optics,side]=<|"rMirr"->N[val["radiusPriMir"]],"hPla
      Table[hitExactParaxial[0.03,phi,0.5,{0.,0.06},{"RICH2","LHCb35Upg2Split","H"}]["exact"],{phi,0.,2*Pi,Pi/36}] *)
 Clear[hitExactParaxial];
 hitExactParaxial[thetaCher_,phiCher_,fracOfTrackPath_,track_:{0.124,0.},geometry_:{"RICH1","LHCb22Upg1"}]:=Module[
-{geo,rMirr,hPlane,norm={0,0,1},vert,horiz,trkDir,entrance,pathLen,emisPnt,eX,eY,phoDir,exact,mat,ang,pos,paraxial,matPho},
+{geo,rMirr,hPlane,norm={0,0,1},trkDir,entrance,pathLen,emisPnt,eX,eY,phoDir,exact,mat,ang,pos,paraxial,matPho},
 geo=geometryFromRun@@geometry;
 If[geo===$Failed,Return[$Failed]];
 rMirr=geo["rMirr"];
 hPlane=geo["hPlane"];
-{vert,horiz}=track;
-(* the track: its direction, the entrance in the gas, the path from there to the mirror, the emission point *)
-trkDir={Cos[vert]*Sin[horiz],Sin[vert],Cos[vert]*Cos[horiz]};
-If[geometry[[1]]=="RICH2",trkDir=trkDir[[{2,1,3}]]];
-entrance=geo["trkStart"]+geo["zEntrance"]/trkDir[[3]]*geo["turn"] . trkDir;
-trkDir=geo["turn"] . trkDir;
-pathLen=-entrance . trkDir+Sqrt[(entrance . trkDir)^2-entrance . entrance+rMirr^2];
+(* the track: the entrance in the gas, its direction, the path from there to the mirror; the emission point *)
+{entrance,trkDir,pathLen}=trackInGas[track,geometry];
 emisPnt=entrance+fracOfTrackPath*pathLen*trkDir;
 (* the direction of the photon around the track; for a track along the z axis any two directions are good *)
 eX=Cross[{0,0,1},trkDir];
@@ -1793,6 +1802,91 @@ paraxial=mat["hit"]+pos-(norm . pos)/(norm . mat["direction"])*mat["direction"];
 matPho=matrixAfterMirror[emisPnt,phoDir,rMirr,norm,hPlane];
 Return[<|"exact"->Take[exact,2],"paraxial"->Take[paraxial,2],"A"->mat["A"],"B"->mat["B"],"C"->mat["C"],"D"->mat["D"],
 "Aphoton"->matPho["A"],"Bphoton"->matPho["B"],"Cphoton"->matPho["C"],"Dphoton"->matPho["D"]|>]
+];
+
+
+(* 2026-12-26: how the matrices around the track change with the track and with the emission point, and a parameterization of them (owner's request).
+   ALL THE ANGLES ARE IN rad, NOT IN mrad. The lengths are in mm. fracOfTrackPath, track, geometry: as in hitExactParaxial.
+   All the elements of A, B, C, D come from three quantities of the track, whatever the optics (see matrixAfterMirror):
+     cosIncidence   cosine of the angle of incidence of the track on the spherical mirror
+     pathGas        path of the track from its entrance in the gas to the mirror
+     pathScreen     path of the reflected track from the mirror to the focal plane
+   With the powers p = 2/(rMirr*cosIncidence) for the direction 1 (plane of incidence) and p = 2*cosIncidence/rMirr for the direction 2, and with
+   the path from the emission point to the mirror ll = (1-fracOfTrackPath)*pathGas:
+     A = 1-pathScreen*p,  B = pathScreen+ll*A,  C = -p,  D = 1-ll*p
+   So the emission point does not change A and C, and it changes B and D linearly: this is exact, there is nothing to fit.
+   The track changes only the three quantities, that are smooth: for each of them a polynomial in the two angles of the track is enough.
+
+   trackMatrices[fracOfTrackPath,track,geometry]: the matrices of one track, as in hitExactParaxial, and the three quantities
+   matrixSequence[fracs,tracks,geometry]: the same for a sequence, a list of associations with the names
+     "frac", "vert", "horiz", "A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2", "cosIncidence", "pathGas", "pathScreen"
+     (A1 is A[[1,1]], A2 is A[[2,2]]; the other elements are 0). fracs: one number or a list; tracks: one track {vertical,horizontal} or a list
+   matrixParameterization[tracks,geometry,order]: fits the three quantities on these tracks with polynomials up to this order. It returns the
+     three functions of the angles, f[vertical,horizontal], and the largest error of A, B, C, D on the tracks of the fit. tracks: a grid that covers
+     the angles of interest, with at least order+2 different values of each angle. order: 2 if it is left out
+   matrixFromFit[par,fracOfTrackPath,track]: the same result as trackMatrices, from the parameterization par
+   Not included, as in hitExactParaxial: the quartz window, and if the track meets the mirror and, for the split optics, which one.
+   The direction 1 is in the plane of the track and of the centre of curvature of the mirror, so it is not the same for all the tracks.
+   Examples, RICH1 2022, tracks up to 250 mrad vertical and 300 mrad horizontal:
+     tracks=Tuples[{Subdivide[0.,0.25,9],Subdivide[0.,0.30,9]}];
+     seq=matrixSequence[{0.,0.5,1.},tracks,{"RICH1","LHCb22Upg1"}];  MinMax[Map[#["B1"]&,seq]]
+     par=matrixParameterization[tracks,{"RICH1","LHCb22Upg1"},2];  par["pathScreen"][vert,horiz]
+     matrixFromFit[par,0.5,{0.124,0.1}] *)
+Clear[trackMatrices];
+trackMatrices[fracOfTrackPath_,track_:{0.124,0.},geometry_:{"RICH1","LHCb22Upg1"}]:=Module[{geo,entrance,trkDir,pathLen,mat},
+geo=geometryFromRun@@geometry;
+If[geo===$Failed,Return[$Failed]];
+{entrance,trkDir,pathLen}=trackInGas[track,geometry];
+mat=matrixAfterMirror[entrance+fracOfTrackPath*pathLen*trkDir,trkDir,geo["rMirr"],{0,0,1},geo["hPlane"]];
+Return[<|"A"->mat["A"],"B"->mat["B"],"C"->mat["C"],"D"->mat["D"],"cosIncidence"->Cos[mat["incidence"]],"pathGas"->pathLen,
+"pathScreen"->mat["pathToScreen"]|>]
+];
+Clear[matrixSequence];
+matrixSequence[fracs_,tracks_,geometry_:{"RICH1","LHCb22Upg1"}]:=Module[{oneRow},
+If[(geometryFromRun@@geometry)===$Failed,Return[$Failed]];
+oneRow[frac_,track_]:=Module[{mat=trackMatrices[frac,track,geometry]},
+<|"frac"->frac,"vert"->track[[1]],"horiz"->track[[2]],"A1"->mat["A"][[1,1]],"A2"->mat["A"][[2,2]],"B1"->mat["B"][[1,1]],"B2"->mat["B"][[2,2]],
+"C1"->mat["C"][[1,1]],"C2"->mat["C"][[2,2]],"D1"->mat["D"][[1,1]],"D2"->mat["D"][[2,2]],
+"cosIncidence"->mat["cosIncidence"],"pathGas"->mat["pathGas"],"pathScreen"->mat["pathScreen"]|>];
+(* Flatten and Partition: one number or one track are good too, not only lists of them *)
+Return[Flatten[Table[oneRow[frac,track],{track,Partition[Flatten[{tracks}],2]},{frac,Flatten[{fracs}]}]]]
+];
+(* the matrices from the three quantities: the formulas written above *)
+Clear[matrixFromPaths];
+matrixFromPaths[cosInc_,pathGas_,pathScreen_,fracOfTrackPath_,rMirr_]:=Module[{pow,toMirr},
+pow={2/(rMirr*cosInc),2*cosInc/rMirr};
+toMirr=(1-fracOfTrackPath)*pathGas;
+Return[<|"A"->DiagonalMatrix[1-pathScreen*pow],"B"->DiagonalMatrix[pathScreen+toMirr*(1-pathScreen*pow)],"C"->DiagonalMatrix[-pow],
+"D"->DiagonalMatrix[1-toMirr*pow],"cosIncidence"->cosInc,"pathGas"->pathGas,"pathScreen"->pathScreen|>]
+];
+Clear[matrixParameterization];
+matrixParameterization[tracks_,geometry_:{"RICH1","LHCb22Upg1"},order_:2]:=Module[{geo,across,powers,exact,fitOne,par,diff},
+geo=geometryFromRun@@geometry;
+If[geo===$Failed,Return[$Failed]];
+(* across: which angle is across the plane where the mirrors are tilted, 2 (horizontal) in RICH1, 1 (vertical) in RICH2. The optics are
+   symmetric for this angle, so only its even powers are used, and the fit is good also for the opposite sign *)
+across=If[geometry[[1]]=="RICH2",1,2];
+powers=Select[Tuples[Range[0,order],2],Total[#]<=order&&EvenQ[#[[across]]]&];
+exact=Map[trackMatrices[0.,#,geometry]&,tracks];
+(* least squares; the result is written as a function of #1 (vertical angle) and #2 (horizontal angle) *)
+fitOne[name_]:=Module[{ver,hor,poly},
+poly=Fit[MapThread[Append[#1,#2[name]]&,{tracks,exact}],Map[ver^#[[1]]*hor^#[[2]]&,powers],{ver,hor}];
+Function[Evaluate[poly/.{ver->#1,hor->#2}]]];
+par=<|"geometry"->geometry,"rMirr"->geo["rMirr"],"order"->order,"vertRange"->MinMax[tracks[[All,1]]],"horizRange"->MinMax[tracks[[All,2]]],
+"cosIncidence"->fitOne["cosIncidence"],"pathGas"->fitOne["pathGas"],"pathScreen"->fitOne["pathScreen"]|>;
+(* the largest errors: B and D are linear in the emission point, so they are at the entrance or at the mirror *)
+diff[name_]:=Max[Table[Abs[matrixFromFit[par,frac,track][name]-trackMatrices[frac,track,geometry][name]],{track,tracks},{frac,{0.,1.}}]];
+par["largestErrors"]=<|"A"->diff["A"],"B"->diff["B"],"C"->diff["C"],"D"->diff["D"]|>;
+Return[par]
+];
+Clear[matrixFromFit];
+matrixFromFit::range="The track `1` is outside the angles of the fit, vertical `2` and horizontal `3`: the result is an extrapolation.";
+matrixFromFit[par_,fracOfTrackPath_,track_]:=Module[{inside},
+(* the sign of the angle across the plane of the mirrors does not matter: see matrixParameterization *)
+inside[ang_,range_,even_]:=IntervalMemberQ[If[even,Interval[{-Max[Abs[range]],Max[Abs[range]]}],Interval[range]],ang];
+If[!(inside[track[[1]],par["vertRange"],par["geometry"][[1]]=="RICH2"]&&inside[track[[2]],par["horizRange"],par["geometry"][[1]]!="RICH2"]),
+Message[matrixFromFit::range,track,par["vertRange"],par["horizRange"]]];
+Return[matrixFromPaths[par["cosIncidence"]@@track,par["pathGas"]@@track,par["pathScreen"]@@track,fracOfTrackPath,par["rMirr"]]]
 ];
 
 
