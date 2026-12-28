@@ -193,7 +193,7 @@ writeOutputs[] := Module[{geometry, resultsOfRun, evaluated, report},
     "AllResults" -> gv["allResults"],
     "AllResultsRunStamp" -> gv["allResultsRunStamp"], "ThisTimeStamp" -> gv["thisTimeStamp"],
     "FocusingErrorAngleRingAll" -> gv["focusingErrorAngleRingAll"],
-    "Ellipse" -> AssociationMap[gv, {"allSemimajorAxisLength", "allEccentricity", "allRotationAngleMrad"}],
+    "Ellipse" -> AssociationMap[gv, {"allSemimajorAxisLength", "allSemimajorAxisAngleMrad", "allEccentricity", "allRotationAngleMrad"}],
     (* 2026-12-20: the quartic back-tracing (docs/archive/BACKTRACING.md, step 4): its parameters, counts, geometry checks, the
        statistics of the run and the per-track table (not the per-photon rows); Missing when it did not run *)
     "BackTrace" -> With[{r = gv["backTraceResults"]},

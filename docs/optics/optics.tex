@@ -716,6 +716,23 @@ curved secondary mirrors and the window are included. For each track and primary
 The 8 rays must meet the same components as the central one, otherwise there is no matrix (\code{Missing[...]}). If only some of the 24 take another
 path, the first order is given and the second is missing.
 
+\paragraph{From the photons of the run} (2026-12-27). \code{paraxialRaysRun} obtains the matrices without tracing again, around the track. A photon
+emitted at the distance $s_e$ from the entrance of the track, with the two tangents $\mathbf{t}$ from it, is the same ray as one that starts beside the
+entrance, displaced by $-s_e\,\mathbf{t}$. So its position and direction at the screen are, plus terms of second order,
+\begin{equation}
+  \mathbf{x}'=(B_0-s_e\,A)\,\mathbf{t} ,\qquad \mathbf{a}'=(D_0-s_e\,C)\,\mathbf{t} ,
+  \label{eq:fromrays}
+\end{equation}
+where $A$, $B_0$, $C$, $D_0$ are the matrices at the entrance. One least-squares fit for each track and primary mirror gives them, and
+\eqref{eq:fromrays} gives the matrices at any other emission point: $A$ and $C$ stay, $B=B_0-s_e A$, $D=D_0-s_e C$. All the photons must have the same Cherenkov angle.
+Then \code{paraxialRaysFit} fits each element with a polynomial in the two angles of the track. The optics are symmetric for $\theta_X\to-\theta_X$, so
+the diagonal elements have only even powers of $\theta_X$ and the others only odd ones. For the six optics (2026-12-27) $B$ agrees with the displaced rays within
+2.1~mm/rad (0.1\,\%: the ring is not paraxial); the fit of order 3, on 36 to 40 tracks, is within 0.21~mm/rad for $B$ and 0.17~mm for the hit of the track.
+
+\paragraph{The hits of a track.} \code{hitsExactParaxialFromOPTICA} gives the hits of the photons of a track for a Cherenkov angle, a list of azimuths and a list of
+emission points. The exact ones are traced by Optica through the optics of the run, with the window and the edges of the mirrors. The paraxial ones are the hit
+of the track plus $B\,\mathbf{t}$, with $B$ at the emission point from the fit, or from a ring of photons traced for that track.
+
 \paragraph{Moving the screen} by $s$ along the central ray ($s>0$: farther along the light) changes $A\to A+s\,C$ and $B\to B+s\,D$, while $C$ and $D$ stay. The
 two foci are the solutions of $\det(A+s\,C)=0$, the eigenvalues of $-C^{-1}A$; the focal lengths are 1/(singular values of $C$). The program calls
 \emph{best} the move that makes the sum of the squares of the elements of $A+s\,C$ smallest, for one mirror the same as \eqref{eq:best}:
@@ -733,6 +750,34 @@ $2\cdot10^{-4}$~mm.
 
 A photon from the start point has $\mathbf{x}=0$, so $\mathbf{a}=B^{-1}\mathbf{x}'$. For a square pixel of side $p_\mathrm{pix}$ and a diagonal $B$, the error on
 the direction is $p_\mathrm{pix}/(\sqrt{12}\,B_{jj})$: about 0.47~mrad for 2.875~mm and $B=1773$~mm/rad.
+
+\paragraph{Both Cherenkov angles from a hit.} \code{thetaPhiFromHitParaxial} uses this relation for a hit $\mathbf{d}$ and an assumed emission point. With $\mathbf{h}$ the hit
+of the track and $\mathbf{o}_1$, $\mathbf{o}_2$ the directions 1 and 2 perpendicular to the central ray at the screen,
+\begin{equation}
+  \mathbf{x}'=\bigl(\mathbf{o}_1\cdot(\mathbf{d}-\mathbf{h}),\ \mathbf{o}_2\cdot(\mathbf{d}-\mathbf{h})\bigr),\qquad
+  \mathbf{a}=B^{-1}\mathbf{x}',\qquad \tan\gamma=|\mathbf{a}|,\qquad \psi=\operatorname{atan2}(a_2,a_1) .
+  \label{eq:invert}
+\end{equation}
+The assumed emission point enters only in $B=B_0-s_eA$. The program returns the azimuth of the quartic, $\pi-\psi$. Against the quartic (section~\ref{sec:back}), with
+the same hits and the same assumed point, the middle of the track (2026-12-28), the RMS and the largest difference on $\gamma$ are, in mrad: 0.16 and 0.36 for RICH1 2022,
+0.12 and 0.27 for RICH2 2022, 0.12 and 0.22 (H), 0.07 and 0.16 (L) for the split RICH1, 0.09 and 0.22 (H), 0.04 and 0.08 (L) for the split RICH2. On a full ring
+the mean difference is within a few hundredths of a mrad: the aberrations, of second order, change sign around the ring.
+
+\paragraph{The same to the second order.} The aberrations add to $\mathbf{x}'$ the terms of second order in $\mathbf{a}$ (2026-12-28):
+\begin{equation}
+  \mathbf{x}'=B\,\mathbf{a}+\mathbf{q}_0\,(a_1^2+a_2^2)+\mathbf{q}_1\,(a_1^2-a_2^2)+\mathbf{q}_2\,a_1a_2 .
+  \label{eq:invertsecond}
+\end{equation}
+Here $\mathbf{x}'$ is the hit itself, projected on $\mathbf{o}_1$ and $\mathbf{o}_2$, so the tilt of the screen is in the coefficients. Like $B$, the three vectors
+$\mathbf{q}$ depend on the emission point as $\mathbf{q}(0)+s_e\,\mathbf{q}'$. They come from the same fit of the photons of the run as the matrices. With one Cherenkov
+angle $a_1^2+a_2^2=\tan^2\gamma$ is the same for all the photons, so the fit gives only $\mathbf{c}=\mathbf{q}_0\tan^2\gamma$, as a constant; but the hit
+$\mathbf{h}$ of the track is known, and $\mathbf{c}$ is measured from there. The program inverts by iteration: it starts from the first order, computes the three small
+terms with the last $\mathbf{a}$, subtracts them from $\mathbf{x}'$ and applies $B^{-1}$ again, six times. This is the default of \code{thetaPhiFromHitParaxial}; with 1 as the
+last argument it uses \eqref{eq:invert}. Against the quartic, as above, the RMS and the largest difference on $\gamma$ become, in mrad:
+0.042 and 0.115 for RICH1 2022, 0.005 and 0.078 for RICH2 2022 (0.012 without the two photons that miss the window), 0.023 and 0.121 (H), 0.006 and 0.048 (L) for the split RICH1,
+0.005 and 0.029 (H), 0.0004 and 0.001 (L) for the split RICH2. In the split optics the largest ones are at the boundary between L and H, where the fit over the tracks is extrapolated.
+The fit over the tracks is now the limit: with order 2 the hit of the track is wrong by up to 0.8~mm in RICH2 2022, and the RMS there is 0.08~mrad. With \code{Automatic},
+\code{paraxialRaysFit} takes order 3 for each mirror with enough different tracks, otherwise 2. The spread from the unknown emission point does not change.
 
 \paragraph{Emission-point error.} A photon emitted 1~mm farther along the track, with the same direction, is displaced sideways by a vector $\mathbf{x}_1$
 of length $\sin\gamma$, in the plane of the track and the photon. Its hit moves by $A\,\mathbf{x}_1$, read as a change of direction
@@ -1088,9 +1133,12 @@ the ring of a track & \eqref{eq:chr} in \code{hitAfterMirror} & \ref{sec:track} 
 the emission-point error of a track & \code{emissionPointError}: exact & \ref{sec:error} \\
 foci, astigmatism, a quick estimate of the error & \code{matrixAfterMirror}: around the track, so good also at large angles & \ref{sec:onemirror} \\
 the same for the real optics, tilts and window included & \code{paraxialOpticsRun}, in \code{optics.nb} & \ref{sec:numeric} \\
+the hits of a track in the real optics, exact and paraxial & \code{hitsExactParaxialFromOPTICA}, in \code{optics.nb} & \ref{sec:numeric} \\
+the matrices of any track of the real optics & \code{paraxialRaysRun}, \code{paraxialRaysFit}, in \code{optics.nb} & \ref{sec:numeric} \\
 position and tilt of the screen & \code{bestScreen} & \ref{sec:bestscreen} \\
 two curved mirrors, first design & the matrix \eqref{eq:two} & \ref{sec:two} \\
 the Cherenkov angle from a hit & \code{quarticBackTrace}; in \code{optics.nb} \code{backTraceOpticsRun} & \ref{sec:back} \\
+the same, first or second order, with the matrix only & \code{thetaPhiFromHitParaxial}, in \code{optics.nb} & \ref{sec:matrixerror} \\
 the kind of the aberrations, small angles & the series \eqref{eq:mseries}; for numbers \eqref{eq:six}, only if $\theta\lesssim20^\circ$ & \ref{sec:series} \\
 \bottomrule
 \end{tabularx}
@@ -1125,7 +1173,25 @@ r["matrix"]["B"]   (* also "A", "C", "D" *)
 1000*Inverse[r["matrix"]["B"]] . {1., 0.}   (* angle (mrad) for 1 mm on the screen *)
 \end{wl}
 \begin{sloppypar}\noindent
-The next cells there are for the back-tracing. Their parameters: the assumed emission point \code{backTraceFracOfTrackPath}, the pixel
+In the next section there, MATRICES FROM THE RAYS OF THE RUN; for the fit choose the gun type \code{manyTracks}:
+\begin{wl}
+raysResults = paraxialRaysRun[analyzedSystem];  paraxialRaysPrint[raysResults, 0.5]   (* 0.5: the middle of the track *)
+raysFit = paraxialRaysFit[raysResults, Automatic];            (* polynomials of order 3, or 2, in the angles of the track *)
+paraxialRaysPlot[raysResults, {"B", 1, 1}, 0.5, raysFit]      (* points and fit *)
+paraxialRaysFromFit[raysFit, "M", 0.5, {0.180, 0.100}]        (* any track {thetaY, thetaX}, rad; "L", "H": split *)
+hits = hitsExactParaxialFromOPTICA[0.05, 2.*Pi*Range[0, 11]/12, {0.1, 0.5, 0.9}, {0.180, 0.100}, raysFit];
+hits["photons"][[All, "exact"]]                               (* also "paraxial"; {z, y, x}, mm *)
+hitsExactParaxialFromOPTICAPlot[hits]
+(* back from a hit to {thetaC, phiC}, rad: hit, track, matrices, mirror, assumed emission point *)
+thetaPhiFromHitParaxial[{z, y, x}, {0.180, 0.100}, raysFit, "M", 0.5]
+thetaPhiFromHitParaxial[{z, y, x}, {0.180, 0.100}, raysFit, "M", 0.5, 1]     (* first order only *)
+compared = thetaPhiParaxialQuartic[backTraceResults, raysFit];   (* all the photons of the run, against the quartic *)
+thetaPhiParaxialQuarticPrint[compared]
+thetaPhiParaxialQuarticPlot[compared]
+\end{wl}
+
+\noindent
+Other cells there are for the back-tracing. Their parameters: the assumed emission point \code{backTraceFracOfTrackPath}, the pixel
 \code{backTracePixelSize}, the rounds for the window \code{backTraceWindowRounds}, and what to print, \code{backTracePrintTables}:
 \code{"Tracks"}, \code{"TracksAndAzimuths"} or \code{"TracksAzimuthsAndPhotons"}.
 \end{sloppypar}
@@ -1290,7 +1356,7 @@ The ``uniform'' error agrees with the focusing error of \code{doEvalOpticsPerfor
 \item \textbf{This document} (2026-12-26): the formulas of sections \ref{sec:hit}, \ref{sec:track}, \ref{sec:paraxial} to \ref{sec:back} and \eqref{eq:quadric}, as printed here, were compared with a separate ray trace done step by step or with
 numerical derivatives. For 150 random photons the exact formulas agree within $3\cdot10^{-12}$~mm; the matrices and the second order agree with the derivatives. The accuracy of the series is in section~\ref{sec:series}. Tables \ref{tab:geo} to \ref{tab:screen} were calculated again with $\omega=28.4^\circ$.
 \item \file{tests/GeometricalOpticsTests.wlt}: \code{hitAfterMirror}, the matrix and its second order, the errors, the best screen, the flat mirror and the window in the real positions of 2022.
-\item \file{tests/ParaxialTests.wlt}: the matrix from displaced rays against \eqref{eq:matrix}.
+\item \file{tests/ParaxialTests.wlt}: the matrix from displaced rays, and from the photons of a run, against \eqref{eq:matrix}.
 \item \file{tests/BackTraceTests.wlt}: the back-tracing against exact forward traces.
 \item Series: \eqref{eq:mseries}, \eqref{eq:six} and \eqref{eq:mer7} agree term by term with the outputs of the notebook.
 \end{itemize}

@@ -50,11 +50,18 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   type and definition-file registry is `src/detectors.wl`.
 - Run options (2026-12-23), two names each: `whichOptics`, `opticsType` (was `opticsVersion`); `whichSource` (`gun`, `chr`, ...; was
   `sourceType`), `sourceType` (its kind: `focus`, `chromatic`, ...). The choices are in `src/detectors.wl`.
+- Ray trace of `optics.nb` (2026-12-28): `DrawSystem` (`propagateSystemYes`, result `propagatedSystem`) or `TurboPlot` (`turboTraceYes`, result
+  `turboTracedSystem`), one of the two; `analyzedSystem` is the one that ran, read by all the later cells. `ScoutTrace->False`: a scout trace drops surfaces. Plot with `showTracedSystem` (`src/optics.wl`), not `ShowSystem`.
+  Save results with `Put` of the values, never `Save`: it also writes Optica's internal functions, and reading them back breaks Optica.
 - Quartic back-tracing (`docs/optics/optics.pdf`, section 8): `quarticBackTrace.wl` (package, functions of their arguments, no
   Optica) and `quarticBackTraceOptics.wl` (`` Global` ``: reads the rays and geometry of an `optics.nb` run), both in
   the optics case; `optics.nb` calls `backTraceOpticsRun` in SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING.
 - Paraxial matrix (`docs/optics/optics.pdf`, sections 5 and 9): `paraxialMatrixOptics.wl` (`` Global` ``), loaded after them; `optics.nb` calls
-  `paraxialOpticsRun` in the next section, PARAXIAL MATRIX.
+  `paraxialOpticsRun` in the next section, PARAXIAL MATRIX. The functions `paraxialRays...` of the same file (section MATRICES FROM THE RAYS)
+  take the matrices from the photons already traced (AnalyzeSystem or TurboTrace) and fit them over the tracks: gun type `manyTracks`.
+  `hitsExactParaxialFromOPTICA` (same file and section): the hits of a track, exact (Optica, the optics of the run) and paraxial; `hitsExactParaxialGeometricalOptics` is the one of `geometricalOptics.wl`.
+  `thetaPhiFromHitParaxial` (same file, at the end) is the inverse: thetaC and phiC (axes of the quartic) from a hit and an assumed emission point, second order (first with 1 as the last argument); `thetaPhiParaxialQuartic` compares both with the quartic.
+  The source adds k nm to the wavelength of the k-th emission point, as a label: never select photons by wavelength.
 - The calculator's main code (`doCalcAllExperiment`, `doSetExperiment`, `doCalcExperiment`,
   `doCalcSignificance`, `experimentTable`, ...) is in the CALCULATOR BODY of `notebooks/calculator.nb`,
   in `` Global` ``, not in `src/`. Ignore its "UNFINISHED - WORK IN PROGRESS" section.
@@ -116,7 +123,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
   `tests/reference/yield.wl`; its detected spectrum rebuilt from n(E), PDE, R² and the constant factors.
 - `BackTraceTests.wlt` (also in `-quick`): the quartic back-tracing package against exact forward traces written in
   the test (flat mirror, quartz plate, pixel map, two mirror hypotheses); no Optica.
-- `ParaxialTests.wlt` (also in `-quick`): the paraxial matrix against the exact formulas of a tilted spherical mirror; no Optica.
+- `ParaxialTests.wlt` (also in `-quick`): the paraxial matrix (displaced rays, and `paraxialRays...`) against the exact formulas of a tilted spherical mirror; no Optica.
 - `GeometricalOpticsTests.wlt` (also in `-quick`): the formulas of `geometricalOptics.wl` (hit after the mirror, paraxial matrix,
   emission-point error, `bestScreen`, flat mirror, quartz window) against traces written in the test and numerical derivatives; no Optica.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about
