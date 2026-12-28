@@ -77,6 +77,7 @@ $RICHOpticsTypes = {"Ale", "butterfly", "Eli", "Rob", "zero"};
 (* 2026-12-23: whichSource -> the list of its source types (sourceType); the first one is the default *)
 $RICHSourceTypeLabels = <|
   "focus" -> "focus (one wavelength, points along the track)",
+  "manyTracks" -> "manyTracks (one wavelength, about 40 tracks, few photons)",
   "chromatic" -> "chromatic (all wavelengths, points along the track)",
   "chromaticAtZ" -> "chromaticAtZ (3 wavelengths, 5 fixed z)",
   "pathLength" -> "pathLength (one photon per track)",
@@ -87,7 +88,8 @@ $RICHSourceTypeLabels = <|
 |>;
 newSources = <|"new-src1" -> {"standard"}, "new-src2" -> {"standard"}, "new-src3" -> {"standard"}|>;
 lhcbSources = Join[<|
-  "gun" -> {"focus", "chromatic", "chromaticAtZ", "pathLength", "beamLine"},
+  (* 2026-12-27: manyTracks, for the fit of the matrices over the tracks (paraxialRaysFit, src/paraxialMatrixOptics.wl) *)
+  "gun" -> {"focus", "manyTracks", "chromatic", "chromaticAtZ", "pathLength", "beamLine"},
   "chr" -> {"LHCb"}, "grd" -> {"standard"}, "line" -> {"standard"}|>, newSources];
 arcSources = Join[<|"chr" -> {"ARC"}|>, newSources];
 

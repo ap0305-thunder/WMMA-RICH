@@ -266,7 +266,7 @@ qbtBackTraceHit[e_, d_, hyp_Association, window_, trackDir_, nIter_Integer] :=
      dThetaFAssumed   {thetaC back-traced - thetaC true, for each fraction of fAssumed} ({} when fAssumed is {})
    qbtEmissionMatrices puts them, azimuth by azimuth, into the matrix true fraction x assumed fraction. *)
 qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f_, pitch_, nIter_Integer, fAssumed_List] := Module[
-  {tr, tdir, truth, eF, own, win, map, dPix, bt, dTh, exact},
+  {tr, tdir, truth, eF, own, win, map, dPix, bt, dTh, dPh, exact, atF},
   tr = tracks[[ph["track"]]];
   tdir = tr["trackDir"];
   truth = qbtPhotonAngles[ph["E"], ph["V"], tdir];
@@ -278,17 +278,22 @@ qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f
     qbtSurfacePoint[map, qbtPixelCentre[ph["uv"], pitch]], Missing["NoPixel"]];
   bt[e_, d_, h_] := If[MissingQ[d] || ! AssociationQ[h], Missing["NoSolution"], qbtBackTraceHit[e, d, h, win, tdir, nIter]];
   dTh[r_] := If[MissingQ[r], Missing["NoSolution"], r[[1]] - truth[[1]]];
+  dPh[r_] := If[MissingQ[r], Missing["NoSolution"], Mod[r[[2]] - truth[[2]] + Pi, 2*Pi] - Pi];
   exact = bt[ph["E"], ph["D"], own];
+  atF = bt[eF, ph["D"], own];
   (* 2026-12-20: "uv", the hit in the 2D coordinates of the focal surface: for the azimuth and photon printout of
      optics.nb (it matches the azimuths of doEvalOpticsPerformance by their mean hit) *)
   <|"track" -> ph["track"], "pri" -> ph["pri"], "fs" -> ph["fs"], "uv" -> ph["uv"], "window" -> ! MissingQ[win], "wavelength" -> ph["wavelength"],
     "fTrue" -> qbtTrackFraction[tr["rEnt"], tr["rEnd"], ph["E"]],
     "thetaCTrue" -> truth[[1]], "phiCTrue" -> truth[[2]],
     "dThetaExact" -> dTh[exact],
-    "dPhiExact" -> If[MissingQ[exact], Missing["NoSolution"], Mod[exact[[2]] - truth[[2]] + Pi, 2*Pi] - Pi],
+    "dPhiExact" -> dPh[exact],
     "dVExact" -> If[MissingQ[exact], Missing["NoSolution"], Norm[exact[[3]] - ph["V"]]],
     "roots" -> If[MissingQ[exact], 0, exact[[4]]],
-    "dThetaF" -> dTh[bt[eF, ph["D"], own]],
+    "dThetaF" -> dTh[atF],
+    (* 2026-12-28: "dPhiF", the azimuth error with the assumed emission point, and "hit", the 3D hit: for the comparison with the
+       paraxial matrix (thetaPhiParaxialQuartic in paraxialMatrixOptics.wl) *)
+    "dPhiF" -> dPh[atF], "hit" -> ph["D"],
     "dThetaPix" -> dTh[bt[ph["E"], dPix, own]],
     "dThetaFPix" -> dTh[bt[eF, dPix, own]],
     "dThetaOther" -> Association[KeyValueMap[Function[{k, h}, k -> dTh[bt[eF, ph["D"], h]]], KeyDrop[hyps, {ph["pri"]}]]],
