@@ -544,7 +544,7 @@ Return[geometryFromRun[rich,optics,side]=<|"rMirr"->N[val["radiusPriMir"]],"hPla
 ];
 
 
-(* 2026-12-26: a track in the gas, in the frame of geometryFromRun: the common part of the functions below. track, geometry: as in hitExactParaxial.
+(* 2026-12-26: a track in the gas, in the frame of geometryFromRun: the common part of the functions below. track, geometry: as in hitsExactParaxialGeometricalOptics.
    It returns {entrance of the track in the gas, its direction, length of its path from there to the spherical mirror} *)
 Clear[trackInGas];
 trackInGas[track_,geometry_]:=Module[{geo,vert,horiz,trkDir,entrance},
@@ -580,10 +580,11 @@ Return[{entrance,trkDir,-entrance . trkDir+Sqrt[(entrance . trkDir)^2-entrance .
    Along the track A and C do not change; B and D do. The two directions of the matrices: see matrixAfterMirror; direction 1 is in the plane
    of incidence of the ray in the centre, so it is not the same for the track and for the photon.
    Examples, a ring in RICH1 2022 and one in RICH2, split optics:
-     Table[hitExactParaxial[0.05,phi,0.5]["exact"],{phi,0.,2*Pi,Pi/36}]
-     Table[hitExactParaxial[0.03,phi,0.5,{0.,0.06},{"RICH2","LHCb35Upg2Split","H"}]["exact"],{phi,0.,2*Pi,Pi/36}] *)
-Clear[hitExactParaxial];
-hitExactParaxial[thetaCher_,phiCher_,fracOfTrackPath_,track_:{0.124,0.},geometry_:{"RICH1","LHCb22Upg1"}]:=Module[
+     Table[hitsExactParaxialGeometricalOptics[0.05,phi,0.5]["exact"],{phi,0.,2*Pi,Pi/36}]
+     Table[hitsExactParaxialGeometricalOptics[0.03,phi,0.5,{0.,0.06},{"RICH2","LHCb35Upg2Split","H"}]["exact"],{phi,0.,2*Pi,Pi/36}] *)
+(* 2026-12-27: renamed (owner's request), was hitExactParaxial. With the real optics, in optics.nb: hitsExactParaxialFromOPTICA *)
+Clear[hitsExactParaxialGeometricalOptics];
+hitsExactParaxialGeometricalOptics[thetaCher_,phiCher_,fracOfTrackPath_,track_:{0.124,0.},geometry_:{"RICH1","LHCb22Upg1"}]:=Module[
 {geo,rMirr,hPlane,norm={0,0,1},trkDir,entrance,pathLen,emisPnt,eX,eY,phoDir,exact,mat,ang,pos,paraxial,matPho},
 geo=geometryFromRun@@geometry;
 If[geo===$Failed,Return[$Failed]];
@@ -612,7 +613,7 @@ Return[<|"exact"->Take[exact,2],"paraxial"->Take[paraxial,2],"A"->mat["A"],"B"->
 
 
 (* 2026-12-26: how the matrices around the track change with the track and with the emission point, and a parameterization of them (owner's request).
-   ALL THE ANGLES ARE IN rad, NOT IN mrad. The lengths are in mm. fracOfTrackPath, track, geometry: as in hitExactParaxial.
+   ALL THE ANGLES ARE IN rad, NOT IN mrad. The lengths are in mm. fracOfTrackPath, track, geometry: as in hitsExactParaxialGeometricalOptics.
    All the elements of A, B, C, D come from three quantities of the track, whatever the optics (see matrixAfterMirror):
      cosIncidence   cosine of the angle of incidence of the track on the spherical mirror
      pathGas        path of the track from its entrance in the gas to the mirror
@@ -623,7 +624,7 @@ Return[<|"exact"->Take[exact,2],"paraxial"->Take[paraxial,2],"A"->mat["A"],"B"->
    So the emission point does not change A and C, and it changes B and D linearly: this is exact, there is nothing to fit.
    The track changes only the three quantities, that are smooth: for each of them a polynomial in the two angles of the track is enough.
 
-   trackMatrices[fracOfTrackPath,track,geometry]: the matrices of one track, as in hitExactParaxial, and the three quantities
+   trackMatrices[fracOfTrackPath,track,geometry]: the matrices of one track, as in hitsExactParaxialGeometricalOptics, and the three quantities
    matrixSequence[fracs,tracks,geometry]: the same for a sequence, a list of associations with the names
      "frac", "vert", "horiz", "A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2", "cosIncidence", "pathGas", "pathScreen"
      (A1 is A[[1,1]], A2 is A[[2,2]]; the other elements are 0). fracs: one number or a list; tracks: one track {vertical,horizontal} or a list
@@ -631,7 +632,7 @@ Return[<|"exact"->Take[exact,2],"paraxial"->Take[paraxial,2],"A"->mat["A"],"B"->
      three functions of the angles, f[vertical,horizontal], and the largest error of A, B, C, D on the tracks of the fit. tracks: a grid that covers
      the angles of interest, with at least order+2 different values of each angle. order: 2 if it is left out
    matrixFromFit[par,fracOfTrackPath,track]: the same result as trackMatrices, from the parameterization par
-   Not included, as in hitExactParaxial: the quartz window, and if the track meets the mirror and, for the split optics, which one.
+   Not included, as in hitsExactParaxialGeometricalOptics: the quartz window, and if the track meets the mirror and, for the split optics, which one.
    The direction 1 is in the plane of the track and of the centre of curvature of the mirror, so it is not the same for all the tracks.
    Examples, RICH1 2022, tracks up to 250 mrad vertical and 300 mrad horizontal:
      tracks=Tuples[{Subdivide[0.,0.25,9],Subdivide[0.,0.30,9]}];

@@ -14066,11 +14066,11 @@ Cell["The functions, and how to print the results", "Subsubtitle",
  ExpressionUUID->"3514e599-a0bd-439a-b9ff-15eb505c5c62"],
 
 Cell[BoxData[{
- RowBox[{"(*", " 2026-12-26: the tests of hitExactParaxial, put in order \
+ RowBox[{"(*", " 2026-12-26: the tests of hitsExactParaxialGeometricalOptics, put in order \
 (owner's section). The two functions are in src/geometricalOptics.wl, with \
 their full description ", "*)"}], "\n", 
 RowBox[{"(*", " \
-hitExactParaxial[thetaCher,phiCher,fracOfTrackPath,track,geometry]: where a \
+hitsExactParaxialGeometricalOptics[thetaCher,phiCher,fracOfTrackPath,track,geometry]: where a \
 photon arrives on the focal plane, exact and paraxial, and the matrices ", 
   "*)"}], "\n", 
 RowBox[{"(*", "    thetaCher, phiCher (rad): Cherenkov angle, and azimuth of \
@@ -14136,38 +14136,38 @@ Cell[BoxData[{
  RowBox[
  {"(*", " a photon of 50 mrad from the middle of the track, in RICH1 2022 ", 
   "*)"}], "\n", 
-RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+RowBox[{"showResult", "[", RowBox[{"hitsExactParaxialGeometricalOptics", "[", 
     RowBox[{"0.050", ",", "0.7", ",", "0.5"}], "]"}], "]"}]}], "Input"],
 
 Cell[BoxData[{
  RowBox[{"(*", " another azimuth: the points and the matrices around the \
 photon change. The matrices around the track do not: they do not depend on \
 the photon ", "*)"}], "\n", 
-RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+RowBox[{"showResult", "[", RowBox[{"hitsExactParaxialGeometricalOptics", "[", 
     RowBox[{"0.050", ",", "1.7", ",", "0.5"}], "]"}], "]"}]}], "Input"],
 
 Cell[BoxData[{
  RowBox[{"(*", " another emission point, near the mirror: around the track A \
 and C do not change, B and D do ", "*)"}], "\n", 
-RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+RowBox[{"showResult", "[", RowBox[{"hitsExactParaxialGeometricalOptics", "[", 
     RowBox[{"0.050", ",", "0.7", ",", "0.9"}], "]"}], "]"}]}], "Input"],
 
 Cell[BoxData[{
  RowBox[{"(*", " a track out of the vertical plane: vertical angle 0.11 rad, horizontal angle 0.10 rad ", "*)"}], "\n", 
-RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+RowBox[{"showResult", "[", RowBox[{"hitsExactParaxialGeometricalOptics", "[", 
     RowBox[{"0.050", ",", "0.7", ",", "0.5", ",", 
       RowBox[{"{", RowBox[{"0.11", ",", "0.10"}], "}"}]}], "]"}], "]"}]}], "Input"],
 
 Cell[BoxData[{
  RowBox[{"(*", " another track close to it, vertical angle 0.12 rad: all the matrices change ", "*)"}], "\n", 
-RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+RowBox[{"showResult", "[", RowBox[{"hitsExactParaxialGeometricalOptics", "[", 
     RowBox[{"0.050", ",", "0.7", ",", "0.5", ",", 
       RowBox[{"{", RowBox[{"0.12", ",", "0.10"}], "}"}]}], "]"}], "]"}]}], "Input"],
 
 Cell[BoxData[{
  RowBox[{"(*", " only the matrices around the track ", "*)"}], "\n", 
 RowBox[{"showResult", "[", 
-  RowBox[{RowBox[{"hitExactParaxial", "[", RowBox[{"0.050", ",", "0.7", ",", 
+  RowBox[{RowBox[{"hitsExactParaxialGeometricalOptics", "[", RowBox[{"0.050", ",", "0.7", ",", 
         "0.5"}], "]"}], ",", 
     RowBox[{"{", RowBox[{"\"A\"", ",", "\"B\"", ",", "\"C\"", ",", "\"D\""}], 
       "}"}]}], "]"}]}], "Input"],
@@ -14175,7 +14175,7 @@ RowBox[{"showResult", "[",
 Cell[BoxData[{
  RowBox[{"(*", " only one matrix ", "*)"}], "\n", 
 RowBox[{"showResult", "[", 
-  RowBox[{RowBox[{"hitExactParaxial", "[", RowBox[{"0.050", ",", "1.7", ",", 
+  RowBox[{RowBox[{"hitsExactParaxialGeometricalOptics", "[", RowBox[{"0.050", ",", "1.7", ",", 
         "0.5", ",", RowBox[{"{", RowBox[{"0.125", ",", "0."}], "}"}]}], 
       "]"}], "[", "\"A\"", "]"}], "]"}]}], "Input"]
 }, Open  ]],
@@ -14187,7 +14187,7 @@ Cell["Examples: other optics, RICH2, and the geometry", "Subsubtitle",
 
 Cell[BoxData[{
  RowBox[{"(*", " RICH1 with the FTDR optics ", "*)"}], "\n", 
-RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+RowBox[{"showResult", "[", RowBox[{"hitsExactParaxialGeometricalOptics", "[", 
     RowBox[{"0.050", ",", "0.7", ",", "0.5", ",", 
       RowBox[{"{", RowBox[{"0.124", ",", "0."}], "}"}], ",", 
       RowBox[{"{", RowBox[{"\"RICH1\"", ",", "\"LHCb35Upg2FTDR\""}], "}"}]}], 
@@ -14195,7 +14195,7 @@ RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[",
 
 Cell[BoxData[{
  RowBox[{"(*", " RICH2 with the split optics, side H; there a photon of 30 mrad ", "*)"}], "\n", 
-RowBox[{"showResult", "[", RowBox[{"hitExactParaxial", "[", 
+RowBox[{"showResult", "[", RowBox[{"hitsExactParaxialGeometricalOptics", "[", 
     RowBox[{"0.030", ",", "0.7", ",", "0.5", ",", 
       RowBox[{"{", RowBox[{"0.", ",", "0.06"}], "}"}], ",", 
       RowBox[{"{", RowBox[{"\"RICH2\"", ",", "\"LHCb35Upg2Split\"", ",", 
@@ -14228,7 +14228,7 @@ Cell[BoxData[{
  RowBox[{"(*", " the photons of the ring, each one with its exact and paraxial point ", "*)"}], "\n", 
 RowBox[{RowBox[{"ringPhotons", "=", 
     RowBox[{"Map", "[", RowBox[
-       {RowBox[{RowBox[{"hitExactParaxial", "[", RowBox[{"0.050", ",", "#", 
+       {RowBox[{RowBox[{"hitsExactParaxialGeometricalOptics", "[", RowBox[{"0.050", ",", "#", 
               ",", "0.5"}], "]"}], "&"}], ",", "phiValues"}], "]"}]}], ";"}]}], "Input"],
 
 Cell[BoxData[{

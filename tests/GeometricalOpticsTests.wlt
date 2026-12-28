@@ -12,7 +12,7 @@
    positions against a trace written here; the matrix against numerical derivatives; the errors with a window.
    The other tests are on the points corrected on 2026-12-24 (step 3 of the review): the point of a line nearest to a given point,
    the geometry of the 2022 mirrors, the normal to a surface, the check of the angles.
-   geometryFromRun and hitExactParaxial (the geometry read from the reference runs of optics.nb; one photon, exact and paraxial): RICH1 2022
+   geometryFromRun and hitsExactParaxialGeometricalOptics (the geometry read from the reference runs of optics.nb; one photon, exact and paraxial): RICH1 2022
    against the trace in the real positions, the optics without window of RICH1 and RICH2 against the hits of Optica.
    trackMatrices, matrixSequence, matrixParameterization, matrixFromFit (the matrices of many tracks and their fit): against matrixAfterMirror.
    Lengths in mm. The origin is the centre of curvature of the mirror. *)
@@ -294,7 +294,7 @@ goEmission[frac_, {v_, h_}] := Module[{start = 1099.*{Tan[h], Tan[v]/Cos[h], 1.}
   path = -w . dir + Sqrt[(w . dir)^2 - w . w + goR^2];
   {start + frac*path*dir, dir, path}];
 VerificationTest[
-  Module[{tracks = {{0.124, 0.}, {0.25, 0.3}, {0.05, -0.2}}, new = geometricalOptics`hitExactParaxial, centre, zAxis, exact, half, whole, first, last},
+  Module[{tracks = {{0.124, 0.}, {0.25, 0.3}, {0.05, -0.2}}, new = geometricalOptics`hitsExactParaxialGeometricalOptics, centre, zAxis, exact, half, whole, first, last},
     centre = Most[geometricalOptics`geometryFromRun["RICH1", "LHCb22Upg1"]["screenCentre"]];
     (* the normal to the image of the screen *)
     zAxis = goReal[[2]] - 2*(goReal[[2]] . goFlat[[2]])*goFlat[[2]];
@@ -315,7 +315,7 @@ VerificationTest[
       Max[Abs[{last["A"] - first["A"], last["C"] - first["C"]}]] < 1.*^-9,
       new[0.05, 1., 0.5] === new[0.05, 1., 0.5, {0.124, 0.}, {"RICH1", "LHCb22Upg1"}]}],
   {True, True, True, True, True},
-  TestID -> "hitExactParaxial-2022"
+  TestID -> "hitsExactParaxialGeometricalOptics-2022"
 ]
 
 (* 2026-12-26: the matrices around the photon, against small displacements of an exact photon: the start and the direction moved by 10^-3 mm and
@@ -335,7 +335,7 @@ goPhotonMatrix[theta_, phi_, frac_, track_] := Module[{geo = geometricalOptics`g
   turned = Map[across[(hit[pnt, dir + 10.^-6*#, geo["hPlane"]] - hit[pnt, dir - 10.^-6*#, geo["hPlane"]])/(2.*10^-6)] &, {e1, e2}];
   {SingularValueList[moved, 2, Tolerance -> 0], SingularValueList[turned, 2]}];
 VerificationTest[
-  Module[{new = geometricalOptics`hitExactParaxial, cases, photon, close},
+  Module[{new = geometricalOptics`hitsExactParaxialGeometricalOptics, cases, photon, close},
     cases = {{0.05, 0.7, 0.5, {0.124, 0.}}, {0.05, 1.7, 0.5, {0.124, 0.}}, {0.03, 4., 0.9, {0.2, 0.1}}};
     photon = Map[new @@ # &, cases];
     close = new[10.^-7, 1., 0.5];
@@ -347,7 +347,7 @@ VerificationTest[
       (* the matrices of the track do not depend on the photon, those of the photon do *)
       photon[[1]]["B"] === photon[[2]]["B"], Abs[photon[[1]]["Bphoton"][[1, 1]] - photon[[2]]["Bphoton"][[1, 1]]] > 1.}],
   {True, True, True, True, True, True},
-  TestID -> "hitExactParaxial-around-the-photon"
+  TestID -> "hitsExactParaxialGeometricalOptics-around-the-photon"
 ]
 
 (* 2026-12-26: the same function for the optics without window, in RICH1 and RICH2, against the hits calculated by Optica in the reference runs
@@ -368,7 +368,7 @@ goOnRing[{geometry_, screen_, trackY_}] := Module[{run, table, centre, first, th
       d = Normalize[{Tan[row["thetaX"]], Tan[row["thetaY"]], 1.}];
       If[geometry[[1]] == "RICH2", d = d[[{2, 1, 3}]]];
       track = {ArcSin[d[[2]]], ArcTan[d[[3]], d[[1]]]};
-      away[p_] := geometricalOptics`hitExactParaxial[theta, p, 0.001 + 0.998*Round[1000*(hit[[4]] - first)]/16, track, geometry]["exact"] - centre - hit[[1]];
+      away[p_] := geometricalOptics`hitsExactParaxialGeometricalOptics[theta, p, 0.001 + 0.998*Round[1000*(hit[[4]] - first)]/16, track, geometry]["exact"] - centre - hit[[1]];
       phi = First[MinimalBy[N[2*Pi*Range[0, 23]/24], Norm[away[#]] &]];
       Do[slope = (away[phi + 10^-5] - away[phi - 10^-5])/(2*10^-5); phi = phi - (slope . away[phi])/(slope . slope), {4}];
       Norm[away[phi]]]], BlockRandom[SeedRandom[20261226]; RandomSample[hits, 8]]]]];
@@ -377,7 +377,7 @@ VerificationTest[
     {{"RICH1", "LHCb35Upg2Split", "H"}, 6, 248}, {{"RICH2", "LHCb35Upg2FTDR"}, 3, All},
     {{"RICH2", "LHCb35Upg2Split", "L"}, 5, All}, {{"RICH2", "LHCb35Upg2Split", "H"}, 6, All}}],
   {True, True, True, True, True, True},
-  TestID -> "hitExactParaxial-against-Optica"
+  TestID -> "hitsExactParaxialGeometricalOptics-against-Optica"
 ]
 
 (* 2026-12-26: the eight geometries are complete, all numbers; the entrance of the track in the gas is read from the runs too *)
@@ -392,18 +392,18 @@ VerificationTest[
 (* 2026-12-26: a wrong name, and the split optics without the side: a printed ERROR and $Failed *)
 VerificationTest[
   Block[{Print = (Null &)}, {geometricalOptics`geometryFromRun["RICH1", "noSuchOptics"], geometricalOptics`geometryFromRun["RICH1", "LHCb35Upg2Split"],
-    geometricalOptics`hitExactParaxial[0.05, 0., 0.5, {0.124, 0.}, {"RICH1", "LHCb35Upg2Split"}]}],
+    geometricalOptics`hitsExactParaxialGeometricalOptics[0.05, 0., 0.5, {0.124, 0.}, {"RICH1", "LHCb35Upg2Split"}]}],
   {$Failed, $Failed, $Failed},
   TestID -> "geometryFromRun-errors"
 ]
 
-(* 2026-12-26: the matrices of a track: those of hitExactParaxial; the emission point does not change A and C and changes B and D linearly; the
+(* 2026-12-26: the matrices of a track: those of hitsExactParaxialGeometricalOptics; the emission point does not change A and C and changes B and D linearly; the
    formulas of matrixFromPaths, from the three quantities, give the same matrices *)
 VerificationTest[
   Module[{geometry = {"RICH2", "LHCb35Upg2Split", "H"}, track = {0.04, 0.09}, m0, m3, m1, close},
     close[a_, b_] := Max[Abs[a - b]/Max[Abs[b]]] < 1.*^-12;
     {m0, m3, m1} = Map[geometricalOptics`trackMatrices[#, track, geometry] &, {0., 0.3, 1.}];
-    {close[geometricalOptics`hitExactParaxial[0.03, 1., 0.3, track, geometry][#], m3[#]] & /@ {"A", "B", "C", "D"}, close[m0["A"], m1["A"]], close[m0["C"], m1["C"]],
+    {close[geometricalOptics`hitsExactParaxialGeometricalOptics[0.03, 1., 0.3, track, geometry][#], m3[#]] & /@ {"A", "B", "C", "D"}, close[m0["A"], m1["A"]], close[m0["C"], m1["C"]],
       close[0.7*m0["B"] + 0.3*m1["B"], m3["B"]], close[0.7*m0["D"] + 0.3*m1["D"], m3["D"]],
       close[geometricalOptics`matrixFromPaths[m3["cosIncidence"], m3["pathGas"], m3["pathScreen"], 0.3,
           (geometricalOptics`geometryFromRun @@ geometry)["rMirr"]][#], m3[#]] & /@ {"A", "B", "C", "D"}}],
