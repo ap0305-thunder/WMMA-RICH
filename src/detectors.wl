@@ -323,6 +323,9 @@ RICHApplyRunPanelOptions[] := Module[{opt, det, notes},
   Print[" optics file = ", notes["File"]];
   Scan[Print[Style[" \[WarningSign] " <> #, Red]] &, notes["Warnings"]];
   Scan[Print[Style[" " <> #, Darker[Orange]]] &, notes["Info"]];
+  (* 2026-12-28 (owner): only one of the two traces in a run; the next cell of optics.nb stops the run *)
+  If[TrueQ[Global`propagateSystemYes] && TrueQ[Global`turboTraceYes],
+    Print[Style[" \[WarningSign] propagateSystemYes and turboTraceYes are both True: choose only one of them", Red]]];
   notes
 ];
 

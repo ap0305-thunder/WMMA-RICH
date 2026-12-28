@@ -217,7 +217,7 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := M
   (* the flat mirrors: the plane of the definition file (if not defined: the plane through the reflection points of
      the run), and how far the reflection points of the run are from it *)
   flatSels = DeleteDuplicates[Join @@ (backTraceFlatSelectors /@ Values[conf["halves"]])];
-  flatPlanes = Association[Map[Function[fl, fl[[1]] -> Module[{pts = backTraceRead[system, {RayEnd}, fl[[1]]][[All, 1]], def, fit, used},
+  flatPlanes = Association[Map[Function[fl, fl[[1]] -> Module[{pts = backTraceRead[system, {RayEnd, ComponentNumber}, fl[[1]]][[All, 1]](* 2026-12-28: two keys: with one, the rays of TurboTrace come in another form and no point was found *), def, fit, used},
       def = backTraceDefinitionPlane[fl[[2]]];
       fit = qbtFitPlanePoints[pts];
       used = Which[ListQ[def], def, AssociationQ[fit], {fit["P"], fit["n"]}, True, Missing["NoFlatPlane"]];

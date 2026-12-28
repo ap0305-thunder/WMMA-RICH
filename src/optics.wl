@@ -476,6 +476,27 @@ Return[N@{{zxCoords[[1]],1.0*{z,x},zxCoords[[2]]},{-d/2,+d/2}}]
 
 (* ::Input::Initialization:: *)
 (*--------------------------------------------------------------------------------*)
+(* 2026-12-28: showTracedSystem[system, options]: ShowSystem for the result of either trace (DrawSystem or TurboPlot): same plot, same options.
+   Why: for a TurboTrace result, ShowSystem with the options ShowLabels or ShowEngine draws only a few rays, and only up to the primary mirror.
+   So here these two options are left out for TurboTrace, and the names of the components are taken from a plot of the optics without rays
+   (myOptics, myBoundary of the run). PlotType->Surface gives a list of plots, one per surface: they are put one over the other, as DrawSystem does *)
+showTracedSystem[system_,options___]:=Module[{turboOptions,plot,opticsOnly},
+If[Head[system]===TurboSystem,
+turboOptions=DeleteCases[Flatten[{options}],(ShowLabels->_)|(ShowEngine->_)];
+plot=ShowSystem[system,Sequence@@turboOptions];
+If[ListQ[plot],plot=Show[Cases[plot,_Graphics|_Graphics3D,Infinity],PlotRange->(PlotRange/.Append[turboOptions,PlotRange->All])]];
+If[(ShowLabels/.Append[Flatten[{options}],ShowLabels->False])===True,
+opticsOnly=ShowSystem[{myOptics,myBoundary},options];
+plot=Show[opticsOnly,plot]
+],
+plot=ShowSystem[system,options]
+];
+plot
+];
+
+
+(* ::Input::Initialization:: *)
+(*--------------------------------------------------------------------------------*)
 calcSphericalPrimaryMirror[size_,tilt_,radius_,thetaMinPriMir_,p2z$local_]:=Module[{p,q,sol,halfAnglePriMir,sagittaPriMir,antiSagittaPriMir,
 crossPriMir,
 (*centerPriMir,centerPriMir3D,vrtxPriMir,zVrtxPriMir,xVrtxPriMir,*)

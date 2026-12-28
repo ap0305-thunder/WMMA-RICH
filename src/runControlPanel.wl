@@ -33,6 +33,8 @@
     - recalculate yield: forceCalcRICHYield; unticked, calcRICHYield is calculated again only when its
       inputs change (RICHYieldOnce, src/detectors.wl)
     - Apply options: evaluates only the DEFINE RUN OPTIONS cells (cell tag "RICHDefineRunOptions")
+    - propagate system / turbo trace: one of the two (2026-12-28); with both ticked a warning is shown and
+      Apply options and Run do nothing
     - Run: evaluates the chapters OPTICAL SYSTEM DESIGN and OPTICS ANALYSIS (Title cells tagged "RICHRunChapter")
     - Stop: aborts the running evaluation and the queued cells (same as Alt+.)
     - Export drawing / Export summary: exportRunDrawings[] / exportRunSummary[] (defined by a Run)
@@ -172,7 +174,11 @@ panelTemplate[] := With[{
               PopupMenu[Dynamic[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "sourceType"}]],
                 Map[# -> Lookup[srcTypeLabels, #, #] &, types]]]]]},
           {"sensor", rpSetter["theSensor", sensors]},
-          {"Optica", Row[{rpCheck["resonate", "resonate"], "      ", rpCheck["propagateSystemYes", "propagate system"], "      ", rpCheck["turboTraceYes", "turbo trace"]}]},
+          {"Optica", Row[{rpCheck["resonate", "resonate"], "      ", rpCheck["propagateSystemYes", "propagate system"], "      ", rpCheck["turboTraceYes", "turbo trace"],
+            (*2026-12-28 (owner): only one of the two traces: a warning here, and Apply options and Run refuse*)
+            Dynamic[If[TrueQ[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
+                  TrueQ[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]],
+              Style["   \[WarningSign] choose only one of propagate system and turbo trace", Bold, Red], ""]]}]},
           {"yield", Row[{rpCheck["forceYield", "recalculate yield"], Style["   (unticked: calcRICHYield is calculated again only when its inputs change)", Gray]}]},
           {"debug print", rpCheck["debugPrintEnabledFlag", "on"]},
           {"numQuantiles", InputField[rpCtl["numQuantiles"], Number, FieldSize -> 4]},
@@ -196,7 +202,11 @@ panelTemplate[] := With[{
         Row[{
           Button["Apply options",
             Module[{rpNb = richRunPanelButtonNB, rpCells},
-              If[FreeQ[Notebooks[], rpNb], MessageDialog["the notebook of this panel is not open"],
+              Which[FreeQ[Notebooks[], rpNb], MessageDialog["the notebook of this panel is not open"],
+                (*2026-12-28 (owner): not both traces in the same run*)
+                TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
+                  TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]], MessageDialog["propagate system and turbo trace are both ticked: untick one of them"],
+                True,
                 rpCells = Cells[rpNb, CellTags -> "RICHDefineRunOptions"];
                 If[rpCells === {}, MessageDialog["no cell with the cell tag RICHDefineRunOptions"],
                   Do[SelectionMove[rpC, All, Cell]; SelectionEvaluate[rpNb], {rpC, rpCells}]]]],
@@ -204,7 +214,11 @@ panelTemplate[] := With[{
           "   ",
           Button[Style["  Run  ", Bold],
             Module[{rpNb = richRunPanelButtonNB, rpCells},
-              If[FreeQ[Notebooks[], rpNb], MessageDialog["the notebook of this panel is not open"],
+              Which[FreeQ[Notebooks[], rpNb], MessageDialog["the notebook of this panel is not open"],
+                (*2026-12-28 (owner): not both traces in the same run*)
+                TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
+                  TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]], MessageDialog["propagate system and turbo trace are both ticked: untick one of them"],
+                True,
                 rpCells = Cells[rpNb, CellTags -> "RICHRunChapter"];
                 If[rpCells === {}, MessageDialog["no Title cell with the cell tag RICHRunChapter"],
                   Do[SelectionMove[rpC, All, CellGroup]; SelectionEvaluate[rpNb], {rpC, rpCells}]]]],
@@ -292,8 +306,13 @@ summaryPanel[] := Panel[Column[{
     Button[Style["  Run  ", Bold],
       Module[{rpNb = ButtonNotebook[], rpCells},
         rpCells = Cells[rpNb, CellTags -> "RICHRunChapter"];
-        If[rpCells === {}, MessageDialog["no Title cell with the cell tag RICHRunChapter"],
-          Do[SelectionMove[rpC, All, CellGroup]; SelectionEvaluate[rpNb], {rpC, rpCells}]]],
+        Which[
+          (*2026-12-28: not both traces, as in the panel*)
+          TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
+                  TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]],
+            MessageDialog["propagate system and turbo trace are both ticked: untick one of them"],
+          rpCells === {}, MessageDialog["no Title cell with the cell tag RICHRunChapter"],
+          True, Do[SelectionMove[rpC, All, CellGroup]; SelectionEvaluate[rpNb], {rpC, rpCells}]]],
       Method -> "Queued", ImageSize -> All],
     "   ",
     Button["Stop", FrontEndExecute[FrontEndToken["EvaluatorAbort"]], Evaluator -> None]}],
