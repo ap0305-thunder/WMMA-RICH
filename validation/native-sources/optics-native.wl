@@ -806,7 +806,7 @@ plot
 
 (* ::Input::Initialization:: *)
 (*--------------------------------------------------------------------------------*)
-calcSphericalPrimaryMirror[size_,tilt_,radius_,thetaMinPriMir_,p2z$local_]:=Module[{p,q,sol,halfAnglePriMir,sagittaPriMir,antiSagittaPriMir,
+calcSphericalPrimaryMirror[size_,tilt_,radius_,thetaMinPriMir_,p2z$local_]:=Module[{p,q,sol,iSol,halfAnglePriMir,sagittaPriMir,antiSagittaPriMir,
 crossPriMir,
 (*centerPriMir,centerPriMir3D,vrtxPriMir,zVrtxPriMir,xVrtxPriMir,*)
 zPriMirMinVar,
@@ -827,10 +827,14 @@ xPriMirMaxVar=q;
 sol=N@Solve[{
 dist[zPriMirMinVar,xPriMirMinVar,zPriMirMaxVar,xPriMirMaxVar]==size,-1/AngCoeff[zPriMirMinVar,xPriMirMinVar,zPriMirMaxVar,xPriMirMaxVar]==Tan[tilt]},
 {p,q}];
-zPriMirMin=zPriMirMinVar/.sol[[1]];
-xPriMirMin=xPriMirMinVar/.sol[[1]];
-zPriMirMax=zPriMirMaxVar/.sol[[1]];
-xPriMirMax=xPriMirMaxVar/.sol[[1]];
+(* 2026-12-28: the equations have two solutions, with the chord in opposite directions (two opposite mirrors): take the one with
+   the transverse coordinate increasing from P1 to P2. Before, the first one of Solve was taken: for thetaMinPriMir small but not 0 it could
+   be the mirror turned around (0 hits, found with the Gauss RICH1 geometry) *)
+iSol=SelectFirst[Range[Length[sol]],TrueQ[((xPriMirMaxVar-xPriMirMinVar)/.sol[[#]])>0]&,1];
+zPriMirMin=zPriMirMinVar/.sol[[iSol]];
+xPriMirMin=xPriMirMinVar/.sol[[iSol]];
+zPriMirMax=zPriMirMaxVar/.sol[[iSol]];
+xPriMirMax=xPriMirMaxVar/.sol[[iSol]];
 zPriMir=(zPriMirMin+zPriMirMax)/2;
 xPriMir=(xPriMirMin+xPriMirMax)/2;
 (*Determine the axis of the SM*)
