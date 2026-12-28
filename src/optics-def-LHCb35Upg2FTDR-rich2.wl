@@ -17,6 +17,7 @@ checkNewCreatedSymbols[];
 (*=========================================================================*)
 useQuartzPlate=False;(*no quartz plate in this optics yet (TO ADD THE QUARTZ PLATE)*)
 miniBanner["\n",
+"  component #  ==>>  ","SEC-MIR-BACK","\n",
 "  component #  ==>>  ","PRI-MIR","\n",
 "  component #  ==>>  ","SEC-MIR","\n",
 If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
@@ -41,8 +42,8 @@ If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
 (* GEOMETRY OF THE FTDR (Upgrade II) RICH2 - design *)
 (*=========================================================================*)
 (* 2026-12-22: the flat mirror is inside the acceptance (x from 131 mm), as in the FTDR RICH1: part of the photons cross it on their way
-   to the primary mirror and in reality would hit its back (about 1 in 4 of those of the gun source). Optica does not see that: the
-   primary mirror is the first component of the list, so the photons reach it first, and the photon counts are too high. *)
+   to the primary mirror and hit its back (about 1 in 4 of those of the gun source).
+   2026-12-28: these photons are now absorbed (secMirrorBack); before, the photon counts were too high. *)
 (**)
 (*=========================================================================*)
 (* BOUNDARY AND ACCEPTANCE *)
@@ -184,6 +185,12 @@ FrontSurface->True
 ],(*FlatSubstrate->False gives errors inside my routines???*)
 {{zSecMirVar,zSecMir},{xSecMirVar,xSecMir}},{tiltSecMirVar,tiltSecMir/Degree}
 ];
+(* 2026-12-28: BACK OF THE FLAT MIRROR. Optica follows the order of the list, so the photons went to the primary mirror even when they
+   had to cross the flat, and the photon counts were too high (RICH1 35 %, RICH2 29 %, gun source). This absorbing plate, with the
+   position, tilt and size of the flat, is the first component: it stops the photons that hit the back of the flat; those reflected by
+   the primary mirror do not see it. The track does cross the flat: getTrackGeometry moves the plate away.
+   Only for resonate == False. (No option of SphericalMirror makes one side absorbing in both PropagateSystem and TurboTrace.) *)
+secMirrorBack=Move[Screen[{sizeTrnsvrsSecMir,sizeThrdDimSecMir},"SEC-MIR-BACK",Transmittance->0],{zSecMir,xSecMir},tiltSecMir/Degree];
 (**)
 (*=========================================================================*)
 (* QUARTZ PLATE (only if useQuartzPlate) *)
@@ -279,11 +286,11 @@ Resonate[{thePDA(*,thePDAT*)},"PD"]
 (*]*)
 ,
 (*==================================================================================================*)
-(* resonate == False: the same for every non-split optics *)
-priMirrorNumber=1;
-secMirrorNumber=2;
-quartzPlateNumber=If[useQuartzPlate,3,0];
-focalSurfaceNumber=If[useQuartzPlate,4,3];
+(* resonate == False: the same for every non-split optics, but here the back of the flat mirror is component 1 (2026-12-28) *)
+priMirrorNumber=2;
+secMirrorNumber=3;
+quartzPlateNumber=If[useQuartzPlate,4,0];
+focalSurfaceNumber=If[useQuartzPlate,5,4];
 boxNumber=focalSurfaceNumber+1;
 terMirrorNumber=0;
 priMirrorSurfNumber=1;
@@ -293,7 +300,7 @@ quartzPlateSurfNumberBack=If[useQuartzPlate,2,0];
 focalSurfaceSurfNumber=1;
 terMirrorSurfNumber=0;
 (**)
-myOptics:=Join[{priMirror,secMirror},If[useQuartzPlate,{quartzPlate},{}],{thePDA}];
+myOptics:=Join[{secMirrorBack,priMirror,secMirror},If[useQuartzPlate,{quartzPlate},{}],{thePDA}];
 (**)
 onThePriMirror:={ComponentNumber->priMirrorNumber,SurfaceNumber->priMirrorSurfNumber};
 onTheSecMirror:={ComponentNumber->secMirrorNumber,SurfaceNumber->secMirrorSurfNumber};

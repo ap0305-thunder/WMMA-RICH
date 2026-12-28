@@ -27,8 +27,8 @@ The table above is the first version; the history at the end says what changed s
 |---|---|---|---|---|
 | LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 1224 | 1224, 201 s |
 | LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 487 s |
-| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed | 8 (8) | 1466 | 1466, 62 s |
-| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 14 (14) | 2700 | 2700, 133 s |
+| LHCb-RICH1, LHCb35Upg2FTDR, Ale (2026-12-28) | completed | 8 (8) | 1087 | 1087 |
+| LHCb-RICH2, LHCb35Upg2FTDR, Ale (2026-12-28) | completed (one known message, see the history) | 14 (14) | 2088 | 2088 |
 | LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1365 | 1365, 63 s |
 | LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 14 (14) | 2616 | 2616, 128 s |
 
@@ -221,3 +221,8 @@ History:
   - Everything else is identical to the baselines of 2026-12-23, all six: hits, calcRICHYield, performance tables, ellipses, back-tracing. In the
     geometry only names: those added, and the two renamed on 2026-12-23 (`opticsVersion` is `opticsType`; `sourceType` gun is `whichSource` gun, with
     `sourceType` focus).
+- 2026-12-28: the two FTDR baselines regenerated (`notebooks/optics.nb` MD5 `b790f5ee3a657a037a8f56815fcdc00b`, `src/` of commit `cd89135` with the
+  change below); the other four are kept. The back of the flat mirror now absorbs (`secMirrorBack`, first component of the two FTDR
+  optics), so the component numbers are one more. Hits: RICH1 1466 -> 1087, RICH2 2700 -> 2088. Focusing error, mean: RICH1 0.127 -> 0.128, RICH2 0.0416 ->
+  0.0415 mrad. No track lost; every hit left is identical to one of the old baseline. The focusing
+  error is scaled up to the full track by `focErrCoeff`; in RICH1 no photon of the first 3 of the 17 emission points arrives. The ellipse fits have also the new names of the notebook (semi-major axis in mm and in mrad).

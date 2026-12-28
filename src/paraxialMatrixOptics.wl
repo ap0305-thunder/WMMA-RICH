@@ -157,7 +157,7 @@ paraxialErrorSecondOrderMrad[m_Association, directions_List, trackDir_List, rang
 ];
 
 (* the components of a half: the split optics have a list for each half in the definition file *)
-paraxialSystem[half_String] := Switch[half, "L", myOpticsL, "H", myOpticsH, _, myOptics];
+paraxialSystem[half_String] := Switch[half, "L", myOpticsL, "H", myOpticsH, _, opticsWithoutMirrorBack[myOptics]]; (* 2026-12-28: helper rays, not photons: they cross the flat *)
 
 (* the matrices of the run: one Association per track and half *)
 paraxialOpticsRun[system_] := Module[{t0 = AbsoluteTime[], tracks, photons, groups, rows},
@@ -599,10 +599,11 @@ paraxialRaysHit[m_Association, trackDir_List, photonDir_List] := Module[{ang, po
 
 (* rays {start, direction} through the whole optics of the run, with the wavelength and the gas of the source. For each ray, its segments
    {start, end, component where it ends}, in order *)
-hitsFromOPTICATrace[rays_List] := Module[{segments},
+(* 2026-12-28: optics = opticsWithoutMirrorBack[myOptics] for the track and for the ring of the matrices: they cross the flat mirror *)
+hitsFromOPTICATrace[rays_List, optics_ : Automatic] := Module[{segments},
   segments = ReadRays[
     PropagateSystem[{Map[Move[SingleRay[WaveLength -> defaultWavLen, OpticalMedium -> radiatorGasOptica, IntrinsicMedium -> radiatorGasOptica],
-        #[[1]], Normalize[#[[2]]]] &, rays], myOptics, myBoundary}, SequentialTrace -> False],
+        #[[1]], Normalize[#[[2]]]] &, rays], If[optics === Automatic, myOptics, optics], myBoundary}, SequentialTrace -> False],
     {SourceID, RayStart, RayEnd, ComponentNumber}];
   If[MatchQ[segments, {{_, _List, _List, _} ..}], Values[KeySort[GroupBy[segments, First -> Rest]]], {}]];
 
@@ -622,7 +623,7 @@ hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {th
   entrance = N[zFrstEmission*{1, Tan[thetaY], Tan[thetaX]}];
   frame = paraxialFrame[trackDir];
   photonDir[phi_] := Cos[thetaCher]*trackDir + Sin[thetaCher]*(Cos[phi]*frame[[1]] + Sin[phi]*frame[[2]]);
-  traced = hitsFromOPTICATrace[{{entrance, trackDir}}];
+  traced = hitsFromOPTICATrace[{{entrance, trackDir}}, opticsWithoutMirrorBack[myOptics]];
   If[Length[traced] != 1 || MissingQ[halfOf[First[traced]]],
     Print[" hitsExactParaxialFromOPTICA: the track ", {thetaY, thetaX}, " does not reach a primary mirror"]; Return[Missing["TrackWithoutMirror"]]];
   track = First[traced];
@@ -632,7 +633,8 @@ hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {th
   photons = Flatten[Table[{f, phi}, {f, N[fracs]}, {phi, N[phis]}], 1];
   fromFit = AssociationQ[fits] && AllTrue[Keys[pri], AssociationQ[Lookup[fits, #]] && ListQ[fits[#]["hitEven"]] &];
   ring = If[fromFit, {}, Flatten[Table[{f, phi}, {f, {0.001, 0.25, 0.5, 0.75, 0.999}}, {phi, 2.*Pi*Range[0, 11]/12}], 1]];
-  traced = hitsFromOPTICATrace[Map[{entrance + #[[1]]*path*trackDir, photonDir[#[[2]]]} &, Join[photons, ring]]];
+  traced = Join[hitsFromOPTICATrace[Map[{entrance + #[[1]]*path*trackDir, photonDir[#[[2]]]} &, photons]],
+    If[ring === {}, {}, hitsFromOPTICATrace[Map[{entrance + #[[1]]*path*trackDir, photonDir[#[[2]]]} &, ring], opticsWithoutMirrorBack[myOptics]]]];
   If[Length[traced] != Length[photons] + Length[ring], Print[" hitsExactParaxialFromOPTICA: Optica did not trace all the photons"]; Return[Missing["NoRays"]]];
   (* 2026-12-28: only the mirrors reached by the track or by the photons asked for: for the other one paraxialRaysFromFit printed its
      message on the extrapolation, for matrices that are not used *)

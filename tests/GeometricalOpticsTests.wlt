@@ -354,12 +354,15 @@ VerificationTest[
    of optics.nb: 8 photons for each case. A hit has {x, y} from the centre of the screen, the track, and the wavelength, that gives its emission
    point (17 points from 0.001 to 0.999 of the track path, 0.001 micron apart). The azimuth of Optica is measured in another way: here it is
    found, starting from the nearest of 24 points of the ring, and the hit must be on the ring. In RICH1 split, side H, only the tracks at
-   248 mrad: the tracks at 124 mrad end on the mirror L, so there the fraction is measured on another path *)
+   248 mrad: the tracks at 124 mrad end on the mirror L, so there the fraction is measured on another path.
+   2026-12-28: the screen of the FTDR optics is component 4 (it was 3): the back of the flat mirror is component 1 *)
 goOnRing[{geometry_, screen_, trackY_}] := Module[{run, table, centre, first, theta, hits},
   run = Import[FileNameJoin[{RICHRegression`$ProjectRoot, "tests", "reference", "optics", "LHCb-" <> geometry[[1]] <> "_" <> geometry[[2]] <> "_Ale.wxf"}]];
   table = run["BackTrace"]["TrackTable"];
   centre = Most[(geometricalOptics`geometryFromRun @@ geometry)["screenCentre"]];
-  first = Min[run["HitsOnTheFS2D"][[All, 4]]];
+  (* 2026-12-28: counted from the last of the 17 emission points (it was from the first): in the FTDR RICH1 no photon of the first 3 points
+     arrives, they hit the back of the flat mirror *)
+  first = Max[run["HitsOnTheFS2D"][[All, 4]]] - 0.016;
   theta = table[[1]]["thetaCTrueMean"];
   hits = Select[run["HitsOnTheFS2D"], #[[5]] == screen && (trackY === All || Mod[#[[2]], 1000] == trackY) &];
   Max[Map[Function[hit, Module[{row, d, track, away, phi, slope},
@@ -373,8 +376,8 @@ goOnRing[{geometry_, screen_, trackY_}] := Module[{run, table, centre, first, th
       Do[slope = (away[phi + 10^-5] - away[phi - 10^-5])/(2*10^-5); phi = phi - (slope . away[phi])/(slope . slope), {4}];
       Norm[away[phi]]]], BlockRandom[SeedRandom[20261226]; RandomSample[hits, 8]]]]];
 VerificationTest[
-  Map[goOnRing[#] < 1.*^-8 &, {{{"RICH1", "LHCb35Upg2FTDR"}, 3, All}, {{"RICH1", "LHCb35Upg2Split", "L"}, 5, All},
-    {{"RICH1", "LHCb35Upg2Split", "H"}, 6, 248}, {{"RICH2", "LHCb35Upg2FTDR"}, 3, All},
+  Map[goOnRing[#] < 1.*^-8 &, {{{"RICH1", "LHCb35Upg2FTDR"}, 4, All}, {{"RICH1", "LHCb35Upg2Split", "L"}, 5, All},
+    {{"RICH1", "LHCb35Upg2Split", "H"}, 6, 248}, {{"RICH2", "LHCb35Upg2FTDR"}, 4, All},
     {{"RICH2", "LHCb35Upg2Split", "L"}, 5, All}, {{"RICH2", "LHCb35Upg2Split", "H"}, 6, All}}],
   {True, True, True, True, True, True},
   TestID -> "hitsExactParaxialGeometricalOptics-against-Optica"
