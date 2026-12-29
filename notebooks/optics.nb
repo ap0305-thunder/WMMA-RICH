@@ -3353,52 +3353,24 @@ from the detector list src/detectors.wl*)", "Input", CellTags ->
                 {Cell["INIT", "Subsection", CellChangeTimes -> 
                    {3.945862080410919*^9, {3.983028849097561*^9, 
                      3.983028877416113*^9}}, ExpressionUUID -> 
-                   "c7361bfb-554a-bb41-b28d-8f4ec3c8f235"], Cell[BoxData[
-                   RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{"(", RowBox[
-                          {"whichOptics", "==", "\"LHCb35Upg2Split\""}], 
-                          ")"}], "\n", ",", "\n", RowBox[{RowBox[
-                          {"Unprotect", "[", RowBox[{"onThePriMirrorL", ",", 
-                          "onThePriMirrorH", ",", "onTheSecMirrorL", ",", 
-                          "onTheSecMirrorH", ",", "onTheTerMirrorL", ",", 
-                          "onTheTerMirrorH", ",", "onTheQuartzPlateFronL", 
-                          ",", "onTheQuartzPlateBackL", ",", 
-                          "onTheQuartzPlateFronH", ",", 
-                          "onTheQuartzPlateBackH", ",", "onTheFSL", ",", 
-                          "onTheFSH", ",", "onTheBox"}], "]"}], ";", "\n", 
-                          RowBox[{"(*", "*)"}], "\n", RowBox[
-                          {"onThePriMirrorL", "=", RowBox[{"{", RowBox[
-                          {RowBox[{"ComponentNumber", "->", "1"}], ",", 
-                          RowBox[{"SurfaceNumber", "->", "1"}]}], "}"}]}], 
-                          ";", "\n", RowBox[{"onThePriMirrorH", "=", RowBox[
-                          {"{", RowBox[{RowBox[{"ComponentNumber", "->", 
-                          "2"}], ",", RowBox[{"SurfaceNumber", "->", "1"}]}], 
-                          "}"}]}], ";", "\n", RowBox[{"onTheSecMirrorL", "=", 
-                          RowBox[{"{", RowBox[{RowBox[{"ComponentNumber", 
-                          "->", "3"}], ",", RowBox[{"SurfaceNumber", "->", 
-                          "1"}]}], "}"}]}], ";", "\n", RowBox[
-                          {"onTheSecMirrorH", "=", RowBox[{"{", RowBox[
-                          {RowBox[{"ComponentNumber", "->", "4"}], ",", 
-                          RowBox[{"SurfaceNumber", "->", "1"}]}], "}"}]}], 
-                          ";", "\n", RowBox[{"onTheFSL", "=", RowBox[{"{", 
-                          RowBox[{RowBox[{"ComponentNumber", "->", "5"}], 
-                          ",", RowBox[{"SurfaceNumber", "->", "1"}]}], 
-                          "}"}]}], ";", "\n", RowBox[{"onTheFSH", "=", 
-                          RowBox[{"{", RowBox[{RowBox[{"ComponentNumber", 
-                          "->", "6"}], ",", RowBox[{"SurfaceNumber", "->", 
-                          "1"}]}], "}"}]}], ";", "\n", RowBox[{"onTheBox", 
-                          "=", RowBox[{"{", RowBox[{"ComponentNumber", "->", 
-                          "7"}], "}"}]}], ";", "\[IndentingNewLine]", RowBox[
-                          {"(*", "*)"}], "\n", RowBox[{"Protect", "[", 
-                          RowBox[{"onThePriMirrorL", ",", "onThePriMirrorH", 
-                          ",", "onTheSecMirrorL", ",", "onTheSecMirrorH", 
-                          ",", "onTheTerMirrorL", ",", "onTheTerMirrorH", 
-                          ",", "onTheQuartzPlateFronL", ",", 
-                          "onTheQuartzPlateBackL", ",", 
-                          "onTheQuartzPlateFronH", ",", 
-                          "onTheQuartzPlateBackH", ",", "onTheFSL", ",", 
-                          "onTheFSH", ",", "onTheBox"}], "]"}], ";"}]}], 
-                       "\n", RowBox[{"(*", "*)"}], "\n", "]"}], ";"}]], 
-                  "Input", Evaluatable -> True, CellChangeTimes -> 
+                   "c7361bfb-554a-bb41-b28d-8f4ec3c8f235"], Cell["If[(whichOp\
+tics==\"LHCb35Upg2Split\")\n,\nUnprotect[onThePriMirrorL,onThePriMirrorH,onTh\
+eSecMirrorL,onTheSecMirrorH,onTheTerMirrorL,onTheTerMirrorH,onTheQuartzPlateF\
+ronL,onTheQuartzPlateBackL,onTheQuartzPlateFronH,onTheQuartzPlateBackH,onTheF\
+SL,onTheFSH,onTheBox];\n(**)\n(*2026-12-29: the component numbers come from \
+the definition file (priMirrorNumber, ...: the number of L; H is the next \
+one), loaded by the cell below: hence := here. They were written here, 1 to \
+7; now the absorbing backs of the flat mirrors are the components 1 and \
+2*)\nonThePriMirrorL:={ComponentNumber->priMirrorNumber,SurfaceNumber->1};\no\
+nThePriMirrorH:={ComponentNumber->priMirrorNumber+1,SurfaceNumber->1};\nonThe\
+SecMirrorL:={ComponentNumber->secMirrorNumber,SurfaceNumber->1};\nonTheSecMir\
+rorH:={ComponentNumber->secMirrorNumber+1,SurfaceNumber->1};\nonTheFSL:={Comp\
+onentNumber->focalSurfaceNumber,SurfaceNumber->1};\nonTheFSH:={ComponentNumbe\
+r->focalSurfaceNumber+1,SurfaceNumber->1};\nonTheBox:={ComponentNumber->boxNu\
+mber};\n(**)\nProtect[onThePriMirrorL,onThePriMirrorH,onTheSecMirrorL,onTheSe\
+cMirrorH,onTheTerMirrorL,onTheTerMirrorH,onTheQuartzPlateFronL,onTheQuartzPla\
+teBackL,onTheQuartzPlateFronH,onTheQuartzPlateBackH,onTheFSL,onTheFSH,onTheBo\
+x];\n(**)\n];", "Input", Evaluatable -> True, CellChangeTimes -> 
                    {3.945862080410919*^9, 3.9468070237038136*^9, 
                     {3.982902784311924*^9, 3.9829028229084663*^9}, 
                     3.983002237843668*^9, {3.9830024037737045*^9, 

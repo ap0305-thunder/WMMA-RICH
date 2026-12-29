@@ -18,13 +18,15 @@ miniBanner["TO ADD CONSISTENTlY THE QUARTZ PLATE"];
 (* 2026-12-22: the list is the one of myOptics for resonate == False, plus the box; TER-MIR and QUA-PLA taken out (not in this optics) *)
 useQuartzPlate=False;(*no quartz plate in this optics yet; set here, so that the value of the optics loaded before is not kept*)
 miniBanner["\n",
-"  component 1  ==>>  ","PRI-MIR-L","\n",
-"  component 2  ==>>  ","PRI-MIR-H","\n",
-"  component 3  ==>>  ","SEC-MIR-L","\n",
-"  component 4  ==>>  ","SEC-MIR-H","\n",
-"  component 5  ==>>  ","PDA-L","\n",
-"  component 6  ==>>  ","PDA-H","\n",
-"  component 7  ==>>  ","BOX"
+"  component 1  ==>>  ","SEC-MIR-BACK-L","\n",
+"  component 2  ==>>  ","SEC-MIR-BACK-H","\n",
+"  component 3  ==>>  ","PRI-MIR-L","\n",
+"  component 4  ==>>  ","PRI-MIR-H","\n",
+"  component 5  ==>>  ","SEC-MIR-L","\n",
+"  component 6  ==>>  ","SEC-MIR-H","\n",
+"  component 7  ==>>  ","PDA-L","\n",
+"  component 8  ==>>  ","PDA-H","\n",
+"  component 9  ==>>  ","BOX"
 ];
 
 
@@ -364,6 +366,13 @@ FrontSurface->True],
 {xSecMirHVar,xSecMirH}},
 {tiltSecMirHVar,tiltSecMirH/Degree}
 ];
+(* 2026-12-29: BACKS OF THE FLAT MIRRORS, as in the FTDR optics (owner's request). Optica follows the order of the list, so the photons
+   went to the primary mirrors even when they had to cross a flat mirror. These two absorbing plates, with the position, tilt and size of
+   the flat mirrors, are the first components: they stop the photons that hit the back of a flat; those reflected by a primary mirror do not
+   see them. The tracks and the helper rays do cross the flats: opticsWithoutMirrorBack (optics.wl) moves the plates away. Not in myOpticsL
+   and myOpticsH (one half alone: optimization, paraxial matrix). Only for resonate == False. Mirror L is curved here: its plate is flat *)
+secMirrorBackL:=Move[Screen[{sizeTrnsvrsSecMirL,sizeThrdDimSecMirL},"SEC-MIR-BACK-L",Transmittance->0],{zSecMirL,xSecMirL},tiltSecMirL/Degree];
+secMirrorBackH:=Move[Screen[{sizeTrnsvrsSecMirH,sizeThrdDimSecMirH},"SEC-MIR-BACK-H",Transmittance->0],{zSecMirH,xSecMirH},tiltSecMirH/Degree];
 (**)
 (*=========================================================================*)
 (* 2026-12-22: terMirror (TER-MIR) and thePDAT (PDA-T, the optional top plane) are options, not in myOptics. To switch one on:
@@ -470,11 +479,11 @@ Resonate[{thePDAL,thePDAH(*,thePDAT*)},"PD"]
 (*==================================================================================================*)
 (* resonate == False *)
 (*???ELSEWHERE*)
-priMirrorNumber=1;
-secMirrorNumber=3;
+priMirrorNumber=3;(*2026-12-29: 1 and 2 are the backs of the flat mirrors. These numbers are for L; H is the next one (optics.nb, SPLIT optics > INIT)*)
+secMirrorNumber=5;
 terMirrorNumber=0;
-focalSurfaceNumber=5;
-boxNumber=7;
+focalSurfaceNumber=7;
+boxNumber=9;
 quartzPlateNumber=0;(*2026-12-22: no quartz plate in this optics*)
 priMirrorSurfNumber=1;
 secMirrorSurfNumber=1;
@@ -484,7 +493,7 @@ focalSurfaceSurfNumber=1;
 terMirrorSurfNumber=0;
 (* !@#$% check/correct numbering above *)
 (**)
-myOptics:={priMirrorL,priMirrorH,secMirrorL,secMirrorH,thePDAL,thePDAH};
+myOptics:={secMirrorBackL,secMirrorBackH,priMirrorL,priMirrorH,secMirrorL,secMirrorH,thePDAL,thePDAH};
 myOpticsL:={priMirrorL,secMirrorL,thePDAL};
 myOpticsH:={priMirrorH,secMirrorH,thePDAH};
 ];

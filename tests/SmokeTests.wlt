@@ -134,3 +134,37 @@ VerificationTest[
   {1, True, Null, 1, True, Null, {{}, Null}, 1, Null, True, Dataset},
   TestID -> "end-of-evaluation-line-with-the-number-of-message-cells"
 ]
+
+(* 2026-12-29: split optics: the component numbers of each definition file (resonate == False: the last ones of the file) are the
+   places of the components in its list myOptics. optics.nb takes the numbers from there: the number is the one of L, H is the next *)
+VerificationTest[
+  Map[Function[file, Module[{text = Import[file, "Text"], list, number, place},
+      list = StringTrim[StringSplit[Last[StringCases[text, "myOptics:={" ~~ Shortest[names__] ~~ "}" :> names]], ","]];
+      number[name_] := ToExpression[Last[StringCases[text, name ~~ "=" ~~ d : DigitCharacter .. ~~ ";" :> d]]];
+      place[name_] := First[FirstPosition[list, name]];
+      {Take[list, 2] === {"secMirrorBackL", "secMirrorBackH"},
+       number["priMirrorNumber"] + {0, 1} == {place["priMirrorL"], place["priMirrorH"]},
+       number["secMirrorNumber"] + {0, 1} == {place["secMirrorL"], place["secMirrorH"]},
+       number["focalSurfaceNumber"] + {0, 1} == {place["thePDAL"], place["thePDAH"]},
+       number["boxNumber"] == Length[list] + 1}]],
+    FileNames["optics-def-LHCb35Upg2Split-*.wl", FileNameJoin[{projectRoot, "src"}]]],
+  ConstantArray[True, {4, 5}],
+  TestID -> "split-optics-component-numbers"
+]
+
+(* 2026-12-29: opticsWithoutMirrorBack (optics.wl) moves away every absorbing back of a flat mirror, one (FTDR) or two (split), and leaves
+   the other components and their places as they are. Its definition is read from the source and used without Optica: Move stays as written *)
+VerificationTest[
+  Block[{smOptics, smBack, smMove},
+    With[{definition = First[StringCases[Import[FileNameJoin[{projectRoot, "src", "optics.wl"}], "Text"],
+        "opticsWithoutMirrorBack[optics_]:=" ~~ Shortest[___] ~~ ",optics];"]]},
+      ToExpression[StringReplace[definition, {"opticsWithoutMirrorBack" -> "smOptics", "Move[" -> "smMove["}]]];
+    {smOptics[{smBack["SEC-MIR-BACK"], smBack["PRI-MIR"], smBack["SEC-MIR"], smBack["PDA"]}],
+     smOptics[{smBack["SEC-MIR-BACK-L"], smBack["SEC-MIR-BACK-H"], smBack["PRI-MIR-L"], smBack["SEC-MIR-L"]}],
+     smOptics[{smBack["PRI-MIR"], smBack["SEC-MIR"], smBack["PDA"]}]} ===
+    {{smMove[smBack["SEC-MIR-BACK"], {-100000., -100000.}], smBack["PRI-MIR"], smBack["SEC-MIR"], smBack["PDA"]},
+     {smMove[smBack["SEC-MIR-BACK-L"], {-100000., -100000.}], smMove[smBack["SEC-MIR-BACK-H"], {-100000., -100000.}], smBack["PRI-MIR-L"], smBack["SEC-MIR-L"]},
+     {smBack["PRI-MIR"], smBack["SEC-MIR"], smBack["PDA"]}}],
+  True,
+  TestID -> "opticsWithoutMirrorBack"
+]

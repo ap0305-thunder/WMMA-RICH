@@ -235,6 +235,13 @@ priMirrorH:=Move[CustomMirror[Function[Evaluate[ellipse3D[a2,b2,c2,radiusPriMirH
 (*secondary mirrors*)
 (*=======================================================================*)secMirrorL:=Move[SphericalMirror[{radiusSecMirLVar,radiusSecMirL},{sizeTrnsvrsSecMirL,sizeThrdDimSecMirL},"SEC-MIR-L",FlatSubstrate->False,FrontSurface->True],{{zSecMirLVar,zSecMirL},{xSecMirLVar,xSecMirL},{ySecMirLVar,ySecMirL}},tiltVectorFromAzimuth[azL,tiltSecMirL],TwistAngle->rollSecMirL];
 secMirrorH:=Move[SphericalMirror[{radiusSecMirHVar,radiusSecMirH},{sizeTrnsvrsSecMirH,sizeThrdDimSecMirH},"SEC-MIR-H",FlatSubstrate->False,FrontSurface->True],{{zSecMirHVar,zSecMirH},{xSecMirHVar,xSecMirH},{ySecMirHVar,ySecMirH}},tiltVectorFromAzimuth[azH,tiltSecMirH],TwistAngle->rollSecMirH];
+(* 2026-12-29: BACKS OF THE FLAT MIRRORS, as in the FTDR optics (owner's request). Optica follows the order of the list, so the photons
+   went to the primary mirrors even when they had to cross a flat mirror. These two absorbing plates, with the position, tilt and size of
+   the flat mirrors, are the first components: they stop the photons that hit the back of a flat; those reflected by a primary mirror do not
+   see them. The tracks and the helper rays do cross the flats: opticsWithoutMirrorBack (optics.wl) moves the plates away. Not in myOpticsL
+   and myOpticsH (one half alone: optimization, paraxial matrix). Only for resonate == False. *)
+secMirrorBackL:=Move[Screen[{sizeTrnsvrsSecMirL,sizeThrdDimSecMirL},"SEC-MIR-BACK-L",Transmittance->0],{zSecMirL,xSecMirL,ySecMirL},tiltVectorFromAzimuth[azL,tiltSecMirL],TwistAngle->rollSecMirL];
+secMirrorBackH:=Move[Screen[{sizeTrnsvrsSecMirH,sizeThrdDimSecMirH},"SEC-MIR-BACK-H",Transmittance->0],{zSecMirH,xSecMirH,ySecMirH},tiltVectorFromAzimuth[azH,tiltSecMirH],TwistAngle->rollSecMirH];
 (*=======================================================================*)
 (*screens*)
 (*=======================================================================*)
@@ -249,12 +256,12 @@ thePDAH:=Move[Screen[{sizeTrnsvrsScreenH,sizeThrdDimScreenH},"PDA-H",Transmittan
 printD@resonate;
 (*resonate===True is not supported for butterfly optics*)
 If[resonate===False,
-priMirrorNumber=1;
-secMirrorNumber=3;
+priMirrorNumber=3;(*2026-12-29: 1 and 2 are the backs of the flat mirrors. These numbers are for L; H is the next one (optics.nb, SPLIT optics > INIT)*)
+secMirrorNumber=5;
 terMirrorNumber=0;
-focalSurfaceNumber=5;
-boxNumber=7;
-myOptics:={priMirrorL,priMirrorH,secMirrorL,secMirrorH,thePDAL,thePDAH};
+focalSurfaceNumber=7;
+boxNumber=9;
+myOptics:={secMirrorBackL,secMirrorBackH,priMirrorL,priMirrorH,secMirrorL,secMirrorH,thePDAL,thePDAH};
 myOpticsL:={priMirrorL,secMirrorL,thePDAL};
 myOpticsH:={priMirrorH,secMirrorH,thePDAH};
 ];

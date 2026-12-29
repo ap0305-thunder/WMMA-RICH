@@ -1602,11 +1602,11 @@ numPhoInAzimuth,startSrc,endSrc,twist,wl+k/1000,id](*Add a tiny 0.1 wl to every 
 (* Determine the geometry of the track from the PV at rStartTrack=={0,0,0} as if it were a photon *)
 (*--------------------------------------------------------------------------------*)
 (* 2026-12-28: the optics for the rays that must cross the flat mirror (the tracks, and the helper rays of the paraxial matrices).
-   If the first component is the absorbing back of the flat (SEC-MIR-BACK, FTDR optics), it is moved far away; it stays in the list, so the
-   component numbers are the same. Any other optics is returned as it is *)
+   The absorbing backs of the flat mirrors (SEC-MIR-BACK, FTDR optics; 2026-12-29: SEC-MIR-BACK-L and SEC-MIR-BACK-H, split optics) are
+   moved far away; they stay in the list, so the component numbers are the same. Any other component is returned as it is *)
 ClearAll[opticsWithoutMirrorBack];
-opticsWithoutMirrorBack[optics_]:=If[ListQ[optics]&&Length[optics]>0&&!FreeQ[First[optics],"SEC-MIR-BACK"],
-Join[{Move[First[optics],{-100000.,-100000.}]},Rest[optics]],optics];
+opticsWithoutMirrorBack[optics_]:=If[ListQ[optics],
+Map[If[FreeQ[#,"SEC-MIR-BACK"|"SEC-MIR-BACK-L"|"SEC-MIR-BACK-H"],#,Move[#,{-100000.,-100000.}]]&,optics],optics];
 ClearAll[getTrackGeometry];
 (* FIX 2026-12-18 (docs/OPTICA_USAGE_REVIEW.md, A3): getTrackGeometry checks where the points of the track are.
    Before: the track end was the end of the first segment, on whatever component, and the "FS point" (the ring centre of
