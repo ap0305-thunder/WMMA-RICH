@@ -9705,8 +9705,8 @@ Cell[BoxData[{
     "\[IndentingNewLine]", "thetaTrkMax", ",", "\[IndentingNewLine]", 
     "thetaTrkMinDegree", ",", "\[IndentingNewLine]", "thetaTrkMaxDegree", ",",
      "\[IndentingNewLine]", 
-    RowBox[{"zBoxMin", "=", "0985"}], ",", "\[IndentingNewLine]", 
-    RowBox[{"zBoxMax", "=", "2245"}], ",", "BCOPnt", ",", 
+    RowBox[{"zGasMin", "=", "0985"}], ",", "\[IndentingNewLine]", 
+    RowBox[{"zGasMax", "=", "2245"}], ",", "BCOPnt", ",", 
     "\[IndentingNewLine]", "rScreenBot2", ",", "\[IndentingNewLine]", 
     "rScreenCen2", ",", "\[IndentingNewLine]", "rScreenTop2", ",", 
     "\[IndentingNewLine]", "rScreenBot3", ",", "\[IndentingNewLine]", 
@@ -9821,17 +9821,21 @@ In[734]:=",ExpressionUUID->"29d02dc0-933a-f446-8a66-a0f18bd18af6"],
 
 Cell[BoxData[
  RowBox[{
-  RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   "2026-12-29: zGasMin, zGasMax (gas of RICH1) and zFigMin, zFigMax (drawings) \
+were zBoxMin and zBoxMax, the names optics.nb uses for the start and the end \
+of its gas: in one kernel this cell changed them", "*)"}], 
+  "\[IndentingNewLine]", 
   RowBox[{
    RowBox[{
-    RowBox[{"zBoxMin", "=", "0985"}], ";"}], 
+    RowBox[{"zGasMin", "=", "0985"}], ";"}], 
    RowBox[{"(*", " ", 
     RowBox[{"!", 
      RowBox[{
       RowBox[{"@", "#$"}], "%", " ", "Cherenkov", " ", "emission", " ", 
       "range", " ", "to", " ", "be", " ", "refined"}]}], " ", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
-    RowBox[{"zBoxMax", "=", "2245"}], ";"}], 
+    RowBox[{"zGasMax", "=", "2245"}], ";"}], 
    RowBox[{"(*", " ", 
     RowBox[{"!", 
      RowBox[{
@@ -9844,9 +9848,9 @@ Cell[BoxData[
    RowBox[{
     RowBox[{"yBox", "=", "1500"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
-    RowBox[{"zBoxMin", "=", "0"}], ";"}], "\[IndentingNewLine]", 
+    RowBox[{"zFigMin", "=", "0"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
-    RowBox[{"zBoxMax", "=", "6000"}], ";"}], "\[IndentingNewLine]", 
+    RowBox[{"zFigMax", "=", "6000"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{"(*", 
     RowBox[{
      RowBox[{"\[Tau]Min", "=", "1000"}], ";"}], "*)"}], "\[IndentingNewLine]", 
@@ -11586,7 +11590,7 @@ Cell[BoxData[
                     RowBox[{"-", "yBox"}], ",", 
                     RowBox[{"+", "yBox"}]}], "}"}], ",", 
                     RowBox[{"{", 
-                    RowBox[{"zBoxMin", ",", "zBoxMax"}], "}"}]}], "}"}]}], ",", 
+                    RowBox[{"zFigMin", ",", "zFigMax"}], "}"}]}], "}"}]}], ",", 
                  RowBox[{"ViewPoint", "->", 
                   RowBox[{"{", 
                    RowBox[{"Back", ",", "Left"}], "}"}]}], ",", 
@@ -11690,7 +11694,7 @@ Cell[BoxData[
                     RowBox[{"-", "yBox"}], ",", 
                     RowBox[{"+", "yBox"}]}], "}"}], ",", 
                     RowBox[{"{", 
-                    RowBox[{"zBoxMin", ",", "zBoxMax"}], "}"}]}], "}"}]}], 
+                    RowBox[{"zFigMin", ",", "zFigMax"}], "}"}]}], "}"}]}], 
                     RowBox[{"(*", 
                     RowBox[{
                     RowBox[{"AxesOrigin", "->", "TrkStartPnt"}], ","}], 
@@ -11730,7 +11734,7 @@ Cell[BoxData[
                     RowBox[{"-", "yBox"}], ",", 
                     RowBox[{"+", "yBox"}]}], "}"}], ",", 
                     RowBox[{"{", 
-                    RowBox[{"zBoxMin", ",", "zBoxMax"}], "}"}]}], "}"}]}], 
+                    RowBox[{"zFigMin", ",", "zFigMax"}], "}"}]}], "}"}]}], 
                     RowBox[{"(*", 
                     RowBox[{
                     RowBox[{"AxesOrigin", "->", "TrkStartPnt"}], ","}], 
