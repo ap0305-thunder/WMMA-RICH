@@ -1500,6 +1500,8 @@ y0=zeta*Tan[thetaY];
 z0=zeta;
 (*debugPrint[" {z0,y0,x0} =   ",z0,"   ",y0,"   ",x0];*)
 trackDir=Normalize[{z0,y0,x0}];
+(*2026-12-29: the index must be the one of this run: calculator.nb in the same kernel changes it (detectors.wl). The full name is needed: detectors.wl is loaded after this file*)
+RICHDetectors`RICHCheckGasIndex[];
 (*2026-12-18: check here, when the cones are built, that the radiator index of the run is set (see radiatorGasOptica above)*)
 If[!TrueQ[N[theRefrIndex[1000.*wl]]>=1],Message[radiatorGasOpticaIndex::noindex,1000.*wl,N[theRefrIndex[1000.*wl]]]];
 MoveDirected[

@@ -204,6 +204,7 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := M
   If[! (ListQ[trackAngles] && ListQ[allREnd] && trackAngles =!= {} && Length[trackAngles] == Length[allREnd]),
     Print[" QUARTIC BACK-TRACING: no tracks in this run (trackAngles, allREnd: gun and chr sources only): skipped"];
     Return[Missing["NoTracks"]]];
+  RICHCheckGasIndex[]; (* 2026-12-29: stops here if another notebook changed the gas index in this kernel (detectors.wl) *)
   conf = backTraceConfiguration[];
   (* 2026-12-23: the method needs flat secondary mirrors: with a curved one, say it and stop here *)
   curved = backTraceCurvedMirrors[conf];

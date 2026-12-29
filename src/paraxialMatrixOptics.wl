@@ -164,6 +164,7 @@ paraxialOpticsRun[system_] := Module[{t0 = AbsoluteTime[], tracks, photons, grou
   If[! (ListQ[trackAngles] && ListQ[allREnd] && trackAngles =!= {} && Length[trackAngles] == Length[allREnd]),
     Print[" PARAXIAL MATRIX: no tracks in this run (trackAngles, allREnd: gun and chr sources only): skipped"];
     Return[Missing["NoTracks"]]];
+  RICHCheckGasIndex[]; (* 2026-12-29: stops here if another notebook changed the gas index in this kernel (detectors.wl) *)
   tracks = backTraceTracks[];
   photons = backTraceReadPhotons[system, backTraceConfiguration[], tracks]["photons"];
   If[photons === {}, Print[" PARAXIAL MATRIX: no photon on a focal surface: skipped"]; Return[Missing["NoPhotons"]]];
@@ -611,6 +612,7 @@ hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {th
   {phis = Flatten[{phiCher}], fracs = Flatten[{fracOfTrackPath}], halves, pri, fs, halfOf, onScreen, entrance, trackDir, frame, photonDir, traced,
    track, trackHalf, path, photons, ring, ringPhotons, reached, matrices, fromFit, one},
   If[detectorFamily =!= "LHCb", Print[" hitsExactParaxialFromOPTICA: only for the LHCb optics"]; Return[Missing["NotLHCb"]]];
+  RICHCheckGasIndex[]; (* 2026-12-29: the rays traced here use the gas index in the kernel: it must be the one of this run (detectors.wl) *)
   (* the component numbers of the primary mirror and of the screen of each half *)
   halves = backTraceConfiguration[]["halves"];
   pri = Map[backTraceComponent[#["pri"]] &, halves];

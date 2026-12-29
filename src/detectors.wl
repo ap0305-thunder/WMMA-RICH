@@ -53,7 +53,8 @@ RICHRunNotes::usage = "RICHRunNotes[key, optics, version, source, sourceType] gi
 RICHOpticsDefinedQ::usage = "RICHOpticsDefinedQ[key] is True when the optics definition file just loaded built a complete optical system for that detector.";
 RICHApplyRunPanelOptions::usage = "RICHApplyRunPanelOptions[] applies the RUN CONTROL PANEL values (TaggingRules RICHRunOptions of the evaluation notebook) when \"use panel values\" is ticked, derives iRICH and the detector flag detectorFamily from the detector and prints the run options.";
 RICHYieldOnce::usage = "RICHYieldOnce[args...] is rich`calcRICHYield[args...] calculated only when needed: when the arguments differ from the last calculation (radiator, wavelength range, RICH, sensor, length, number of samples, quantiles), when the variables set by calcRICHYield were changed since (another calcRICHYield call in the same kernel), or when forceCalcRICHYield is True (RUN CONTROL PANEL: \"recalculate yield\"). Otherwise it returns the result of the last calculation, whose variables (wavLenMean, listOfEqualPureEmissionYieldWavLenSlices, ...) are still in place.";
-$RICHYieldLast::usage = "$RICHYieldLast is the last calculation of RICHYieldOnce: <|Key, Result, Fingerprint, Time, Seconds|>.";
+$RICHYieldLast::usage = "$RICHYieldLast is the last calculation of RICHYieldOnce: <|Key, Result, Fingerprint, GasIndex, Time, Seconds|>.";
+RICHCheckGasIndex::usage = "RICHCheckGasIndex[] gives True if the gas index in the kernel is the one of the last calculation of RICHYieldOnce (the yield of optics.nb). If another notebook changed it, it says how to go on and stops the run (RICHStopRun). Missing[\"NoYield\"] in a run without the yield.";
 RICHStopRun::usage ="RICHStopRun[message] stops the run: it prints the message as a banner, then aborts the evaluation AND the cells queued after it (as the Stop button or Alt+.). Abort[] alone stops only the current cell: the Run button queues whole chapters.";
 
 Begin["`Private`"];
@@ -365,12 +366,44 @@ RICHYieldOnce[args___] := Module[{key = {args}, res, t},
     {t, res} = AbsoluteTiming[yieldQuietly[rich`calcRICHYield[args]]];
     If[MatchQ[res, $Failed | $Aborted | Null], Return[res, Module]];
     $RICHYieldLast = <|"Key" -> key, "Result" -> res, "Fingerprint" -> yieldFingerprint[],
+      "GasIndex" -> gasIndexNow[], (* 2026-12-29: for RICHCheckGasIndex *)
       "Time" -> DateString[{"Hour", ":", "Minute", ":", "Second"}], "Seconds" -> Round[t, 0.1]|>;
     Print[Style[" calcRICHYield calculated in " <> ToString[Round[t, 0.1]] <> " s (kept: recalculated only when its inputs change)", Darker[Green]]],
     Print[Style[" calcRICHYield NOT recalculated: same inputs as the calculation of " <> $RICHYieldLast["Time"] <>
       " (" <> ToString[$RICHYieldLast["Seconds"]] <> " s). To force it: tick \"recalculate yield\" in the RUN CONTROL PANEL, or set forceCalcRICHYield=True", Darker[Green]]]
   ];
   $RICHYieldLast["Result"]
+];
+
+(*=========================================================================*)
+(* THE GAS INDEX MUST BE THE ONE OF THIS OPTICS RUN (2026-12-29) *)
+(* calcRICHYield leaves the gas index in rich`theRefrIndex, one variable for all the notebooks of a kernel. After *)
+(* calculator.nb in the same kernel it is the index of the last radiator of the calculator: optics.nb then used it *)
+(* without a message (CF4 instead of C4F10). RICHYieldOnce, the yield of optics.nb, now records the index at three *)
+(* wavelengths, and RICHCheckGasIndex compares them with the index in the kernel. Only the index is compared: it is *)
+(* what the rays and the back-tracing read, so a calculator run that ended with the same gas does not stop anything. *)
+(* Called by: chrPhoXYAtZ (optics.wl: all the cones of rays), backTraceOpticsRun (quarticBackTraceOptics.wl), *)
+(* paraxialOpticsRun and hitsExactParaxialFromOPTICA (paraxialMatrixOptics.wl), and optics.nb before the ray tracing. *)
+(* Never call it inside a ray trace of Optica: a message or a stop there is not safe. *)
+(*=========================================================================*)
+gasIndexWaveLengths = {300., 400., 600.}; (* nm *)
+gasIndexNow[] := Quiet[N[Map[rich`theRefrIndex, gasIndexWaveLengths]]];
+(* the index as (n-1)*10^4 at 400 nm, for the printout *)
+gasIndexText[index_] := If[VectorQ[index, NumericQ], ToString[Round[10.^4*(index[[2]] - 1), 0.001]], "not defined (a SETUP cleared it)"];
+
+RICHCheckGasIndex[] := Module[{ofThisRun, now},
+  ofThisRun = Lookup[$RICHYieldLast, "GasIndex", None];
+  (* a run without the yield (simulateCherenkovLightYield False): there is nothing to compare with *)
+  If[ofThisRun === None && ! TrueQ[Global`simulateCherenkovLightYield], Return[Missing["NoYield"], Module]];
+  now = gasIndexNow[];
+  If[VectorQ[ofThisRun, NumericQ] && VectorQ[now, NumericQ] && Max[Abs[now - ofThisRun]] < 10.^-10, Return[True, Module]];
+  If[ofThisRun === None,
+    Print[" GAS INDEX: optics.nb has not calculated the yield since its last SETUP. Go back to SYSTEM DEFINITION."],
+    Print[" GAS INDEX, (n-1)*10^4 at 400 nm:   of this optics run ", gasIndexText[ofThisRun], ",   now in the kernel ", gasIndexText[now], "\n",
+      " Another notebook (calculator.nb, or a SETUP) changed it in this kernel. To go on:\n",
+      "   - go back to SYSTEM DEFINITION;\n",
+      "   - or, to keep the rays already traced: evaluate   RICHYieldOnce@@$RICHYieldLast[\"Key\"]   (the yield of this run again), then this cell again"]];
+  RICHStopRun["THE GAS INDEX IS NOT THE ONE OF THIS OPTICS RUN"]
 ];
 
 (*=========================================================================*)

@@ -80,3 +80,33 @@ VerificationTest[
   {<|"opticsType" -> "Ale", "whichSource" -> "gun", "sourceType" -> "focus"|>, {"chr", "ARC"}, {"gun", "chromatic"}, {}, {}, 1},
   TestID -> "run-options-two-level-names"
 ]
+
+(* 2026-12-29: RICHCheckGasIndex (src/detectors.wl) stops optics.nb when another notebook changed the gas index in the kernel.
+   calcRICHYield is replaced by a short stand-in that sets only the radiator and the index, as the real one does. In order:
+   the yield was not calculated yet; after the yield of optics.nb; after CF4 (as in calculator.nb); after the same gas again;
+   after CF4 and the line that the message suggests; after a SETUP that cleared the index; a run without the yield *)
+VerificationTest[
+  Block[{rich`calcRICHYield, rich`theRefrIndex, rich`theRadiator, RICHDetectors`$RICHYieldLast = <|"Key" -> None|>,
+      Global`simulateCherenkovLightYield = True, Print = (Null &)},
+    Module[{check, results = {}},
+      rich`calcRICHYield["C4F10"] := (rich`theRadiator = "C4F10"; rich`theRefrIndex = Function[x, 1.00128]; {1});
+      rich`calcRICHYield["CF4"] := (rich`theRadiator = "CF4"; rich`theRefrIndex = Function[x, 1.00044]; {2});
+      check[] := AppendTo[results, CheckAbort[RICHDetectors`RICHCheckGasIndex[], "stopped"]];
+      check[];
+      RICHDetectors`RICHYieldOnce["C4F10"]; check[];
+      rich`calcRICHYield["CF4"]; check[];
+      rich`calcRICHYield["C4F10"]; check[];
+      rich`calcRICHYield["CF4"]; RICHDetectors`RICHYieldOnce @@ RICHDetectors`$RICHYieldLast["Key"]; check[];
+      Clear[rich`theRefrIndex]; check[];
+      Global`simulateCherenkovLightYield = False; RICHDetectors`$RICHYieldLast = <|"Key" -> None|>; check[];
+      results]],
+  {"stopped", True, "stopped", True, True, "stopped", Missing["NoYield"]},
+  TestID -> "gas-index-check-stops-a-run-with-another-index"
+]
+(* optics.wl is read before detectors.wl: a short name there would be an empty symbol of Global`, and the check would do nothing *)
+VerificationTest[
+  Module[{text = Import[FileNameJoin[{projectRoot, "src", "optics.wl"}], "Text"]},
+    {StringContainsQ[text, "RICHDetectors`RICHCheckGasIndex[];"], StringCount[text, "RICHCheckGasIndex["] == StringCount[text, "RICHDetectors`RICHCheckGasIndex["]}],
+  {True, True},
+  TestID -> "gas-index-check-has-its-full-name-in-optics"
+]
