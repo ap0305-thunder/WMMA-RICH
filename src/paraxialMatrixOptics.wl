@@ -24,7 +24,7 @@
    - emission-point error on thetaC (mrad), with the definition of the focusing error of doEvalOpticsPerformance: a photon
      emitted 1 mm farther along the track, with the same direction, is displaced sideways by q (length Sin[thetaC], in the
      plane of track and photon). Its angle changes by Inverse[B] . A . q; the part along q is the change of thetaC, the other
-     part (azimuth) does not count. For emission uniform over the length L: L/Sqrt[12] |change of thetaC|, averaged over the
+     part (azimuth) does not count. For emission uniform over the length L (the useful path of the track, 2026-12-29): L/Sqrt[12] |change of thetaC|, averaged over the
      photons (so over the azimuths). It is the first-order part of the focusing error: no aberrations.
    Second order (2026-12-23, owner's request: H has the shorter radius and the larger angle of incidence, about 12 degrees). The
    photons of a ring are up to about 50 mrad away from the central ray, and there A and B are not the same. To the next order they
@@ -165,7 +165,7 @@ paraxialOpticsRun[system_] := Module[{t0 = AbsoluteTime[], tracks, photons, grou
     Print[" PARAXIAL MATRIX: no tracks in this run (trackAngles, allREnd: gun and chr sources only): skipped"];
     Return[Missing["NoTracks"]]];
   RICHCheckGasIndex[]; (* 2026-12-29: stops here if another notebook changed the gas index in this kernel (detectors.wl) *)
-  tracks = backTraceTracks[];
+  tracks = radiatorPathTracks[]; (* 2026-12-29: backTraceTracks[], with the useful part of the path (pathLengthsOptics.wl) *)
   photons = backTraceReadPhotons[system, backTraceConfiguration[], tracks]["photons"];
   If[photons === {}, Print[" PARAXIAL MATRIX: no photon on a focal surface: skipped"]; Return[Missing["NoPhotons"]]];
   groups = KeySort[GroupBy[photons, {#["track"], #["pri"]} &]];
@@ -179,9 +179,10 @@ paraxialOpticsRun[system_] := Module[{t0 = AbsoluteTime[], tracks, photons, grou
       focus = If[AssociationQ[m], paraxialFocus[m], m];
       (* 1 mm along the track, seen sideways from the direction of each photon *)
       shifts = Map[Function[v, paraxialFrame[v] . track["trackDir"]], directions];
-      (* the length of track with emission: from all the photons of the track, not only those of this mirror (H gets only a part
-         of the emission points), as doEvalOpticsPerformance, which scales up to all the emission points (focErrCoeff) *)
-      range = Max[#] - Min[#] &[Select[photons, Function[ph, ph["track"] == key[[1]]]][[All, "E"]] . track["trackDir"]];
+      (* the length of track with emission (mm): the useful path of the track, also when this mirror gets only a part of it (split
+         optics), as doEvalOpticsPerformance. 2026-12-29 (owner): before, the distance of the first and last emission points of the
+         photons on the screen, while doEvalOpticsPerformance scaled to the whole path in the gas *)
+      range = track["usefulPart"]*Norm[track["rEnd"] - track["rEnt"]];
       <|"track" -> key[[1]], "thetaY" -> 1000*track["thetaY"], "thetaX" -> 1000*track["thetaX"], "half" -> key[[2]],
         "photons" -> Length[group], "start" -> startPoint, "dir" -> dir, "matrix" -> m, "focus" -> focus,
         "error" -> If[AssociationQ[focus], paraxialErrorMrad[m, shifts, range], Missing["NoMatrix"]],

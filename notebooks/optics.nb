@@ -11454,7 +11454,8 @@ VL", ",", "optSysH", ",", "optSysL", ",",
                           "oneMmToMradL", ",", "oneMradToMmL", ",", 
                           "\[IndentingNewLine]", "thisGraphicsInset", ",", 
                           "thisGraphicsInsetText", ",", 
-                          "\[IndentingNewLine]", "w", ",", "splitOpticsQ"}], 
+                          "\[IndentingNewLine]", "w", ",", "splitOpticsQ", 
+                          ",", "usefulPathParts", ",", "usefulPathPart"}], 
                           "\[IndentingNewLine]", "}"}], ",", 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
@@ -11960,25 +11961,30 @@ dropping (last must be the beamline) \"", ",", RowBox[{"Map", "[", RowBox[
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
                           RowBox[{"(*", RowBox[{"per", " ", "run", " ", 
                           "quantities"}], "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"allResults0", "=", RowBox[{"{", "}"}]}], 
-                          ";", "\[IndentingNewLine]", RowBox[
-                          {"ellipseAllResults", "=", RowBox[{"{", "}"}]}], 
-                          ";", RowBox[{"(*", RowBox[{"!", RowBox[{RowBox[
-                          {"@", "#$"}], "%", "to", " ", RowBox[{"fix", ":", 
-                          " ", RowBox[{"global", " ", "to", " ", "manage", 
-                          " ", "passage", " ", RowBox[{"from", "/", "to"}], 
-                          " ", "doRingFit"}]}]}]}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"allHitsAnglesAll", 
-                          "=", RowBox[{"{", "}"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", StyleBox[RowBox[{"(*", "****\
-*****************************************************************************\
-****************)"}], FontColor -> RGBColor[0.5, 0, 0.5], Background -> 
-                          RGBColor[1., 0.4823529411764706, 1.]], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {"START", " ", "LOOP", " ", "ON", " ", RowBox[
-                          {"TRACKS", " ", ":", RowBox[{"track", " ", "#", 
-                          " ", "iCntTrk"}]}]}], "*)"}], 
+                          RowBox[{"usefulPathParts", "=", RowBox[
+                          {"radiatorPathParts", "[", "]"}]}], ";", RowBox[
+                          {"(*", "2026-12-29 (owner): the focusing error is \
+for the emission along the useful path of the track (from the flat mirror, if \
+the track crosses one), not along the whole path in the gas; \
+radiatorPathParts: pathLengthsOptics.wl", "*)"}], "\n", RowBox[
+                          {"allResults0", "=", RowBox[{"{", "}"}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"ellipseAllResults", 
+                          "=", RowBox[{"{", "}"}]}], ";", RowBox[{"(*", 
+                          RowBox[{"!", RowBox[{RowBox[{"@", "#$"}], "%", 
+                          "to", " ", RowBox[{"fix", ":", " ", RowBox[
+                          {"global", " ", "to", " ", "manage", " ", 
+                          "passage", " ", RowBox[{"from", "/", "to"}], " ", 
+                          "doRingFit"}]}]}]}], "*)"}], "\[IndentingNewLine]", 
+                          RowBox[{"allHitsAnglesAll", "=", RowBox[{"{", 
+                          "}"}]}], ";", "\[IndentingNewLine]", RowBox[{"(*", 
+                          "*)"}], "\[IndentingNewLine]", StyleBox[RowBox[
+                          {"(*", "*******************************************\
+******************************************************)"}], FontColor -> 
+                          RGBColor[0.5, 0, 0.5], Background -> RGBColor[1., 
+                          0.4823529411764706, 1.]], "\[IndentingNewLine]", 
+                          RowBox[{"(*", RowBox[{"START", " ", "LOOP", " ", 
+                          "ON", " ", RowBox[{"TRACKS", " ", ":", RowBox[
+                          {"track", " ", "#", " ", "iCntTrk"}]}]}], "*)"}], 
                           "\[IndentingNewLine]", StyleBox[RowBox[{"(*", "****\
 *****************************************************************************\
 ****************)"}], FontColor -> RGBColor[0.5, 0, 0.5], Background -> 
@@ -12106,7 +12112,12 @@ dropping (last must be the beamline) \"", ",", RowBox[{"Map", "[", RowBox[
                           "\[IndentingNewLine]", RowBox[{RowBox[{"{", RowBox[
                           {"srcNum", ",", "thetaX", ",", "thetaY"}], "}"}], 
                           "=", RowBox[{"Round", "[", RowBox[{"decodeTrackId", 
-                          "[", "trackId", "]"}], "]"}]}], ";", 
+                          "[", "trackId", "]"}], "]"}]}], ";", "\n", RowBox[
+                          {"usefulPathPart", "=", RowBox[{
+                          "radiatorPathPartOf", "[", RowBox[{
+                          "usefulPathParts", ",", "thetaY", ",", "thetaX"}], 
+                          "]"}]}], ";", RowBox[{"(*", "useful path / path in \
+the gas; 1 without a flat mirror on the track", "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"thisGraphicsInset", 
                           "=", RowBox[{"Inset", "[", RowBox[{RowBox[
                           {"Framed", "[", RowBox[{RowBox[{"Style", "[", 
@@ -13831,19 +13842,19 @@ mPhotonHitsOnTheFS2DSingleTrackGroupedByAzimuthUVH", "[", RowBox[{"[", "i",
                           {RowBox[{"focErrCoeff", "[", RowBox[{
                           "numPhoAlongTrack", ",", RowBox[{"numPhotonHitsOnTh\
 eFS2DSingleTrackGroupedByAzimuthUVH", "[", RowBox[{"[", "i", "]"}], "]"}]}], 
-                          "]"}], "*", RowBox[{"(", RowBox[{"1000", "/", 
-                          "focalLengthEffectiveH"}], ")"}], "*", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"(", RowBox[
-                          {RowBox[{RowBox[{RowBox[{"Norm", "[", RowBox[{
-                          RowBox[{"First", "@", "#"}], "-", RowBox[{"Last", 
-                          "@", "#"}]}], "]"}], "&"}], "/@", RowBox[{"(", 
-                          RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[{"Norm", 
-                          "[", RowBox[{"#", "-", "ringCenterFitUVH"}], "]"}], 
-                          "&"}], ",", "allPhotonHitsOnTheFS2DSingleTrackGroup\
-edByAzimuthUVH", ",", RowBox[{"{", "2", "}"}]}], "]"}], ")"}]}], "/", RowBox[
-                          {"Sqrt", "[", "12", "]"}]}], ")"}], "[", RowBox[
-                          {"[", "i", "]"}], "]"}]}]}]}], 
-                          "\[IndentingNewLine]", "]"}], 
+                          "]"}], "*", "usefulPathPart", "*", RowBox[{"(", 
+                          RowBox[{"1000", "/", "focalLengthEffectiveH"}], 
+                          ")"}], "*", "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"(", RowBox[{RowBox[{RowBox[{RowBox[{"Norm", "[", 
+                          RowBox[{RowBox[{"First", "@", "#"}], "-", RowBox[
+                          {"Last", "@", "#"}]}], "]"}], "&"}], "/@", RowBox[
+                          {"(", RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
+                          {"Norm", "[", RowBox[{"#", "-", 
+                          "ringCenterFitUVH"}], "]"}], "&"}], ",", "allPhoton\
+HitsOnTheFS2DSingleTrackGroupedByAzimuthUVH", ",", RowBox[{"{", "2", "}"}]}], 
+                          "]"}], ")"}]}], "/", RowBox[{"Sqrt", "[", "12", 
+                          "]"}]}], ")"}], "[", RowBox[{"[", "i", "]"}], 
+                          "]"}]}]}]}], "\[IndentingNewLine]", "]"}], 
                           "\[IndentingNewLine]", ",", RowBox[{"{", RowBox[
                           {"i", ",", "1", ",", RowBox[{"(*", 
                           "numPhoInAzimuth", "*)"}], RowBox[{"Length", "@", "\
@@ -14760,19 +14771,19 @@ mPhotonHitsOnTheFS2DSingleTrackGroupedByAzimuthUVL", "[", RowBox[{"[", "i",
                           {RowBox[{"focErrCoeff", "[", RowBox[{
                           "numPhoAlongTrack", ",", RowBox[{"numPhotonHitsOnTh\
 eFS2DSingleTrackGroupedByAzimuthUVL", "[", RowBox[{"[", "i", "]"}], "]"}]}], 
-                          "]"}], "*", RowBox[{"(", RowBox[{"1000", "/", 
-                          "focalLengthEffectiveL"}], ")"}], "*", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"(", RowBox[
-                          {RowBox[{RowBox[{RowBox[{"Norm", "[", RowBox[{
-                          RowBox[{"First", "@", "#"}], "-", RowBox[{"Last", 
-                          "@", "#"}]}], "]"}], "&"}], "/@", RowBox[{"(", 
-                          RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[{"Norm", 
-                          "[", RowBox[{"#", "-", "ringCenterFitUVL"}], "]"}], 
-                          "&"}], ",", "allPhotonHitsOnTheFS2DSingleTrackGroup\
-edByAzimuthUVL", ",", RowBox[{"{", "2", "}"}]}], "]"}], ")"}]}], "/", RowBox[
-                          {"Sqrt", "[", "12", "]"}]}], ")"}], "[", RowBox[
-                          {"[", "i", "]"}], "]"}]}]}]}], 
-                          "\[IndentingNewLine]", "]"}], 
+                          "]"}], "*", "usefulPathPart", "*", RowBox[{"(", 
+                          RowBox[{"1000", "/", "focalLengthEffectiveL"}], 
+                          ")"}], "*", "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"(", RowBox[{RowBox[{RowBox[{RowBox[{"Norm", "[", 
+                          RowBox[{RowBox[{"First", "@", "#"}], "-", RowBox[
+                          {"Last", "@", "#"}]}], "]"}], "&"}], "/@", RowBox[
+                          {"(", RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
+                          {"Norm", "[", RowBox[{"#", "-", 
+                          "ringCenterFitUVL"}], "]"}], "&"}], ",", "allPhoton\
+HitsOnTheFS2DSingleTrackGroupedByAzimuthUVL", ",", RowBox[{"{", "2", "}"}]}], 
+                          "]"}], ")"}]}], "/", RowBox[{"Sqrt", "[", "12", 
+                          "]"}]}], ")"}], "[", RowBox[{"[", "i", "]"}], 
+                          "]"}]}]}]}], "\[IndentingNewLine]", "]"}], 
                           "\[IndentingNewLine]", ",", RowBox[{"{", RowBox[
                           {"i", ",", "1", ",", RowBox[{"(*", 
                           "numPhoInAzimuth", "*)"}], RowBox[{"Length", "@", "\

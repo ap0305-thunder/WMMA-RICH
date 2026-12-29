@@ -167,8 +167,12 @@ VerificationTest[
      Abs[table[[1, "emissionUniform"]] - Mean[Abs[slopes]]/Sqrt[12.]] < 1.*^-15,
      Abs[table[[1, "emissionUniformByMirror"]]["H"] - Mean[Abs[slopes[[{1, 2}]]]]/Sqrt[12.]] < 1.*^-15,
      Abs[table[[1, "emissionUniformByMirror"]]["L"] - Mean[Abs[slopes[[{3, 4}]]]]/Sqrt[12.]] < 1.*^-15,
-     MissingQ[qbtEmissionUniform[{extra}]]}]],
-  {True, True, True, True, True},
+     MissingQ[qbtEmissionUniform[{extra}]],
+     (* 2026-12-29: a useful path of 0.6 of the path in the gas: the same error times 0.6, in both tables *)
+     With[{part = Map[Append[#, "usefulPart" -> 0.6] &, rows]},
+       Abs[qbtEmissionUniform[part] - 0.6*Mean[Abs[slopes]]/Sqrt[12.]] < 1.*^-15 &&
+       Max[Abs[qbtAzimuthTable[part][[All, "emissionUniform"]] - 0.6*qbtAzimuthTable[rows][[All, "emissionUniform"]]]] < 1.*^-15]}]],
+  {True, True, True, True, True, True},
   TestID -> "backtrace-emission-uniform"
 ]
 

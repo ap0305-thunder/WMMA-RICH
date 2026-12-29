@@ -42,7 +42,7 @@ qbtAssumedFractions::usage = "qbtAssumedFractions[fFirst, fLast, nPoints] gives 
 qbtEmissionMatrices::usage = "qbtEmissionMatrices[rows, trueFractions, fAssumed] gives, for each track, primary mirror and azimuth, the matrix of the thetaC error (back-traced - true; rad): rows the true emission fractions of the track, columns the assumed fractions fAssumed (the rows of qbtAnalysePhotons with fAssumed).";
 qbtEmissionMatrixRMS::usage = "qbtEmissionMatrixRMS[matrices] gives, for each track and primary mirror, the RMS and the mean over the azimuths of each cell of the matrices of qbtEmissionMatrices.";
 qbtTrackTable::usage = "qbtTrackTable[rows, tracks] gives the statistics of the rows of qbtAnalysePhotons, track by track: one Association per track.";
-qbtEmissionUniform::usage = "qbtEmissionUniform[rows] gives the emission-point error for an emission uniform along the track, as doEvalOpticsPerformance gives its focusing error: the mean over the azimuths (and primary mirrors) of |d dThetaF / d fTrue| / Sqrt[12] (rad).";
+qbtEmissionUniform::usage = "qbtEmissionUniform[rows] gives the emission-point error for an emission uniform along the useful path of the track, as doEvalOpticsPerformance gives its focusing error: the mean over the azimuths (and primary mirrors) of usefulPart |d dThetaF / d fTrue| / Sqrt[12] (rad). usefulPart (of the rows; 1 if it is not there): useful path / path in the gas.";
 qbtAzimuthTable::usage = "qbtAzimuthTable[rows] gives the rows of qbtAnalysePhotons azimuth by azimuth: one Association per track, primary mirror and azimuth (true phiC), with the photons in the order of fTrue, the slope of dThetaF against fTrue and the error of an emission uniform along the track |slope|/Sqrt[12] (the groups of qbtEmissionUniform).";
 qbtRunSummary::usage = "qbtRunSummary[rows, trackTable] gives the statistics of the rows of qbtAnalysePhotons over the whole run.";
 
@@ -283,7 +283,8 @@ qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f
   atF = bt[eF, ph["D"], own];
   (* 2026-12-20: "uv", the hit in the 2D coordinates of the focal surface: for the azimuth and photon printout of
      optics.nb (it matches the azimuths of doEvalOpticsPerformance by their mean hit) *)
-  <|"track" -> ph["track"], "pri" -> ph["pri"], "fs" -> ph["fs"], "uv" -> ph["uv"], "window" -> ! MissingQ[win], "wavelength" -> ph["wavelength"],
+  (* 2026-12-29: "usefulPart", from the track: the part of its path in the gas whose light can be detected; 1 if it is not given *)
+  <|"track" -> ph["track"], "usefulPart" -> Lookup[tr, "usefulPart", 1.], "pri" -> ph["pri"], "fs" -> ph["fs"], "uv" -> ph["uv"], "window" -> ! MissingQ[win], "wavelength" -> ph["wavelength"],
     "fTrue" -> qbtTrackFraction[tr["rEnt"], tr["rEnd"], ph["E"]],
     "thetaCTrue" -> truth[[1]], "phiCTrue" -> truth[[2]],
     "dThetaExact" -> dTh[exact],
@@ -356,14 +357,17 @@ qbtOtherCloser[rows_List] := Count[rows, r_ /; NumericQ[r["dThetaF"]] && Numeric
    and one primary mirror (same true phiC; with the chr source, all wavelengths together), the slope s of their error
    against the fraction of the track at emission (fTrue; least squares); the error of a uniform emission is then
    s (fTrue - f): its sd |s|/Sqrt[12]. The mean over the azimuths with 2 or more emission points. Missing if there is
-   none. *)
+   none.
+   2026-12-29 (owner): the light emitted before a flat mirror is lost, so the uniform emission is along the useful path only,
+   a part p ("usefulPart") of the path in the gas: fTrue spans p instead of 1, and the error is p |s|/Sqrt[12]. *)
 (* 2026-12-20: the azimuth of a photon (its primary mirror and its true phiC: the key of a group) and the slope of the
    errors d against the fractions f of one group, shared by qbtEmissionUniform and qbtAzimuthTable *)
 qbtAzimuthKey[r_] := {r["pri"], Round[{Cos[r["phiCTrue"]], Sin[r["phiCTrue"]]}, 10^-6]};
 qbtSlope[f_List, d_List] := If[Length[f] < 2 || Max[f] - Min[f] < 10^-6, Missing["NoSlope"], Covariance[f, d]/Variance[f]];
+qbtUsefulPart[r_] := Lookup[r, "usefulPart", 1.];
 qbtEmissionUniform[sel_List] := Module[{groups, slopes},
   groups = Values[GroupBy[Select[sel, NumericQ[#["dThetaF"]] && NumericQ[#["fTrue"]] &], qbtAzimuthKey]];
-  slopes = Select[Map[qbtSlope[#[[All, "fTrue"]], #[[All, "dThetaF"]]] &, groups], NumericQ];
+  slopes = Select[Map[qbtUsefulPart[First[#]]*qbtSlope[#[[All, "fTrue"]], #[[All, "dThetaF"]]] &, groups], NumericQ];
   If[slopes === {}, Missing["NoValues"], Mean[Abs[slopes]]/Sqrt[12.]]];
 
 (* 2026-12-20: the rows of qbtAnalysePhotons azimuth by azimuth, for the fuller printout of optics.nb (backTracePrint
@@ -376,8 +380,8 @@ qbtEmissionUniform[sel_List] := Module[{groups, slopes},
      emissionMean  Mean[dThetaF],
      emissionSlope s = Covariance[fTrue, dThetaF] / Variance[fTrue], the least-squares slope of dThetaF against fTrue
                    (the photons with both numeric; Missing with fewer than 2 emission points),
-     emissionUniform  |s|/Sqrt[12]: the error of an emission uniform along the track (fTrue uniform from 0 to 1: the
-                   error s (fTrue - f) has sd |s|/Sqrt[12]). Its mean over the azimuths of a track is qbtEmissionUniform,
+     emissionUniform  p |s|/Sqrt[12]: the error of an emission uniform along the useful path of the track, the part p
+                   ("usefulPart") of its path in the gas. Its mean over the azimuths of a track is qbtEmissionUniform,
      otherMinAbs   split optics: Min |dTheta| with the other primary mirror (E at f, hit D) *)
 qbtAzimuthTable[rows_List] := SortBy[
   KeyValueMap[Function[{key, g0}, Module[{g = SortBy[g0, #["fTrue"] &], ok, uv},
@@ -389,7 +393,7 @@ qbtAzimuthTable[rows_List] := SortBy[
         "fTrue" -> g[[All, "fTrue"]], "dThetaF" -> g[[All, "dThetaF"]], "dThetaPix" -> g[[All, "dThetaPix"]],
         "dThetaFPix" -> g[[All, "dThetaFPix"]], "emissionMean" -> qbtMean[g[[All, "dThetaF"]]],
         "emissionSlope" -> qbtSlope[ok[[All, "fTrue"]], ok[[All, "dThetaF"]]],
-        "emissionUniform" -> With[{s = qbtSlope[ok[[All, "fTrue"]], ok[[All, "dThetaF"]]]}, If[NumericQ[s], Abs[s]/Sqrt[12.], s]],
+        "emissionUniform" -> With[{s = qbtSlope[ok[[All, "fTrue"]], ok[[All, "dThetaF"]]]}, If[NumericQ[s], qbtUsefulPart[First[g]]*Abs[s]/Sqrt[12.], s]],
         "otherMinAbs" -> With[{v = Select[qbtMinOther /@ g, NumericQ]}, If[v === {}, Missing["NoOther"], Min[v]]]|>]],
     GroupBy[rows, Prepend[qbtAzimuthKey[#], #["track"]] &]],
   {#["track"], #["pri"], #["phiCTrue"]} &];

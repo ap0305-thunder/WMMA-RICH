@@ -44,3 +44,20 @@ VerificationTest[
   {{"L", 700., 900.}, {"H", 500., 900.}, {"gas entrance", 900., 900.}, {"gas entrance", 900., 900.}},
   TestID -> "useful-path-starts-at-the-last-flat-crossed"
 ]
+
+(* 2026-12-29: the useful part of the gas path (radiatorPathParts), the scale of the emission-point errors. Three tracks, flat at
+   x = 1500 (z here) crossed by the first two only; the gas from 1000 to the mirror at 2000: 0.5, 0.5 and exactly 1. A track that is not
+   in the list (the beam line): 1. The part goes to the tracks of the back-tracing. No list of tracks (ARC): empty, so 1 for all *)
+VerificationTest[
+  Block[{detectorFamily = "LHCb", zFrstEmission = 1000., trackAngles = {{0.1, 0.}, {0.05, 0.02}, {0., 0.}}, allREnd = ConstantArray[{2000., 0., 0.}, 3],
+      radiatorPathFlats, radiatorPathCrossing, backTraceTracks, parts},
+    radiatorPathFlats[] := {{"L", 1}};
+    backTraceTracks[] := Map[<|"thetaY" -> #[[1]], "thetaX" -> #[[2]], "rEnd" -> 2000.*{1., Tan[#[[1]]], Tan[#[[2]]]},
+      "trackDir" -> {1., Tan[#[[1]]], Tan[#[[2]]]}|> &, trackAngles];
+    radiatorPathCrossing[_, dir_] := If[dir[[2]] > 0.01, 1500.*dir, Missing["NotCrossed"]];
+    parts = radiatorPathParts[];
+    {Round[parts, 10.^-9], Round[radiatorPathPartOf[parts, 50, 20], 10.^-9], radiatorPathPartOf[parts, 0, 0], radiatorPathPartOf[parts, 7, 7],
+     Round[radiatorPathTracks[][[All, "usefulPart"]], 10.^-9], Block[{detectorFamily = "ARC"}, radiatorPathParts[]]}],
+  {<|{100, 0} -> 0.5, {50, 20} -> 0.5, {0, 0} -> 1.|>, 0.5, 1., 1., {0.5, 0.5, 1.}, <||>},
+  TestID -> "useful-part-of-the-gas-path"
+]

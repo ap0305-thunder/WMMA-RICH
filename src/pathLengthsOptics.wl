@@ -8,7 +8,9 @@
       Optica against each flat mirror alone, so the edges of the mirrors are taken into account. In the FTDR and split
       optics a track that passes beside the flat therefore counts from the entrance (column "starts at" of the table).
       It replaces the old cell "gas radiator path length - old AP" of optics.nb.
-      It looks at the track only: near the edge of the flat, some photons of a track that crosses it can pass beside it.
+      It looks at the track only: near the edge of the flat, some photons of a track that crosses it can pass beside it,
+      and some photons of a track that passes beside it can meet its back.
+      2026-12-29 (owner): this is also the length of the emission-point errors (radiatorPathParts, radiatorPathTracks).
    2. timingPathRun: for each photon that reaches a focal surface, in mm: the path of the particle from the origin to the
       emission point, the path of the photon from there to the focal surface, and their sum. The particle is taken at the
       speed of light. These are geometric lengths: the refractive index (gas, quartz window) is not in them.
@@ -18,7 +20,7 @@
    Runs in Global`, as optics.wl; read after quarticBackTraceOptics.wl, whose functions read the run (backTraceTracks,
    backTraceConfiguration, backTraceRead). The globals of the run are only read. Written directly as .wl (no native copy). *)
 
-ClearAll[radiatorPathFlats, radiatorPathCrossing, radiatorPathRun, radiatorPathPrint, timingPathChains, timingPathRun,
+ClearAll[radiatorPathFlats, radiatorPathCrossing, radiatorPathRun, radiatorPathParts, radiatorPathPartOf, radiatorPathTracks, radiatorPathPrint, timingPathChains, timingPathRun,
   timingPathTrackRows, timingPathDifferences, timingPathPrint, pathLengthsTracksQ];
 
 (* the lists of tracks are there (gun and chr sources of the LHCb optics) *)
@@ -58,6 +60,19 @@ radiatorPathRun[zEntrance_?NumericQ] := Module[{flats},
         "length" -> Norm[track["rEnd"] - start[[2]]], "fromEntrance" -> Norm[track["rEnd"] - entrance]|>]],
     backTraceTracks[]]
 ];
+
+(* 2026-12-29 (owner): the emission-point (focusing) errors are for the emission along the useful path only: the light emitted before a
+   flat mirror is lost. Before, the errors of the FTDR and split optics were scaled to the whole path in the gas: too large.
+   The part of the gas path of each track that is useful: useful path / path from the gas entrance; it is exactly 1 for a track that
+   does not cross a flat mirror. An Association {thetaY, thetaX} (mrad, rounded as in the SourceID of the track) -> part;
+   empty if there are no tracks. Used by doEvalOpticsPerformance (optics.nb), the back-tracing and the paraxial matrix *)
+radiatorPathParts[] := If[! pathLengthsTracksQ[], <||>,
+  Association[Map[Round[1000*{#["thetaY"], #["thetaX"]}] -> #["length"]/#["fromEntrance"] &, radiatorPathRun[zFrstEmission]]]];
+(* the useful part of one track, angles in mrad; 1 for a track that is not in the list (for example the beam line) *)
+radiatorPathPartOf[parts_Association, thetaY_, thetaX_] := Lookup[parts, Key[Round[{thetaY, thetaX}]], 1.];
+(* the tracks of the run (backTraceTracks), each with its "usefulPart" *)
+radiatorPathTracks[] := With[{parts = radiatorPathParts[]},
+  Map[Append[#, "usefulPart" -> radiatorPathPartOf[parts, 1000*#["thetaY"], 1000*#["thetaX"]]] &, backTraceTracks[]]];
 
 radiatorPathPrint[results_List] := Module[{lengths = results[[All, "length"]]},
   Print[Grid[Prepend[

@@ -213,7 +213,7 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := M
       StringRiffle[Map[#[[1]] <> " = " <> ToString[#[[2]]] <> " mm" &, curved], ", "],
       ". The method is valid for flat ones only (radius 0; docs/optics/optics.pdf, section 8)"];
     Return[Missing["CurvedMirror"]]];
-  tracks = backTraceTracks[];
+  tracks = radiatorPathTracks[]; (* 2026-12-29: backTraceTracks[], with the useful part of the path (pathLengthsOptics.wl) *)
   read = backTraceReadPhotons[system, conf, tracks];
   (* the flat mirrors: the plane of the definition file (if not defined: the plane through the reflection points of
      the run), and how far the reflection points of the run are from it *)
@@ -306,21 +306,23 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
                          azimuth are symmetric about 0, so this is larger than the error of a uniform emission: for one
                          azimuth Sqrt[3] = 1.73 times with 3 points, 1.25 times with 7; by track 1.2 to 1.6 with 7 points
                          (baselines of 2026-12-20). No counterpart in doEvalOpticsPerformance
-     emission-point error, emission uniform along the track
+     emission-point error, emission uniform along the useful path
                          qbtEmissionUniform. For each azimuth (the photons with the same true phiC and primary mirror),
                          the least-squares slope of dThetaF against fTrue, the true fraction of the track at emission:
                            s = Covariance[fTrue, dThetaF] / Variance[fTrue];
-                         the error of a uniform emission is s (fTrue - fracOfTrackPath), uniform in fTrue from 0 to 1: its sd is
-                         |s|/Sqrt[12]. The mean of |s|/Sqrt[12] over the azimuths with 2 or more emission points. It does
+                         the error of a uniform emission is s (fTrue - fracOfTrackPath), uniform in fTrue over a range p: its sd is
+                         p |s|/Sqrt[12]. p: the useful path of the track / its path in the gas (radiatorPathParts); 1 if the track
+                         does not cross a flat mirror (2026-12-29; before, always 1). The mean of p |s|/Sqrt[12] over the azimuths with 2 or more emission points. It does
                          not depend on fracOfTrackPath. Split optics: by primary mirror, H and L
      focusing error of doEvalOpticsPerformance
                          the counterpart of the line above: meanFocusingErrorAngleRing of doEvalOpticsPerformance
                          (allResults column 20; split optics: its H and L rows). For each azimuth i:
-                           focErrCoeff * (1000/fEff) * |rFirst - rLast| / Sqrt[12]
+                           focErrCoeff * p * (1000/fEff) * |rFirst - rLast| / Sqrt[12]
                          rFirst, rLast: the distance from the fitted ring centre (ringCenterFitUV) of the first and the
                          last hit of the azimuth on the focal surface (mm);
                          focErrCoeff = (numPhoAlongTrack - 1)/(nHits - 1): it scales the range up when hits are lost
                          (exact when the lost hits are at an end of the track);
+                         p: as above, from the whole path in the gas to the useful one (2026-12-29);
                          fEff = ringRadiusFit / Tan[Median[thetaC sim]]: the effective focal length (mm, allResults
                          column 7), from the radius of the ring fitted on the focal surface;
                          the mean over the azimuths. The same range/Sqrt[12] as the line above, from the ring radius on
@@ -341,7 +343,7 @@ backTraceTrackHeader = {"track number", "track thetaY (mrad)", "track thetaX (mr
   "photons by primary mirror", "true thetaC: mean (mrad)", "true thetaC: sd = chromatic spread (mrad)",
   "check, true emission point and hit: max |thetaC error| (mrad)",
   "emission-point error, fracOfTrackPath assumed: mean (mrad)", "emission-point error, fracOfTrackPath assumed: sd over the photons of the run (mrad)",
-  "emission-point error, emission uniform along the track (mrad)", "focusing error of doEvalOpticsPerformance (mrad)",
+  "emission-point error, emission uniform along the useful path (mrad)", "focusing error of doEvalOpticsPerformance (mrad)",
   "pixel error, true emission point: sd (mrad)", "pixel error by the formula of doEvalOpticsPerformance, same pitch (mrad)",
   "emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run (mrad)",
   "split: other primary mirror, min |thetaC error| (mrad)", "split: photons closer with the other primary mirror"};
@@ -394,7 +396,7 @@ backTraceSummaryLines[res_Association] := Module[{s = res["summary"], line, stat
        " rad (" <> ToString[nEdge] <> " photons: one refraction, at the back face; the plate correction does not apply)"]}, {}]],
    {
     line["emission-point error (thetaC rec - true, fracOfTrackPath assumed)", stat[s["emissionMean"], s["emissionSD"], s["emissionSDTrackMedian"]]],
-    line["  the same, emission uniform along the track", "median by track " <> ToString[backTraceMrad[s["emissionUniformTrackMedian"]]] <>
+    line["  the same, emission uniform along the useful path", "median by track " <> ToString[backTraceMrad[s["emissionUniformTrackMedian"]]] <>
       " mrad (as the focusing error of doEvalOpticsPerformance)"],
     line["pixel error (true emission point, pixel centre)", stat[None, s["pixelSD"], s["pixelSDTrackMedian"]]],
     line["emission-point and pixel error", stat[None, s["totalSD"], s["totalSDTrackMedian"]]],
@@ -490,13 +492,13 @@ backTraceMatrixSums[res_Association, tracks : (All | {___Integer}), pri : (_Stri
      photons             the photons of the azimuth
      true fracOfTrackPath of each photon   fTrue of each photon (sorted)
      thetaC error, fracOfTrackPath assumed, of each photon   dThetaF of each photon, in the order of fTrue
-     emission-point error, emission uniform along the track
-                         |s|/Sqrt[12], s = Covariance[fTrue, dThetaF] / Variance[fTrue] (least squares): the error of an
-                         emission uniform along the track for this azimuth; its mean over the azimuths is the value of
+     emission-point error, emission uniform along the useful path
+                         p |s|/Sqrt[12], s = Covariance[fTrue, dThetaF] / Variance[fTrue] (least squares): the error of an
+                         emission uniform along the useful path for this azimuth; its mean over the azimuths is the value of
                          the track table
      focusing error of doEvalOpticsPerformance, same azimuth
                          focusingErrorAngleRing of doEvalOpticsPerformance for the same azimuth:
-                           focErrCoeff * (1000/fEff) * |rFirst - rLast| / Sqrt[12]
+                           focErrCoeff * p * (1000/fEff) * |rFirst - rLast| / Sqrt[12]
                          (as in the track table, before the mean over the azimuths). Its azimuths are the angles of the
                          images around the fitted ring centre: the azimuth taken is the one whose mean hit on the focal
                          surface (meanXY) is the closest to the mean hit of these photons ("uv" of the rows, with u and v
@@ -534,7 +536,7 @@ backTraceWrapHeading[s_String, w_Integer] := StringRiffle[Map[StringRiffle[#, " 
     Fold[If[#1 =!= {} && StringLength[StringRiffle[Append[Last[#1], #2], " "]] <= w,
         Append[Most[#1], Append[Last[#1], #2]], Append[#1, {#2}]] &, {}, StringSplit[s]]], "\n"];
 backTraceAzimuthHeader = {"primary mirror", "true phiC (rad)", "photons", "true fracOfTrackPath of each photon",
-  "thetaC error, fracOfTrackPath assumed, of each photon (mrad)", "emission-point error, emission uniform along the track (mrad)",
+  "thetaC error, fracOfTrackPath assumed, of each photon (mrad)", "emission-point error, emission uniform along the useful path (mrad)",
   "focusing error of doEvalOpticsPerformance, same azimuth (mrad)", "azimuth of doEvalOpticsPerformance (rad)",
   "distance of the mean hits, back-tracing to doEvalOpticsPerformance (mm)", "thetaC error, pixel centre, of each photon (mrad)",
   "thetaC error, fracOfTrackPath assumed and pixel centre, of each photon (mrad)", "split: other primary mirror, min |thetaC error| (mrad)",

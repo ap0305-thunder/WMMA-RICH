@@ -64,7 +64,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   The source adds k nm to the wavelength of the k-th emission point, as a label: never select photons by wavelength.
 - Path lengths of an `optics.nb` run: `pathLengthsOptics.wl` (`` Global` ``), loaded last; two sections at the end of OPTICS ANALYSIS: `radiatorPathRun` (useful path of
   each track: from the flat mirror, or from the gas entrance if the track does not cross it) and `timingPathRun` (particle path from the origin + photon path to the
-  focal surface; geometric mm, no refractive index).
+  focal surface; geometric mm, no refractive index). The emission-point (focusing) errors of `doEvalOpticsPerformance`, the back-tracing ("uniform") and
+  `paraxialOpticsRun` are for the useful path (`radiatorPathParts`).
 - The calculator's main code (`doCalcAllExperiment`, `doSetExperiment`, `doCalcExperiment`,
   `doCalcSignificance`, `experimentTable`, ...) is in the CALCULATOR BODY of `notebooks/calculator.nb`,
   in `` Global` ``, not in `src/`. Ignore its "UNFINISHED - WORK IN PROGRESS" section.
