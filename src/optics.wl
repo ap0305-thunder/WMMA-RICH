@@ -399,17 +399,7 @@ reflectedPoint=2*w-{z0,y0};
 
 (* ::Input::Initialization:: *)
 (*--------------------------------------------------------------------------------*)
-reflect[x0_,y0_,dirAxis_,xAxis_,yAxis_]:=Module[{uvp,t,s,xp,yp,w,xap,yap,sol,reflectedPoint},
-uvp={-dirAxis[[2]],dirAxis[[1]]};
-xp=x0+t*uvp[[1]];
-yp=y0+t*uvp[[2]];
-xap=xAxis+s*dirAxis[[1]];
-yap=yAxis+s*dirAxis[[2]];
-sol=Solve[{xp==xap,yp==yap},{s,t}];
-w={xp,yp}/.sol[[1]];
-reflectedPoint=2*w-{x0,y0};
-Return[reflectedPoint]
-];
+(* 2026-12-29: reflect[x0,y0,dirAxis,xAxis,yAxis] moved to base.wl, where it is one function with the reflect of geometricalOptics.wl *)
 
 
 (* ::Input::Initialization:: *)

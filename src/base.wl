@@ -126,6 +126,7 @@ partialSumToEnd::usage="partialSumToEnd";
 printa1::usage="printa1";
 printa::usage="printa";
 prn::usage="prn";
+reflect::usage="reflect[vec,normal] is the vector vec reflected by a plane with the unit normal vector normal. reflect[x0,y0,dirAxis,xAxis,yAxis] is the image {x,y} of the point {x0,y0} in the straight line through {xAxis,yAxis} with the direction dirAxis (of any length).";
 reorderSymbols::usage="reorderSymbols";
 rewrite::usage="rewrite";
 rll::usage="rll";
@@ -605,6 +606,22 @@ taylor[f2[x,y,z],{x,y,z},4]
 
 (* ::Input::Initialization:: *)
 swap[x_]:=Map[{#[[2]],#[[1]]}&,x];
+
+
+(* ::Input::Initialization:: *)
+(* 2026-12-29: the only reflect of the project (owner's request). Before there were two different functions with this name: the first form in
+   geometricalOptics.wl, the second one in optics.wl; with the two notebooks in one kernel, one of them hid the other.
+   first form    vec: a vector, normal: the normal of the plane, a UNIT vector (in 2 or 3 dimensions; its sign does not matter)
+   second form   the image of the point {x0,y0} in the straight line through {xAxis,yAxis} with the direction dirAxis: the vector from the line
+                 to the point is reflected with the first form; the normal of the line is dirAxis turned by 90 degrees, made a unit vector here *)
+Unprotect[reflect];
+Clear[reflect];(*not ClearAll: it would erase the usage text*)
+reflect[vec_,normal_]:=vec-2*normal*Dot[vec,normal];
+reflect[x0_,y0_,dirAxis_,xAxis_,yAxis_]:=Module[{unitNormal},
+unitNormal={-dirAxis[[2]],dirAxis[[1]]}/Sqrt[dirAxis . dirAxis];
+{xAxis,yAxis}+reflect[{x0-xAxis,y0-yAxis},unitNormal]
+];
+Protect[reflect];
 
 
 (* ::Input::Initialization:: *)

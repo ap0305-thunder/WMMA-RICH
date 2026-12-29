@@ -1301,13 +1301,7 @@ result=Simplify[TensorReduce[(\[Nu]\[Cross](\[Alpha]\[Cross]\[Nu]))/(\[Nu] . \[N
 Return[result]
 ];
 (**)
-Clear[reflect];
-(* TO NORMALIZE !!! *)
-reflect[\[Alpha]_,\[Nu]_]:=Module[{\[Alpha]1},
-\[Alpha]1=\[Alpha]-2*\[Nu]*Dot[\[Alpha],\[Nu]];
-Return[\[Alpha]1]
-];
-reflect[\[Alpha],+\[Nu]]-reflect[\[Alpha],-\[Nu]]//TensorExpand
+(* 2026-12-29: reflect[\[Alpha],\[Nu]] moved to base.wl, where it is one function with the reflect of optics.wl; as before, \[Nu] must be a unit vector *)
 (**)
 Clear[refract];
 refract[\[Alpha]_,\[Nu]_,k_]:=Module[{\[Alpha]1,sinT},

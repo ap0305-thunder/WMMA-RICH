@@ -40,6 +40,35 @@ VerificationTest[
   TestID -> "geometricalOptics-leaves-no-values"
 ]
 
+(* 2026-12-29: reflect, one function for the whole project, in base.wl: no other source file defines it, and its two forms are right.
+   goReflectOld is the definition that optics.wl had: the point where the perpendicular from {x0,y0} meets the line, by Solve *)
+VerificationTest[
+  FileNameTake /@ Select[FileNames["*.wl", FileNameJoin[{RICHRegression`$ProjectRoot, "src"}]],
+    StringContainsQ[Import[#, "Text"], RegularExpression["(?m)^reflect\\[[^\\n]*:?="]] &],
+  {"base.wl"},
+  TestID -> "reflect-defined-once"
+]
+goReflectOld[x0_, y0_, dir_, xa_, ya_] := Module[{s, t, sol},
+  sol = Solve[{x0 - t*dir[[2]] == xa + s*dir[[1]], y0 + t*dir[[1]] == ya + s*dir[[2]]}, {s, t}];
+  2*({x0 - t*dir[[2]], y0 + t*dir[[1]]} /. sol[[1]]) - {x0, y0}];
+VerificationTest[
+  BlockRandom[SeedRandom[20261229];
+    Max[Table[Module[{x0, y0, dir, xa, ya},
+      {x0, y0, xa, ya} = RandomReal[{-3000, 3000}, 4]; dir = RandomReal[{0.1, 1}]*{Cos[#], Sin[#]} &[RandomReal[{0, 2*Pi}]];
+      Norm[base`reflect[x0, y0, dir, xa, ya] - goReflectOld[x0, y0, dir, xa, ya]]], {200}]] < 10.^-8],
+  True,
+  TestID -> "reflect-point-in-a-line"
+]
+(* a vector on a plane: the component along the normal changes sign, the other ones do not; the sign of the normal does not matter *)
+VerificationTest[
+  BlockRandom[SeedRandom[20261230];
+    Max[Table[Module[{vec, normal, refl},
+      vec = RandomReal[{-1, 1}, 3]; normal = Normalize[RandomReal[{-1, 1}, 3]]; refl = base`reflect[vec, normal];
+      Max[Abs[refl . normal + vec . normal], Norm[Cross[refl - vec, normal]], Norm[refl - base`reflect[vec, -normal]]]], {200}]] < 10.^-12],
+  True,
+  TestID -> "reflect-vector-on-a-plane"
+]
+
 (* the exact trace. The mirror point: |goStart + goPath*u| = goR, the solution after the start *)
 goTrace[start_, dir_, rMirr_, normal_, pointOfPlane_] := Module[{u, path, mirr, mirrNormal, refl},
   u = Normalize[dir];
