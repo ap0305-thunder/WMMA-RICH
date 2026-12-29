@@ -318,7 +318,8 @@ VerificationTest[
    point: its difference from the exact one is of second order (4 times smaller for half of the Cherenkov angle); the matrices: B changes
    along the track by -(path)*A, A and C do not change *)
 goAlong = {0., Sin[0.561996], -Cos[0.561996]};   (* y on the real screen *)
-goEmission[frac_, {v_, h_}] := Module[{start = 1099.*{Tan[h], Tan[v]/Cos[h], 1.}, dir = {Cos[v]*Sin[h], Sin[v], Cos[v]*Cos[h]}, w, path},
+(* 2026-12-29: the track enters the gas at z = 985 mm, as in the reference run (it was 1099) *)
+goEmission[frac_, {v_, h_}] := Module[{start = 985.*{Tan[h], Tan[v]/Cos[h], 1.}, dir = {Cos[v]*Sin[h], Sin[v], Cos[v]*Cos[h]}, w, path},
   w = start - goCoc;
   path = -w . dir + Sqrt[(w . dir)^2 - w . w + goR^2];
   {start + frac*path*dir, dir, path}];
@@ -404,10 +405,11 @@ goOnRing[{geometry_, screen_, trackY_}] := Module[{run, table, centre, first, th
       phi = First[MinimalBy[N[2*Pi*Range[0, 23]/24], Norm[away[#]] &]];
       Do[slope = (away[phi + 10^-5] - away[phi - 10^-5])/(2*10^-5); phi = phi - (slope . away[phi])/(slope . slope), {4}];
       Norm[away[phi]]]], BlockRandom[SeedRandom[20261226]; RandomSample[hits, 8]]]]];
+(* the second number is the component of the screen; 2026-12-29: 7 and 8 in the split optics (5 and 6 before the absorbing backs of the flats) *)
 VerificationTest[
-  Map[goOnRing[#] < 1.*^-8 &, {{{"RICH1", "LHCb35Upg2FTDR"}, 4, All}, {{"RICH1", "LHCb35Upg2Split", "L"}, 5, All},
-    {{"RICH1", "LHCb35Upg2Split", "H"}, 6, 248}, {{"RICH2", "LHCb35Upg2FTDR"}, 4, All},
-    {{"RICH2", "LHCb35Upg2Split", "L"}, 5, All}, {{"RICH2", "LHCb35Upg2Split", "H"}, 6, All}}],
+  Map[goOnRing[#] < 1.*^-8 &, {{{"RICH1", "LHCb35Upg2FTDR"}, 4, All}, {{"RICH1", "LHCb35Upg2Split", "L"}, 7, All},
+    {{"RICH1", "LHCb35Upg2Split", "H"}, 8, 248}, {{"RICH2", "LHCb35Upg2FTDR"}, 4, All},
+    {{"RICH2", "LHCb35Upg2Split", "L"}, 7, All}, {{"RICH2", "LHCb35Upg2Split", "H"}, 8, All}}],
   {True, True, True, True, True, True},
   TestID -> "hitsExactParaxialGeometricalOptics-against-Optica"
 ]
@@ -417,7 +419,7 @@ VerificationTest[
   Module[{all = Map[geometricalOptics`geometryFromRun @@ # &, Flatten[Table[{{rich, "LHCb22Upg1"}, {rich, "LHCb35Upg2FTDR"}, {rich, "LHCb35Upg2Split", "L"},
       {rich, "LHCb35Upg2Split", "H"}}, {rich, {"RICH1", "RICH2"}}], 1]]},
     {AllTrue[Flatten[Map[Values, all]], NumericQ], Map[#["zEntrance"] &, all]}],
-  {True, {1099., 1099., 1099., 1099., 9578., 9578., 9578., 9578.}},
+  {True, {985., 985., 985., 985., 9450., 9450., 9450., 9450.}},
   TestID -> "geometryFromRun-complete"
 ]
 

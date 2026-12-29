@@ -21,16 +21,17 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 | LHCb-RICH2, LHCb35Upg2Split, Ale | completed, but see below | 2 | 3 |
 
 The table above is the first version; the history at the end says what changed since. Current baselines
-(2026-12-26, `notebooks/optics.nb` MD5 `9706f1d5f63acdff89cadf37b36ab52e`, 17 emission points along each gun track):
+(2026-12-29, `notebooks/optics.nb` MD5 `40a1b68d2bdece68119473f95be77c1d`, 17 emission points along each gun track; the two LHCb22Upg1 files are
+of the run before, `3f8d44e471ede354b4e3a94499888ee6`, and the present notebook gives the same results):
 
 | Configuration | Run | Gun tracks (with hits) | Focal-surface hits | Back-tracing: photons, time |
 |---|---|---|---|---|
-| LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 1224 | 1224, 201 s |
-| LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 487 s |
-| LHCb-RICH1, LHCb35Upg2FTDR, Ale (2026-12-28) | completed | 8 (8) | 1087 | 1087 |
-| LHCb-RICH2, LHCb35Upg2FTDR, Ale (2026-12-28) | completed (one known message, see the history) | 14 (14) | 2088 | 2088 |
-| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1365 | 1365, 63 s |
-| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 14 (14) | 2616 | 2616, 128 s |
+| LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 1224 | 1224, 206 s |
+| LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 620 s |
+| LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed | 8 (8) | 965 | 965, 43 s |
+| LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 14 (14) | 1992 | 1992, 112 s |
+| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1226 | 1226, 75 s |
+| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 14 (14) | 2366 | 2366, 139 s |
 
 Files: `<configuration>.wxf` is the `results.wxf` of the run (run options, optics file, geometry, calcRICHYield
 results, source, hits on the focal surface, per-track performance table `allResults`, focusing error, ellipse fits;
@@ -226,3 +227,25 @@ History:
   optics), so the component numbers are one more. Hits: RICH1 1466 -> 1087, RICH2 2700 -> 2088. Focusing error, mean: RICH1 0.127 -> 0.128, RICH2 0.0416 ->
   0.0415 mrad. No track lost; every hit left is identical to one of the old baseline. The focusing
   error is scaled up to the full track by `focErrCoeff`; in RICH1 no photon of the first 3 of the 17 emission points arrives. The ellipse fits have also the new names of the notebook (semi-major axis in mm and in mrad).
+- 2026-12-29: all six regenerated (`notebooks/optics.nb` MD5 `3f8d44e471ede354b4e3a94499888ee6`, `src/` of commit `dcf7694` with the RICH2 change
+  below), for two changes. (a) The gas, and with it the emission of the photons, starts at `zBoxMin`: RICH1 985 mm (it was 1099), RICH2 9450 mm
+  (it was 9578). (b) Split optics: the backs of the flat mirrors absorb (components 1 and 2), so the screens are the components 7 and 8 (they were
+  5 and 6). Three kernels at a time: 6 to 14 min each, LHCb22Upg1 RICH2 28 min; peak 1.5 GB.
+  - Run options, calcRICHYield results and source: identical to the previous baselines, all six. In the geometry only `zFrstEmission`, `zBoxMin` (RICH2)
+    and `boxNumber` (split) differ.
+  - Hits: LHCb22Upg1 the same (1224, 2448); FTDR RICH1 1087 -> 965, RICH2 2088 -> 1992; split RICH1 1365 -> 1226, RICH2 2616 -> 2366. The 17 emission
+    points of a track are spread over a longer path, so more of them are before the flat mirror, whose back absorbs: fewer hits, not less light (the
+    useful path of a track that crosses a flat is the same).
+  - Focusing error, mean (mrad): LHCb22Upg1 RICH1 0.526 -> 0.586, RICH2 0.189 -> 0.201; FTDR RICH1 0.128 -> 0.143, RICH2 0.0415 -> 0.0440; split RICH1
+    0.123 -> 0.138, RICH2 0.089 -> 0.095. No track lost. For LHCb22Upg1 the error is really larger, from the longer path.
+    For the tracks that cross a flat mirror (FTDR, split) it is only the definition: `doEvalOpticsPerformance` scales the error to the whole gas path, also
+    when the first emission points are lost; for the photons detected it does not change (FTDR RICH1, track 1: 0.084 and 0.085 mrad).
+  - Back-tracing: exact with the true emission point (at most 1e-12 rad), but for the photons of LHCb22Upg1 RICH2 through the side of the window (1.7 mrad).
+- 2026-12-29 (later): the four FTDR and split baselines regenerated (`notebooks/optics.nb` MD5 `40a1b68d2bdece68119473f95be77c1d`), because the focusing
+  error is now for the useful path of the track (owner): the error of the whole gas path times useful path / path in the gas (`radiatorPathParts`,
+  `src/pathLengthsOptics.wl`), exactly 1 for a track that crosses no flat mirror. Three kernels at a time: 6 to 15 min each; peak 1.3 GB.
+  - Only `focusingErrorAngleRing` and its mean change, and in the back-tracing the error of a uniform emission ("uniform"). Run options, geometry,
+    calcRICHYield, source, hits and emission-point matrices are identical.
+  - Focusing error, mean (mrad): FTDR RICH1 0.143 -> 0.096, RICH2 0.0440 -> 0.0338; split RICH1 0.138 -> 0.125, RICH2 0.095 -> 0.087. The increase of
+    these optics in the point before is gone.
+  - LHCb22Upg1 RICH1 and RICH2 run too: ALL AGREE with the stored files, which are kept.
