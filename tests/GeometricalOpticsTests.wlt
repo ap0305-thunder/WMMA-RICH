@@ -31,11 +31,11 @@ VerificationTest[
   TestID -> "geometricalOptics-loads"
 ]
 
-(* 2026-12-26: after the load only the reference data of the 2022 mirrors and screen have a value. Before, 14 variables of the examples of
+(* 2026-12-26: after the load only the reference data of the 2022 mirrors have a value (2026-12-29: no longer the tilt of the screen). Before, 14 variables of the examples of
    the package had one too (rule, sol, eq, rot, ...) *)
 VerificationTest[
   Select[Names["geometricalOptics`*"], ToExpression[#, InputForm, OwnValues] =!= {} &],
-  {"center", "centerSpheMirr", "tiltPlanMirr", "tiltScreen", "tiltScreenDegree", "xPlanMirr", "zPlanMirr"},
+  {"center", "centerSpheMirr", "tiltPlanMirr", "xPlanMirr", "zPlanMirr"},
   SameTest -> (Map[Last[StringSplit[#, "`"]] &, #1] === #2 &),
   TestID -> "geometricalOptics-leaves-no-values"
 ]

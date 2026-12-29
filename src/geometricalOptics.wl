@@ -735,8 +735,9 @@ Return[matrixFromPaths[par["cosIncidence"]@@track,par["pathGas"]@@track,par["pat
 (**************************************************************************************************)
 (**************************************************************************************************)
 (* 2026-12-26: only data for reference: no function of the package uses them. Lengths in mm, {z, transverse} in the LHCb frame.
-   tiltPlanMirr: tilt of the plane mirror; zPlanMirr, xPlanMirr: its centre; centerSpheMirr: centre of curvature of the spherical mirror;
-   tiltScreen: tilt of the screen from the beam line, 57.8 degrees = 90 degrees - 0.561996 rad *)
+   tiltPlanMirr: tilt of the plane mirror; zPlanMirr, xPlanMirr: its centre; centerSpheMirr: centre of curvature of the spherical mirror.
+   2026-12-29: tiltScreen and tiltScreenDegree deleted (owner's request): nothing used them, and in a kernel shared with optics.nb they
+   hid its variables of the same names. The tilt of this screen (57.8 degrees) is in optics-def-LHCb22Upg1-rich1.wl *)
 tiltPlanMirr=14.699805192 Degree;
 zPlanMirr=+1211.27468;
 xPlanMirr=+764.94494;
@@ -758,11 +759,6 @@ ShowStringCharacters->False],
 AutoDelete->True],
 NumberForm[#, {12, 5}, NumberSigns -> {"-", "+"}]& ]\)};
 center=Flatten@{centerSpheMirr,0};
-tiltScreen=(90-0.561996*180/\[Pi])Degree
-tiltScreenDegree=tiltScreen/Degree
-(* tan(angle) is approx 2/3 *)(*ArcTan[2/3]*)
-With[{d=N[90-tiltScreenDegree]},Defer[d \[Degree]]];
-(* not from the screen *)
 (**)
 
 
