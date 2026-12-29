@@ -504,3 +504,24 @@ VerificationTest[
   {True, True, True},
   TestID -> "errors-and-best-screen-with-window"
 ]
+
+(* 2026-12-29: swap, one function for the whole project, in base.wl: no other source file defines it; one pair (also as in calcFocusingError
+   of geometricalOptics.nb: Map[swap[#]&, pairs]), and a list of pairs, also of two *)
+VerificationTest[
+  {FileNameTake /@ Select[FileNames["*.wl", FileNameJoin[{RICHRegression`$ProjectRoot, "src"}]],
+     StringContainsQ[Import[#, "Text"], RegularExpression["(?m)^swap\\[[^\\n]*:?="]] &],
+   base`swap[{1, 2}], Map[base`swap[#] &, {{1, 2}, {3, 4}, {5, 6}}], base`swap[{{1, 2}, {3, 4}, {5, 6}}], base`swap[{{1, 2}, {3, 4}}], base`swap[{}]},
+  {{"base.wl"}, {2, 1}, {{2, 1}, {4, 3}, {6, 5}}, {{2, 1}, {4, 3}, {6, 5}}, {{2, 1}, {4, 3}}, {}},
+  TestID -> "swap-defined-once"
+]
+
+(* 2026-12-29: taylorSeries does not use the public t: the same result with a value for t, and a t in the expression stays *)
+VerificationTest[
+  Block[{geometricalOptics`t, goA, goB, goX, goY},
+    {Expand[geometricalOptics`taylorSeries[Sin[goX + goY], {goX, goY}, {0, 0}, 3] - (goX + goY - (goX + goY)^3/6)],
+     Expand[geometricalOptics`taylorSeries[Exp[geometricalOptics`t*goX], {goX}, {0}, 2] - (1 + geometricalOptics`t*goX + geometricalOptics`t^2*goX^2/2)],
+     Expand[geometricalOptics`taylorSeries[goX^2*goY, {goX, goY}, {goA, goB}, 1] - (goA^2*goB + 2*goA*goB*(goX - goA) + goA^2*(goY - goB))],
+     geometricalOptics`t = 5; Expand[geometricalOptics`taylorSeries[Sin[goX + goY], {goX, goY}, {0, 0}, 3] - (goX + goY - (goX + goY)^3/6)]}],
+  {0, 0, 0, 0},
+  TestID -> "taylorSeries-local-variable"
+]

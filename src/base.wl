@@ -140,7 +140,7 @@ sortMatrixCols::usage="sortMatrixCols";
 sortMatrixRows::usage="sortMatrixRows";
 sumCol::usage="sumCol";
 sumRow::usage="sumRow";
-swap::usage="swap";
+swap::usage="swap[{x,y}] gives {y,x}; swap[{{x1,y1},{x2,y2},...}] gives {{y1,x1},{y2,x2},...}: each pair of the list is swapped.";
 tableOfContents::usage="tableOfContents";
 takeFirstCol::usage="takeFirstCol";
 takeFirstRow::usage="takeFirstRow";
@@ -605,7 +605,10 @@ taylor[f2[x,y,z],{x,y,z},4]
 
 
 (* ::Input::Initialization:: *)
-swap[x_]:=Map[{#[[2]],#[[1]]}&,x];
+(* 2026-12-29: the only swap of the project: a list of pairs, or one pair. The form for one pair was a second swap, in geometricalOptics.wl:
+   it replaced this one when that file was loaded, and a list of pairs then gave ERROR (or, with two pairs, the two pairs exchanged) *)
+swap[{x_,y_}]:={y,x}/;!ListQ[x]&&!ListQ[y];(*one pair*)
+swap[x_]:=Map[{#[[2]],#[[1]]}&,x];(*a list of pairs: each one*)
 
 
 (* ::Input::Initialization:: *)

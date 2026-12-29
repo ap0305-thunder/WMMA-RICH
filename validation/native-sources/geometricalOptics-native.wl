@@ -1318,7 +1318,8 @@ refract[\[Alpha],+\[Nu],k]-refract[\[Alpha],-\[Nu],k]//TensorExpand
 
 (* ::Input::Initialization:: *)
 (**)
-taylorSeries[expr_,vars_,start_,order_Integer]:=Normal[Series[expr/. Thread[vars->t*(vars-start)+start],{t,0,order}]]/. t->1
+(* 2026-12-29: t is local. It was the public t: with a value for t in the kernel nothing was expanded, and a t in expr was expanded and set to 1 *)
+taylorSeries[expr_,vars_,start_,order_Integer]:=Module[{t},Normal[Series[expr/. Thread[vars->t*(vars-start)+start],{t,0,order}]]/. t->1]
 (**)
 Normal[Series[f[(x-x0) t+x0,(y-y0) t+y0],{t,0,2}]]/. t->1
 (**)
@@ -1375,7 +1376,7 @@ Graphics[{Circle[{0,0},30]},Frame->True,GridLines->grids]
 
 
 (* ::Input::Initialization:: *)
-swap[v_]:=Module[{},If[Length[v]!=2,Print["ERROR"];Return[],Return[{v[[2]],v[[1]]}]]];
+(* 2026-12-29: swap[v], for one pair, moved to base.wl, where it is one function with the swap for a list of pairs *)
 
 
 (* ::Input::Initialization:: *)
