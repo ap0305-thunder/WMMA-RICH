@@ -225,9 +225,11 @@ Cell[BoxData[{
    RowBox[{"RICHCalculatorOption", "[", 
     RowBox[{"\"\<doAllRichCalcFlag\>\"", ",", "True"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
-  RowBox[{"numSim", "=", 
-   RowBox[{"RICHCalculatorOption", "[", 
-    RowBox[{"\"\<numSim\>\"", ",", "10000"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"numSimYield", "=", 
+    RowBox[{"RICHCalculatorOption", "[", 
+     RowBox[{"\"\<numSim\>\"", ",", "10000"}], "]"}]}], ";"}], 
+  RowBox[{"(*", "2026-12-29: was numSim, a name of rich`; the name in the control panel is still numSim", "*)"}]}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
    RowBox[{"debugPrintEnabledFlag", "=", 
@@ -478,7 +480,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C4F10-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "1", ",", " ", "\"\<MAPMT22s\>\"",
-            ",", " ", "nominalLengthRich1", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich1", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH1 C4F10 MAPMT22s\>\""}], "}"}],
         ",", "\n", "   ", 
        RowBox[{"{", 
@@ -487,7 +489,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C1F04-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "2", ",", " ", "\"\<MAPMT22s\>\"",
-            ",", " ", "nominalLengthRich2", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich2", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH2 C1F04 MAPMT22s\>\""}], "}"}],
         ",", "\n", "   ", 
        RowBox[{"{", 
@@ -496,7 +498,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C1F04-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "2", ",", " ", "\"\<MAPMT22l\>\"",
-            ",", " ", "nominalLengthRich2", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich2", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH2 C1F04 MAPMT22l\>\""}], 
         "}"}]}], "\n", "   ", "}"}]}], ";"}], "\n", 
    RowBox[{
@@ -509,7 +511,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C4F10-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "1", ",", " ", "\"\<MAPMT22s\>\"",
-            ",", " ", "nominalLengthRich1", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich1", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH1 C4F10 MAPMT22s\>\""}], "}"}],
         ",", "\n", "   ", 
        RowBox[{"{", 
@@ -518,7 +520,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C1F04-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "2", ",", " ", "\"\<MAPMT22s\>\"",
-            ",", " ", "nominalLengthRich2", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich2", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH2 C1F04 MAPMT22s\>\""}], "}"}],
         ",", "\n", "   ", 
        RowBox[{"{", 
@@ -527,7 +529,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C4F10-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "1", ",", " ", "\"\<MPPCHPK\>\"",
-            ",", " ", "nominalLengthRich1", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich1", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH1 C4F10 MPPCHPK\>\""}], "}"}], 
        ",", "\n", "   ", 
        RowBox[{"{", 
@@ -536,7 +538,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C1F04-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "2", ",", " ", "\"\<MPPCHPK\>\"",
-            ",", " ", "nominalLengthRich2", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich2", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH2 C1F04 MPPCHPK\>\""}], "}"}], 
        ",", "\n", "   ", 
        RowBox[{"{", 
@@ -545,7 +547,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C4F10-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "1", ",", " ", "\"\<SIPMFBK\>\"",
-            ",", " ", "nominalLengthRich1", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich1", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH1 C4F10 SIPMFBK\>\""}], "}"}], 
        ",", "\n", "   ", 
        RowBox[{"{", 
@@ -554,7 +556,7 @@ Cell[BoxData[
           
           RowBox[{"\"\<C1F04-0980-293\>\"", ",", " ", "\[Lambda]MinRef", ",", 
            " ", "\[Lambda]MaxRef", ",", " ", "2", ",", " ", "\"\<SIPMFBK\>\"",
-            ",", " ", "nominalLengthRich2", ",", " ", "numSim", ",", " ", 
+            ",", " ", "nominalLengthRich2", ",", " ", "numSimYield", ",", " ", 
            "True"}], "}"}], ",", " ", "\"\<RICH2 C1F04 SIPMFBK\>\""}], 
         "}"}]}], "\n", "   ", 
       RowBox[{"(*", 
@@ -565,7 +567,7 @@ Cell[BoxData[
            
            RowBox[{"\"\<C4F10-0980-293\>\"", ",", "\[Lambda]MinRef", ",", 
             "\[Lambda]MaxRef", ",", "1", ",", "\"\<LAPPDTM\>\"", ",", 
-            "nominalLengthRich1", ",", "numSim", ",", "True"}], "}"}], 
+            "nominalLengthRich1", ",", "numSimYield", ",", "True"}], "}"}], 
           ",", "\"\<RICH1 C4F10 LAPPDTM\>\""}], "}"}]}], "*)"}], "\n", "   ", 
       RowBox[{"(*", 
        RowBox[{",", 
@@ -575,7 +577,7 @@ Cell[BoxData[
            
            RowBox[{"\"\<C1F04-0980-293\>\"", ",", "\[Lambda]MinRef", ",", 
             "\[Lambda]MaxRef", ",", "2", ",", "\"\<LAPPDTM\>\"", ",", 
-            "nominalLengthRich2", ",", "numSim", ",", "True"}], "}"}], 
+            "nominalLengthRich2", ",", "numSimYield", ",", "True"}], "}"}], 
           ",", "\"\<RICH2 C1F04 LAPPDTM\>\""}], "}"}]}], "*)"}], "\n", "   ", 
       "}"}]}], ";"}], "\n", 
    RowBox[{
@@ -1756,15 +1758,16 @@ Cell[BoxData[{
             "<>", "\"\<*\>\""}], "]"}], ",", 
           RowBox[{"{", "}"}]}], "]"}]}]}]}], "]"}]}], ";"}], 
   "\[IndentingNewLine]"}], "\n", 
- RowBox[{"ClearAll", "[", "x", "]"}], "\[IndentingNewLine]", 
+ RowBox[{"ClearAll", "[", "xExample", "]"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
    RowBox[{"SetAttributes", "[", 
-    RowBox[{"x", ",", "HoldFirst"}], "]"}], ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+    RowBox[{"xExample", ",", "HoldFirst"}], "]"}], ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
-   RowBox[{"x", "=", "5"}], ";"}], "\n", "\n"}], "\n", 
- RowBox[{"allDefinitions", "[", "x", "]"}], "\n"}], "Input",
+   RowBox[{"xExample", "=", "5"}], ";"}], 
+  RowBox[{"(*", "2026-12-29: was x, a name of rich`", "*)"}], "\n", "\n"}], "\n", 
+ RowBox[{"allDefinitions", "[", "xExample", "]"}], "\n"}], "Input",
  CellLabel->
   "12/1/26 14:56:16 \
 In[1958]:=",ExpressionUUID->"b1cc7d80-1777-584e-94a2-49328ada6a3b"],
@@ -1858,8 +1861,7 @@ Cell[BoxData[{
        RowBox[{"n", "*", "pixPtch"}], "+", 
        RowBox[{"2", "*", "extraEdge"}]}], ")"}], "2"]}]}]}], "\n", 
  RowBox[{
-  RowBox[{"Clear", "[", "x", "]"}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Block", "[", 
+  RowBox[{"Block", "[", 
   RowBox[{
    RowBox[{"{", "x", "}"}], ",", "\[IndentingNewLine]", "\[IndentingNewLine]", 
    RowBox[{
@@ -1875,7 +1877,7 @@ Cell[BoxData[{
        RowBox[{"ffPix", "[", 
         RowBox[{"120", ",", "x", ",", "0.050", ",", "0"}], "]"}], "==", 
        "0.74"}], ",", "x"}], "]"}]}]}], "\[IndentingNewLine]", 
-  "]"}]}], "Input",
+  "]"}], RowBox[{"(*", "2026-12-29: Clear[x] removed, not needed: x is local to this Block", "*)"}]}]}], "Input",
  CellLabel->
   "12/1/26 14:56:17 \
 In[1977]:=",ExpressionUUID->"5632fcd5-11c7-cd47-af5e-271889ffb2cc"]
@@ -2273,9 +2275,11 @@ Cell[BoxData[{
  RowBox[{"Clear", "@@", "dataNamesR1"}], "\[IndentingNewLine]", 
  RowBox[{"Clear", "@@", "dataNamesR2"}], "\[IndentingNewLine]", 
  RowBox[{
-  RowBox[{"data", ":=", 
-   RowBox[{"variableize", "[", 
-    RowBox[{"dataNames", ",", "\"\<\>\""}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"dataGeneric", ":=", 
+    RowBox[{"variableize", "[", 
+     RowBox[{"dataNames", ",", "\"\<\>\""}], "]"}]}], ";"}], 
+  RowBox[{"(*", "2026-12-29: was data, a name of inputDataForRICH`", "*)"}]}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{"dataR1", ":=", 
    RowBox[{"variableize", "[", 
@@ -2287,7 +2291,7 @@ Cell[BoxData[{
     RowBox[{"dataNames", ",", "\"\<\>\"", ",", "\"\<R2\>\""}], "]"}]}], 
   ";"}], "\[IndentingNewLine]", 
  RowBox[{
-  RowBox[{"debugPrint", "@", "data"}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{"debugPrint", "@", "dataGeneric"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{"debugPrint", "@", "dataR1"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
@@ -2492,7 +2496,8 @@ Cell[BoxData[
       RowBox[{">", 
        RowBox[{"Protect", "/@", 
         RowBox[{"Names", "[", "pattern", "]"}]}]}]}]}], "*)"}], "\[IndentingNewLine]", 
-   RowBox[{"Unprotect", "[", "\"\<*Ref\>\"", "]"}], 
+   RowBox[{"Unprotect", "[", "\"\<Global`*Ref\>\"", "]"}], 
+   RowBox[{"(*", "2026-12-29: was *Ref, which also unprotected the wavelength limits of inputDataForRICH`", "*)"}], "\[IndentingNewLine]", 
    RowBox[{"(*", 
     RowBox[{"CAREFUL", " ", "TO", " ", "BULK", " ", 
      RowBox[{"PROTECT", ":", " ", 
@@ -6408,7 +6413,7 @@ Cell[BoxData[
   RowBox[{"Transpose", "[", 
    RowBox[{"ReleaseHold", "@", 
     RowBox[{"{", 
-     RowBox[{"dataNames", ",", "data", ",", "dataR1", ",", "dataR2"}], 
+     RowBox[{"dataNames", ",", "dataGeneric", ",", "dataR1", ",", "dataR2"}], 
      "}"}]}], "]"}]}]], "Input",
  CellTags->{"i:3", "i:4"},
  CellLabel->
@@ -6901,8 +6906,8 @@ Cell[BoxData[{
    RowBox[{
     RowBox[{"{", 
      RowBox[{
-     "ff", ",", "a", ",", "aa", ",", "b", ",", "bb", ",", "g1", ",", "g2", ",",
-       "gg", ",", "sol", ",", "listGamma", ",", "listBeta", ",", 
+     "expCurve", ",", "a", ",", "aa", ",", "b", ",", "bb", ",", "g1", ",", "g2", ",",
+       "expCurveStep", ",", "sol", ",", "listGamma", ",", "listBeta", ",", 
       "numElements"}], "}"}], ",", "\[IndentingNewLine]", 
     RowBox[{
      RowBox[{"$AssumptionsSave", "=", "$Assumptions"}], ";", 
@@ -6941,8 +6946,9 @@ Cell[BoxData[{
       RowBox[{"fullRationalize", "[", "theGammaOverThr", "]"}]}], ";", 
      "\[IndentingNewLine]", "\[IndentingNewLine]", 
      RowBox[{"g2", "=", "1000"}], ";", "\[IndentingNewLine]", 
+     RowBox[{"(*", "2026-12-29: expCurve and expCurveStep were ff and gg, functions of inputDataForRICH`", "*)"}], "\[IndentingNewLine]", 
      RowBox[{
-      RowBox[{"ff", "[", 
+      RowBox[{"expCurve", "[", 
        RowBox[{"x_", ",", "a_", ",", "b_"}], "]"}], "=", 
       RowBox[{"a", "*", 
        RowBox[{"Exp", "[", 
@@ -6956,10 +6962,10 @@ Cell[BoxData[{
          RowBox[{
           RowBox[{
            RowBox[{
-            RowBox[{"ff", "[", 
+            RowBox[{"expCurve", "[", 
              RowBox[{"0", ",", "a", ",", "b"}], "]"}], "==", "g1"}], "&&", 
            RowBox[{
-            RowBox[{"ff", "[", 
+            RowBox[{"expCurve", "[", 
              RowBox[{"numElements", ",", "a", ",", "b"}], "]"}], "\[Equal]", 
             "g2"}]}], ",", 
           RowBox[{"{", 
@@ -6979,19 +6985,19 @@ Cell[BoxData[{
          RowBox[{"[", "1", "]"}], "]"}]}], "//", "N"}]}], ";", 
      "\[IndentingNewLine]", 
      RowBox[{
-      RowBox[{"gg", "[", 
+      RowBox[{"expCurveStep", "[", 
        RowBox[{"g_", ",", "a_", ",", "b_"}], "]"}], ":=", 
-      RowBox[{"ff", "[", 
+      RowBox[{"expCurve", "[", 
        RowBox[{"g", ",", "aa", ",", "bb"}], "]"}]}], ";", 
      "\[IndentingNewLine]", 
      RowBox[{"debugPrintD", "[", 
-      RowBox[{"DownValues", "@", "ff"}], "]"}], ";", "\[IndentingNewLine]", 
+      RowBox[{"DownValues", "@", "expCurve"}], "]"}], ";", "\[IndentingNewLine]", 
      RowBox[{"debugPrintD", "[", 
-      RowBox[{"DownValues", "@", "gg"}], "]"}], ";", "\[IndentingNewLine]", 
+      RowBox[{"DownValues", "@", "expCurveStep"}], "]"}], ";", "\[IndentingNewLine]", 
      RowBox[{"listGamma", "=", 
       RowBox[{"Table", "[", 
        RowBox[{
-        RowBox[{"gg", "[", 
+        RowBox[{"expCurveStep", "[", 
          RowBox[{"g", ",", "aa", ",", "bb"}], "]"}], ",", 
         RowBox[{"{", 
          RowBox[{"g", ",", "0", ",", "numElements"}], "}"}]}], "]"}]}], ";", 
@@ -12905,10 +12911,11 @@ Cell[BoxData[{
       RowBox[{"allExperimentResultsHeader", ",", "allExperimentResultsData"}],
        "]"}], "]"}], "]"}]}], ";"}], "\n", 
  RowBox[{
-  RowBox[{"dat", "=", 
-   RowBox[{"Join", "[", 
-    RowBox[{"allExperimentResultsHeader", ",", "allExperimentResultsData"}], 
-    "]"}]}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"allResultsRows", "=", 
+    RowBox[{"Join", "[", 
+     RowBox[{"allExperimentResultsHeader", ",", "allExperimentResultsData"}], 
+     "]"}]}], ";"}], RowBox[{"(*", "2026-12-29: was dat, a name of inputDataForRICH`", "*)"}]}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
    RowBox[{"ds", "=", 
@@ -13048,12 +13055,14 @@ Cell[BoxData[{
  RowBox[{
   RowBox[{"\[Alpha]Mom", "=", "0.01"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
-  RowBox[{"pMax", "=", "99"}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{"pPlotMax", "=", "99"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
-  RowBox[{"pMin", ":=", 
-   RowBox[{"1.1", "*", 
-    RowBox[{"momThr", "[", 
-     RowBox[{"theMass", ",", "thisRefrIndex"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"pPlotMin", ":=", 
+    RowBox[{"1.1", "*", 
+     RowBox[{"momThr", "[", 
+      RowBox[{"theMass", ",", "thisRefrIndex"}], "]"}]}]}], ";"}], 
+  RowBox[{"(*", "2026-12-29: pPlotMax and pPlotMin were pMax and pMin, names of rich`", "*)"}]}], "\[IndentingNewLine]", 
  RowBox[{"Plot", "[", 
   RowBox[{
    RowBox[{"{", "\[IndentingNewLine]", 
@@ -13077,12 +13086,12 @@ Cell[BoxData[{
           RowBox[{"\[Alpha]Mom", "*", "p"}]}]}], "]"}], ",", 
        "thisRefrIndex"}], "]"}]}], "\[IndentingNewLine]", "}"}], ",", 
    RowBox[{"{", 
-    RowBox[{"p", ",", "pMin", ",", "pMax"}], "}"}], ",", 
+    RowBox[{"p", ",", "pPlotMin", ",", "pPlotMax"}], "}"}], ",", 
    RowBox[{"PlotRange", "->", 
     RowBox[{"{", 
      RowBox[{
       RowBox[{"{", 
-       RowBox[{"pMin", ",", "pMax"}], "}"}], ",", 
+       RowBox[{"pPlotMin", ",", "pPlotMax"}], "}"}], ",", 
       RowBox[{"{", 
        RowBox[{"0", ",", "0.055"}], "}"}]}], "}"}]}], ",", 
    RowBox[{"GridLines", "->", "Automatic"}]}], "]"}], "\[IndentingNewLine]", 
@@ -13105,12 +13114,12 @@ Cell[BoxData[{
           RowBox[{"\[Alpha]Mom", "*", "p"}]}]}], "]"}], ",", 
        "thisRefrIndex"}], "]"}]}], "]"}], "\[IndentingNewLine]", ",", 
    RowBox[{"{", 
-    RowBox[{"p", ",", "pMin", ",", "pMax"}], "}"}], ",", 
+    RowBox[{"p", ",", "pPlotMin", ",", "pPlotMax"}], "}"}], ",", 
    RowBox[{"PlotRange", "->", 
     RowBox[{"{", 
      RowBox[{
       RowBox[{"{", 
-       RowBox[{"pMin", ",", "pMax"}], "}"}], ",", "All"}], "}"}]}], ",", 
+       RowBox[{"pPlotMin", ",", "pPlotMax"}], "}"}], ",", "All"}], "}"}]}], ",", 
    RowBox[{"GridLines", "->", "Automatic"}]}], "]"}]}], "Input",
  CellTags->{"i:3", "i:4"},
  CellLabel->
@@ -13170,13 +13179,13 @@ Cell[BoxData[
      "\[IndentingNewLine]", " ", ",", 
      RowBox[{"{", 
       RowBox[{"p", ",", "1", ",", 
-       RowBox[{"3", "pMax"}]}], "}"}], ",", 
+       RowBox[{"3", "pPlotMax"}]}], "}"}], ",", 
      RowBox[{"PlotRange", "->", 
       RowBox[{"{", 
        RowBox[{
         RowBox[{"{", 
          RowBox[{"0", ",", 
-          RowBox[{"3", "pMax"}]}], "}"}], ",", 
+          RowBox[{"3", "pPlotMax"}]}], "}"}], ",", 
         RowBox[{"{", 
          RowBox[{
           SuperscriptBox["10", 
@@ -13226,13 +13235,13 @@ Cell[BoxData[
      "\[IndentingNewLine]", " ", ",", 
      RowBox[{"{", 
       RowBox[{"p", ",", "1", ",", 
-       RowBox[{"3", "pMax"}]}], "}"}], ",", 
+       RowBox[{"3", "pPlotMax"}]}], "}"}], ",", 
      RowBox[{"PlotRange", "->", 
       RowBox[{"{", 
        RowBox[{
         RowBox[{"{", 
          RowBox[{"0", ",", 
-          RowBox[{"3", "pMax"}]}], "}"}], ",", 
+          RowBox[{"3", "pPlotMax"}]}], "}"}], ",", 
         RowBox[{"{", 
          RowBox[{
           SuperscriptBox["10", 
@@ -13396,12 +13405,12 @@ Cell[BoxData[
        RowBox[{"n", ",", "1.0012", ",", "1.0015", ",", "0.0001"}], "}"}]}], 
      "]"}], "]"}], ",", 
    RowBox[{"{", 
-    RowBox[{"p", ",", "1", ",", "pMax"}], "}"}], ",", 
+    RowBox[{"p", ",", "1", ",", "pPlotMax"}], "}"}], ",", 
    RowBox[{"PlotRange", "->", 
     RowBox[{"{", 
      RowBox[{
       RowBox[{"{", 
-       RowBox[{"0", ",", "pMax"}], "}"}], ",", 
+       RowBox[{"0", ",", "pPlotMax"}], "}"}], ",", 
       RowBox[{"{", 
        RowBox[{"0", ",", "0.055"}], "}"}]}], "}"}]}], ",", 
    RowBox[{"GridLines", "->", "Automatic"}]}], "]"}]], "Input",
@@ -13431,28 +13440,30 @@ In[1888]:=",ExpressionUUID->"03f6f8bd-5150-5940-8adc-df0fc3a17453"],
 
 Cell[BoxData[{
  RowBox[{
-  RowBox[{"y", "=."}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{"thetaChrOfBeta", "=."}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{"b", "=."}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{
-   RowBox[{"y", "[", 
-    RowBox[{"b_", ",", 
-     RowBox[{"n_", ":", "n0"}]}], "]"}], ":=", 
-   RowBox[{"ArcCos", "[", 
-    RowBox[{"1", "/", 
-     RowBox[{"(", 
-      RowBox[{"n", "*", "b"}], ")"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"thetaChrOfBeta", "[", 
+     RowBox[{"b_", ",", 
+      RowBox[{"n_", ":", "n0"}]}], "]"}], ":=", 
+    RowBox[{"ArcCos", "[", 
+     RowBox[{"1", "/", 
+      RowBox[{"(", 
+       RowBox[{"n", "*", "b"}], ")"}]}], "]"}]}], ";"}], 
+  RowBox[{"(*", "2026-12-29: was y, a name of inputDataForRICH`", "*)"}]}], "\n", 
  RowBox[{
   RowBox[{"printD", "@", 
-   RowBox[{"y", "[", 
+   RowBox[{"thetaChrOfBeta", "[", 
     RowBox[{"b", ",", "n0"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{"printD", "[", 
    RowBox[{
     RowBox[{"Series", "[", 
      RowBox[{
-      RowBox[{"y", "[", 
+      RowBox[{"thetaChrOfBeta", "[", 
        RowBox[{"b", ",", "n0"}], "]"}], ",", 
       RowBox[{"{", 
        RowBox[{"b", ",", "1", ",", "3"}], "}"}]}], "]"}], "//", 
@@ -13465,7 +13476,7 @@ Cell[BoxData[{
       RowBox[{"Normal", "[", 
        RowBox[{"Series", "[", 
         RowBox[{
-         RowBox[{"y", "[", 
+         RowBox[{"thetaChrOfBeta", "[", 
           RowBox[{"b", ",", "n"}], "]"}], ",", 
          RowBox[{"{", 
           RowBox[{"b", ",", "1", ",", "3"}], "}"}]}], "]"}], "]"}], "/.", 
@@ -13476,13 +13487,13 @@ Cell[BoxData[{
   RowBox[{
    RowBox[{"{", "\[IndentingNewLine]", 
     RowBox[{
-     RowBox[{"y", "[", 
+     RowBox[{"thetaChrOfBeta", "[", 
       RowBox[{"b", ",", "n0"}], "]"}], ",", "\[IndentingNewLine]", 
      RowBox[{"Evaluate", "[", 
       RowBox[{"Normal", "[", 
        RowBox[{"Series", "[", 
         RowBox[{
-         RowBox[{"y", "[", 
+         RowBox[{"thetaChrOfBeta", "[", 
           RowBox[{"b", ",", "n0"}], "]"}], ",", 
          RowBox[{"{", 
           RowBox[{"b", ",", "1", ",", "1"}], "}"}]}], "]"}], "]"}], "]"}], ",",
@@ -13491,7 +13502,7 @@ Cell[BoxData[{
       RowBox[{"Normal", "[", 
        RowBox[{"Series", "[", 
         RowBox[{
-         RowBox[{"y", "[", 
+         RowBox[{"thetaChrOfBeta", "[", 
           RowBox[{"b", ",", "n0"}], "]"}], ",", 
          RowBox[{"{", 
           RowBox[{"b", ",", "1", ",", "2"}], "}"}]}], "]"}], "]"}], "]"}], ",",
@@ -13500,7 +13511,7 @@ Cell[BoxData[{
       RowBox[{"Normal", "[", 
        RowBox[{"Series", "[", 
         RowBox[{
-         RowBox[{"y", "[", 
+         RowBox[{"thetaChrOfBeta", "[", 
           RowBox[{"b", ",", "n0"}], "]"}], ",", 
          RowBox[{"{", 
           RowBox[{"b", ",", "1", ",", "3"}], "}"}]}], "]"}], "]"}], "]"}]}], 
@@ -13596,7 +13607,7 @@ Cell[BoxData[{
        RowBox[{"k", ",", "2", ",", "1", ",", 
         RowBox[{"-", "0.5"}]}], "}"}]}], "]"}]}], "\[IndentingNewLine]", ",", 
    RowBox[{"{", 
-    RowBox[{"p", ",", "1", ",", "pMax"}], "}"}], ",", 
+    RowBox[{"p", ",", "1", ",", "pPlotMax"}], "}"}], ",", 
    RowBox[{"PlotRange", "->", 
     RowBox[{"{", 
      RowBox[{"0.02", ",", "0.09"}], "}"}]}], ",", 
