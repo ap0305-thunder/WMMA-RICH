@@ -62,6 +62,9 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   `hitsExactParaxialFromOPTICA` (same file and section): the hits of a track, exact (Optica, the optics of the run) and paraxial; `hitsExactParaxialGeometricalOptics` is the one of `geometricalOptics.wl`.
   `thetaPhiFromHitParaxial` (same file, at the end) is the inverse: thetaC and phiC (axes of the quartic) from a hit and an assumed emission point, second order (first with 1 as the last argument); `thetaPhiParaxialQuartic` compares both with the quartic.
   The source adds k nm to the wavelength of the k-th emission point, as a label: never select photons by wavelength.
+- Path lengths of an `optics.nb` run: `pathLengthsOptics.wl` (`` Global` ``), loaded last; two sections at the end of OPTICS ANALYSIS: `radiatorPathRun` (useful path of
+  each track: from the flat mirror, or from the gas entrance if the track does not cross it) and `timingPathRun` (particle path from the origin + photon path to the
+  focal surface; geometric mm, no refractive index).
 - The calculator's main code (`doCalcAllExperiment`, `doSetExperiment`, `doCalcExperiment`,
   `doCalcSignificance`, `experimentTable`, ...) is in the CALCULATOR BODY of `notebooks/calculator.nb`,
   in `` Global` ``, not in `src/`. Ignore its "UNFINISHED - WORK IN PROGRESS" section.
@@ -124,6 +127,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
 - `BackTraceTests.wlt` (also in `-quick`): the quartic back-tracing package against exact forward traces written in
   the test (flat mirror, quartz plate, pixel map, two mirror hypotheses); no Optica.
 - `ParaxialTests.wlt` (also in `-quick`): the paraxial matrix (displaced rays, and `paraxialRays...`) against the exact formulas of a tilted spherical mirror; no Optica.
+- `PathLengthTests.wlt` (also in `-quick`): the parts of `pathLengthsOptics.wl` that need no Optica.
 - `GeometricalOpticsTests.wlt` (also in `-quick`): the formulas of `geometricalOptics.wl` (hit after the mirror, paraxial matrix,
   emission-point error, `bestScreen`, flat mirror, quartz window) against traces written in the test and numerical derivatives; no Optica.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about

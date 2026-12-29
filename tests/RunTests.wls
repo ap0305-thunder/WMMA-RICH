@@ -22,9 +22,10 @@ quick = MemberQ[args, "-quick"];
    calcRICHYield run through RICHSimYield (about 35 s, full run only) *)
 (* 2026-12-20: BackTraceTests.wlt, the quartic back-tracing package (a few seconds, also in -quick) *)
 (* 2026-12-23: ParaxialTests.wlt, the paraxial matrix (src/paraxialMatrixOptics.wl) against exact formulas (also in -quick) *)
+(* 2026-12-29: PathLengthTests.wlt, the path lengths of src/pathLengthsOptics.wl (also in -quick) *)
 (* 2026-12-24: GeometricalOpticsTests.wlt, src/geometricalOptics.wl (a few seconds, also in -quick). It is the last one: that package
    has many public short names, so it is loaded after all the other tests *)
-files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt", "BackTraceTests.wlt", "ParaxialTests.wlt"}, If[quick, {}, {"YieldRegression.wlt", "SimYieldTests.wlt"}], {"GeometricalOpticsTests.wlt"}];
+files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt", "BackTraceTests.wlt", "ParaxialTests.wlt", "PathLengthTests.wlt"}, If[quick, {}, {"YieldRegression.wlt", "SimYieldTests.wlt"}], {"GeometricalOpticsTests.wlt"}];
 
 start = AbsoluteTime[];
 reports = AssociationMap[

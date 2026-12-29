@@ -275,7 +275,9 @@ $RICHProjectComponents = <|
     "quarticBackTrace.wl", "quarticBackTraceOptics.wl",
     (* 2026-12-23: paraxial (ABCD) matrix of a run (docs/optics/optics.pdf, section 5); after quarticBackTraceOptics.wl: it uses
        its functions that read the run *)
-    "paraxialMatrixOptics.wl"
+    "paraxialMatrixOptics.wl",
+    (* 2026-12-29: useful radiator path of the tracks, and particle + photon path (timing); after quarticBackTraceOptics.wl *)
+    "pathLengthsOptics.wl"
   },
   "geometricalOptics" -> {
     "cellStyleDataRules.wl",
