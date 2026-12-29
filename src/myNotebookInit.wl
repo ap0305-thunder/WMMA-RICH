@@ -1772,7 +1772,8 @@ saveAsPdfAllOutputCells[dir_: Automatic, imageSize_: Scaled[.8]] := Module[
 ClearAll[
   cellStylesEditorPalette, cellStylesScannerPalette,
   explicitCellBackground, restoreCellBackgrounds, cellOptionValueQ,
-  $editorProperties, editorEvaluatedQ, editorTagQ, editorCellText, editorNoSpaces, editorFindCells, editorNotebook, editorSearchBase, editorShowCell, editorSetStyle, $editorCommonStyles
+  $editorProperties, editorEvaluatedQ, editorTagQ, editorCellText, editorNoSpaces, editorFindCells, editorNotebook, editorSearchBase, editorShowCell, editorSetStyle, $editorCommonStyles,
+  editorKeyboardBack, editorButton, editorChoice, $editorChosenColor, editorMinimizeLabel, $editorMinimizeColor
 ];
 
 explicitCellBackground[cell_CellObject] := Module[{rules},
@@ -1797,7 +1798,7 @@ restoreCellBackgrounds[cells_List, backgrounds_List] := Module[{count},
 cellOptionValueQ[cell_CellObject, option_, desired : (True | False)] :=
   TrueQ[Quiet @ Check[CurrentValue[cell, option], $Failed] === desired];
 
-(* 2026-12-24: for the Edit panel: search by style and property together, also only within the selection; change of the style *)
+(* 2026-12-24: for the Edit panel (button "Cells" of the toolbar since 2026-12-29): search by style and property together, also only within the selection; change of the style *)
 
 (* 2026-12-25: evaluated: the cell has a label In[n]. The label is saved with the notebook, so it can be of an earlier session; *)
 (* the front end takes it away when the cell is changed *)
@@ -1871,10 +1872,34 @@ editorFindCells[list_List, style_String, prop_String, text_String] := Module[{ce
 ];
 
 (* 2026-12-25: the notebook to search: the input notebook. After typing in the panel this could be the panel itself, or none: *)
-(* then it is the notebook searched before *)
+(* 2026-12-29: then it is the last notebook used before the panel (Notebooks[] lists the last used first; it was the notebook *)
+(* searched before, which is wrong with two notebooks open), or the old one if there is none *)
 editorNotebook[old_] := Module[{new = InputNotebook[]},
-  If[Head[new] =!= NotebookObject || CurrentValue[new, WindowFrame] === "Palette", old, new]
+  If[Head[new] =!= NotebookObject || CurrentValue[new, WindowFrame] === "Palette",
+    SelectFirst[Notebooks[],
+      CurrentValue[#, WindowFrame] =!= "Palette" && CurrentValue[#, Visible] =!= False && # =!= MessagesNotebook[] &, old],
+    new]
 ];
+
+(* 2026-12-29: the window of the panel now takes the keyboard when it is clicked, or one could not type in "Contains" (the text *)
+(* went into the notebook). So each button, when it has done its work, gives the keyboard back to the notebook: *)
+(* editorButton is a Button that also does this *)
+editorKeyboardBack[] := Module[{notebook = editorNotebook[None]},
+  If[Head[notebook] === NotebookObject && InputNotebook[] =!= notebook, SetSelectedNotebook[notebook]]
+];
+SetAttributes[editorButton, HoldRest];
+editorButton[label_, action_, options___] := Button[label, action; editorKeyboardBack[], options];
+
+(* 2026-12-29: what is selected in the panel has a light green background (before, a grey hard to see) *)
+$editorChosenColor = RGBColor[0.68, 0.94, 0.68];
+editorChoice[label_, chosen : (True | False)] := Framed[
+  Style[label, Black, If[chosen, Bold, Plain]],
+  Background -> If[chosen, $editorChosenColor, White], FrameStyle -> GrayLevel[0.7], RoundingRadius -> 4, FrameMargins -> {{8, 8}, {4, 4}}
+];
+
+(* 2026-12-29: the button that makes the panel small and large again: light blue with "+/-" (it was green with "-") *)
+editorMinimizeLabel = Style["+/-", RGBColor[0, 0.25, 0.55], FontSize -> 11, Bold];
+$editorMinimizeColor = RGBColor[0.68, 0.86, 1];
 
 (* where Find searches: all the cells of the notebook, or, with within True, the cells selected in it *)
 (* (the bracket of a section selects all its cells). Scan, Previous and Next select one cell (shown), and Set Style leaves *)
@@ -1922,8 +1947,9 @@ cellStylesEditorPalette :=
         text = "",   (* 2026-12-25: text searched in the cells *)
         (* cells searched last, position in the cells found of the cell shown by Scan, Previous, Next, and that cell *)
         baseCells = {}, position = 0, shownCell = None,
-        propNames = Prepend[First /@ $editorProperties, "Any"], commonStyles = $editorCommonStyles,
-        bgColor = Lighter[Yellow, 0.6],
+        (* 2026-12-29: the properties in alphabetical order, as the styles *)
+        propNames = Prepend[Sort[First /@ $editorProperties], "Any"], commonStyles = $editorCommonStyles,
+        bgColor = Lighter[Yellow, 0.6], chooseMode,
         fmtOptions = {
           Background, FontColor, FontSize, FontWeight, FontSlant,
           FontFamily, TextAlignment, CellMargins,
@@ -1937,21 +1963,17 @@ cellStylesEditorPalette :=
           Row[
             {
               "Target: ",
-              SetterBar[
-                Dynamic[
-                  selectionMode,
-                  Function[newMode,
-                    If[previewing,
-                      restoreCellBackgrounds[previewCells, previewBackups]
-                    ];
-                    selectionMode = newMode;
-                    targetCells = {};
-                    previewing = False;
-                    previewCells = {};
-                    previewBackups = {};
-                  ]
-                ],
-                {"By Style" -> "Search", "Mouse Selection"}
+              (* 2026-12-29: two buttons, the selected one light green (it was a SetterBar, with the selected one in a dim grey) *)
+              editorButton[
+                Dynamic[editorChoice["Search", selectionMode === "By Style"]],
+                chooseMode["By Style"],
+                Appearance -> None
+              ],
+              Spacer[4],
+              editorButton[
+                Dynamic[editorChoice["Mouse Selection", selectionMode === "Mouse Selection"]],
+                chooseMode["Mouse Selection"],
+                Appearance -> None
               ]
             },
             Alignment -> Center
@@ -1967,12 +1989,11 @@ cellStylesEditorPalette :=
 
                   Row[
                     {
-                      Button[
-                        Style["-", White, FontSize -> 10, Bold],
+                      editorButton[
+                        editorMinimizeLabel,
                         minimized = False,
                         ImageSize -> {42, 18},
-                        Background -> RGBColor[0.2, 0.65, 0.25],
-                        Method -> "Queued"
+                        Background -> $editorMinimizeColor
                       ],
 
                       Spacer[8],
@@ -1989,8 +2010,7 @@ cellStylesEditorPalette :=
                           NotebookClose[EvaluationNotebook[]]
                         ),
                         ImageSize -> {42, 18},
-                        Background -> RGBColor[0.78, 0.18, 0.18],
-                        Method -> "Queued"
+                        Background -> RGBColor[0.78, 0.18, 0.18]
                       ]
                     },
                     Alignment -> Center
@@ -2070,20 +2090,23 @@ cellStylesEditorPalette :=
                     Alignment -> Center
                   ],
 
-                  Row[
-                    {
-                      Checkbox[
-                        Dynamic[within, (within = #; targetCells = {}) &],
-                        Enabled -> Dynamic[selectionMode === "By Style"]
-                      ],
-                      " only within the selected cells"
-                    },
-                    Alignment -> Center
+                  Framed[   (* 2026-12-29: light green when on *)
+                    Row[
+                      {
+                        Checkbox[
+                          Dynamic[within, (within = #; targetCells = {}) &],
+                          Enabled -> Dynamic[selectionMode === "By Style"]
+                        ],
+                        " only within the selected cells "
+                      },
+                      Alignment -> Center
+                    ],
+                    Background -> Dynamic[If[within, $editorChosenColor, None]], FrameStyle -> None, RoundingRadius -> 4, FrameMargins -> 2
                   ],
 
                   Row[
                     {
-                      Button[
+                      editorButton[
                         "Refresh Styles",
                         Module[{cells, rawStyles},
                           If[previewing,
@@ -2103,7 +2126,7 @@ cellStylesEditorPalette :=
                         ImageSize -> 120
                       ],
 
-                      Button[
+                      editorButton[
                         "Find",
                         Module[{},
                           If[selectionMode === "By Style",
@@ -2134,7 +2157,7 @@ cellStylesEditorPalette :=
                   (* 2026-12-25: and has a yellow background, as in the old Scan panel, until the next search or Unpreview *)
                   Row[
                     {
-                      Button[
+                      editorButton[
                         "Scan",
                         nb = editorNotebook[nb];
                         If[previewing,
@@ -2157,7 +2180,7 @@ cellStylesEditorPalette :=
                         Enabled -> Dynamic[selectionMode === "By Style"]
                       ],
 
-                      Button[
+                      editorButton[
                         "Previous",
                         If[targetCells =!= {},
                           If[previewing, restoreCellBackgrounds[previewCells, previewBackups]];
@@ -2171,7 +2194,7 @@ cellStylesEditorPalette :=
                         Enabled -> Dynamic[selectionMode === "By Style"]
                       ],
 
-                      Button[
+                      editorButton[
                         "Next",
                         If[targetCells =!= {},
                           If[previewing, restoreCellBackgrounds[previewCells, previewBackups]];
@@ -2192,7 +2215,7 @@ cellStylesEditorPalette :=
                     Module[{cells},
                       cells =
                         If[selectionMode === "Mouse Selection",
-                          SelectedCells[InputNotebook[]],
+                          SelectedCells[editorNotebook[nb]],
                           targetCells
                         ];
 
@@ -2210,12 +2233,12 @@ cellStylesEditorPalette :=
                     ]
                   ],
 
-                  Button[
+                  editorButton[
                     Dynamic[If[previewing, "Unpreview (restore)", "Preview Matches"]],
                     Module[{cells},
                       cells =
                         If[selectionMode === "Mouse Selection",
-                          SelectedCells[InputNotebook[]],
+                          SelectedCells[editorNotebook[nb]],
                           targetCells
                         ];
 
@@ -2247,12 +2270,12 @@ cellStylesEditorPalette :=
 
                         Row[
                           {
-                            Button[
+                            editorButton[
                               "Clear Format",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
 
@@ -2275,12 +2298,12 @@ cellStylesEditorPalette :=
                               ImageSize -> 100
                             ],
 
-                            Button[
+                            editorButton[
                               "Clear Backgr.",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
 
@@ -2304,12 +2327,12 @@ cellStylesEditorPalette :=
 
                         Row[
                           {
-                            Button[
+                            editorButton[
                               "Set Background",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
 
@@ -2335,12 +2358,12 @@ cellStylesEditorPalette :=
                         (* 2026-12-24: change of the style; the other options of the cells are kept *)
                         Row[
                           {
-                            Button[
+                            editorButton[
                               "Set Style",
                               Module[{cells, changed},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
 
@@ -2373,12 +2396,12 @@ cellStylesEditorPalette :=
 
                         Row[
                           {
-                            Button[
+                            editorButton[
                               "Set InitCell",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
                                 Do[
@@ -2388,12 +2411,12 @@ cellStylesEditorPalette :=
                               ],
                               ImageSize -> 100
                             ],
-                            Button[
+                            editorButton[
                               "Unset InitCell",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
                                 Do[
@@ -2409,12 +2432,12 @@ cellStylesEditorPalette :=
 
                         Row[
                           {
-                            Button[
+                            editorButton[
                               "Evaluatable",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
                                 Do[
@@ -2424,12 +2447,12 @@ cellStylesEditorPalette :=
                               ],
                               ImageSize -> 100
                             ],
-                            Button[
+                            editorButton[
                               "Non-Eval.",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
                                 Do[
@@ -2445,12 +2468,12 @@ cellStylesEditorPalette :=
 
                         Row[
                           {
-                            Button[
+                            editorButton[
                               "Editable",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
                                 Do[
@@ -2460,12 +2483,12 @@ cellStylesEditorPalette :=
                               ],
                               ImageSize -> 100
                             ],
-                            Button[
+                            editorButton[
                               "Read-only",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
                                 Do[
@@ -2481,12 +2504,12 @@ cellStylesEditorPalette :=
 
                         Row[
                           {
-                            Button[
+                            editorButton[
                               "Open Cells",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
                                 Do[
@@ -2496,12 +2519,12 @@ cellStylesEditorPalette :=
                               ],
                               ImageSize -> 100
                             ],
-                            Button[
+                            editorButton[
                               "Close Cells",
                               Module[{cells},
                                 cells =
                                   If[selectionMode === "Mouse Selection",
-                                    SelectedCells[InputNotebook[]],
+                                    SelectedCells[editorNotebook[nb]],
                                     targetCells
                                   ];
                                 Do[
@@ -2525,12 +2548,11 @@ cellStylesEditorPalette :=
 
                   Row[
                     {
-                      Button[
-                        Style["-", White, FontSize -> 10, Bold],
+                      editorButton[
+                        editorMinimizeLabel,
                         minimized = True,
                         ImageSize -> {42, 18},
-                        Background -> RGBColor[0.2, 0.65, 0.25],
-                        Method -> "Queued"
+                        Background -> $editorMinimizeColor
                       ],
 
                       Spacer[8],
@@ -2547,8 +2569,7 @@ cellStylesEditorPalette :=
                           NotebookClose[EvaluationNotebook[]]
                         ),
                         ImageSize -> {42, 18},
-                        Background -> RGBColor[0.78, 0.18, 0.18],
-                        Method -> "Queued"
+                        Background -> RGBColor[0.78, 0.18, 0.18]
                       ]
                     },
                     Alignment -> Center
@@ -2565,7 +2586,18 @@ cellStylesEditorPalette :=
       ],
 
       Initialization :> (
-        nb = InputNotebook[];
+        nb = editorNotebook[InputNotebook[]];
+        (* 2026-12-29: change between Search and Mouse Selection (before, inside the SetterBar) *)
+        chooseMode[newMode_] := (
+          If[previewing,
+            restoreCellBackgrounds[previewCells, previewBackups]
+          ];
+          selectionMode = newMode;
+          targetCells = {};
+          previewing = False;
+          previewCells = {};
+          previewBackups = {};
+        );
         Module[{cells, rawStyles},
           cells = Cells[nb];
           rawStyles = Quiet[CurrentValue[cells, CellStyle]];
@@ -2582,7 +2614,9 @@ cellStylesEditorPalette :=
       )
     ],
 
-    WindowTitle -> "Cell Batch Editor"
+    WindowTitle -> "Cell Batch Editor",
+    (* 2026-12-29: a palette does not take the keyboard when clicked: what was typed in "Contains" went into the notebook *)
+    WindowClickSelect -> True
   ];
 
 
@@ -2669,7 +2703,8 @@ dockedCellsToolbar[notebook_: None] := Cell[
         FrontEndTokenExecute["CellGroup"],
       dockedCellsLabel["Sav", RGBColor[0, 2/3, 0], RGBColor[0.88, 1, 0.88]] :>
         FrontEndTokenExecute["Save"],
-      dockedCellsLabel["Edit", RGBColor[0, 0.4, 0.8], RGBColor[0.88, 0.94, 1]] :>
+      (* 2026-12-29: "Cells" (owner); it was "Edit" *)
+      dockedCellsLabel["Cells", RGBColor[0, 0.4, 0.8], RGBColor[0.88, 0.94, 1]] :>
         myNotebookInit`cellStylesEditorPalette,
       dockedCellsLabel["Mark", RGBColor[0, 0.4, 0.8], RGBColor[0.88, 0.94, 1]] :>
         myNotebookInit`pushHistory[],
