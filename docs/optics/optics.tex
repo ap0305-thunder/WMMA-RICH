@@ -1,4 +1,4 @@
-% optics.tex -- 2026-12-26
+% optics.tex -- 2026-12-26; 2026-12-29: results with the gas from z = 985 mm (RICH1) and 9450 mm (RICH2)
 % The optics of the RICH detectors: one document in place of geometrical-optics-formulas, paraxial-report, PARAXIAL_MATRIX.md,
 % two_mirror_tilted_ray_matrix, BACKTRACING.md and GEOMETRICAL_OPTICS_REVIEW.md. The figures are drawn here, no other file is needed.
 % Compile: latexmk -pdf optics.tex
@@ -67,7 +67,7 @@
 \begin{document}
 \begin{center}
 {\LARGE The optics of the RICH detectors}\\[5pt]
-{\large Ray tracing with spherical mirrors, paraxial matrix, back-tracing}\\[7pt] 2026-12-26
+{\large Ray tracing with spherical mirrors, paraxial matrix, back-tracing}\\[7pt] 2026-12-29
 \end{center}
 
 \noindent
@@ -749,7 +749,7 @@ $2\cdot10^{-4}$~mm.
 \label{sec:matrixerror}
 
 A photon from the start point has $\mathbf{x}=0$, so $\mathbf{a}=B^{-1}\mathbf{x}'$. For a square pixel of side $p_\mathrm{pix}$ and a diagonal $B$, the error on
-the direction is $p_\mathrm{pix}/(\sqrt{12}\,B_{jj})$: about 0.47~mrad for 2.875~mm and $B=1773$~mm/rad.
+the direction is $p_\mathrm{pix}/(\sqrt{12}\,B_{jj})$: about 0.47~mrad for 2.875~mm and $B=1771$~mm/rad.
 
 \paragraph{Both Cherenkov angles from a hit.} \code{thetaPhiFromHitParaxial} uses this relation for a hit $\mathbf{d}$ and an assumed emission point. With $\mathbf{h}$ the hit
 of the track and $\mathbf{o}_1$, $\mathbf{o}_2$ the directions 1 and 2 perpendicular to the central ray at the screen,
@@ -760,7 +760,8 @@ of the track and $\mathbf{o}_1$, $\mathbf{o}_2$ the directions 1 and 2 perpendic
 \end{equation}
 The assumed emission point enters only in $B=B_0-s_eA$. The program returns the azimuth of the quartic, $\pi-\psi$. Against the quartic (section~\ref{sec:back}), with
 the same hits and the same assumed point, the middle of the track (2026-12-28), the RMS and the largest difference on $\gamma$ are, in mrad: 0.16 and 0.36 for RICH1 2022,
-0.12 and 0.27 for RICH2 2022, 0.12 and 0.22 (H), 0.07 and 0.16 (L) for the split RICH1, 0.09 and 0.22 (H), 0.04 and 0.08 (L) for the split RICH2. On a full ring
+0.12 and 0.27 for RICH2 2022, 0.12 and 0.22 (H), 0.07 and 0.16 (L) for the split RICH1, 0.09 and 0.22 (H), 0.04 and 0.08 (L) for the split RICH2. (These runs, and those
+of the second order below, had the old start of the gas, section~\ref{sec:results}; with the new one the RMS changes by at most 0.01~mrad.) On a full ring
 the mean difference is within a few hundredths of a mrad: the aberrations, of second order, change sign around the ring.
 
 \paragraph{The same to the second order.} The aberrations add to $\mathbf{x}'$ the terms of second order in $\mathbf{a}$ (2026-12-28):
@@ -776,7 +777,8 @@ terms with the last $\mathbf{a}$, subtracts them from $\mathbf{x}'$ and applies 
 last argument it uses \eqref{eq:invert}. Against the quartic, as above, the RMS and the largest difference on $\gamma$ become, in mrad:
 0.042 and 0.115 for RICH1 2022, 0.005 and 0.078 for RICH2 2022 (0.012 without the two photons that miss the window), 0.023 and 0.121 (H), 0.006 and 0.048 (L) for the split RICH1,
 0.005 and 0.029 (H), 0.0004 and 0.001 (L) for the split RICH2. In the split optics the largest ones are at the boundary between L and H, where the fit over the tracks is extrapolated.
-The fit over the tracks is now the limit: with order 2 the hit of the track is wrong by up to 0.8~mm in RICH2 2022, and the RMS there is 0.08~mrad. With \code{Automatic},
+The fit over the tracks is now the limit: with order 2 the hit of the track is wrong by up to 0.8~mm in RICH2 2022, and the RMS there is 0.08~mrad; with the 8 tracks
+of the run of 2026-12-29 in RICH1 FTDR, by up to 2.5~mm, and the RMS is 0.74~mrad: there choose more tracks (\code{manyTracks}). With \code{Automatic},
 \code{paraxialRaysFit} takes order 3 for each mirror with enough different tracks, otherwise 2. The spread from the unknown emission point does not change.
 
 \paragraph{Emission-point error.} A photon emitted 1~mm farther along the track, with the same direction, is displaced sideways by a vector $\mathbf{x}_1$
@@ -786,7 +788,7 @@ $B^{-1}A\,\mathbf{x}_1$; only the part along $\mathbf{x}_1$ changes $\gamma$. Fo
   \sigma_\gamma\simeq\frac{\Lambda}{\sqrt{12}}\,\Bigl\langle\Bigl|\frac{\mathbf{x}_1}{|\mathbf{x}_1|}\cdot B^{-1}A\,\mathbf{x}_1\Bigr|\Bigr\rangle_\text{photons}
   \label{eq:firstgen}
 \end{equation}
-This is the definition of the focusing error of \code{doEvalOpticsPerformance}, so the two compare directly. With diagonal matrices, the track as central ray, and $\psi$ the azimuth of the photon from direction 1,
+This is the definition of the focusing error of \code{doEvalOpticsPerformance}, so the two compare directly: in both, $\Lambda$ is the useful path of the track. With diagonal matrices, the track as central ray, and $\psi$ the azimuth of the photon from direction 1,
 \begin{equation}
   \sigma_\gamma(\psi)\simeq\frac{\Lambda}{\sqrt{12}}\,\sin\gamma\,
   \Bigl|\frac{A_1}{B_1}\cos^2\psi+\frac{A_2}{B_2}\sin^2\psi\Bigr| .
@@ -799,30 +801,30 @@ can lower. For $\Delta$ much smaller than $R/2$, \approxim
   \sigma_\gamma\ \gtrsim\ \frac{\Lambda\,\sin\gamma}{\sqrt{12}}\;\frac{\Delta}{\pi\,(R/2)^2} .
   \label{eq:floor}
 \end{equation}
-For RICH1 2022 at $\theta_V=124$~mrad ($i=17.7^\circ$, $\Delta=177$~mm, $\Lambda\simeq1$~m, $\gamma=50.9$~mrad) this is 0.25~mrad. Figure~\ref{fig:scan} shows the full
+For RICH1 2022 at $\theta_V=124$~mrad ($i=17.7^\circ$, $\Delta=177$~mm, $\Lambda=1.12$~m, $\gamma=50.9$~mrad) this is 0.28~mrad. Figure~\ref{fig:scan} shows the full
 dependence: the present screen is already close to the minimum.
 
 \begin{figure}[ht!]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.76\textwidth,height=5.6cm,xlabel={move of the screen $s$ along the ray (mm)},
-  ylabel={$\sigma_\gamma$ (mrad)},xmin=-150,xmax=250,ymin=0,ymax=0.95,grid=major,grid style={gray!25},
+  ylabel={$\sigma_\gamma$ (mrad)},xmin=-150,xmax=250,ymin=0,ymax=1.05,grid=major,grid style={gray!25},
   tick label style={font=\small},label style={font=\small}]
-\addplot[thick,blue!60!black] coordinates {(-150,0.8841) (-140,0.8327) (-130,0.7817) (-120,0.7311) (-110,0.6810)
- (-100,0.6312) (-90,0.5819) (-80,0.5331) (-70,0.4846) (-60,0.4365) (-50,0.3888) (-40,0.3497) (-30,0.3208) (-20,0.2981)
- (-10,0.2804) (0,0.2671) (10,0.2576) (20,0.2518) (30,0.2494) (40,0.2503) (50,0.2543) (60,0.2613) (70,0.2715) (80,0.2847)
- (90,0.3011) (100,0.3209) (110,0.3444) (120,0.3723) (130,0.4071) (140,0.4482) (150,0.4889) (160,0.5293) (170,0.5693)
- (180,0.6091) (190,0.6486) (200,0.6878) (210,0.7267) (220,0.7653) (230,0.8036) (240,0.8417) (250,0.8795)};
-\addplot[dashed,red!75!black] coordinates {(-48.5,0) (-48.5,0.95)};
-\addplot[dashed,red!75!black] coordinates {(128.9,0) (128.9,0.95)};
-\addplot[dashed,gray] coordinates {(31.6,0) (31.6,0.95)};
+\addplot[thick,blue!60!black] coordinates {(-150,0.9817) (-140,0.9248) (-130,0.8683) (-120,0.8122) (-110,0.7566) (-100,0.7014) (-90,0.6467) (-80,0.5925) (-70,0.5386)
+ (-60,0.4852) (-50,0.4322) (-40,0.3887) (-30,0.3567) (-20,0.3315) (-10,0.3120) (0,0.2973) (10,0.2869) (20,0.2806)
+ (30,0.2780) (40,0.2791) (50,0.2837) (60,0.2917) (70,0.3032) (80,0.3180) (90,0.3365) (100,0.3587) (110,0.3850)
+ (120,0.4163) (130,0.4553) (140,0.5012) (150,0.5468) (160,0.5920) (170,0.6369) (180,0.6814) (190,0.7257) (200,0.7696)
+ (210,0.8132) (220,0.8565) (230,0.8995) (240,0.9422) (250,0.9846)};
+\addplot[dashed,red!75!black] coordinates {(-48.5,0) (-48.5,1.05)};
+\addplot[dashed,red!75!black] coordinates {(128.9,0) (128.9,1.05)};
+\addplot[dashed,gray] coordinates {(31.6,0) (31.6,1.05)};
 \node[red!75!black,font=\footnotesize,anchor=south,rotate=90] at (axis cs:-50,0.70) {focus, plane 1};
 \node[red!75!black,font=\footnotesize,anchor=south,rotate=90] at (axis cs:127,0.70) {focus, plane 2};
 \node[gray!60!black,font=\footnotesize,anchor=south,rotate=90] at (axis cs:30,0.72) {$s_\mathrm{best}$};
 \end{axis}
 \end{tikzpicture}
 \caption{Emission-point error, first order \eqref{eq:first}, against the position of the screen, for track~1 of RICH1 2022 in \code{optics.nb}
-($\theta_V=124$~mrad, $\Lambda=1001$~mm). $s=0$ is the present screen.}
+($\theta_V=124$~mrad, $\Lambda=1116$~mm). $s=0$ is the present screen.}
 \label{fig:scan}
 \end{figure}
 
@@ -849,8 +851,9 @@ $c=\cos i$ and $\lambda=2\sin i/R^2$, the elements that are not zero are
 They vanish at normal incidence. If the focal plane is tilted, with $T_j$ the tangents of the tilt in the two directions,
 $x'_k$ gets also $-(T_1x'_1+T_2x'_2)\,a'_k$, with $\mathbf{x}'$ and $\mathbf{a}'$ of the first order.
 \limitsof{$\cos i>0$; an expansion around one ray: no losses at the edges of the mirrors, no photons on another path. At normal
-incidence the two directions are not defined, but then they are equivalent. Accuracy: tables \ref{tab:tracks} and \ref{tab:fulltrace}. In the split optics $\Lambda$ is the
-full emission length of the track, also when a mirror receives only a part of the emission points.}
+incidence the two directions are not defined, but then they are equivalent. Accuracy: tables \ref{tab:tracks} and \ref{tab:fulltrace}. In \code{paraxialOpticsRun} $\Lambda$ is
+the useful path of the track: from its crossing of a flat mirror, or from its entrance in the gas if it crosses none, to the primary mirror (split optics: the same length for
+both mirrors). The light emitted before a flat mirror is lost, so in the FTDR and split optics $\Lambda$ is shorter than the path in the gas.}
 
 \subsection{Best screen for many tracks}
 \label{sec:bestscreen}
@@ -1108,10 +1111,11 @@ $\phi_e$ is \code{fracOfTrackPath}, 0.5 in \code{optics.nb}. Not $\phi_e=1$: the
 \emph{emission-point matrix} has the error on $\gamma$ for each true fraction (rows) and each assumed one (columns), at a fixed azimuth.
 
 \paragraph{Split optics.} The primary mirror (L or H) of a photon is not known: \code{quarticBackTraceSplit} solves for both and keeps both. The wrong mirror gives an angle far from
-the expected one: median 46~mrad away in RICH1, more than 50 in RICH2; it was closer to the true angle than the right one for 1 photon of 465 in RICH1, for none of 2697 in RICH2.
+the expected one: median 45~mrad away in RICH1, 33 in RICH2 (2026-12-29); it was never closer to the true angle than the right one, for 1226 photons in RICH1 and 2366 in RICH2
+(with an earlier geometry of RICH1, 1 photon of 465).
 \limitsof{For two points anywhere in the sphere (Alhazen's problem) there can be three roots between 0 and $\Omega$, or the true one can be outside: among 1489 random pairs this
 happened 353 and 78 times. The code then takes the first root it finds; it returns their number, which must be 1. A curved secondary or tertiary mirror: the method does not apply, and \code{backTraceOpticsRun} returns \code{Missing["CurvedMirror"]}. Photons that enter the window through its
-side (3 of 1403 in RICH2 2022) come back 1.2 to 1.5~mrad off. The index of the window is the one at the mean wavelength. The older back-tracing by repeated
+side (5 of 2448 in RICH2 2022) come back up to 1.7~mrad off. The index of the window is the one at the mean wavelength. The older back-tracing by repeated
 traces in \file{src/optics.wl} (\code{generalBackTrace}) works for any optics in principle, but does not run as it is and is not used.}
 
 %=====================================================================================================================
@@ -1150,14 +1154,14 @@ In \code{geometricalOptics.nb}, or in a kernel after \code{LoadRICHCase["geometr
 \begin{wl}
 (* the hit: start, direction, R, normal and position of the focal plane; result {183.7383, 310.8748, 1700.} *)
 hitAfterMirror[{100., -300., 500.}, {Sin[.2] Cos[1.], Sin[.2] Sin[1.], Cos[.2]}, 3650, {0, 0, 1}, 1700]
-(* a track: middle emission point 1600 mm from the start, vertical angle 0.05 rad; RICH1 2022 *)
+(* a track: middle emission point 1550 mm from the start, vertical angle 0.05 rad; RICH1 2022 *)
 turn = RotationMatrix[28.4 Degree, {-1, 0, 0}];
 trackDir = turn . {0., Sin[0.05], Cos[0.05]};
-middle = {0., -110.379, 1757.274} + 1600.*trackDir;
+middle = {0., -110.379, 1757.274} + 1550.*trackDir;
 matrixAfterMirror[middle, trackDir, 3650, {0, 0, 1}, 1685.823]   (* "A", "B", "C", "D", "dA", "dB", ... *)
-emissionPointError[middle, trackDir, 0.05, 1000., 3650, {0, 0, 1}, 1685.823]  (* 0.208 mrad *)
+emissionPointError[middle, trackDir, 0.05, 1120., 3650, {0, 0, 1}, 1685.823]  (* 0.233 mrad *)
 (* best screen for a list of tracks; the last argument is the axis of the tilt, None: no tilt *)
-bestScreen[{{middle, trackDir}}, 0.05, 1000., 3650, {0, 0, 1}, {0., 1117.154, 1685.823}, {-1, 0, 0}]
+bestScreen[{{middle, trackDir}}, 0.05, 1120., 3650, {0, 0, 1}, {0., 1117.154, 1685.823}, {-1, 0, 0}]
 (* a window of 8 mm: to add as last argument of emissionPointError, bestScreen, hitAfterMirrorWindow *)
 plate = {{0, 0, 1}, 8., 1.4701/1.0014};
 \end{wl}
@@ -1245,6 +1249,10 @@ section~\ref{sec:hit} cannot be used for it.
 \subsection{Results}
 \label{sec:results}
 
+\paragraph{Start of the gas} (2026-12-29). The gas, and the emission of the photons, starts at $z=985$~mm in RICH1 and 9450~mm in RICH2; before it was 1099 and 9578~mm. All
+the results of this section are with the new start. For a track that crosses no flat mirror (2022 optics) the emission-point error is larger than before: 11 to 12\,\% in RICH1,
+6 to 7\,\% in RICH2. For a track that crosses one the useful path starts at the flat mirror, and nothing changes for the photons that reach the screen.
+
 \begin{table}[ht!]
 \centering\small
 \begin{tabular}{@{}l r c c c c@{}}
@@ -1253,17 +1261,18 @@ section~\ref{sec:hit} cannot be used for it.
 \cmidrule(l){4-6}
 Track $\{\theta_V,\theta_H\}$ (rad) & (degrees) & plane 1, plane 2 (mm) & exact & first order & second order \\
 \midrule
-RICH1 2022 $\{0.05,0\}$ & 16.0 & $-81.4,\ +63.0$ & 0.208 & 0.203 & 0.205 \\
-RICH1 2022 $\{0.05,0.3\}$ & 17.5 & $-46.9,\ +125.5$ & 0.257 & 0.255 & 0.259 \\
-RICH1 2022 $\{0.124,0\}$ & 17.7 & $-51.1,\ +126.2$ & 0.260 & 0.259 & 0.263 \\
-RICH1 2022 $\{0.25,0\}$ & 20.4 & $+18.4,\ +255.4$ & 0.570 & 0.580 & 0.579 \\
-RICH1 2022 $\{0.25,0.3\}$ & 21.4 & $+59.9,\ +321.0$ & 0.820 & 0.830 & 0.829 \\
+RICH1 2022 $\{0.05,0\}$ & 16.0 & $-81.4,\ +63.0$ & 0.233 & 0.227 & 0.230 \\
+RICH1 2022 $\{0.05,0.3\}$ & 17.5 & $-46.9,\ +125.5$ & 0.287 & 0.285 & 0.289 \\
+RICH1 2022 $\{0.124,0\}$ & 17.7 & $-51.1,\ +126.2$ & 0.291 & 0.289 & 0.293 \\
+RICH1 2022 $\{0.25,0\}$ & 20.4 & $+18.4,\ +255.4$ & 0.638 & 0.647 & 0.647 \\
+RICH1 2022 $\{0.25,0.3\}$ & 21.4 & $+59.9,\ +321.0$ & 0.916 & 0.926 & 0.925 \\
 RICH1 Upg2 $\{0.05,0\}$ & 1.7 & $+3.5,\ +5.8$ & 0.006 & 0.010 & 0.010 \\
 RICH1 Upg2 $\{0.05,0.3\}$ & 10.2 & $-0.3,\ +82.4$ & 0.093 & 0.088 & 0.099 \\
 \bottomrule
 \end{tabular}
-\caption{Emission-point error of single tracks (geometries of table~\ref{tab:geo}, $\gamma=50$~mrad, $\Lambda=1$~m, middle emission point 1600~mm from the start), with
-\code{emissionPointError} (exact) and with the matrix. Foci: positive beyond the screen.}
+\caption{Emission-point error of single tracks (geometries of table~\ref{tab:geo}, $\gamma=50$~mrad), with
+\code{emissionPointError} (exact) and with the matrix. Emission length and distance of its middle from the start of the track: $\Lambda=1.12$~m and 1550~mm for 2022 (the gas from $z=985$~mm), 1~m and
+1600~mm for Upg2 (from the flat mirror). Foci: positive beyond the screen.}
 \label{tab:tracks}
 \end{table}
 
@@ -1273,56 +1282,64 @@ RICH1 Upg2 $\{0.05,0.3\}$ & 10.2 & $-0.3,\ +82.4$ & 0.093 & 0.088 & 0.099 \\
 \toprule
 Tracks $\theta_V$; $\theta_H$ (rad) & Now (mrad) & Move only & Move and tilt \\
 \midrule
-2022: the 5 of table~\ref{tab:tracks} & 0.485 & 69 mm: 0.362 & 68 mm, $19^\circ$: 0.312 \\
-2022: 0.05, 0.124, 0.25; 0, 0.15, 0.3 & 0.453 & 67 mm: 0.343 & 62 mm, $16^\circ$: 0.304 \\
-2022: 0.05, 0.124; 0, 0.15, 0.3 & 0.273 & 26 mm: 0.258 & 27 mm, $2^\circ$: 0.258 \\
+2022: the 5 of table~\ref{tab:tracks} & 0.542 & 69 mm: 0.405 & 68 mm, $19^\circ$: 0.348 \\
+2022: 0.05, 0.124, 0.25; 0, 0.15, 0.3 & 0.506 & 67 mm: 0.384 & 62 mm, $16^\circ$: 0.340 \\
+2022: 0.05, 0.124; 0, 0.15, 0.3 & 0.305 & 26 mm: 0.289 & 28 mm, $2^\circ$: 0.289 \\
 Upg2: 0.05; 0, 0.1, 0.2, 0.3 & 0.053 & 14 mm: 0.045 & 20 mm, $-3^\circ$: 0.045 \\
 Upg2: 0.025, 0.05, 0.1; 0, 0.15, 0.3 & 0.058 & 16 mm: 0.049 & 17 mm, $0^\circ$: 0.049 \\
 \bottomrule
 \end{tabular}
-\caption{Best screen (\code{bestScreen}): quadratic mean of $\sigma_\gamma$ over the tracks. All the moves are away from the mirror. For 2022 the tilt moves the
+\caption{Best screen (\code{bestScreen}): quadratic mean of $\sigma_\gamma$ over the tracks, with the emission of table~\ref{tab:tracks}. All the moves are away from the mirror. For 2022 the tilt moves the
 side of the large $\theta_V$ farther away.}
 \label{tab:screen}
 \end{table}
 
 \begin{itemize}
 \setlength{\itemsep}{2pt}
-\item \textbf{RICH1 2022.} The gain comes almost only from the tracks at the edge: with move and tilt $\{0.25,0.3\}$ goes from 0.820 to 0.393~mrad and $\{0.25,0\}$ from 0.570 to 0.346,
-while $\{0.05,0\}$ goes from 0.208 to 0.244. For the others the error is set by the astigmatism. So the result depends on the weights. The minimum is flat in the tilt: between $10^\circ$ and
+\item \textbf{RICH1 2022.} The gain comes almost only from the tracks at the edge: with move and tilt $\{0.25,0.3\}$ goes from 0.916 to 0.440~mrad and $\{0.25,0\}$ from 0.638 to 0.387,
+while $\{0.05,0\}$ goes from 0.233 to 0.272. For the others the error is set by the astigmatism. So the result depends on the weights. The minimum is flat in the tilt: between $10^\circ$ and
 $25^\circ$ the mean changes by about 3\,\%. With the tilt the light reaches the screen at 13 to 21 degrees from its normal; now at 0 to 3.
-\item \textbf{In the real positions} (example only: that detector is built) the centre of the 2022 screen would move by $+61$~mm in $y$ and $+38$~mm in $z$, and \code{tiltScreen} go from 57.8 to 38.5 degrees.
+\item \textbf{In the real positions} (example only: that detector is built) the centre of the 2022 screen would move by $+60$~mm in $y$ and $+38$~mm in $z$, and \code{tiltScreen} go from 57.8 to 38.5 degrees.
 \item \textbf{RICH1 Upg2.} Little to gain, and a compromise: $\{0.05,0\}$ gets worse and $\{0.05,0.3\}$ better.
-\item \textbf{The window} of 2022 (8~mm, 200~mm before the screen, $n=1.4701$ at 400~nm, gas 1.0014) changes little: 0.493~mrad now, 0.311 with the best screen (72~mm, $19^\circ$). If the
+\item \textbf{The window} of 2022 (8~mm, 200~mm before the screen, $n=1.4701$ at 400~nm, gas 1.0014) changes little: 0.550~mrad now, 0.348 with the best screen (71~mm, $19^\circ$). If the
 reconstruction ignores it, $\gamma$ is too small by 0.05~mrad on average.
 \end{itemize}
 
 \begin{table}[ht!]
 \centering\small
-\begin{tabular}{@{}l l c c c c c@{}}
+\begin{tabular}{@{}l l c c c c c c@{}}
 \toprule
- & Track $\theta_V,\theta_H$ & Primary & Foci from the screen & First & Second & Full \\
-Optics & (mrad) & mirror & plane 1, plane 2 (mm) & order & order & ray trace \\
+ & Track $\theta_V,\theta_H$ & Primary & Foci from the screen & First & Second & Useful & Full \\
+Optics & (mrad) & mirror & plane 1, plane 2 (mm) & order & order & part & ray trace \\
 \midrule
-RICH1 2022  & 124, 0   & M & $-48.5,\ 128.9$ & 0.260 & 0.270 & 0.270\\
-            & 248, 0   & M & $19.7,\ 255.9$  & 0.642 & 0.641 & 0.645\\
-            & 124, 149 & M & $-40.1,\ 143.4$ & 0.297 & 0.297 & 0.299\\
-            & 124, 298 & M & $-14.6,\ 187.0$ & 0.374 & 0.387 & 0.388\\
+RICH1 2022  & 124, 0   & M & $-48.5,\ 128.9$ & 0.290 & 0.299 & 1 & 0.299\\
+            & 248, 0   & M & $19.7,\ 255.9$  & 0.712 & 0.711 & 1 & 0.716\\
+            & 124, 149 & M & $-40.1,\ 143.4$ & 0.332 & 0.332 & 1 & 0.334\\
+            & 124, 298 & M & $-14.6,\ 187.0$ & 0.419 & 0.431 & 1 & 0.432\\
 \addlinespace
-RICH1 split & 127, 2   & H & $-74,\ 4$       & 0.189 & 0.226 & 0.219\\
-            & 127, 152 & H & $-64,\ 21$      & 0.157 & 0.172 & 0.163\\
-            & 127, 2   & L & $3,\ 10$        & 0.015 & 0.023 & 0.018\\
-            & 2, 152   & L & $27,\ 3$        & 0.028 & 0.030 & 0.029\\
-            & 127, 152 & L & $29,\ 1$        & 0.029 & 0.039 & 0.036\\
+RICH1 split & 124, 0   & H & $-74,\ 3$       & 0.202 & 0.236 & 0.890 & 0.219\\
+            & 124, 149 & H & $-65,\ 19$      & 0.165 & 0.181 & 0.889 & 0.165\\
+            & 124, 0   & L & $3,\ 10$        & 0.015 & 0.022 & 0.890 & 0.017\\
+            & 0, 149   & L & $26,\ 3$        & 0.025 & 0.027 & 0.826 & 0.026\\
+            & 124, 149 & L & $29,\ 0$        & 0.027 & 0.041 & 0.889 & 0.040\\
+\addlinespace
+RICH1 FTDR  & 124, 0   & M & $-40,\ -4$      & 0.077 & 0.077 & 0.666 & 0.090\\
+            & 248, 298 & M & $5,\ 91$        & 0.185 & 0.195 & 0.730 & 0.185\\
 \bottomrule
 \end{tabular}
 \caption{The matrix from traced rays (section~\ref{sec:numeric}) against the full ray trace of \code{doEvalOpticsPerformance}: $\sigma_\gamma$ (mrad), real optics with the window (2022).
-Runs of 2026-12-24 (2022) and 2026-12-23 (split).}
+Runs of 2026-12-29. Both are for uniform emission along the useful path of the track. ``Useful part'': the useful path divided by the path in the gas.}
 \label{tab:fulltrace}
 \end{table}
 
 \noindent
-The second order agrees with the full trace within 1\,\% for RICH1 2022, within 6\,\% for the H mirror of the split optics, and within 0.005~mrad for L. For RICH2 2022 (7 tracks, astigmatism 540 to
-690~mm) it is within 6\,\% of the exact value. RICH1 FTDR (3 tracks): 0.103, 0.071, 0.081 against 0.118, 0.067, 0.084~mrad.
+The second order agrees with the full trace within 1\,\% for RICH1 2022 (6 tracks), within 10\,\% for the H mirror of the split optics and within
+0.006~mrad for L. For RICH2 2022 (12 tracks, astigmatism 510 to 640~mm) it is within 3\,\% of the full trace, for RICH1 FTDR (8 tracks) within 0.013~mrad.
+
+\paragraph{FTDR and split: which length} (2026-12-29). The light emitted before the flat mirror never reaches the screen. So \code{doEvalOpticsPerformance}, the matrix and the errors
+``uniform'' of table~\ref{tab:back} are for the useful path of each track only. Before, \code{doEvalOpticsPerformance} scaled its focusing error to the whole path in the gas: for the track
+$\{124,0\}$ of RICH1 FTDR it gave 0.135~mrad, now 0.090~mrad. The photons on the screen, from 11 of the 17 emission points, have 0.085~mrad: they span a little less than the useful path. The useful path is
+that of the track: some photons of a track that passes just beside the flat mirror are lost too (RICH2 FTDR, $\theta_V=0$), and this is not in the length.
 
 \begin{table}[ht!]
 \centering\small\setlength{\tabcolsep}{5pt}
@@ -1332,21 +1349,22 @@ The second order agrees with the full trace within 1\,\% for RICH1 2022, within 
 \cmidrule(lr){4-5}
 Optics & Photons & largest error (rad) & sd & uniform & 3 mm, sd & sd \\
 \midrule
-RICH1 2022 & 432 & $5\cdot10^{-13}$ & 0.92 & 0.51 & 0.51 & 1.09 \\
-RICH2 2022 & 1440 & $5\cdot10^{-13}$ (*) & 0.34 & 0.18 & 0.21 & 0.39 \\
-RICH2 FTDR & 1640 & $3\cdot10^{-13}$ & 0.068 & 0.037 & 0.17 & 0.19 \\
-RICH1 split & 465 & $5\cdot10^{-13}$ & 0.27 & 0.12 & 0.42 & 0.52 \\
-RICH2 split, 10 tracks & 671 & $4\cdot10^{-13}$ & 0.26 & 0.15 & 0.20 & 0.32 \\
-RICH2 split, 36 tracks & 2026 & $4\cdot10^{-13}$ & 0.22 & 0.11 & 0.18 & 0.28 \\
+RICH1 2022 & 1224 & $7\cdot10^{-13}$ & 0.76 & 0.56 & 0.49 & 0.94 \\
+RICH2 2022 & 2448 & $5\cdot10^{-13}$ (*) & 0.27 & 0.20 & 0.22 & 0.33 \\
+RICH1 FTDR & 965 & $3\cdot10^{-13}$ & 0.18 & 0.092 & 0.46 & 0.47 \\
+RICH2 FTDR & 1992 & $2\cdot10^{-13}$ & 0.044 & 0.029 & 0.18 & 0.18 \\
+RICH1 split & 1226 & $6\cdot10^{-13}$ & 0.20 & 0.096 & 0.43 & 0.46 \\
+RICH2 split & 2366 & $3\cdot10^{-13}$ & 0.11 & 0.085 & 0.20 & 0.23 \\
 \bottomrule
 \end{tabular}
-\caption{Back-tracing of the photons of \code{optics.nb} (gun source, 2026-12-20): errors on $\gamma$ in mrad. The emission point is assumed in the middle of the
-track. ``sd'': of the photons of the run, at both ends and in the middle of the track, so larger than ``uniform'', the error for uniform emission (median of the tracks). (*) Without 3 photons that enter the window through its side.}
+\caption{Back-tracing of the photons of \code{optics.nb} (gun source, 17 emission points along each track, runs of 2026-12-29): errors on $\gamma$ in mrad. The emission point is
+assumed in the middle of the path in the gas. ``sd'': of all the photons on the screen. ``uniform'': for uniform emission along the useful path, median of the tracks.
+(*) Without 5 photons that enter the window through its side.}
 \label{tab:back}
 \end{table}
 
 \noindent
-The ``uniform'' error agrees with the focusing error of \code{doEvalOpticsPerformance} track by track within 4\,\%. Time: about 10~ms per photon, 50 to 70~ms through the window (4 rounds; now 3).
+The ``uniform'' error agrees with the focusing error of \code{doEvalOpticsPerformance} track by track within 5\,\%. Time, with three runs at the same time: 40 to 50~ms per photon, 170 to 250~ms through the window (3 rounds).
 
 \subsection{Checks}
 \label{sec:checks}
@@ -1355,6 +1373,8 @@ The ``uniform'' error agrees with the focusing error of \code{doEvalOpticsPerfor
 \setlength{\itemsep}{2pt}
 \item \textbf{This document} (2026-12-26): the formulas of sections \ref{sec:hit}, \ref{sec:track}, \ref{sec:paraxial} to \ref{sec:back} and \eqref{eq:quadric}, as printed here, were compared with a separate ray trace done step by step or with
 numerical derivatives. For 150 random photons the exact formulas agree within $3\cdot10^{-12}$~mm; the matrices and the second order agree with the derivatives. The accuracy of the series is in section~\ref{sec:series}. Tables \ref{tab:geo} to \ref{tab:screen} were calculated again with $\omega=28.4^\circ$.
+On 2026-12-29 figure~\ref{fig:scan} and tables \ref{tab:tracks} to \ref{tab:back} were done again with the new start of the gas; the same programs, with the old start, gave the old numbers of tables \ref{tab:tracks} and \ref{tab:screen}
+and of the figure.
 \item \file{tests/GeometricalOpticsTests.wlt}: \code{hitAfterMirror}, the matrix and its second order, the errors, the best screen, the flat mirror and the window in the real positions of 2022.
 \item \file{tests/ParaxialTests.wlt}: the matrix from displaced rays, and from the photons of a run, against \eqref{eq:matrix}.
 \item \file{tests/BackTraceTests.wlt}: the back-tracing against exact forward traces.
