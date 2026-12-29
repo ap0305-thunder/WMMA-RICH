@@ -24,7 +24,7 @@ checkProtection::usage = "checkProtection[symbol] returns an Association describ
 clearAllProtected::usage = "clearAllProtected[symbol] unprotects and ClearAll-clears one non-System symbol, returning Null. A list of symbols is handled elementwise. It holds its argument and refuses System symbols; invalid input returns $Failed.";
 clearLoadLog::usage = "clearLoadLog[] empties the package's external-load log, prints confirmation, and returns Null.";
 deleteAllEmptyCellsInNotebook::usage = "deleteAllEmptyCellsInNotebook deletes non-generated cells in the current notebook whose content is empty or whitespace-only. It is a delayed symbol, not a function call, and requires a notebook front end.";
-endEvalPrintOut::usage = "endEvalPrintOut[] prints an end-of-evaluation banner, timestamp, MSG/Message cells, context information, newly created Global` symbol names, and the external-load summary; it returns the result of summarizeLoads[]. While LoadProject.wl loads the project (Global`$RICHProjectManagedLoad True) it prints only the number of MSG/Message cells, if any, unless Global`$RICHVerboseLoad is True.";
+endEvalPrintOut::usage = "endEvalPrintOut[] prints one line, with the time and the number of message cells (styles MSG and Message) in the notebook, and returns Null. In a debug run (base`debugPrintEnabledFlag True, or Global`$RICHVerboseLoad True) it prints instead an end-of-evaluation banner, timestamp, message cells, context information, newly created Global` symbol names, and the external-load summary, and returns the result of summarizeLoads[]. While LoadProject.wl loads the project (Global`$RICHProjectManagedLoad True) it prints the line only if there are message cells, unless Global`$RICHVerboseLoad is True. The list of the loaded files: summarizeLoads[].";
 ensureNotebookSaved::usage = "ensureNotebookSaved[] returns the expanded full path of the current saved notebook. If no notebook front end is available, the notebook is unsaved, or its file does not exist, it emits a message and returns $Failed.";
 exportGraphicsToPDF::usage = "exportGraphicsToPDF[graphics, what:\"what\", type:\"type\", tag:\"tag\", dateTimeYesNo:True, baseOutputDir:Automatic] resolves the PDF filename and then follows $exportGraphicsToPDFMode: \"Button\" prints an export button, \"Immediate\" exports at once, and \"Disabled\" performs no export. Automatic uses the configured RICH output directory.";
 $exportGraphicsToPDFMode::usage = "$exportGraphicsToPDFMode controls exportGraphicsToPDF. \"Button\" (the default) prints a button that performs the export when clicked, \"Immediate\" exports at once, and \"Disabled\" only returns the resolved output filename.";
@@ -282,17 +282,24 @@ quietManagedLoadQ[] := TrueQ[Global`$RICHProjectManagedLoad] && ! TrueQ[Global`$
 debugRunQ[] := TrueQ[Global`$RICHVerboseLoad] ||
   (NameQ["base`debugPrintEnabledFlag"] && TrueQ[Symbol["base`debugPrintEnabledFlag"]]);
 
-endEvalPrintOut[]:=Module[{messageCells},
+(* 2026-12-29 (owner's request): in a normal run one line is always printed, with the time and the number of message cells,
+   also when it is 0, and nothing is returned. Before, without message cells nothing was printed, and the value returned was
+   the table of the loaded files ($LoadLog): without a ; after the call, that table was all one saw. The loaded files:
+   summarizeLoads[]. While the project is loading, the line is printed only if there are message cells: every package
+   calls this function at its end. *)
+endEvalPrintOut[]:=Module[{messageCells, messageCellsText},
 messageCells = If[
   TrueQ[$Notebooks],
   Quiet @ Check[Cells[CellStyle -> {"MSG", "Message"}], {}],
   {}
 ];
 If[quietManagedLoadQ[] || ! debugRunQ[],
-  If[ListQ[messageCells] && messageCells =!= {},
-    Print[" endEvalPrintOut: ", Length[messageCells], " MSG/Message cell(s) in this notebook"]];
+  messageCellsText = If[TrueQ[$Notebooks], ToString[Length[messageCells]], "not counted (no front end)"];
+  If[! quietManagedLoadQ[] || messageCells =!= {},
+    Print[" endEvalPrintOut: ", DateString[{"Year", "-", "Month", "-", "Day", "  ", "Time"}],
+      "   message cells in this notebook: ", messageCellsText]];
   checkNewCreatedSymbols[];   (* keeps the snapshot of Global` symbols as in a verbose load *)
-  Return[If[$LoadLog === {}, Null, Dataset[$LoadLog]]]
+  Return[Null]
 ];
 bigBanner[" endEvalPrintOut "];
 Print[" timeStamp            ===>>>   ",timeStamp];

@@ -110,3 +110,27 @@ VerificationTest[
   {True, True},
   TestID -> "gas-index-check-has-its-full-name-in-optics"
 ]
+
+(* 2026-12-29: endEvalPrintOut[] (src/myNotebookInit.wl): {lines printed, head of the value returned, the number of message
+   cells is in the line}. In order: a normal run without message cells; with two; while the project is loading, without and
+   with message cells; a debug run (many lines, and the table of the loaded files). Cells and $Notebooks are replaced: there
+   is no front end here *)
+VerificationTest[
+  Module[{run, normal, normalTwo, loading, loadingTwo, debug},
+    run[cells_, loadingQ_, verboseQ_] := Module[{lines = {}, value},
+      Block[{$Notebooks = True, Cells = (cells &), Print = (AppendTo[lines, StringJoin[ToString /@ {##}]] &),
+          Global`$RICHProjectManagedLoad = loadingQ, Global`$RICHVerboseLoad = verboseQ, base`debugPrintEnabledFlag = False},
+        value = myNotebookInit`endEvalPrintOut[]];
+      {lines, value}];
+    normal = run[{}, False, False];
+    normalTwo = run[{1, 2}, False, False];
+    loading = run[{}, True, False];
+    loadingTwo = run[{1, 2}, True, False];
+    debug = run[{}, False, True];
+    {Length[First[normal]], StringEndsQ[First[First[normal]], "message cells in this notebook: 0"], Last[normal],
+     Length[First[normalTwo]], StringEndsQ[First[First[normalTwo]], "message cells in this notebook: 2"], Last[normalTwo],
+     loading, Length[First[loadingTwo]], Last[loadingTwo],
+     Length[First[debug]] > 10, Head[Last[debug]]}],
+  {1, True, Null, 1, True, Null, {{}, Null}, 1, Null, True, Dataset},
+  TestID -> "end-of-evaluation-line-with-the-number-of-message-cells"
+]
