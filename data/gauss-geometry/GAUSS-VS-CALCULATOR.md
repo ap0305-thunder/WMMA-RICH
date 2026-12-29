@@ -125,7 +125,7 @@ figure, scaled from 22 C):
 
 The simulation's formula rests on ultraviolet data and is an extrapolation in the visible, where the silicon
 photodetectors work. The one measurement found in the visible is higher than all the formulas: 4 to 5% above the
-simulation, 8 to 9% above the calculator.
+simulation, 8 to 10% above the calculator.
 
 ## Limits
 
