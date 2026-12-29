@@ -41,7 +41,8 @@ radiatorPathCrossing[flat_, trackDir_] := Module[{traced, segments},
   If[ListQ[segments] && segments =!= {} && Round[segments[[1, 2]]] == 1, N[segments[[1, 1]]], Missing["NotCrossed"]]
 ];
 
-(* zEntrance: z of the entrance in the gas (mm). One association per track *)
+(* zEntrance: z of the entrance in the gas (mm), set in optics.nb: radiatorPathEntranceZ = zFrstEmission = zBoxMin, where
+   the photons of the source start too (985 in RICH1, 9578 in RICH2). One association per track *)
 radiatorPathRun[zEntrance_?NumericQ] := Module[{flats},
   If[! pathLengthsTracksQ[],
     Print[" RADIATOR PATH LENGTH: LHCb optics with the gun or chr source only: skipped"]; Return[Missing["NoTracks"], Module]];

@@ -2140,7 +2140,7 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                           ":", " ", RowBox[{"entrance", " ", "of", " ", 
                           "the", " ", "track", " ", "in", " ", "the", " ", 
                           "gas", " ", RowBox[{"(", RowBox[{RowBox[
-                          {"zFrstEmission", " ", "=", " ", "zMin"}], ",", 
+                          {"zFrstEmission", " ", "=", " ", "zBoxMin"}], ",", 
                           " ", RowBox[{"set", " ", "with", " ", "the", " ", 
                           "source"}]}], ")"}]}]}], ",", " ", RowBox[
                           {"limits", " ", "of", " ", "the", " ", "gas", " ", 
@@ -3585,10 +3585,14 @@ erage[listOfEqualPureEmissionYieldWavLenSlices,2]],0.1];\nlistOfThetaCSim=Rou\
 nd[tC[1,\[Epsilon][listOfWavLenSim]],0.1];\ndebugPrintD@numQuantiles;\ndebugP\
 rintD@Length@listOfWavLenSim;\nprintD@listOfWavLenSim;\ndebugPrintD@nf@theRef\
 rIndex[\[Lambda]];\nprintD@listOfThetaCSim;\nProtect[listOfWavLenSim,listOfTh\
-etaCSim];\n(**)\n(* 2. first and last emission z (mm) *)\n(*2026-12-21: zMin \
-of setExternalParameters: 1099 mm in RICH1, 114 mm after the box entrance \
-zBoxMin = 985 (no emission in between); 9578 mm in RICH2, = \
-zBoxMin*)\nzFrstEmission:=zMin;\n(*2026-12-21: 2035 mm in RICH1, 11220 mm in \
+etaCSim];\n(**)\n(* 2. first and last emission z (mm) *)\n(*2026-12-29 \
+(owner): the start of the gas, zBoxMin of the optics definition file: 985 mm \
+in RICH1 (RICH1 Engineering Design Review report, LHCb-PUB-2016-014, page 2 \
+and Fig. 4; 970 in the gauss FTDR file), 9578 mm in RICH2 (9497.35 in the \
+gauss file). Before, it was zMin of setExternalParameters, the upstream edge \
+of the flat mirror of 2022: 1099 mm in RICH1, so the first 114 mm of gas \
+emitted nothing; the same 9578 mm in \
+RICH2*)\nzFrstEmission:=zBoxMin;\n(*2026-12-21: 2035 mm in RICH1, 11220 mm in \
 RICH2. Used only by the gun types chromaticAtZ and beamLine: \
 CherenkovPhotonsXYTrack ends each track on the primary mirror (rEnd of \
 getTrackGeometry)*)\nzLastEmission:=zFrstCentralEdgePrimaryMirror;\n(**)\n(* \
@@ -10048,9 +10052,8 @@ beside the flat). Whether and where a track crosses a flat mirror is found by \
 Optica, track by track. Functions: src/pathLengthsOptics.wl.", "Text", 
             ExpressionUUID -> "285230bf-5272-40aa-b197-4dc173f7c523"], 
            Cell["radiatorPathEntranceZ=zFrstEmission;(*z of the entrance in \
-the gas (mm): zFrstEmission, where the tracks of the source start (1099 in \
-RICH1, 114 mm after the start of the box zBoxMin; 9578 in RICH2, = \
-zBoxMin)*)", "Input", ExpressionUUID -> 
+the gas (mm), the same as for the photons of the source: LIGHT > COMMON \
+SETTINGS*)", "Input", ExpressionUUID -> 
              "b3c42a7c-ed9c-4a6e-a6a9-cfc5dab0ef22"], Cell["radiatorPathResul\
 ts=radiatorPathRun[radiatorPathEntranceZ];(*one association per track: \
 angles, start, end, length (mm)*)", "Input", ExpressionUUID -> 
