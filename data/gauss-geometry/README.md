@@ -136,7 +136,7 @@ RICH2, so the comparison is with the Upgrade I file. Only `Rich_Run5_v5` differs
 | photocathode plane normal to z (rad) | 1.06512 | 1.065 |
 | photodetector size | 678 x 1344 (active 672.5 x 1336.5) | 682 x 1500 |
 | quartz window | 6 mm, entry face -44.8 from the photocathode plane | 8 mm at -200 |
-| gas along z | 9497.35 to 11829.35 | 9578 to 11705 |
+| gas along z | 9497.35 to 11829.35 | 9450 (9578 until 2026-12-29) to 11705 |
 
 The two are the same optics. Gauss puts it at the survey position, and its photocathode plane is 4.95 mm nearer to the mirrors along the normal
 (survey offsets of the panel included).

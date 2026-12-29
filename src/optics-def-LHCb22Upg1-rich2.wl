@@ -49,7 +49,9 @@ If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
 (* 2026-12-22, clean-up (no result changes): taken out theSensorPitch, minZ, maxZ, thrdDimMinAcc, trnsvrsMinAcc, minThetaTrsvrsTrack
    (not used, or set to the same value by setExternalParameters of optics.nb, called above) and theTrackOrigin (not used) *)
 pixelSize=3;
-zBoxMin=9578.0;
+(* 2026-12-29 (owner): the gas starts at 9450, the start of the vessel (RICH2 Engineering Design Review report, LHCb-PUB-2016-015, Fig. 3);
+   it was 9578, the near edge of the flat mirror (p4z). The end stays 11705 (vessel in the report: 11900) *)
+zBoxMin=9450.0;
 zBoxMax=11705.0;
 (*+/- 120 mrad acceptance real-HOR*)
 thrdDimAcc=100/1000.0;

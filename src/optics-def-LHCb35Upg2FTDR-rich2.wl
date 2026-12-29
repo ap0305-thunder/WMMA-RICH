@@ -55,7 +55,9 @@ pixelSize=3;
 (* 2026-12-22 (owner): the RICH2 gas box is this one, 9578 to 11705, now also in setExternalParameters of optics.nb, which builds
    the traced box (myBoundary). Three parts of this optics stick out of it: the flat mirror (from z 9562, 16 mm), the PDA
    (to z 11792, 87 mm) and the primary mirror (its centre at z 11735, 30 mm); to be considered in the next tuning of the geometry *)
-zBoxMin=9578.0;
+(* 2026-12-29 (owner): the gas starts at 9450, the start of the vessel (RICH2 Engineering Design Review report, LHCb-PUB-2016-015, Fig. 3);
+   it was 9578, the near edge of the flat mirror of 2022. The end stays 11705 (vessel in the report: 11900). The flat mirror of this optics (from z 9562) is now inside the box *)
+zBoxMin=9450.0;
 zBoxMax=11705.0;
 (*+/- 120 mrad acceptance real-HOR*)
 thrdDimAcc=100/1000.0;

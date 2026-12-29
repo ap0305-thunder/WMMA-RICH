@@ -59,7 +59,7 @@ If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
 (* 2026-12-22, clean-up (no result changes): taken out theSensorPitch, minZ, maxZ, thrdDimMinAcc, trnsvrsMinAcc, minThetaTrsvrsTrack
    (not used, or set to the same value by setExternalParameters of optics.nb, called above) and theTrackOrigin (not used) *)
 pixelSize=3;(*Gauss: 2.875 mm in the 1-inch MaPMTs (the 2 central module rows), 6 mm in the 2-inch ones (the 4 outer rows)*)
-zBoxMin=9497.35;(*start of the Gauss gas. Upgrade I file: 9578, but here the near end of the secondary mirror is at z = 9577.03. 2026-12-29: the emission starts here too (zFrstEmission = zBoxMin); before, at zMin = 9578*)
+zBoxMin=9497.35;(*start of the Gauss gas. Upgrade I file: 9450 (9578 until 2026-12-29); here the near end of the secondary mirror is at z = 9577.03. 2026-12-29: the emission starts here too (zFrstEmission = zBoxMin); before, at zMin = 9578*)
 zBoxMax=11829.35;(*end of the Gauss gas. Upgrade I file: 11705; here the primary mirror goes up to z = 11746*)
 (*+/- 120 mrad acceptance real-HOR*)
 thrdDimAcc=100/1000.0;

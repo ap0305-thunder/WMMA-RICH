@@ -95,7 +95,7 @@ calls the legacy packages, Optica or the front end. Rules for the core:
   `x...` and `...Trnsvrs...` in the optics-def files);
 - e3 the third dimension (`...ThrdDim...`).
 
-For LHCb the origin is the interaction point: `zBoxMin` = 985 mm (RICH1) and 9578 mm (RICH2) are distances from it.
+For LHCb the origin is the interaction point: `zBoxMin` = 985 mm (RICH1) and 9450 mm (RICH2) are distances from it.
 
 A detector is placed by a rotation R, whose columns are e1, e2, e3 in experiment coordinates, and a translation t
 (mm): r_exp = R · r_det + t; directions and fields are rotated only.

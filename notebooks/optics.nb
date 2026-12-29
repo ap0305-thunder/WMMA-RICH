@@ -1775,39 +1775,42 @@ panel)*)\ndebugPrint[Column[Flatten[Sort@DeleteDuplicates[First[StringSplit[#\
                           ";", RowBox[{"(*", " ", RowBox[{"extreme", " ", 
                           "mirror", " ", "edges"}], " ", "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"(*", " ", "OK", 
-                          " ", "*)"}], RowBox[{"zBoxMin", "=", "9578.0"}], 
+                          " ", "*)"}], RowBox[{"zBoxMin", "=", "9450.0"}], 
                           ";"}], RowBox[{"(*", "*)"}], RowBox[{"(*", "9678", 
-                          "*)"}], RowBox[{"(*", "9450.0", "*)"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"zBoxMinYMin", "=", 
-                          "1234"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"zBoxYMax", "=", "3892"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"zBoxMaxYMin", "=", 
-                          "1500"}], ";", "\[IndentingNewLine]", RowBox[{"(*", 
-                          " ", "TBS", " ", "*)"}], RowBox[{"p2z", "=", 
-                          "11705"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"(*", " ", "TBS", " ", "*)"}], RowBox[{"p4z", "=", 
-                          "9578"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"thrdDimAcc", "=", "0.100"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"trnsvrsAcc", "=", 
-                          "0.120"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"minAcc", "=", "0.015"}], ";", 
+                          "*)"}], RowBox[{"(*", "2026-12-29 (owner): 9450, \
+the start of the vessel (RICH2 Engineering Design Review report, \
+LHCb-PUB-2016-015, Fig. 3); it was 9578, the near edge of the flat mirror. \
+The end of the box stays 11705", "*)"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"zBoxMinYMin", "=", "1234"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"zBoxYMax", "=", 
+                          "3892"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"zBoxMaxYMin", "=", "1500"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"(*", " ", "TBS", 
+                          " ", "*)"}], RowBox[{"p2z", "=", "11705"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"(*", " ", "TBS", 
+                          " ", "*)"}], RowBox[{"p4z", "=", "9578"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"thrdDimAcc", "=", 
+                          "0.100"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"trnsvrsAcc", "=", "0.120"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"minAcc", "=", 
+                          "0.015"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"(*", " ", "TBC", " ", "*)"}], RowBox[{
+                          "thrdDimMinAcc", ":=", "minAcc"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"(*", " ", "TBC", 
-                          " ", "*)"}], RowBox[{"thrdDimMinAcc", ":=", 
+                          " ", "*)"}], RowBox[{"trnsvrsMinAcc", ":=", 
                           "minAcc"}], ";", "\[IndentingNewLine]", RowBox[
                           {"(*", " ", "TBC", " ", "*)"}], RowBox[{
-                          "trnsvrsMinAcc", ":=", "minAcc"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", " ", "TBC", 
-                          " ", "*)"}], RowBox[{"thetaMinSecMir", ":=", 
-                          "trnsvrsAcc"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"maxXAcc", ":=", "trnsvrsAcc"}], ";", RowBox[
-                          {"(*", RowBox[{"X", "<->", RowBox[{"Y", " ", 
-                          "swapped", " ", "between", " ", "the", " ", "two", 
-                          " ", "riches"}]}], "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"maxYAcc", ":=", "thrdDimAcc"}], ";", 
-                          RowBox[{"(*", RowBox[{"X", "<->", RowBox[{"Y", " ", 
-                          "swapped", " ", "between", " ", "the", " ", "two", 
-                          " ", "riches"}]}], "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"minThetaTrsvrsTrack", "=", "0.030"}], ";", 
+                          "thetaMinSecMir", ":=", "trnsvrsAcc"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"maxXAcc", ":=", 
+                          "trnsvrsAcc"}], ";", RowBox[{"(*", RowBox[{"X", 
+                          "<->", RowBox[{"Y", " ", "swapped", " ", "between", 
+                          " ", "the", " ", "two", " ", "riches"}]}], "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{"maxYAcc", ":=", 
+                          "thrdDimAcc"}], ";", RowBox[{"(*", RowBox[{"X", 
+                          "<->", RowBox[{"Y", " ", "swapped", " ", "between", 
+                          " ", "the", " ", "two", " ", "riches"}]}], "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{
+                          "minThetaTrsvrsTrack", "=", "0.030"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"myBoundary", "=", 
                           RowBox[{"{", RowBox[{"Boundary", "[", RowBox[
@@ -3588,10 +3591,10 @@ rIndex[\[Lambda]];\nprintD@listOfThetaCSim;\nProtect[listOfWavLenSim,listOfTh\
 etaCSim];\n(**)\n(* 2. first and last emission z (mm) *)\n(*2026-12-29 \
 (owner): the start of the gas, zBoxMin of the optics definition file: 985 mm \
 in RICH1 (RICH1 Engineering Design Review report, LHCb-PUB-2016-014, page 2 \
-and Fig. 4; 970 in the gauss FTDR file), 9578 mm in RICH2 (9497.35 in the \
-gauss file). Before, it was zMin of setExternalParameters, the upstream edge \
-of the flat mirror of 2022: 1099 mm in RICH1, so the first 114 mm of gas \
-emitted nothing; the same 9578 mm in \
+and Fig. 4; 970 in the gauss FTDR file), 9450 mm in RICH2 (RICH2 report, \
+LHCb-PUB-2016-015, Fig. 3; 9497.35 in the gauss file). Before, it was zMin of \
+setExternalParameters, the upstream edge of the flat mirror of 2022: 1099 mm \
+in RICH1, so the first 114 mm of gas emitted nothing; 9578 mm in \
 RICH2*)\nzFrstEmission:=zBoxMin;\n(*2026-12-21: 2035 mm in RICH1, 11220 mm in \
 RICH2. Used only by the gun types chromaticAtZ and beamLine: \
 CherenkovPhotonsXYTrack ends each track on the primary mirror (rEnd of \
