@@ -415,11 +415,7 @@ point+2*(pointIntersect-point)
 
 
 (* ::Input::Initialization:: *)
-(*--------------------------------------------------------------------------------*)
-angles[p_,q_,d_,radius_]:=Module[{alpha},
-alpha=N[ArcCos[resX[p,q,d,radius][[2]]],wp]//Chop;
-beta=N[sumAB[p,q,d]-alpha,wp]//Chop;
-];
+(* 2026-12-29: angles deleted: only execBackTracing used it, and it could not work (its alpha was local, so the caller never got it) *)
 
 
 (* ::Input::Initialization:: *)
@@ -694,44 +690,7 @@ Return[{localPerpUnitVector,localThirdUnitVector}]
 
 
 (* ::Input::Initialization:: *)
-(*--------------------------------------------------------------------------------*)
-execBackTracing[re_,rd_,rc_,rv_]:=Module[{p,q,d,gamma1,gamma2,gammap,gammaq,unitPerp,unitCE,unit3,rvRec,err,trackPhotonPlaneUnitVector,trackUnitVector,projXLocal,projYLocal},
-p=Norm[rd-rc];
-q=Norm[re-rc];
-d=Norm[rd-re];
-angles[p,q,d,radiusPriMir];
-gamma1=ArcTan[Sin[alpha]/(radiusPriMir/q-Cos[alpha])];
-gamma2=ArcTan[Sin[beta]/(radiusPriMir/p-Cos[beta])];
-gammaq=ArcCos[(radiusPriMir^2+Norm[rv-re]^2-q^2)/(2*radiusPriMir*Norm[rv-re])];
-gammap=ArcCos[(radiusPriMir^2+Norm[rv-rd]^2-p^2)/(2*radiusPriMir*Norm[rv-rd])];
-unitPerp=Normalize[Cross[re-rc,rd-rc]];
-unitCE=Normalize[re-rc];
-unit3=Normalize[Cross[unitPerp,unitCE]];
-rvRec=unitCE*radiusPriMir*Cos[alpha]+unit3*radiusPriMir*Sin[alpha]+rc;
-err=Norm[rv-rvRec];
-(*Print["Err:    ",err];*)trackPhotonPlaneUnitVector=Normalize[Cross[trackDir,rvRec-re]];
-{localPerpUnitVector,localThirdUnitVector}=localTrackUnitVectors[trackDir];
-projXLocal=Dot[trackPhotonPlaneUnitVector,localPerpUnitVector];
-projYLocal=Dot[trackPhotonPlaneUnitVector,localThirdUnitVector];
-AppendTo[resChThe,VectorAngle[rvRec-re,trackDir]];
-AppendTo[resChPhi,ArcTan[projXLocal,projYLocal]];
-(*OLD CASINO BUGS*)(*trackUnitVector=Normalize[Cross[Normalize[{trackDir[[1]],trackDir[[2]],0}],{0,0,1}]];
-Print[trackPhotonPlaneUnitVector];
-Print[trackUnitVector];
-Print[" A :",trackUnitVector];
-Print[" B :",N[Cross[trackDir,{0,0,1}],30]];
-projYPrime=Dot[trackPhotonPlaneUnitVector,{0,0,1}];
-projXPrime=Dot[trackPhotonPlaneUnitVector,trackUnitVector];
-trackDir2=trackDir;
-trackPhotonPlaneUnitVector2=trackPhotonPlaneUnitVector;
-trackUnitVector2=trackUnitVector;
-trackUnitVector2BIS=Normalize[Cross[trackDir,{0,0,1}]];
-third=-Normalize[Cross[trackDir,trackUnitVector2BIS]];
-projXPrime2=Dot[trackPhotonPlaneUnitVector,trackUnitVector];
-projXPrime2BIS=Dot[trackPhotonPlaneUnitVector,trackUnitVector2BIS];
-projYPrime2=Dot[trackPhotonPlaneUnitVector,{0,0,1}];
-projYPrime2BIS=Dot[trackPhotonPlaneUnitVector,third];*)
-];
+(* 2026-12-29: execBackTracing deleted: nothing called it any more; the quartic back-tracing is in quarticBackTrace.wl *)
 
 
 (* ::Input::Initialization:: *)
@@ -768,8 +727,9 @@ Remove[uuu]
 Print["zero length pointsTiltOnTheFS  "]
 ];
 (**)
-trnsvrsMagnification=sizeFSTrnsvrs/(2*halfOpenAngleMRad);
-thrdDimMagnification=sizeFSThrdDim/(2*halfOpenAngleMRad);
+(* 2026-12-29: the angle of the particle of the run, set by optics.nb; the old name halfOpenAngleMRad is also set by calcRICHYield *)
+trnsvrsMagnification=sizeFSTrnsvrs/(2*halfOpenAnglePartMRad);
+thrdDimMagnification=sizeFSThrdDim/(2*halfOpenAnglePartMRad);
 resThetaProj=Flatten[resThetaProj];
 resTheta=Flatten[resTheta];
 Print[Histogram[resThetaProj,ChartElementFunction->"FadingRectangle",ChartStyle->Orange,PlotLabel->"resThetaProj (mrad)",AspectRatio->1/2,Frame->True]];
@@ -884,247 +844,11 @@ Return[CustomRays[{{RayStart,rStart},{RayTilt,photonDir},{WaveLength,N[rWaveLeng
 
 
 (* ::Input::Initialization:: *)
-
-(*--------------------------------------------------------------------------------*)
-doExecBackTracingSimul[method_,poisson_,pixel_,chromaticity_,theZeta_]:=Module[{backTracingSimulResults,resTThrdDim,resTTrnsvrs,resNTot,resNDet},
-(*================================================================================================*)
-(*                                                                                                          *)
-bigBanner[" MAIN LOOP for backtracing - START "];
-(*                                                                                                          *)
-(*================================================================================================*)
-resNTot={};resNDet={};resTThrdDim={};resTTrnsvrs={};
-(*--------------------------------------------------------------------------------*)
-(* START LOOP for creating tracks *)
-(*--------------------------------------------------------------------------------*)
-(*
-nTrnsvrs=2;
-nThrdDim=2;
-Do[
-tTrnsvrs=minAcc+(trnsvrsAcc-minAcc)*jTrnsvrs/(nTrnsvrs-1);
-tThrdDim=(thrdDimAcc-minAcc)*jThrdDim/(nThrdDim-1);
-tTrnsvrs=minThetaTrsvrsTrack+(trnsvrsAcc)*jTrnsvrs/(nTrnsvrs-1);
-tThrdDim=(thrdDimAcc)*jThrdDim/(nThrdDim-1);
-AppendTo[resTThrdDim,tThrdDim];
-AppendTo[resTTrnsvrs,tTrnsvrs];
-,{jThrdDim,0,nThrdDim-1}
-,{jTrnsvrs,0,nTrnsvrs-2}
-];
-*)
-(*--------------------------------------------------------------------------------*)
-(* END LOOP for creating tracks *)
-(*--------------------------------------------------------------------------------*)
-(*--------------------------------------------------------------------------------*)
-(* single test track *)
-(*--------------------------------------------------------------------------------*)
-(**)
-bigBanner[" Start SIMULATE ONE TRACK "];
-(**)
-Print[" New Track at ****** ","tThrdDim   ",tThrdDim,"   --- tTrnsvrs   ",tTrnsvrs];
-(*--------------------------------------------------------------------------------*)
-(* back-tracking *)
-(*--------------------------------------------------------------------------------*)
-backTracingSimul[method,poisson,numGenPho,tTrnsvrs,tThrdDim,pixel,chromaticity,theZeta];
-backTracingSimulResults=Transpose[{resTThrdDim,resTTrnsvrs,resNTot,resNDet}];
-bigBanner[" End SIMULATE ONE TRACK "];
-Print[" Summary results for loop with:"];
-Print[" pixel        : ",pixel];
-Print[" chromaticity : ",chromaticity];
-Print[" theZeta      : ",theZeta];
-(*
-Transpose[{resTThrdDim,resTTrnsvrs,trackLength}]//TableForm;
-ListPlot3D[Transpose[{resTThrdDim,resTTrnsvrs,trackLength}],Mesh\[Rule]8,InterpolationOrder\[Rule]0,ColorFunction\[Rule]"SouthwestColors"];
-Print[nf1[res]];
-*)
-Return[backTracingSimulResults]
-];
+(* 2026-12-29: doExecBackTracingSimul deleted: nothing called it *)
 
 
 (* ::Input::Initialization:: *)
-(*--------------------------------------------------------------------------------*)
-backTracingSimul[method_,poisson_,numGenPho_,thetaY_,thetaX_,pixel_,chromatic_,theZeta_]:=Module[{
-opticalSystemLHCbRICHTheTrack,
-nTot,nDet,tTracedSystem,rPD,rv,rStartTrack,rMidTra,rStrTra,rEndTra,myTrack,thetaHalfRange,tracedPointsFS,
-rStrPho,rEndPriMirPho,tracedTrack,tracedTruePhotons,tracedPointsFS2D,tracedPointsFSDigitized},
-(*================================================================================================*)
-(*                                                                                                         *)
-(* Generate the TRUE photons                                                                               *)
-(*                                                                                                         *)
-(*================================================================================================*)
-(* global ! *)
-resChThe={};
-resChPhi={};
-resChZet={};
-trackLength={};
-resNTot={};
-resNDet={};
-bestFitTrack={};
-(*--------------------------------------------------------------------------------*)
-(* Determine the geometry of the track as if it were a photon *)
-(*--------------------------------------------------------------------------------*)
-bigBanner[ " Create the TRACK geometry "];
-trackDir=Normalize[{1,Tan[thetaY],Tan[thetaX]}];
-(* The track starts from *)
-If[theZeta==0,
-rStartTrack={0,0,0}
-,
-If[theZeta>0,
-rStartTrack={theZeta,theZeta*Tan[thetaY],theZeta*Tan[thetaX]}
-,
-rStartTrack={zBoxMin,zBoxMin*Tan[thetaY],zBoxMin*Tan[thetaX]}
-];
-];
-myTrack:=Move[SingleRay[],rStartTrack,trackDir];
-opticalSystemLHCbRICHTheTrack={myTrack,myOptics,myBoundary};
-tracedTrack=AnalyzeSystem[opticalSystemLHCbRICHTheTrack,DefaultStyle->{AbsoluteThickness[5],AbsolutePointSize[5]}];
-rStrTra=Flatten[ReadRays[tracedTrack,RayStart,onThePriMirror]];
-rEndTra=Flatten[ReadRays[tracedTrack,RayEnd,onThePriMirror]];
-AppendTo[trackLength,Norm[rEndTra-rStrTra]];
-rMidTra=Map[Mean,Transpose[{rStrTra,rEndTra}]];
-If[debugPrintEnabledFlag==True,
-Print[" myTrack     = ",myTrack];
-Print[" rStartTrack = ",rStartTrack," must be rStrTra==rStartTrack "];
-Print[" rStrTra     = ",rStrTra," must be rStrTra==rStartTrack "];
-Print[" rMidTra     = ",rMidTra];
-Print[" rEndTra     = ",rEndTra];
-Print[" <<<<<<< END generate one track "]
-];
-(*--------------------------------------------------------------------------------*)
-(* Generate the true Cherenkov photons *)
-(*--------------------------------------------------------------------------------*)
-bigBanner[ " Generate the TRUE photons "];
-Print["   poisson =   ",poisson," (1 = poissonized)          AVERAGE numGenPho =   ",numGenPho];
-bigBanner[" Start generate the TRUE photons "];
-If[poisson==1
-,
-(* Poissonize the numGenPho *)
-nTot=RandomVariate[PoissonDistribution[numGenPho]];
-Print[" Generate nTot = ",nTot,"        Poisson true photons - from Poissonization of numGenPho "];
-If[nTot>0
-,
-myTrueCherenkovPhotons=cherenkovPhotonsRandomGenerate[nTot,partMass,partMomentum,thetaY,thetaX,chromatic,0,2\[Pi],rEndTra[[1]]]
-,
-Print[" ZERO number of generated photons - STOP "];
-killStop
-]
-,
-(* Do not Poissonize the numGenPho *)
-nTot=numGenPho;
-Print[" Generate nTot = ",nTot,"        exact true photons (no Poissonization) "];
-myTrueCherenkovPhotons=cherenkovPhotonsRandomGenerate[nTot,partMass,partMomentum,thetaY,thetaX,chromatic,0,2\[Pi],rEndTra[[1]]]
-];
-debugPrint[" myTrueCherenkovPhotons as generated = ",TableForm@myTrueCherenkovPhotons];
-
-(*--------------------------------------------------------------------------------*)
-(* Trace the true Cherenkov photons *)
-(*--------------------------------------------------------------------------------*)
-opticalSystemLHCbRICHTruePhotons={myTrueCherenkovPhotons,myOptics,myBoundary};
-tracedTruePhotons=AnalyzeSystem[opticalSystemLHCbRICHTruePhotons
-(*,ColorView -> Red*)
-];
-tracedPointsFS=ReadRays[tracedTruePhotons,RayEnd,onTheFS];
-rStrPho=ReadRays[tracedTruePhotons,RayStart,onThePriMirror];
-rEndPriMirPho=ReadRays[tracedTruePhotons,RayEnd,onThePriMirror];
-Print[Graphics3D[Point[Join[rEndPriMirPho,rEndPriMirPho]]]];
-rv=ReadRays[tracedTruePhotons,RayEnd,onThePriMirror];
-
-(*--------------------------------------------------------------------------------*)
-(* Pixelization on the FS of the true Cherenkov photons *)
-(*--------------------------------------------------------------------------------*)
-tracedPointsFS2D=ReadRays[tracedTruePhotons,SurfaceCoordinates,onTheFS];
-If[pixel>0
-,
-rPD=tracedPointsFSDigitized=pixelize[tracedPointsFS2D,pixel];
-Print[" \n Doing pixelization"]
-,
-rPD=tracedPointsFS;
-Print[" \n Skipping pixelization"]
-];
-(*--------------------------------------------------------------------------------*)
-(* OLD: single spherical mirror: deprecated *)
-(*--------------------------------------------------------------------------------*)
-(*If[method\[Equal]"singleSphericalMirrorExactBackTracing"
-,
-Print[" Doing the only-one-spherical-mirror exact back-trace "];
-(*OLD:exact for one spherical mirror only*)
-If[theZeta\[Equal]-1
-,
-(*!@#$% you cant call again execBackTracing HERE!!!*)
-Do[execBackTracing[tracedPointsEP[[j]],reflect3D[rPD[[j]],Normalize[secMirNorm3D]],centerPriMir3D,rv[[j]]],{j,1,Length[rPD]}];
-Print["NOT Doing emission point error: assume true emission point "]
-,
-Do[execBackTracing[rStartTrack,reflect3D[rPD[[j]],Normalize[secMirNorm3D]],centerPriMir3D,rv[[j]]],{j,1,Length[rPD]}]]
-];
-*)
-(*--------------------------------------------------------------------------------*)
-(* NEW: totally general but quite slow... reconstruct true photons via forward tracking *)
-(*--------------------------------------------------------------------------------*)
-If[method=="generalBackTrace"
-,
-(*Print[" Doing the general back-trace "];*)
-(*Print[" thetaX     ",thetaX];*)
-(*Print[" thetaY     ",thetaY];*)
-(*Print[" rStartTrack       = ",rStartTrack];*)
-(*Print[" First@rStartTrack = ",First@rStartTrack];*)
-Do[
-(* !@#$% fix rStartTrack !*)
-doExecGeneralForwardTrace[First@rStartTrack,thetaY,thetaX,rPD[[j]]]
-,{j,1,Length[rPD]}
-]
-];
-nDet=Length[tracedPointsFS];
-Print[" number of generated photons           : ",nTot];
-Print[" number of detected photons on the PDA : ",nDet];
-If[nTot!=nDet,bigBanner[" WARNING: nTot\[NotEqual]nDet "]];
-AppendTo[resNTot,nTot];
-AppendTo[resNDet,nDet];
-bigBanner[" "];
-bigBanner[" END single track analysis - SUMMARY RESULTS "];
-(*--------------------------------------------------------------------------------*)
-(* Results *)
-(*--------------------------------------------------------------------------------*)
-thetaHalfRange=0.020;
-Print[Histogram[resChPhi]];
-Print[Histogram[resChPhi,{-\[Pi],+\[Pi],0.1},
-AxesLabel->{" \!\(\*SubscriptBox[\(\[Phi]\), \(c\)]\) (rad) ",""},
-Axes->{True,False}]
-];
-Print[Histogram[resChThe]];
-Print[Histogram[resChThe,{halfOpenAngle -thetaHalfRange,halfOpenAngle +thetaHalfRange,0.001},
-AxesLabel->{" \!\(\*SubscriptBox[\(\[Theta]\), \(c\)]\) (rad) ",""},
-Axes->{True,False}]
-];
-Print[ListPlot[Transpose[{resChPhi,resChThe}],
-AxesLabel->{" \!\(\*SubscriptBox[\(\[Phi]\), \(c\)]\) (rad) "," \!\(\*SubscriptBox[\(\[Theta]\), \(c\)]\) (rad) "},
-Axes->{True,True},
-AxesOrigin->{0,halfOpenAngle},
-PlotRange->{{-\[Pi],+\[Pi]},{halfOpenAngle -thetaHalfRange,halfOpenAngle +thetaHalfRange}},
-GridLines->Automatic]
-];
-Print[Histogram3D[Transpose[{resChPhi,resChThe}]]];
-Print[Histogram[resChZet]];
-Print[Histogram[resChThe,{zBoxMin,zBoxMax,10},
-AxesLabel->{" z (mm) ",""},
-Axes->{True,False}]
-];
-Print[ListPlot[Transpose[{resChZet,resChPhi}],
-AxesLabel->{" z (mm) "," \!\(\*SubscriptBox[\(\[Phi]\), \(c\)]\) (rad) "},
-Axes->{True,True},
-AxesOrigin->{zBoxCen,0},
-PlotRange->{{zBoxMin,zBoxMax},{-\[Pi],+\[Pi]}},
-Filling->Axis,
-FillingStyle->{Thickness[0.005]},
-GridLines->Automatic]
-];
-Print[ListPlot[Transpose[{resChZet,resChThe}],
-AxesLabel->{" z (mm) "," \!\(\*SubscriptBox[\(\[Theta]\), \(c\)]\) (rad) "},
-Axes->{True,True},
-AxesOrigin->{zBoxCen,halfOpenAngle},
-PlotRange->{{zBoxMin,zBoxMax},{halfOpenAngle -thetaHalfRange,halfOpenAngle +thetaHalfRange}},
-Filling->Axis,
-FillingStyle->{Thickness[0.005]},
-GridLines->Automatic]
-];
-];
+(* 2026-12-29: backTracingSimul deleted: only doExecBackTracingSimul called it *)
 
 
 (* ::Input::Initialization:: *)

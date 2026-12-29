@@ -1961,7 +1961,7 @@ panel)*)\ndebugPrint[Column[Flatten[Sort@DeleteDuplicates[First[StringSplit[#\
                           "/", " ", "Degree"}]}], ";"}], " ", RowBox[
                      {"(*", " ", RowBox[{"reference", " ", "cherenkov", " ", 
                         "angle"}], " ", "*)"}], "\[IndentingNewLine]", 
-                    RowBox[{"halfOpenAngleMRad", ":=", RowBox[
+                    RowBox[{"halfOpenAnglePartMRad", ":=", RowBox[
                        {"halfOpenAngleDegrees", "*", "1000", "*", 
                         "Degree"}]}], "\[IndentingNewLine]", RowBox[
                      {"photSpeed0", ":=", RowBox[{"thePhotonSpeed", "[", 
@@ -2091,7 +2091,7 @@ thePhotonSpeed[\[Lambda]]                = \"", ",", RowBox[{"nf", "[",
                         "]"}], ";"}], "\[IndentingNewLine]", RowBox[
                      {RowBox[{"Print", "[", RowBox[{"\" infoPhot \"", ",", 
                           RowBox[{"infoPhot", "=", RowBox[{"{", RowBox[
-                          {"theWavLen", ",", "halfOpenAngleMRad", ",", 
+                          {"theWavLen", ",", "halfOpenAnglePartMRad", ",", 
                           "photSpeed0", ",", "photSpeed"}], "}"}]}]}], "]"}], 
                       ";"}], "\[IndentingNewLine]", RowBox[{"(*", 
                       "*)"}]}]}]], "Input", Evaluatable -> True, CellLabel -> 
@@ -19555,16 +19555,17 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
                           "*", RowBox[{"ArcCos", "[", RowBox[{"1", "/", 
                           RowBox[{"theRefrIndex", "[", "wavelnList", "]"}]}], 
                           "]"}]}], ",", RowBox[{"{", " ", RowBox[{RowBox[
-                          {"halfOpenAngleMRad", "-", "2"}], " ", ",", " ", 
-                          RowBox[{"halfOpenAngleMRad", "+", "2"}], " ", ",", 
-                          "0.04"}], "}"}], ",", "\[IndentingNewLine]", RowBox[
+                          {"halfOpenAnglePartMRad", "-", "2"}], " ", ",", 
+                          " ", RowBox[{"halfOpenAnglePartMRad", "+", "2"}], 
+                          " ", ",", "0.04"}], "}"}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"Background", 
+                          "\[Rule]", "White"}], ",", RowBox[{"LabelStyle", 
+                          "\[Rule]", RowBox[{"Directive", "[", RowBox[{RowBox[
                           {"Background", "\[Rule]", "White"}], ",", RowBox[
-                          {"LabelStyle", "\[Rule]", RowBox[{"Directive", "[", 
-                          RowBox[{RowBox[{"Background", "\[Rule]", "White"}], 
-                          ",", RowBox[{"FontFamily", "->", "\"Helvetica\""}], 
-                          ",", "Bold", ",", "20"}], "]"}]}], ",", RowBox[
-                          {"Axes", "\[Rule]", RowBox[{"{", RowBox[{"True", 
-                          ",", "False"}], "}"}]}], ",", RowBox[{"AxesLabel", 
+                          {"FontFamily", "->", "\"Helvetica\""}], ",", 
+                          "Bold", ",", "20"}], "]"}]}], ",", RowBox[{"Axes", 
+                          "\[Rule]", RowBox[{"{", RowBox[{"True", ",", 
+                          "False"}], "}"}]}], ",", RowBox[{"AxesLabel", 
                           "\[Rule]", RowBox[{"{", RowBox[{"\"mrad\"", ",", 
                           "\"\""}], "}"}]}], ",", RowBox[{"ImageSize", 
                           "\[Rule]", "Large"}]}], "]"}], 
@@ -20034,7 +20035,7 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
                           "[", RowBox[{RowBox[{RowBox[{"ArcCos", "[", RowBox[
                           {"1", "/", RowBox[{"theRefrIndex", "[", 
                           "wavelnList", "]"}]}], "]"}], "*", "1000"}], ",", 
-                          "halfOpenAngleMRad", ",", "True"}], "]"}], ";", 
+                          "halfOpenAnglePartMRad", ",", "True"}], "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"fact", "=", "4"}], 
                           ";", "\[IndentingNewLine]", RowBox[{"maxP", "=", 
                           "99"}], ";", "\[IndentingNewLine]", RowBox[{"Do", 
@@ -20197,7 +20198,7 @@ be  angular resolution.", "Text", Background -> RGBColor[0.3686274509803922,
                           "\[IndentingNewLine]", "]"}], 
                           "\[IndentingNewLine]", ",", RowBox[{"{", RowBox[
                           {"0", ",", RowBox[{"1.1", "*", 
-                          "halfOpenAngleMRad"}], ",", RowBox[{"1", "/", 
+                          "halfOpenAnglePartMRad"}], ",", RowBox[{"1", "/", 
                           "4"}]}], "}"}], ",", "\[IndentingNewLine]", RowBox[
                           {"Frame", "\[Rule]", "Automatic"}], ",", RowBox[
                           {"PlotLabel", "\[Rule]", RowBox[{"\" p = \"", "<>", 
