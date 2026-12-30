@@ -726,8 +726,14 @@ entrance, displaced by $-s_e\,\mathbf{t}$. So its position and direction at the 
 where $A$, $B_0$, $C$, $D_0$ are the matrices at the entrance. One least-squares fit for each track and primary mirror gives them, and
 \eqref{eq:fromrays} gives the matrices at any other emission point: $A$ and $C$ stay, $B=B_0-s_e A$, $D=D_0-s_e C$. All the photons must have the same Cherenkov angle.
 Then \code{paraxialRaysFit} fits each element with a polynomial in the two angles of the track. The optics are symmetric for $\theta_X\to-\theta_X$, so
-the diagonal elements have only even powers of $\theta_X$ and the others only odd ones. For the six optics (2026-12-27) $B$ agrees with the displaced rays within
-2.1~mm/rad (0.1\,\%: the ring is not paraxial); the fit of order 3, on 36 to 40 tracks, is within 0.21~mm/rad for $B$ and 0.17~mm for the hit of the track.
+the diagonal elements have only even powers of $\theta_X$ and the others only odd ones. The sum of the two powers is at most the order of the fit, 4 since 2026-12-29;
+$\theta_Y$ goes only up to the third power, because a mirror of the split optics sees only 4 different $\theta_Y$. Order 3, used before, has no term $\theta_X^4$ in the diagonal
+elements: against $\theta_Y$, the curve of each $\theta_X$ was shifted from its points by the same amount everywhere.
+
+For the six optics (2026-12-27) $B$ agrees with the displaced rays within 2.1~mm/rad (0.1\,\%: the ring is not paraxial). On the 36 to 40 tracks of \code{manyTracks}
+(2026-12-29) the largest error of the fit on the hit of the track is 2.6~mm with order 2, 0.17~mm with order 3 and 0.03~mm with order 4; on $B$, in RICH1, it is
+2.6, 0.21 and 0.04~mm/rad. In RICH2 $B$ stays within 0.2~mm/rad with order 3 and 4: the largest differences are at the tracks with incomplete rings, whose own
+matrices are less precise (RICH2 2022 without them: 0.01~mm/rad).
 
 \paragraph{The hits of a track.} \code{hitsExactParaxialFromOPTICA} gives the hits of the photons of a track for a Cherenkov angle, a list of azimuths and a list of
 emission points. The exact ones are traced by Optica through the optics of the run, with the window and the edges of the mirrors. The paraxial ones are the hit
@@ -758,11 +764,9 @@ of the track and $\mathbf{o}_1$, $\mathbf{o}_2$ the directions 1 and 2 perpendic
   \mathbf{a}=B^{-1}\mathbf{x}',\qquad \tan\gamma=|\mathbf{a}|,\qquad \psi=\operatorname{atan2}(a_2,a_1) .
   \label{eq:invert}
 \end{equation}
-The assumed emission point enters only in $B=B_0-s_eA$. The program returns the azimuth of the quartic, $\pi-\psi$. Against the quartic (section~\ref{sec:back}), with
-the same hits and the same assumed point, the middle of the track (2026-12-28), the RMS and the largest difference on $\gamma$ are, in mrad: 0.16 and 0.36 for RICH1 2022,
-0.12 and 0.27 for RICH2 2022, 0.12 and 0.22 (H), 0.07 and 0.16 (L) for the split RICH1, 0.09 and 0.22 (H), 0.04 and 0.08 (L) for the split RICH2. (These runs, and those
-of the second order below, had the old start of the gas, section~\ref{sec:results}; with the new one the RMS changes by at most 0.01~mrad.) On a full ring
-the mean difference is within a few hundredths of a mrad: the aberrations, of second order, change sign around the ring.
+The assumed emission point enters only in $B=B_0-s_eA$. The program returns the azimuth of the quartic, $\pi-\psi$. Table~\ref{tab:invert} compares $\gamma$ with the one of
+the quartic (section~\ref{sec:back}), with the same hits and the same assumed point, the middle of the track: the RMS of the difference is 0.04 to 0.17~mrad. On a full
+ring the mean difference is within 0.005~mrad: the aberrations, of second order, change sign around the ring.
 
 \paragraph{The same to the second order.} The aberrations add to $\mathbf{x}'$ the terms of second order in $\mathbf{a}$ (2026-12-28):
 \begin{equation}
@@ -774,12 +778,38 @@ $\mathbf{q}$ depend on the emission point as $\mathbf{q}(0)+s_e\,\mathbf{q}'$. T
 angle $a_1^2+a_2^2=\tan^2\gamma$ is the same for all the photons, so the fit gives only $\mathbf{c}=\mathbf{q}_0\tan^2\gamma$, as a constant; but the hit
 $\mathbf{h}$ of the track is known, and $\mathbf{c}$ is measured from there. The program inverts by iteration: it starts from the first order, computes the three small
 terms with the last $\mathbf{a}$, subtracts them from $\mathbf{x}'$ and applies $B^{-1}$ again, six times. This is the default of \code{thetaPhiFromHitParaxial}; with 1 as the
-last argument it uses \eqref{eq:invert}. Against the quartic, as above, the RMS and the largest difference on $\gamma$ become, in mrad:
-0.042 and 0.115 for RICH1 2022, 0.005 and 0.078 for RICH2 2022 (0.012 without the two photons that miss the window), 0.023 and 0.121 (H), 0.006 and 0.048 (L) for the split RICH1,
-0.005 and 0.029 (H), 0.0004 and 0.001 (L) for the split RICH2. In the split optics the largest ones are at the boundary between L and H, where the fit over the tracks is extrapolated.
-The fit over the tracks is now the limit: with order 2 the hit of the track is wrong by up to 0.8~mm in RICH2 2022, and the RMS there is 0.08~mrad; with the 8 tracks
-of the run of 2026-12-29 in RICH1 FTDR, by up to 2.5~mm, and the RMS is 0.74~mrad: there choose more tracks (\code{manyTracks}). With \code{Automatic},
-\code{paraxialRaysFit} takes order 3 for each mirror with enough different tracks, otherwise 2. The spread from the unknown emission point does not change.
+last argument it uses \eqref{eq:invert}. The RMS of the difference from the quartic is then 0.025~mrad or less (table~\ref{tab:invert}).
+
+\begin{table}[ht!]
+\centering\small
+\begin{tabular}{@{}l c r c c c c c c c c@{}}
+\toprule
+ & & & \multicolumn{2}{c}{First order} & \multicolumn{6}{c}{Second order} \\
+\cmidrule(lr){4-5}\cmidrule(l){6-11}
+ & Primary & & \multicolumn{2}{c}{fit of order 4} & \multicolumn{2}{c}{fit of order 3} & \multicolumn{2}{c}{fit of order 4} & \multicolumn{2}{c}{no fit} \\
+Optics & mirror & Photons & RMS & max & RMS & max & RMS & max & RMS & max \\
+\midrule
+RICH1 2022 & M & 2399 & 0.17 & 0.33 & 0.044 & 0.124 & 0.025 & 0.056 & 0.024 & 0.052 \\
+RICH1 FTDR & M & 1440 & 0.14 & 0.28 & 0.026 & 0.104 & 0.005 & 0.017 & 0.002 & 0.005 \\
+RICH1 split & H & 911 & 0.12 & 0.23 & 0.019 & 0.113 & 0.011 & 0.066 & 0.008 & 0.016 \\
+ & L & 902 & 0.06 & 0.12 & 0.005 & 0.048 & 0.002 & 0.028 & 0.002 & 0.005 \\
+\addlinespace
+RICH2 2022 & M & 2153 & 0.07 & 0.18 & 0.007 & 0.022 & 0.005 & 0.025 & 0.005 & 0.025 \\
+RICH2 FTDR & M & 1596 & 0.05 & 0.11 & 0.001 & 0.003 & 0.001 & 0.002 & 0.001 & 0.002 \\
+RICH2 split & H & 1086 & 0.08 & 0.20 & 0.004 & 0.036 & 0.004 & 0.033 & 0.003 & 0.006 \\
+ & L & 704 & 0.04 & 0.08 & 0.000 & 0.001 & 0.000 & 0.001 & 0.000 & 0.001 \\
+\bottomrule
+\end{tabular}
+\caption{$\gamma$ from the hit with the matrix, minus $\gamma$ from the quartic (mrad), for all the photons of a run with the gun type \code{manyTracks} (2026-12-29); the middle of the
+track is assumed in both. ``Fit'': the matrices come from the fit over the tracks. ``No fit'': from the photons of the track itself; there the few photons on the mirror
+where their track does not arrive are left out.}
+\label{tab:invert}
+\end{table}
+
+With order 4 the fit over the tracks adds little to the error of the matrices themselves. In the split optics the largest differences are at the boundary between L and H, where
+the fit is extrapolated. Order 2 is not enough: the RMS is up to 0.46~mrad in RICH1; with the 8 tracks of the run of 2026-12-29 in RICH1 FTDR the hit of the
+track is wrong by up to 2.5~mm, and the RMS is 0.74~mrad: there choose more tracks (\code{manyTracks}). With \code{Automatic}, \code{paraxialRaysFit} takes for each mirror
+the largest order, 4, 3 or 2, that its tracks allow. The spread from the unknown emission point does not change.
 
 \paragraph{Emission-point error.} A photon emitted 1~mm farther along the track, with the same direction, is displaced sideways by a vector $\mathbf{x}_1$
 of length $\sin\gamma$, in the plane of the track and the photon. Its hit moves by $A\,\mathbf{x}_1$, read as a change of direction
@@ -1180,7 +1210,7 @@ r["matrix"]["B"]   (* also "A", "C", "D" *)
 In the next section there, MATRICES FROM THE RAYS OF THE RUN; for the fit choose the gun type \code{manyTracks}:
 \begin{wl}
 raysResults = paraxialRaysRun[analyzedSystem];  paraxialRaysPrint[raysResults, 0.5]   (* 0.5: the middle of the track *)
-raysFit = paraxialRaysFit[raysResults, Automatic];            (* polynomials of order 3, or 2, in the angles of the track *)
+raysFit = paraxialRaysFit[raysResults, Automatic];            (* polynomials of order 4, 3 or 2 in the angles of the track *)
 paraxialRaysPlot[raysResults, {"B", 1, 1}, 0.5, raysFit]      (* points and fit *)
 paraxialRaysFromFit[raysFit, "M", 0.5, {0.180, 0.100}]        (* any track {thetaY, thetaX}, rad; "L", "H": split *)
 hits = hitsExactParaxialFromOPTICA[0.05, 2.*Pi*Range[0, 11]/12, {0.1, 0.5, 0.9}, {0.180, 0.100}, raysFit];

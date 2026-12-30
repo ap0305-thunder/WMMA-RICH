@@ -17228,9 +17228,10 @@ CH,SequentialTrace->False,ScoutTrace->False]];", "Input", ExpressionUUID ->
 point: 0 where the track enters the gas, 1 on the primary \
 mirror*)\nraysFracOfTrackPath=0.5;", "Input", ExpressionUUID -> 
              "d9fc250f-c207-4e63-9852-7c362cdf2744"], Cell["(*the order of \
-the polynomials in the two angles of the track: 3 or 2; Automatic: for each \
-mirror, 3 if it has enough different tracks, otherwise \
-2*)\nraysFitOrder=Automatic;", "Input", ExpressionUUID -> 
+the polynomials in the two angles of the track: 4, 3 or 2; Automatic: for \
+each mirror, the largest one for which its tracks are enough. 2026-12-29: \
+order 4 added; with 3 the elements 11 and 22 have no term \
+thetaX^4*)\nraysFitOrder=Automatic;", "Input", ExpressionUUID -> 
              "18a75cf6-b5f9-114e-9780-1ebfdcad3f62"], Cell["(*the matrices, \
 for each track and primary \
 mirror*)\nraysResults=paraxialRaysRun[raysSystem];", "Input", 

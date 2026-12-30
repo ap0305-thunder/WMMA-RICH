@@ -269,13 +269,13 @@ paraxialPrint[results_] := Module[{rows, cell, lines, get},
      paraxialRaysPrint[raysResults, 0.5]                                  the table, at the emission point 0.5
      m = paraxialRaysAt[First[raysResults["rows"]], 0.5];  m["B"]         the matrices of one row; paraxialFocus[m] works too
      paraxialRaysPlot[raysResults, {"B", 1, 1}, 0.5]                      an element against the angles of the track
-     raysFit = paraxialRaysFit[raysResults, Automatic];                   polynomials in the two angles of the track, order 3 or 2
+     raysFit = paraxialRaysFit[raysResults, Automatic];                   polynomials in the two angles of the track, order 4, 3 or 2
      paraxialRaysFromFit[raysFit, "M", 0.5, {0.124, 0.1}]                 the matrices of any track {thetaY, thetaX}, in rad ("M", "L", "H")
      paraxialRaysPlot[raysResults, {"B", 1, 1}, 0.5, raysFit]             points and fit
    ================================================================================================================== *)
 
 ClearAll[paraxialRaysPhotons, paraxialRaysOneAngle, paraxialRaysMatrix, paraxialRaysTrackHits, paraxialRaysRun, paraxialRaysSecondAt, paraxialRaysConstant, paraxialRaysAt, paraxialRaysPrint,
-  paraxialRaysPower, paraxialRaysFit, paraxialRaysFromFit, paraxialRaysPlot];
+  paraxialRaysPower, paraxialRaysPowers, paraxialRaysTerms, paraxialRaysEnoughTracks, paraxialRaysFit, paraxialRaysFromFit, paraxialRaysPlot];
 
 paraxialRaysMinPhotons = 15;   (* the fit has 10 coefficients: fewer photons than this are not used *)
 
@@ -430,25 +430,46 @@ paraxialRaysPrint[results_, fracOfTrackPath_ : 0.5] := Module[{heading, lines, n
 (* x^n, with x^0 = 1 also for x = 0 *)
 paraxialRaysPower[x_, n_] := If[n == 0, 1., x^n];
 
-(* How the matrices change with the track: for each half, a least-squares polynomial in thetaY and thetaX, up to "order", for each
+(* 2026-12-29, order 4 (owner's request). With order 3 the elements 11 and 22 had no term thetaX^4: in the plots of paraxialRaysPlot each
+   colour (thetaX) was shifted from its points by the same amount at all thetaY.
+   The powers {of thetaY, of thetaX} of the polynomials: their sum is at most "order", and the one of thetaY is at most 3. A split mirror
+   sees only 4 different thetaY of the manyTracks source, so thetaY^4 cannot be found there; the other optics do not need it *)
+paraxialRaysPowers[order_Integer] := Select[Tuples[Range[0, order], 2], Total[#] <= order && #[[1]] <= 3 &];
+
+(* the terms of the polynomials: a line for each track, a column for each pair of powers. angles: {{thetaY, thetaX}, ...}; they are divided
+   by scale, the largest ones: numbers of similar size in the fit *)
+paraxialRaysTerms[angles_List, powers_List, scale_List] := Map[Function[t,
+  Map[paraxialRaysPower[t[[1]]/scale[[1]], #[[1]]]*paraxialRaysPower[t[[2]]/scale[[2]], #[[2]]] &, powers]], angles];
+
+(* True if the tracks are enough for the order: at least 2 more than the coefficients of the elements 11 and 22, and different enough
+   (angles closer than 1 mrad count as the same) to find each coefficient *)
+paraxialRaysEnoughTracks[rows_List, order_Integer] := Module[{powers = paraxialRaysPowers[order], even, odd, angles, scale},
+  even = Select[powers, EvenQ[#[[2]]] &]; odd = Select[powers, OddQ[#[[2]]] &];
+  If[Length[rows] < Length[even] + 2, Return[False]];
+  angles = Map[Round[1000.*{#["thetaY"], #["thetaX"]}, 1.] &, rows];
+  scale = Map[Max[Abs[#], 1.] &, Transpose[angles]];
+  MatrixRank[paraxialRaysTerms[angles, even, scale]] == Length[even] && MatrixRank[paraxialRaysTerms[angles, odd, scale]] == Length[odd]
+];
+
+(* How the matrices change with the track: for each half, a least-squares polynomial in thetaY and thetaX, up to "order" (2, 3 or 4), for each
    element of A, B0, C, D0, for the path in the gas and for the hit. The optics are the same on the two sides of the tilt plane
    (thetaX -> -thetaX): the elements 11 and 22, the path and z, y of the hit have only even powers of thetaX; the elements 12 and
-   21 and x of the hit only odd ones. So order 2 needs 4 tracks per half, order 3 needs 6, with at least order+1 different thetaY;
-   with more tracks the errors mean something. The path in the gas ends on the mirror where the track itself arrives: in the split
+   21 and x of the hit only odd ones. So order 2 needs 4 tracks per half, order 3 needs 6, order 4 needs 8, with at least 3, 4, 4 different
+   thetaY (order 4 also 3 different thetaX, without sign); with more tracks the errors mean something. The path in the gas ends on the mirror where the track itself arrives: in the split
    optics, near the edge, it can be the other one, so the path and the hit are fitted only on the tracks with a hit on this half.
    "largestErrors": the largest difference fit - rays, on the tracks of the fit, at the entrance and at the end of the track *)
 paraxialRaysFit[results_, order_Integer : 2] := Module[{fitHalf},
   If[! AssociationQ[results], Print[" FIT OF THE MATRICES: no results (", results, ")"]; Return[Missing["NoResults"]]];
   fitHalf[half_, rows_] := Module[{scale, terms, solve, powers, even, odd, withHit, pathRows, fit, errors, diff, secondQ, element},
     If[rows === {}, Print[" FIT OF THE MATRICES, mirror ", half, ": no matrices"]; Return[Missing["NoMatrices"]]];
-    powers = Select[Tuples[Range[0, order], 2], Total[#] <= order &];
+    powers = paraxialRaysPowers[order];
     even = Select[powers, EvenQ[#[[2]]] &]; odd = Select[powers, OddQ[#[[2]]] &];
     (* the angles are divided by the largest ones: numbers of similar size in the fit *)
     scale = Map[Max[Abs[#], 0.001] &, {rows[[All, "thetaY"]], rows[[All, "thetaX"]]}];
-    terms[some_, which_] := Map[Function[row, Map[paraxialRaysPower[row["thetaY"]/scale[[1]], #[[1]]]*paraxialRaysPower[row["thetaX"]/scale[[2]], #[[2]]] &, which]], some];
+    terms[some_, which_] := paraxialRaysTerms[Map[{#["thetaY"], #["thetaX"]} &, some], which, scale];
     If[MatrixRank[terms[rows, even]] < Length[even] || (odd =!= {} && MatrixRank[terms[rows, odd]] < Length[odd]),
       Print[" FIT OF THE MATRICES, mirror ", half, ": ", Length[rows], " tracks are not enough, or not different enough, for order ", order,
-        " (at least ", Length[even], " tracks, with ", order + 1, " different thetaY)"]; Return[Missing["FewTracks"]]];
+        " (at least ", Length[even], " tracks, with ", Min[order, 3] + 1, " different thetaY)"]; Return[Missing["FewTracks"]]];
     solve[some_, which_, values_] := If[which === {}, {}, LeastSquares[terms[some, which], values]];
     withHit = Select[rows, ListQ[#["hit"]] &];
     If[withHit === {} || MatrixRank[terms[withHit, even]] < Length[even] || (odd =!= {} && MatrixRank[terms[withHit, odd]] < Length[odd]), withHit = {}];
@@ -495,12 +516,14 @@ paraxialRaysFit[results_, order_Integer : 2] := Module[{fitHalf},
     KeySort[GroupBy[results["rows"], #["half"] &, Function[rows, Select[rows, AssociationQ[#["matrix"]] &]]]]]]
 ];
 
-(* 2026-12-28: order Automatic: for each mirror, 3 if its tracks are enough and different enough (at least 8 tracks, 4 thetaY and 2 thetaX
-   that are not 0), otherwise 2. Order 2 leaves up to 1 or 2 mm on the hit of the track, that is some 0.1 mrad or more on thetaC; order 3 less than 0.2 mm *)
-paraxialRaysFit[results_, Automatic] := Module[{groups, orderOf, different},
+(* order Automatic: for each mirror, the largest of 4, 3 and 2 for which its tracks are enough and different enough (2026-12-28; order 4:
+   2026-12-29). The tracks with a hit on the mirror's screen decide, if they are enough for order 2: without the hit there is no second order.
+   Largest error on the hit of the track: order 2 up to 2.6 mm (0.5 mrad on thetaC), order 3 0.17 mm, order 4 0.03 mm *)
+paraxialRaysFit[results_, Automatic] := Module[{groups, orderOf},
   If[! AssociationQ[results], Return[paraxialRaysFit[results, 2]]];   (* the message *)
-  different[angles_] := DeleteCases[Union[Round[1000.*Abs[angles], 1.]], 0.];
-  orderOf[rows_] := If[Length[rows] >= 8 && Length[different[rows[[All, "thetaY"]]]] >= 4 && Length[different[rows[[All, "thetaX"]]]] >= 2, 3, 2];
+  orderOf[rows_] := Module[{withHit = Select[rows, ListQ[#["hit"]] &], some},
+    some = If[paraxialRaysEnoughTracks[withHit, 2], withHit, rows];
+    SelectFirst[{4, 3}, paraxialRaysEnoughTracks[some, #] &, 2]];
   groups = KeySort[GroupBy[results["rows"], #["half"] &, Function[rows, Select[rows, AssociationQ[#["matrix"]] &]]]];
   Join @@ Values[KeyValueMap[Function[{half, rows}, half -> If[rows === {}, <|half -> Missing["NoMatrices"]|>, paraxialRaysFit[<|"rows" -> rows|>, orderOf[rows]]]], groups]]
 ];

@@ -247,24 +247,46 @@ ptLargest[ty_, tx_, half_, matrices_] := Module[{u = Normalize[{1., Tan[ty], Tan
   {errors[1], errors[2]}];
 
 VerificationTest[
-  Module[{rows, results, fit, automatic, one, other, inFit, noHit},
+  Module[{rows, results, fit, one, other, inFit, noHit},
     rows = Map[ptRow @@ # &, Tuples[{{0.12, 0.17, 0.22, 0.27}, {0., 0.1, 0.2}}]];
     results = <|"rows" -> rows|>;
-    Block[{Print = Null &},
-      fit = paraxialRaysFit[results, 3];
-      (* order Automatic: 3 for the 12 tracks, 2 for the 9 tracks with 3 different thetaY *)
-      automatic = {paraxialRaysFit[results, Automatic], paraxialRaysFit[<|"rows" -> Take[rows, 9]|>, Automatic]["M"]["order"]}];
+    Block[{Print = Null &}, fit = paraxialRaysFit[results, 3]];
     one = ptLargest[0.17, 0.1, 0.051, results];        (* the terms of the track itself, the Cherenkov angle of the fit *)
     other = ptLargest[0.17, 0.1, 0.030, results];      (* another Cherenkov angle *)
     inFit = ptLargest[0.2, -0.15, 0.051, fit];         (* a track that is not in the fit, on the other side of the tilt plane *)
     noHit = <|"rows" -> {Append[rows[[1]], "hit" -> Missing["NoHit"]]}|>;
     {Max[one[[1]]] > 3.*^-4, Max[one[[2]]] < 0.08*Max[one[[1]]], Max[other[[2]]] < 0.12*Max[other[[1]]], Max[inFit[[2]]] < 0.12*Max[inFit[[1]]],
-      automatic === {fit, 2}, paraxialRaysAt[First[noHit["rows"]], 0.5]["second"],
+      paraxialRaysAt[First[noHit["rows"]], 0.5]["second"],
       (* order 2 is what is used without the last argument *)
       thetaPhiFromHitParaxial[rows[[5, "hit"]] + {1., 60., 30.}, {0.17, 0.1}, results, "M", 0.5] ===
         thetaPhiFromHitParaxial[rows[[5, "hit"]] + {1., 60., 30.}, {0.17, 0.1}, results, "M", 0.5, 2]}],
-  {True, True, True, True, True, Missing["NoSecondOrder"], True},
+  {True, True, True, True, Missing["NoSecondOrder"], True},
   TestID -> "paraxial-angles-second-order"
+]
+
+(* 2026-12-29: the order of the fit over the tracks. 20 tracks as those of a split mirror (4 thetaY, 5 thetaX). With order 3 the element 22 of A
+   has no term thetaX^4, and each thetaX is off by the same amount at all thetaY; order 4 has it.
+   Then the order that Automatic takes: 4 for the 20 tracks; 3 with only 2 thetaX (not 0); 2 with 3 thetaY; 2 if only 6 of the 20 tracks have
+   a hit on the screen (without the hit there is no second order) *)
+VerificationTest[
+  Module[{rows, few, fit3, fit4, a22, off, order, middle = ptRow[0.19, 0.17], error},
+    rows = Map[ptRow @@ # &, Tuples[{{0.12, 0.17, 0.22, 0.27}, {0., 0.07, 0.14, 0.21, 0.28}}]];
+    (* only 6 tracks, with 3 thetaY and 2 thetaX, keep their hit *)
+    few = MapIndexed[If[MemberQ[{1, 5, 6, 10, 11, 15}, First[#2]], #1, Append[#1, "hit" -> Missing["NoHit"]]] &, rows];
+    Block[{Print = Null &},
+      {fit3, fit4} = {paraxialRaysFit[<|"rows" -> rows|>, 3], paraxialRaysFit[<|"rows" -> rows|>, 4]};
+      order[some_] := paraxialRaysFit[<|"rows" -> some|>, Automatic]["M"]["order"];
+      (* fit - rays for A22: a line for each thetaY, a column for each thetaX *)
+      off[fit_] := Partition[Map[paraxialRaysFromFit[fit, "M", 0.5, {#["thetaY"], #["thetaX"]}]["A"][[2, 2]] - #["matrix"]["A"][[2, 2]] &, rows], 5];
+      (* a track that is not in the fit: the error on the element 22 of B (mm/rad) *)
+      error[fit_] := Abs[paraxialRaysFromFit[fit, "M", 0.5, {0.19, 0.17}]["B"][[2, 2]] - paraxialRaysAt[middle, 0.5]["B"][[2, 2]]];
+      {Length[fit3["M"]["evenPowers"]], Length[fit4["M"]["evenPowers"]], Length[fit4["M"]["oddPowers"]], Max[fit4["M"]["evenPowers"][[All, 1]]],
+        Max[Abs[off[fit4]]] < 0.2*Max[Abs[off[fit3]]], error[fit4] < 0.2*error[fit3],
+        fit4["M"]["largestErrors"]["hit"] < 0.3*fit3["M"]["largestErrors"]["hit"],
+        {order[rows], order[Select[rows, MemberQ[{0.07, 0.14}, #["thetaX"]] &]], order[Take[rows, 15]], order[few]},
+        paraxialRaysFit[<|"rows" -> rows|>, Automatic] === fit4}]],
+  {6, 8, 6, 3, True, True, True, {4, 3, 2, 2}, True},
+  TestID -> "paraxial-fit-order"
 ]
 
 (* 2026-12-28: photons of tracks outside the angles of the fit: counted in "extrapolated", one line in the table and no message for each
