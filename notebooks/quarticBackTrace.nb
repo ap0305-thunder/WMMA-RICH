@@ -3181,7 +3181,7 @@ emission point, hit behind the window, with the window correction: max \
                    "\": thetaC rec - true: \"", ",", " ", RowBox[{"show", 
                      "[", RowBox[{"pick", "[", "\"dThetaHalf\"", "]"}], 
                      "]"}]}], "]"}], ";", "\n", "  ", RowBox[{"Print", "[", 
-                 RowBox[{"\"     by track {thetaY, thetaX} -> sd (mrad): \"", 
+                 RowBox[{"\"     by track {thetaTrnsvrs, thetaThrdDim} -> sd (mrad): \"", 
                    ",", " ", RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
                           {RowBox[{"#", "[", RowBox[{"[", RowBox[{"1", ",", 
                           " ", "\"track\""}], "]"}], "]"}], " ", "->", " ", 

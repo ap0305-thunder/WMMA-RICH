@@ -11,7 +11,8 @@
 
    - Every function depends only on its arguments: no global variables, no Optica, no Print. optics.nb reads its run
      (rays, tracks, geometry of the definition file) with src/quarticBackTraceOptics.wl, which calls these functions.
-   - Points are 3D vectors in the frame of the Optica system of optics.nb; lengths in mm, angles in rad.
+   - Points are 3D vectors in the frame of the Optica system of optics.nb: along the beam, transverse (in the tilt plane), third
+     dimension (2026-12-30: table at the top of optics.wl); lengths in mm, angles in rad.
    - A spherical mirror is {centre, radius}; a flat mirror is {a point of its plane, its normal}; a window is
      {normal, thickness, relative index n(quartz)/n(radiator gas)}.
    - Written directly as .wl (no native copy). Loaded with the optics case (src/LoadProject.wl). No Print at load.
@@ -73,6 +74,8 @@ qbtMirrorImage[r_, {p0_, n_}] := Module[{u},
    Local axes of the track, the same as localTrackUnitVectors of optics.wl and the photon generators:
    t = track direction, ePerp = t x {0,0,1} (normalized), eThird = ePerp x t.
    A photon at (thetaC, phiC) has the direction Cos[thetaC] t + Sin[thetaC] (Cos[phiC] ePerp + Sin[phiC] eThird).
+   For a track along the beam ePerp = {0,-1,0} and eThird = {0,0,1}: phiC = 0 is towards smaller thetaTrnsvrs, phiC = 90 degrees
+   towards larger thetaThrdDim.
    ------------------------------------------------------------------------------------------------------------ *)
 qbtTrackAxes[trackDir_] := Module[{t, ePerp, eThird},
   t = Normalize[trackDir];
@@ -252,7 +255,7 @@ qbtBackTraceHit[e_, d_, hyp_Association, window_, trackDir_, nIter_Integer] :=
             "pri" -> the hypothesis of its primary mirror (a key of hypotheses), "D" -> hit on the focal surface (3D),
             "uv" -> the hit in the 2D coordinates of the surface, "fs" -> the focal surface (a key of surfaceMaps),
             "window" -> {normal, thickness, nRel} or Missing, "wavelength" -> microns|>
-     tracks = {<|"thetaY", "thetaX", "rEnt", "rEnd", "trackDir"|>, ...}
+     tracks = {<|"thetaTrnsvrs", "thetaThrdDim", "rEnt", "rEnd", "trackDir"|>, ...}
    The truth: thetaC and phiC of the photon from E to V (its first segment).
    The back-traces, each compared with the truth:
      Exact  true E, hit D                         (exact to rounding expected: it checks the geometry)
@@ -404,7 +407,7 @@ qbtAzimuthTable[rows_List] := SortBy[
      exactMaxAbs, emissionMean, emissionSD, emissionUniform (qbtEmissionUniform), emissionUniformByMirror (the same
      by primary mirror), pixelSD, totalSD, otherMinAbs, otherCloser *)
 qbtTrackTable[rows_List, tracks_List] := Map[Function[i, Module[{sel = Select[rows, #["track"] == i &]},
-    <|"track" -> i, "thetaY" -> tracks[[i, "thetaY"]], "thetaX" -> tracks[[i, "thetaX"]],
+    <|"track" -> i, "thetaTrnsvrs" -> tracks[[i, "thetaTrnsvrs"]], "thetaThrdDim" -> tracks[[i, "thetaThrdDim"]],
       "photons" -> Length[sel], "byMirror" -> Counts[sel[[All, "pri"]]], "window" -> Count[sel, r_ /; r["window"]],
       "thetaCTrueMean" -> qbtMean[sel[[All, "thetaCTrue"]]], "thetaCTrueSD" -> qbtSD[sel[[All, "thetaCTrue"]]],
       "exactMaxAbs" -> qbtMaxAbs[sel[[All, "dThetaExact"]]],

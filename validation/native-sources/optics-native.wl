@@ -338,6 +338,40 @@ bigBanner[" loading optica "];
 (*f::usage="text", \[Ellipsis]*)
 
 
+(* ::Input::Initialization:: *)
+(* ==================================================================================================================
+   COORDINATES AND ANGLES OF THE TRACKS (2026-12-30, owner's request)
+
+   LHCb: right-handed {x, y, z}. Origin: the nominal collision point. z along the beam, from the VELO to the muon chambers;
+   y vertical, upwards; x horizontal, to the left when one looks along +z.
+   Optica: right-handed {X, Y, Z}, the same origin, X along the beam. RICH1 is at about X = 1 to 2 m, RICH2 at 9.5 to 12 m.
+   The centres of curvature of the mirrors are in the plane XY of Optica: this is the tilt plane, because all the components
+   are tilted in it. The optics is one half of the detector: y > 0 (up) in RICH1, x > 0 in RICH2.
+
+     direction         Optica   names of the positions     angle of the track   LHCb, RICH1   LHCb, RICH2
+     along the beam      X      z...                       -                    +z            +z
+     transverse          Y      x..., ...Trnsvrs...        thetaTrnsvrs         +y (up)       +x
+     third dimension     Z      y..., ...ThrdDim...        thetaThrdDim         -x            +y (up)
+
+   So the tilt plane is vertical (yz of LHCb) in RICH1 and horizontal (xz of LHCb) in RICH2: the two RICHes are the same layout,
+   turned by 90 degrees around the beam.
+   Take care: in the definition files the x and y of the positions (xPriMir, yPriMir, ...) are the transverse and the third
+   dimension, not x and y of LHCb. Only maxXAcc and maxYAcc are along x and y of LHCb.
+   Not checked: the butterfly optics of RICH1 has x horizontal and y vertical, as RICH2.
+
+   A track starts at the origin. thetaTrnsvrs and thetaThrdDim are the angles between the beam and the projections of the track
+   on the tilt plane (XY) and on the plane XZ, in rad (in mrad in the printed tables and in the track id):
+     direction of the track = Normalize[{1, Tan[thetaTrnsvrs], Tan[thetaThrdDim]}]
+     angle between track and beam: Tan[theta]^2 = Tan[thetaTrnsvrs]^2 + Tan[thetaThrdDim]^2
+   In the arguments of the functions and in the lists of tracks thetaTrnsvrs is always the first of the two. Only the tables
+   made for the plots over the tracks have thetaThrdDim first, because it is the abscissa.
+   Until 2026-12-30 their names were thetaY and thetaX, from the Y of Optica and from the x of LHCb in RICH1.
+
+   A photon around its track: the Cherenkov angle thetaC and the azimuth phiC, from the axes of localTrackUnitVectors:
+   for a track along the beam phiC = 0 is towards -Y (smaller thetaTrnsvrs), phiC = 90 degrees towards +Z (larger thetaThrdDim).
+   ================================================================================================================== *)
+
+
 
 (* ::Subsubtitle::Initialization:: *)
 (*EllipseFit*)
@@ -965,21 +999,23 @@ resY[p_,q_,d_,radius_]=N[Y/.solY/.solX,wp];
 
 (* ::Input::Initialization:: *)
 (*--------------------------------------------------------------------------------*)
-trackGen[num_,minAcc_,maxYAcc_,maxXAcc_]:=Module[{\[Theta],\[Phi],zeta,radius,theta0X,theta0Y},
+(* 2026-12-30: the limits are those of the transverse and of the third dimension. Before, they were maxYAcc and maxXAcc, along y and x
+   of LHCb: right for RICH1, exchanged for RICH2 *)
+trackGen[num_,minAcc_,maxTrnsvrsAcc_,maxThrdDimAcc_]:=Module[{\[Theta],\[Phi],zeta,radius,theta0ThrdDim,theta0Trnsvrs},
 zSphe[radius_,\[Theta]_,\[Phi]_]=radius*Cos[\[Theta]];
 xSphe[radius_,\[Theta]_,\[Phi]_]=radius*Sin[\[Theta]]*Cos[\[Phi]];
 ySphe[radius_,\[Theta]_,\[Phi]_]=radius*Sin[\[Theta]]*Sin[\[Phi]];
-xRect[zeta_,thetaX_,thetaY_]=zeta*Tan[thetaX];
-yRect[zeta_,thetaX_,thetaY_]=zeta*Tan[thetaY];
-thetaX={};
-thetaY={};
+xRect[zeta_,thetaTrnsvrs_,thetaThrdDim_]=zeta*Tan[thetaThrdDim];
+yRect[zeta_,thetaTrnsvrs_,thetaThrdDim_]=zeta*Tan[thetaTrnsvrs];
+thetaThrdDim={};
+thetaTrnsvrs={};
 phi=RandomReal[{0,+\[Pi]},num];
-theta=RandomReal[{minAcc,Sqrt[maxYAcc^2+maxXAcc^2]},num];
+theta=RandomReal[{minAcc,Sqrt[maxTrnsvrsAcc^2+maxThrdDimAcc^2]},num];
 (*Print[Histogram[phi]];
-Print[Histogram[theta]];*)theta0X=ArcTan[xSphe[1,theta,phi]/zSphe[1,theta,phi]];
-theta0Y=ArcTan[ySphe[1,theta,phi]/zSphe[1,theta,phi]];
-Do[If[Abs[theta0Y[[k]]]>maxYAcc||Abs[theta0X[[k]]]>maxXAcc,Null,AppendTo[thetaX,theta0X[[k]]];AppendTo[thetaY,theta0Y[[k]]];],{k,1,num}];
-angle=Transpose[{thetaX,thetaY}];
+Print[Histogram[theta]];*)theta0ThrdDim=ArcTan[xSphe[1,theta,phi]/zSphe[1,theta,phi]];
+theta0Trnsvrs=ArcTan[ySphe[1,theta,phi]/zSphe[1,theta,phi]];
+Do[If[Abs[theta0Trnsvrs[[k]]]>maxTrnsvrsAcc||Abs[theta0ThrdDim[[k]]]>maxThrdDimAcc,Null,AppendTo[thetaThrdDim,theta0ThrdDim[[k]]];AppendTo[thetaTrnsvrs,theta0Trnsvrs[[k]]];],{k,1,num}];
+angle=Transpose[{thetaThrdDim,thetaTrnsvrs}];(*for the plot: abscissa ThrdDim, ordinate Trnsvrs*)
 Length[angle];
 Print[Graphics[Point[angle],GridLines->Automatic,Axes->True]];];
 
@@ -987,6 +1023,8 @@ Print[Graphics[Point[angle],GridLines->Automatic,Axes->True]];];
 (* ::Input::Initialization:: *)
 
 (*--------------------------------------------------------------------------------*)
+(* Two unit vectors orthogonal to the track, the axes of the azimuth phiC of a photon. For a track along the beam (X of Optica):
+   localPerpUnitVector is -Y (transverse), localThirdUnitVector is +Z (third dimension) *)
 localTrackUnitVectors[trackDir_]:=Module[{w,theTrackDir},
 theTrackDir=Normalize[trackDir];
 localPerpUnitVector=Normalize[Cross[theTrackDir,{0,0,1}]];
@@ -1067,7 +1105,7 @@ Return[{zPDACenter,xPDACenter,sizeFSTrnsvrs,sizeFSThrdDim,Median[resThetaProj],M
 
 (* ::Input::Initialization:: *)
 (*--------------------------------------------------------------------------------*)
-cherenkovPhotonsRandomGenerate[nTot_,partMass_,partMomentum_,thetaY_,thetaX_,chromatic_:0,phiMin_:0,phiMax_:2\[Pi],zeta_:0]:=Module[
+cherenkovPhotonsRandomGenerate[nTot_,partMass_,partMomentum_,thetaTrnsvrs_,thetaThrdDim_,chromatic_:0,phiMin_:0,phiMax_:2\[Pi],zeta_:0]:=Module[
 {t,x0,y0,z0,d,photonEnergies,rWaveLength,rChZet,rChThe,rChPhi,rStart,photonDir,trackDir,idCntBlwThrMax,idCntBlwThr,localPerpUnitVector,localThirdUnitVector},
 (*================================================================================================*)
 (*                                                                                                         *)
@@ -1089,8 +1127,8 @@ rChZet=RandomReal[{zBoxMin,zeta},nTot]
 Print[" \n Skipping random zeta"];
 rChZet=Array[zeta&,nTot]
 ];
-rStart=Transpose[{rChZet,rChZet*Tan[thetaY],rChZet*Tan[thetaX]}];
-trackDir=Normalize[{1,Tan[thetaY],Tan[thetaX]}];
+rStart=Transpose[{rChZet,rChZet*Tan[thetaTrnsvrs],rChZet*Tan[thetaThrdDim]}];
+trackDir=Normalize[{1,Tan[thetaTrnsvrs],Tan[thetaThrdDim]}];
 {localPerpUnitVector,localThirdUnitVector}=localTrackUnitVectors[trackDir];
 debugPrint[" z_c = ",Round@rChZet];
 zetaMax=zeta;
@@ -1141,7 +1179,7 @@ AppendTo[photonDir,Cos[rChThe][[j]]*trackDir+Sin[rChThe][[j]]*(Cos[rChPhi][[j]]*
 ,{j,1,nTot}
 ];
 (*debugPrint[" tilt = ",TableForm@nf@photonDir];*)
-(*myTrack:=Move[SingleRay[],{zBoxMin,zBoxMin*Tan[thetaY],zBoxMin*Tan[thetaX]},trackDir];*)
+(*myTrack:=Move[SingleRay[],{zBoxMin,zBoxMin*Tan[thetaTrnsvrs],zBoxMin*Tan[thetaThrdDim]},trackDir];*)
 (* !@#$% BEWARE: Optica wants waveln in microns *)
 (* Save true values for later *)
 exportTrueChPhi=rChPhi;
@@ -1162,7 +1200,7 @@ Return[CustomRays[{{RayStart,rStart},{RayTilt,photonDir},{WaveLength,N[rWaveLeng
 
 (* ::Input::Initialization:: *)
 (*--------------------------------------------------------------------------------*)
-doExecGeneralForwardTrace[zetaStartTrack_,thetaY_,thetaX_,target3D_]:=Module[{newPhi,newThe,newZet},
+doExecGeneralForwardTrace[zetaStartTrack_,thetaTrnsvrs_,thetaThrdDim_,target3D_]:=Module[{newPhi,newThe,newZet},
 (*================================================================================================*)
 (*                                                                                                         *)
 (* Do backtrace via multipe forwardtraces                                                                  *)
@@ -1188,45 +1226,45 @@ bestFitTestForwardTraceCherenkovPhoton=1000000000; (* huge fake starting error *
 Print[" --- newPhi = ",nf1[newPhi]," --- newThe = ",nf1[newThe]," --- newZet = ",nf1[newZet]];
    (* Scan for phi, at the reference theta *)
 If[bestFitTestForwardTraceCherenkovPhoton>bestFitTestForwardTraceCherenkovPhotonThr,
-{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaY,thetaX,   newPhi,newThe,newZet,   nPhi1,0,0,   dPhi1,0,0,   target3D]
+{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaTrnsvrs,thetaThrdDim,   newPhi,newThe,newZet,   nPhi1,0,0,   dPhi1,0,0,   target3D]
 ,Print[" Target goal reached: stop iterating .... "];
 ];
 Print[" --- newPhi = ",nf1[newPhi]," --- newThe = ",nf1[newThe]," --- newZet = ",nf1[newZet]];
    (* At newPhi, scan along theta *)
 If[bestFitTestForwardTraceCherenkovPhoton>bestFitTestForwardTraceCherenkovPhotonThr,
-{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaY,thetaX,   newPhi,newThe,newZet,   0,nThe1,0,   0,dThe1,0,   target3D]
+{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaTrnsvrs,thetaThrdDim,   newPhi,newThe,newZet,   0,nThe1,0,   0,dThe1,0,   target3D]
 ,Print[" Target goal reached: stop iterating .... "];
 ];
 Print[" --- newPhi = ",nf1[newPhi]," --- newThe = ",nf1[newThe]," --- newZet = ",nf1[newZet]];
    (* At newThe, rescan for phi *)
 If[bestFitTestForwardTraceCherenkovPhoton>bestFitTestForwardTraceCherenkovPhotonThr,
-{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaY,thetaX,   newPhi,newThe,newZet,   nPhi2,0,0,   dPhi2,0,0,   target3D]
+{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaTrnsvrs,thetaThrdDim,   newPhi,newThe,newZet,   nPhi2,0,0,   dPhi2,0,0,   target3D]
 ,Print[" Target goal reached: stop iterating .... "];
 ];
 Print[" --- newPhi = ",nf1[newPhi]," --- newThe = ",nf1[newThe]," --- newZet = ",nf1[newZet]];
 
    (* At newPhi, scan along theta *)
 If[bestFitTestForwardTraceCherenkovPhoton>bestFitTestForwardTraceCherenkovPhotonThr,
-{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaY,thetaX,   newPhi,newThe,newZet,   0,nThe2,0,   0,dThe2,0,   target3D]
+{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaTrnsvrs,thetaThrdDim,   newPhi,newThe,newZet,   0,nThe2,0,   0,dThe2,0,   target3D]
 ,Print[" Target goal reached: stop iterating .... "];
 ];
 Print[" --- newPhi = ",nf1[newPhi]," --- newThe = ",nf1[newThe]," --- newZet = ",nf1[newZet]];
    (* At newThe and newPhi, scan for z *)
 If[bestFitTestForwardTraceCherenkovPhoton>bestFitTestForwardTraceCherenkovPhotonThr,
-{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaY,thetaX,   newPhi,newThe,newZet,   0,0,nZet1,   0,0,dZet1,   target3D]
+{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaTrnsvrs,thetaThrdDim,   newPhi,newThe,newZet,   0,0,nZet1,   0,0,dZet1,   target3D]
 ,Print[" Target goal reached: stop iterating .... "];
 ];
 Print[" --- newPhi = ",nf1[newPhi]," --- newThe = ",nf1[newThe]," --- newZet = ",nf1[newZet]];
    (* At newThe and newPhi, scan for z *)
 If[bestFitTestForwardTraceCherenkovPhoton>bestFitTestForwardTraceCherenkovPhotonThr,
-{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaY,thetaX,   newPhi,newThe,newZet,   0,0,nZet2,   0,0,dZet2,   target3D]
+{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaTrnsvrs,thetaThrdDim,   newPhi,newThe,newZet,   0,0,nZet2,   0,0,dZet2,   target3D]
 ,Print[" Target goal reached: stop iterating .... "];
 ];
 Print[" --- newPhi = ",nf1[newPhi]," --- newThe = ",nf1[newThe]," --- newZet = ",nf1[newZet]];
 
 (* Hypercube scan  *)
 If[bestFitTestForwardTraceCherenkovPhoton>bestFitTestForwardTraceCherenkovPhotonThr,
-{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaY,thetaX,   newPhi,newThe,newZet,   nPhi3,nThe3,nZet3,   dPhi3,dThe3,dZet3,   target3D]
+{newPhi,newThe,newZet}=forwardTrace[zetaStartTrack,thetaTrnsvrs,thetaThrdDim,   newPhi,newThe,newZet,   nPhi3,nThe3,nZet3,   dPhi3,dThe3,dZet3,   target3D]
 ,Print[" Target goal reached: stop iterating .... "];
 ];
 
@@ -1252,7 +1290,7 @@ AppendTo[bestFitTrack,bestFitPhoton];
 
 (* ::Input::Initialization:: *)
 (*--------------------------------------------------------------------------------*)
-forwardTrace[zetaStartTrack_,alphaY_,alphaX_,phi0_,the0_,zet0_,nPhi_,nThe_,nZet_,dPhi_,dThe_,dZet_,rPD_]:=Module[
+forwardTrace[zetaStartTrack_,alphaTrnsvrs_,alphaThrdDim_,phi0_,the0_,zet0_,nPhi_,nThe_,nZet_,dPhi_,dThe_,dZet_,rPD_]:=Module[
 {gridPhiTheZet,rTilt,rEmis,r0,trackDir,rForwardTraced,errorTestForwardTraceCherenkovPhoton,jbest,zetaPhotonEmission,localPerpUnitVector,localThirdUnitVector,numGridPoints,myTrack,myTestCherenkovPhotons,opticalSystemLHCbRICHTestPhotons,tracedTestPhotons,phiSol,theSol,zetSol},
 (*================================================================================================*)
 (*                                                                                                          *)
@@ -1277,12 +1315,12 @@ debugPrint[" gridPhiTheZet = ",nicePrint[TableForm@gridPhiTheZet,10,5]];
 (*--------------------------------------------------------------------------------*)
 (* Geometry of the track - recalculate *)
 (*--------------------------------------------------------------------------------*)
-trackDir=Normalize[{1,Tan[alphaY],Tan[alphaX]}];
+trackDir=Normalize[{1,Tan[alphaTrnsvrs],Tan[alphaThrdDim]}];
 debugPrint[" trackDir = ",trackDir];
 {localPerpUnitVector,localThirdUnitVector}=localTrackUnitVectors[trackDir];
 debugPrint[" localPerpUnitVector = ",localPerpUnitVector];
 debugPrint[" localThirdUnitVector = ",localThirdUnitVector];
-myTrack:=Move[SingleRay[],{zetaStartTrack,zetaStartTrack*Tan[alphaY],zetaStartTrack*Tan[alphaX]},trackDir];
+myTrack:=Move[SingleRay[],{zetaStartTrack,zetaStartTrack*Tan[alphaTrnsvrs],zetaStartTrack*Tan[alphaThrdDim]},trackDir];
 debugPrint[" myTrack = ",myTrack];
 bigBanner[" Generate test photons "];
 (*--------------------------------------------------------------------------------*)
@@ -1292,7 +1330,7 @@ rEmis={};
 rTilt={}; 
 Do[
 zetaPhotonEmission=gridPhiTheZet[[j]][[3]];
-AppendTo[rEmis,{zetaPhotonEmission,zetaPhotonEmission*Tan[alphaY],zetaPhotonEmission*Tan[alphaX]}];
+AppendTo[rEmis,{zetaPhotonEmission,zetaPhotonEmission*Tan[alphaTrnsvrs],zetaPhotonEmission*Tan[alphaThrdDim]}];
 AppendTo[rTilt,
 Cos[gridPhiTheZet[[j]][[2]]]*trackDir+Sin[gridPhiTheZet[[j]][[2]]]*(Cos[gridPhiTheZet[[j]][[1]]]*localPerpUnitVector+Sin[gridPhiTheZet[[j]][[1]]]*localThirdUnitVector)]
 ,{j,1,Length[gridPhiTheZet]}
@@ -1345,7 +1383,7 @@ Return[{phiSol,theSol,zetSol}]
 (*--------------------------------------------------------------------------------*)
 simul[numIter_,numPhoAlongTrack_]:=Module[{u,v,tracedPointsDir,tracedPoints},
 Do[Print[" iter ",nf0[k]];
-(*Print[" iter ",nf0[k]," thetaX ",nf1[thetaX[[k]]]," thetaY ",nf1[thetaY[[k]]]," twist ",nf1[twist[[k]]]];*)mySource={CherenkovPhotonsXYUniformAlongTrack[halfOpenAngle,numPhoAlongTrack,1,thetaY[[k]],thetaX[[k]]]};
+(*Print[" iter ",nf0[k]," thetaThrdDim ",nf1[thetaThrdDim[[k]]]," thetaTrnsvrs ",nf1[thetaTrnsvrs[[k]]]," twist ",nf1[twist[[k]]]];*)mySource={CherenkovPhotonsXYUniformAlongTrack[halfOpenAngle,numPhoAlongTrack,1,thetaTrnsvrs[[k]],thetaThrdDim[[k]]]};
 opticalSystemLHCbRICH={mySource,myOptics,myBoundary};
 (*tTracedSystem=TurboPlot[opticalSystemLHCbRICH,SequentialTrace\[Rule]True];*)
 tTracedSystem=TurboTrace[opticalSystemLHCbRICH,SequentialTrace->True];
@@ -1388,17 +1426,17 @@ AppendTo[resMaxDistRMS,maxDistRMS],{k,1,numIter}]
 (* ::Input::Initialization:: *)
 (*--------------------------------------------------------------------------------*)
 doSimul[numIters_]:=Module[{},Print[myOptics//ColumnForm];
-(*(*Choose thetaX and thetaY,use the below*)thetaY=Table[minAcc+k*(maxThetaTrnsvrs-minAcc)/numIters,{k,0,numIters}];
-thetaX=Table[minAcc+k*(maxThetaThrdDim-minAcc)/numIters,{k,0,numIters}];
-twist=Array[0 Degree&,Min[Length[thetaX],Length[thetaY]]];*)(*Random tracks,use the below*)trackGen[numIters,minAcc,maxYAcc,maxXAcc];
-twist=RandomReal[{0,360},Min[Length[thetaX],Length[thetaY]]];
-Print["Length[thetaX]: ",Length[thetaX]," thetaX ",thetaX];
-Print["Length[thetaY]: ",Length[thetaY]," thetaY ",thetaY];
+(*(*Choose thetaThrdDim and thetaTrnsvrs,use the below*)thetaTrnsvrs=Table[minAcc+k*(maxThetaTrnsvrs-minAcc)/numIters,{k,0,numIters}];
+thetaThrdDim=Table[minAcc+k*(maxThetaThrdDim-minAcc)/numIters,{k,0,numIters}];
+twist=Array[0 Degree&,Min[Length[thetaThrdDim],Length[thetaTrnsvrs]]];*)(*Random tracks,use the below*)trackGen[numIters,minAcc,trnsvrsAcc,thrdDimAcc];
+twist=RandomReal[{0,360},Min[Length[thetaThrdDim],Length[thetaTrnsvrs]]];
+Print["Length[thetaThrdDim]: ",Length[thetaThrdDim]," thetaThrdDim ",thetaThrdDim];
+Print["Length[thetaTrnsvrs]: ",Length[thetaTrnsvrs]," thetaTrnsvrs ",thetaTrnsvrs];
 Print["Length[twist]:  ",Length[twist]," twist ",twist];
 dirScreen={Cos[tiltScreen],Sin[tiltScreen],0};
 resThetaProj={};resNumPho={};resMaxDist={};resMaxDistRMS={};resTheta={};resSizeSpotTrnsvrs={};resSizeSpotThrdDim={};
 maxTrnsvrs=-100000;maxThrdDim=-100000;minTrnsvrs=+100000;minThrdDim=+100000;
-simul[Min[Length[thetaX],Length[thetaY]],numPhoAlongTrack];
+simul[Min[Length[thetaThrdDim],Length[thetaTrnsvrs]],numPhoAlongTrack];
 Print[myOptics//ColumnForm];
 Print[" resNumPho :     ",Median[Flatten[resNumPho]]//N," +/- ",StandardDeviation[Flatten[resNumPho]]/Sqrt[Length[resNumPho]-1]//N];
 Print[" eff       :     ",eff=Median[Flatten[resNumPho]]/numPhoAlongTrack//N];
@@ -1428,9 +1466,9 @@ Print["systemResults    ",systemResults//ColumnForm]];
 
 (* ::Input::Initialization::"Tags"-><|"UnusedVariable" -> <|"Module" -> <||>|>|>:: *)
 (**************************************************************************************************)
-lightGrid[gridSize_,gridPoints_,thetaY_,thetaX_]:=Module[{t,x0,y0,z0,zeta},
+lightGrid[gridSize_,gridPoints_,thetaTrnsvrs_,thetaThrdDim_]:=Module[{t,x0,y0,z0,zeta},
 zeta=zFrstEmission;
-x0=zeta*Tan[thetaX];y0=zeta*Tan[thetaY];z0=zeta;
+x0=zeta*Tan[thetaThrdDim];y0=zeta*Tan[thetaTrnsvrs];z0=zeta;
 MoveDirected[DistortionGrid[gridSize,gridPoints],{1.*z0,1.*y0,1.*x0},{0.8*z0,0.8*y0,0.8*x0}]];
 
 
@@ -1484,7 +1522,7 @@ chrPhoXYAtZ[halfOpenAngle,minAcc,-thrdDimAcc,z3Step,numPhoInAzimuth]
 
 (* ::Input::Initialization::"Tags"-><|"UnusedVariable" -> <|"Module" -> <||>|>|>:: *)
 (**************************************************************************************************)
-rayFan[size_,thetaY_,thetaX_,zeta_,numRays_]:=Module[{t,x0,y0,z0},x0=zeta*Tan[thetaX];y0=zeta*Tan[thetaY];z0=zeta;
+rayFan[size_,thetaTrnsvrs_,thetaThrdDim_,zeta_,numRays_]:=Module[{t,x0,y0,z0},x0=zeta*Tan[thetaThrdDim];y0=zeta*Tan[thetaTrnsvrs];z0=zeta;
 trackDir=Normalize[{z0,y0,x0}];
 MoveDirected[GridOfRays[{size,size},NumberOfRays->numRays,RayLineRGB->Red],{1.*z0,1.*y0,1.*x0},{0.8*z0,0.8*y0,0.8*x0}]
 ];
@@ -1493,9 +1531,9 @@ MoveDirected[GridOfRays[{size,size},NumberOfRays->numRays,RayLineRGB->Red],{1.*z
 
 (* ::Input::Initialization::"Tags"-><|"UnusedVariable" -> <|"Module" -> <||>|>|>:: *)
 (**************************************************************************************************)
-CherenkovPhotonsXYUniformAlongTrack[halfOpenAngle_,numPhoAlongTrack_,numPhoInAzimuth_,thetaY_,thetaX_,startSrc_:0,endSrc_:1,twist_:0]:=Module[{deltaZ},
+CherenkovPhotonsXYUniformAlongTrack[halfOpenAngle_,numPhoAlongTrack_,numPhoInAzimuth_,thetaTrnsvrs_,thetaThrdDim_,startSrc_:0,endSrc_:1,twist_:0]:=Module[{deltaZ},
 deltaZ=(zLastEmission-zFrstEmission)/numPhoAlongTrack;
-Table[chrPhoXYAtZ[halfOpenAngle,thetaY,thetaX,zFrstEmission+(k-1)*deltaZ,numPhoInAzimuth,startSrc,endSrc,twist],{k,1,numPhoAlongTrack}]
+Table[chrPhoXYAtZ[halfOpenAngle,thetaTrnsvrs,thetaThrdDim,zFrstEmission+(k-1)*deltaZ,numPhoInAzimuth,startSrc,endSrc,twist],{k,1,numPhoAlongTrack}]
 ];
 
 
@@ -1527,10 +1565,13 @@ ModelRefractiveIndex[radiatorGasOptica]=Function[radiatorGasOpticaIndex[1000.*(W
 If[wasProtected,Protect[ModelRefractiveIndex]]
 ];
 ClearAll[chrPhoXYAtZ];
-chrPhoXYAtZ[thetaCher_,thetaX_,thetaY_,zeta_,numRays_,startSrc_:0,endSrc_:1,twist_:0,wl_:defaultWavLen,id_:1234567890]:=Module[{t,x0,y0,z0},
-x0=zeta*Tan[thetaX];
-y0=zeta*Tan[thetaY];
-z0=zeta;
+(* The cone of photons emitted at the distance zeta along the beam by the track {thetaTrnsvrs, thetaThrdDim} (rad); thetaCher in degrees.
+   2026-12-30: thetaTrnsvrs is now the first of the two, as in all the other functions. It was the second, and CherenkovPhotonsXY and
+   CherenkovPhotonsXYUniformAlongTrack (not used by the notebooks) gave them exchanged *)
+chrPhoXYAtZ[thetaCher_,thetaTrnsvrs_,thetaThrdDim_,zeta_,numRays_,startSrc_:0,endSrc_:1,twist_:0,wl_:defaultWavLen,id_:1234567890]:=Module[{t,x0,y0,z0},
+x0=zeta*Tan[thetaThrdDim];(*third dimension, Z of Optica*)
+y0=zeta*Tan[thetaTrnsvrs];(*transverse, Y of Optica*)
+z0=zeta;(*along the beam, X of Optica*)
 (*debugPrint[" {z0,y0,x0} =   ",z0,"   ",y0,"   ",x0];*)
 trackDir=Normalize[{z0,y0,x0}];
 (*2026-12-29: the index must be the one of this run: calculator.nb in the same kernel changes it (detectors.wl). The full name is needed: detectors.wl is loaded after this file*)
@@ -1558,7 +1599,9 @@ IntrinsicMedium->radiatorGasOptica
 (* ::Input::Initialization::"Tags"-><|"UnusedVariable" -> <|"Module" -> <||>|>|>:: *)
 (**************************************************************************************************)
 ClearAll[CherenkovPhotonsXYTrack];
-CherenkovPhotonsXYTrack[halfOpenAngle_,numPhoAlongTrack_,numPhoInAzimuth_,thetaY_,thetaX_,startSrc_:0,endSrc_:1,twist_:0,wl_:defaultWavLen,id0_:1234567890]:=Module[{deltaZ,rEnt,rOFS,rStr,rMid,rEnd,w1,w2,y,zStart,theFirstZ,theLastZ,id},
+(* The photons of one track, from the entrance in the gas to the primary mirror. halfOpenAngle: Cherenkov angle (degrees);
+   thetaTrnsvrs, thetaThrdDim: the angles of the track (rad), see COORDINATES AND ANGLES OF THE TRACKS at the top of this file *)
+CherenkovPhotonsXYTrack[halfOpenAngle_,numPhoAlongTrack_,numPhoInAzimuth_,thetaTrnsvrs_,thetaThrdDim_,startSrc_:0,endSrc_:1,twist_:0,wl_:defaultWavLen,id0_:1234567890]:=Module[{deltaZ,rEnt,rOFS,rStr,rMid,rEnd,w1,w2,y,zStart,theFirstZ,theLastZ,id},
 (* Photons are emitted inside the full box. Some photon is emitted after the optics: no way because I would need to put surfaces here! *)
 If[(startSrc<0||startSrc>1)||(endSrc<0||endSrc>1)||(startSrc>endSrc),
 Print[" ERROR in CherenkovPhotonsXYTrack - parameters "];
@@ -1570,10 +1613,10 @@ killStop
    numPhoAlongTrack x (number of wavelengths) hits, and the focusing error is never computed (no values in the run
    summary). Gun runs (one wavelength per track) are not affected. Left as is until the chr source is reviewed. *)
 If[id0==0,
-id=encodeTrackId[Round[1000*thetaY],Round[1000*thetaX]],
+id=encodeTrackId[Round[1000*thetaTrnsvrs],Round[1000*thetaThrdDim]],
 id=id0
 ];
-y=getTrackGeometry[thetaY,thetaX];
+y=getTrackGeometry[thetaTrnsvrs,thetaThrdDim];
 (*debugPrint[" get track geometry output ",y];*)
 (* FIX 2026-12-18 (A3): getTrackGeometry returns Null for a track it skips. Length@Flatten@Null is 1 (Flatten[Null] stays unevaluated), so the old test let the track through: Part::partd on Null[[1]], ..., and some photons from a wrong geometry. *)
 (* 2026-12-22: a skipped track returns Nothing, not Null: it leaves no entry in the source. The Null left in mySource gave
@@ -1583,11 +1626,11 @@ If[!ListQ[y]||Length@Flatten@y<1,Print[" ERROR in CherenkovPhotonsXYTrack - geom
 (*If[Length@Flatten@y<1,Print[" ERROR in CherenkovPhotonsXYTrack - geometry - RETURN "];Return[]];*)
 zStart=zFrstEmission;
 rStr=y[[1]];
-rEnt:={zStart,zStart*Tan[thetaY],zStart*Tan[thetaX]};
+rEnt:={zStart,zStart*Tan[thetaTrnsvrs],zStart*Tan[thetaThrdDim]};
 rEnd=y[[2]];
 rOFS=y[[3]];
 rMid:=(rEnt+rEnd)/2;
-AppendTo[trackAngles,{thetaY,thetaX}];
+AppendTo[trackAngles,{thetaTrnsvrs,thetaThrdDim}];
 AppendTo[trackImprintOnTheFS,rOFS];
 (*FIX 2026-11-07: keep the 2D track footprint on the PDA (surface coordinates), keyed by track id: ring centre used by doEvalOpticsPerformance for the non-split optics*)
 If[!AssociationQ[trackImprintOnTheFS2D],trackImprintOnTheFS2D=<||>];
@@ -1622,7 +1665,7 @@ Print[" r OFS     = ",rOFS];
 Print[" first, last emission z = ",N[{theFirstZ,theLastZ}]]
 ];
 Table[
-chrPhoXYAtZ[halfOpenAngle,thetaX,thetaY,
+chrPhoXYAtZ[halfOpenAngle,thetaTrnsvrs,thetaThrdDim,
 w1+zStart+(k-1)*deltaZ,
 numPhoInAzimuth,startSrc,endSrc,twist,wl+k/1000,id](*Add a tiny 0.1 wl to every successive emission point to mark emission point in the results*)
 ,{k,1,numPhoAlongTrack}
@@ -1662,15 +1705,16 @@ ClearAll[getTrackGeometry];
    - the track is traced once: tracedTrack= (it was tracedTrack:=, which traced the track again at every ReadRays). *)
 (* 2026-12-18: these three warnings are printed with Print, not issued with Message: they are only warnings, and in the
    notebook a Message cell shows as an error (owner's request). The old message texts are kept below, commented out. *)
-(*getTrackGeometry::notOnPriMirror="track at (thetaY, thetaX) = (`1`, `2`) rad: its first segment ends on component `3`, not on a primary mirror (components `4`): the track is skipped.";*)
-(*getTrackGeometry::notOnFS="track at (thetaY, thetaX) = (`1`, `2`) rad: its reflection reaches no focal surface (components `3`; it ends on component `4`): no ring centre from this track.";*)
+(*getTrackGeometry::notOnPriMirror="track at (thetaTrnsvrs, thetaThrdDim) = (`1`, `2`) rad: its first segment ends on component `3`, not on a primary mirror (components `4`): the track is skipped.";*)
+(*getTrackGeometry::notOnFS="track at (thetaTrnsvrs, thetaThrdDim) = (`1`, `2`) rad: its reflection reaches no focal surface (components `3`; it ends on component `4`): no ring centre from this track.";*)
 (*getTrackGeometry::noComponents="the `1` component numbers are not known (`2` not defined): where the track ends is not checked.";*)
 (* the component numbers in a list of selectors: {{ComponentNumber->5,SurfaceNumber->1},{ComponentNumber->6,SurfaceNumber->1}}
    gives {5,6}; a selector that is not defined stays a symbol and gives nothing *)
 ClearAll[trackGeometryComponentNumbers];
 trackGeometryComponentNumbers[selectors_List]:=DeleteDuplicates@Cases[selectors,HoldPattern[ComponentNumber->c_?NumericQ]:>Round[c],{2}];
-getTrackGeometry[theta0Y_,theta0X_,localDebugPrintFlag_:False,opticalsystem_:myOptics]:=Module[
-{rStartTrack,thetaX,thetaY,rStrTra,rEndTra,rOnTheFS,rOnTheFS2D,numHits,opticalSystemLHCbRICHTheTrack,uvL,uvH,
+(* theta0Trnsvrs, theta0ThrdDim: the angles of the track (rad), in the tilt plane and in the third dimension *)
+getTrackGeometry[theta0Trnsvrs_,theta0ThrdDim_,localDebugPrintFlag_:False,opticalsystem_:myOptics]:=Module[
+{rStartTrack,thetaThrdDim,thetaTrnsvrs,rStrTra,rEndTra,rOnTheFS,rOnTheFS2D,numHits,opticalSystemLHCbRICHTheTrack,uvL,uvH,
 segments,priComponents,fsComponents,segmentsOnTheFS(*FIX 2026-12-18 (A3)*)},
 (**)
 getTrackGeometry::noPointOnFS= "WARNING on track geometry - no point on the FS (might be ok)";
@@ -1679,9 +1723,9 @@ Once[bigBanner[" WARNING : ONLY for high-momentum track this ring center is corr
 Once[miniBanner[ " getTrackGeometry - a straigth track as a photon to determine the ring center on the FS "],PersistenceTime->3600];
 Once[miniBanner[ " !@#$% selection to be improved; also check for correctness when resonate or not "],PersistenceTime->3600];
 (**)
-thetaY=1.0*theta0Y;(*must be real!*)
-thetaX=1.0*theta0X;(*must be real!*)
-trackDir=Normalize[{1,Tan[thetaY],Tan[thetaX]}];
+thetaTrnsvrs=1.0*theta0Trnsvrs;(*must be real!*)
+thetaThrdDim=1.0*theta0ThrdDim;(*must be real!*)
+trackDir=Normalize[{1,Tan[thetaTrnsvrs],Tan[thetaThrdDim]}];
 (* The track starts from : rStartTrack *)
 rStartTrack={0.,0.,0.};
 myTrack:=Move[SingleRay[],rStartTrack,trackDir];
@@ -1703,8 +1747,8 @@ uvH=ReadRays[tracedTrack,SurfaceCoordinates,onTheFSH];
 
 If[localDebugPrintFlag==True,
 Print[" straight track from : ",rStartTrack];
-Print[" thetaX = ",thetaX];
-Print[" thetaY = ",thetaY];
+Print[" thetaThrdDim = ",thetaThrdDim];
+Print[" thetaTrnsvrs = ",thetaTrnsvrs];
 Print[" Number of calculated virtual hits from the track ",numHits=Length@allHits];
 
 
@@ -1740,8 +1784,8 @@ If[priComponents==={},
 (*Message[getTrackGeometry::noComponents,"primary-mirror",If[whichOptics=="LHCb35Upg2Split","onThePriMirrorL/H","onThePriMirror"]],*)
 Print[" WARNING on track geometry - the primary-mirror component numbers are not known (",If[whichOptics=="LHCb35Upg2Split","onThePriMirrorL/H","onThePriMirror"]," not defined): where the track ends is not checked "],
 If[!MemberQ[priComponents,Round[segments[[1,4]]]],
-(*Message[getTrackGeometry::notOnPriMirror,thetaY,thetaX,Round[segments[[1,4]]],priComponents];*)
-Print[" WARNING on track geometry - track at (thetaY, thetaX) = (",thetaY,", ",thetaX,") rad: its first segment ends on component ",Round[segments[[1,4]]],", not on a primary mirror (components ",priComponents,"): the track is skipped "];
+(*Message[getTrackGeometry::notOnPriMirror,thetaTrnsvrs,thetaThrdDim,Round[segments[[1,4]]],priComponents];*)
+Print[" WARNING on track geometry - track at (thetaTrnsvrs, thetaThrdDim) = (",thetaTrnsvrs,", ",thetaThrdDim,") rad: its first segment ends on component ",Round[segments[[1,4]]],", not on a primary mirror (components ",priComponents,"): the track is skipped "];
 Return[]
 ]
 ];
@@ -1753,8 +1797,8 @@ segmentsOnTheFS={Last@segments},
 segmentsOnTheFS=Select[segments,MemberQ[fsComponents,Round[#[[4]]]]&]
 ];
 If[segmentsOnTheFS==={},
-(*Message[getTrackGeometry::notOnFS,thetaY,thetaX,fsComponents,Round[segments[[-1,4]]]];*)
-Print[" WARNING on track geometry - track at (thetaY, thetaX) = (",thetaY,", ",thetaX,") rad: its reflection reaches no focal surface (components ",fsComponents,"; it ends on component ",Round[segments[[-1,4]]],"): no ring centre from this track "];
+(*Message[getTrackGeometry::notOnFS,thetaTrnsvrs,thetaThrdDim,fsComponents,Round[segments[[-1,4]]]];*)
+Print[" WARNING on track geometry - track at (thetaTrnsvrs, thetaThrdDim) = (",thetaTrnsvrs,", ",thetaThrdDim,") rad: its reflection reaches no focal surface (components ",fsComponents,"; it ends on component ",Round[segments[[-1,4]]],"): no ring centre from this track "];
 rOnTheFS={};
 rOnTheFS2D=Missing["NotOnTheFS"],
 rOnTheFS=segmentsOnTheFS[[1,2]];
@@ -1797,12 +1841,15 @@ offsetTrackId=1000000000;
 scaleTrackId=1000;
 Protect[offsetTrackId,scaleTrackId];
 (**************************************************************************************************)
+(* The track id: 1 n ThrdDim Trnsvrs, with three digits each (mrad). 1007298124: n = 7, thetaThrdDim = 298, thetaTrnsvrs = 124 mrad.
+   encodeTrackId[thetaTrnsvrs, thetaThrdDim, n] makes it, decodeTrackId gives {n, thetaTrnsvrs, thetaThrdDim}
+   (2026-12-30: it was {n, thetaThrdDim, thetaTrnsvrs}, the order of the digits) *)
 decodeTrackId[w_,offset_:offsetTrackId,scale_:scaleTrackId]:=Module[{z,t1,t2,t3},
 z=w-offset;(*Print[z];*)
 t1=Quotient[z,scale*scale];(*Print[t1];*)
 t2=Quotient[Mod[z,scale*scale],scale];(*Print[t2];*)
 t3=Mod[Mod[z,scale*scale],scale];(*Print[t3];*)
-Return[{t1,t2,t3}]
+Return[{t1,t3,t2}]
 ];
 (**************************************************************************************************)
 encodeTrackId[t1_Integer,t2_Integer,t3_Integer:0,offset_:offsetTrackId,scale_:scaleTrackId]:=Module[{z},
@@ -4169,7 +4216,7 @@ endEvalPrintOut[];
 (*dThetaT=0.250; (* >0 *)(*T:=vertical*)*)
 (*dTheta3=0.300 (* +/- 0 *)*)
 (*];*)
-(*If[iRICH==2,(* for rich2 thetaY is transverse *)*)
+(*If[iRICH==2,(* for rich2 thetaTrnsvrs is transverse *)*)
 (*plRangeTrackAngles={{-.120,+.120},{-.120,+.120}};*)
 (*maxAccLong:=maxAccR2Hor;*)
 (*maxAccLongSplit:=maxAccR2HorSplit;*)
@@ -7001,7 +7048,7 @@ endEvalPrintOut[];
 (*startNumTrack_:1,*)
 (*doEvalOpticsPerformance$debug:(True|False):False*)
 (*]:=Module[{tmp,tmp1,allPhotonHitsOnTheFS2DGroupedByTrack2,*)
-(*srcNum,thetaY,thetaX,trackId,numberOfTracks,*)
+(*srcNum,thetaTrnsvrs,thetaThrdDim,trackId,numberOfTracks,*)
 (*plot1,plot2,plot,(*plotHitsAtFixedAzimuth,*)plotEllipse,plotCircle,plott,*)
 (*allPlotsOneTrack,*)
 (*theListOfWavLenSim,theListOfThetaCSim,theListOfWavLenOut,*)
@@ -7040,8 +7087,8 @@ endEvalPrintOut[];
 (*trackResultsNames={*)
 (*"trackId",*)
 (*"srcNum",*)
-(*"thetaY",*)
-(*"thetaX",*)
+(*"thetaTrnsvrs",*)
+(*"thetaThrdDim",*)
 (*"trackFootPrintUV",*)
 (*"ringRadius",*)
 (*"focalLengthEffective",*)
@@ -7072,8 +7119,8 @@ endEvalPrintOut[];
 (*trackResultsH:={*)
 (*trackId,*)
 (*srcNum,*)
-(*thetaY,(*if generating tracks at different angles must be recalculated here from reading-back tracks!!*)*)
-(*thetaX,(*if generating tracks at different angles must be recalculated here from reading-back tracks!!*)*)
+(*thetaTrnsvrs,(*if generating tracks at different angles must be recalculated here from reading-back tracks!!*)*)
+(*thetaThrdDim,(*if generating tracks at different angles must be recalculated here from reading-back tracks!!*)*)
 (*trackFootPrintUVH,*)
 (*ringRadiusH,*)
 (*focalLengthEffectiveH,*)
@@ -7103,8 +7150,8 @@ endEvalPrintOut[];
 (*trackResultsL:={*)
 (*trackId,*)
 (*srcNum,*)
-(*thetaY,(*if generating tracks at different angles must be recalculated here from reading-back tracks!!*)*)
-(*thetaX,(*if generating tracks at different angles must be recalculated here from reading-back tracks!!*)*)
+(*thetaTrnsvrs,(*if generating tracks at different angles must be recalculated here from reading-back tracks!!*)*)
+(*thetaThrdDim,(*if generating tracks at different angles must be recalculated here from reading-back tracks!!*)*)
 (*trackFootPrintUVL,*)
 (*ringRadiusL,*)
 (*focalLengthEffectiveL,*)
@@ -7316,19 +7363,19 @@ endEvalPrintOut[];
 (*bigBanner[*)
 (*"Loop on tracks - track #: "<>ToString[PaddedForm[iCntTrk,3,NumberPadding->{"0","0"}]]<>" NEW TRACK - trackId: "<>ToString[trackId]*)
 (*];*)
-(*{srcNum,thetaX,thetaY}=Round[decodeTrackId[trackId]];*)
+(*{srcNum,thetaThrdDim,thetaTrnsvrs}=Round[decodeTrackId[trackId]];*)
 (*thisGraphicsInset=Inset[Framed[Style[thisGraphicsInsetText,15],Background->LightYellow],Scaled[{1,1}],{0.99,0.99}];*)
-(*thisGraphicsInsetText=" \!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = "<>ToString[thetaY]<>"   "<>" \!\(\*SubscriptBox[\(\[Theta]\), \(X\)]\) = "<>ToString[thetaX];*)
+(*thisGraphicsInsetText=" \!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = "<>ToString[thetaTrnsvrs]<>"   "<>" \!\(\*SubscriptBox[\(\[Theta]\), \(X\)]\) = "<>ToString[thetaThrdDim];*)
 (*printD@thisGraphicsInsetText;*)
-(*debugPrintD[{srcNum,thetaX,thetaY}];*)
+(*debugPrintD[{srcNum,thetaThrdDim,thetaTrnsvrs}];*)
 (*If[srcNum==999,*)
 (*bigBanner["This is by definition a particle along the beam line, for drawing purposes only...."];*)
-(*Print[" must be {thetaX,thetaY}=={0,0}"];*)
-(*printD[{srcNum,thetaX,thetaY}]*)
+(*Print[" must be {thetaThrdDim,thetaTrnsvrs}=={0,0}"];*)
+(*printD[{srcNum,thetaThrdDim,thetaTrnsvrs}]*)
 (*];*)
 (*If[srcNum>999,*)
 (*bigBanner["Too large SrcNum... not implemented"];*)
-(*printD[{srcNum,thetaX,thetaY}];*)
+(*printD[{srcNum,thetaThrdDim,thetaTrnsvrs}];*)
 (*Return[]*)
 (*];*)
 (*allPhotonHitsOnTheFS2DSingleTrackGroupedByComponent=GatherBy[allPhotonHitsOnTheFS2DSingleTrack,#[[5]]&];*)
@@ -7373,7 +7420,7 @@ endEvalPrintOut[];
 (**)
 (*allPhotonHitsOnTheFS2DSingleTrackGroupedByComponentSave=allPhotonHitsOnTheFS2DSingleTrackGroupedByComponent;*)
 (*(**)*)
-(*trackDir=Normalize[{1,Tan[thetaY/1000.],Tan[thetaX/1000.]}];*)
+(*trackDir=Normalize[{1,Tan[thetaTrnsvrs/1000.],Tan[thetaThrdDim/1000.]}];*)
 (*rStartTrack={0.,0.,0.};*)
 (*myTrack:=Move[SingleRay[],rStartTrack,trackDir];*)
 (*(**)*)
@@ -7602,7 +7649,7 @@ endEvalPrintOut[];
 (*Print[" points around the beamline            ",TableForm[nfpm@points,TableAlignments->Right]];*)
 (*ringCenterBeamUV=Drop[findRingCenter[points][[1]],-1];(*Drop third coordinate*)*)
 (*ringRadiusBeam=findRingCenter[points][[2]];*)
-(*Print[" must be {thetaX,thetaY}=={0,0} ==>> redefine trackFootPrintUV"];*)
+(*Print[" must be {thetaThrdDim,thetaTrnsvrs}=={0,0} ==>> redefine trackFootPrintUV"];*)
 (*printD[ringCenterBeamUV];*)
 (*printD[ringRadiusBeam];*)
 (*Continue[]*)
@@ -7711,7 +7758,7 @@ endEvalPrintOut[];
 (*LabelStyle->Directive[Background->White,FontFamily->"Helvetica",Bold,12],*)
 (*(*Ticks->ticks2,*)*)
 (*Ticks->Automatic,GridLines->grids,PlotLabel->"H - "<>*)
-(*"\!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = "<>ToString[thetaY]<>" mrad"<>" - "<>"\!\(\*SubscriptBox[\(\[Theta]\), \(X\(\\\ \)\)]\) = \[PlusMinus] "<>ToString[thetaX]<>" mrad"<>"\n"<>*)
+(*"\!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = "<>ToString[thetaTrnsvrs]<>" mrad"<>" - "<>"\!\(\*SubscriptBox[\(\[Theta]\), \(X\(\\\ \)\)]\) = \[PlusMinus] "<>ToString[thetaThrdDim]<>" mrad"<>"\n"<>*)
 (*"\[Phi] = "<>ToString[iCntRealSourceAzimuth]<>" of "<>ToString[numPhoInAzimuthDetectedH]<>" - "<>*)
 (*ToString[nfpm2[thisAzimuthAngleH/Pi]]<>" \[Pi]"(*<>ToString[Rationalize@Round[thisAzimuthAngle/Pi,0.1]]<>"\[Pi]"*)*)
 (*,*)
@@ -7843,8 +7890,8 @@ endEvalPrintOut[];
 (*If[doEvalOpticsPerformance$debug,*)
 (*Print[plot=Multicolumn[Map[Show[#,ImageSize->250]&,allPlotsOneTrackH],4,Appearance->"Horizontal",Spacings->{2,5}]];*)
 (*exportGraphicsToPDF[plot,"plotAll-fixedAzimuth-H"<>"pltAziAllTrk-"<>*)
-(*"TX"<>ToString[PaddedForm[thetaY,4,NumberPadding->{"0","0"}]]<>*)
-(*"TY"<>ToString[PaddedForm[thetaX,4,NumberPadding->{"0","0"}]]*)
+(*"TX"<>ToString[PaddedForm[thetaTrnsvrs,4,NumberPadding->{"0","0"}]]<>*)
+(*"TY"<>ToString[PaddedForm[thetaThrdDim,4,NumberPadding->{"0","0"}]]*)
 (*,"-optics-",*)
 (*tagString,True,$dirOut];*)
 (*];*)
@@ -7862,13 +7909,13 @@ endEvalPrintOut[];
 (*If[doEvalOpticsPerformance$debug,*)
 (*debugPrint@Show[plotFocusingResultsH];*)
 (*exportGraphicsToPDF[plotFocusingResultsH,"plot-fixedAzimuth-H"<>"focErrAziTrk-"<>*)
-(*"TX"<>ToString[PaddedForm[thetaY,4,NumberPadding->{"0","0"}]]<>*)
-(*"TY"<>ToString[PaddedForm[thetaX,4,NumberPadding->{"0","0"}]]*)
+(*"TX"<>ToString[PaddedForm[thetaTrnsvrs,4,NumberPadding->{"0","0"}]]<>*)
+(*"TY"<>ToString[PaddedForm[thetaThrdDim,4,NumberPadding->{"0","0"}]]*)
 (*,"-optics-",*)
 (*tagString,True,$dirOut];*)
 (*];*)
 (*(**)*)
-(*Print[" trackId                                                                = ",trackId];Print[" theta_Y (REAL vertical)>0 (mrad)                                       = ",thetaY];Print[" theta_X +/-(REAL horizontal) (mrad)                                    = ",thetaX];Print[" average ring center (mm)                                               = ",nf[ringCenterFitUVH,8,2]];Print[" average ring radius (mm)                                               = ",nf[ringRadiusFitH,8,2]];*)
+(*Print[" trackId                                                                = ",trackId];Print[" theta_Y (REAL vertical)>0 (mrad)                                       = ",thetaTrnsvrs];Print[" theta_X +/-(REAL horizontal) (mrad)                                    = ",thetaThrdDim];Print[" average ring center (mm)                                               = ",nf[ringCenterFitUVH,8,2]];Print[" average ring radius (mm)                                               = ",nf[ringRadiusFitH,8,2]];*)
 (*Print[" the list Of WavLen SIM (nm)                                            = ",nf[theListOfWavLenSim,8,0]];Print[" the list Of ThetaC SIM (rad)                                           = ",nf[theListOfThetaCSim,8,1]];Print[" focal Length Nominal (mm)                                              = ",nf[focalLengthNominalH,8,1,13]];Print[" focal Length Effective (mm)                                            = ",nf[focalLengthEffectiveH,8,1,13]];*)
 (*(*properties at azimuth*)*)
 (*Print[" all azimuth angles                                                     = ",nf[allAzimuthAnglesH,8,2]];*)
@@ -7975,7 +8022,7 @@ endEvalPrintOut[];
 (*LabelStyle->Directive[Background->White,FontFamily->"Helvetica",Bold,12],*)
 (*(*Ticks->ticks2,*)*)
 (*Ticks->Automatic,GridLines->grids,PlotLabel->"L - "<>*)
-(*   "\!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = "<>ToString[thetaY]<>" mrad"<>" - "<>"\!\(\*SubscriptBox[\(\[Theta]\), \(X\(\\\ \)\)]\) = \[PlusMinus] "<>ToString[thetaX]<>" mrad"<>"\n"<>*)
+(*   "\!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = "<>ToString[thetaTrnsvrs]<>" mrad"<>" - "<>"\!\(\*SubscriptBox[\(\[Theta]\), \(X\(\\\ \)\)]\) = \[PlusMinus] "<>ToString[thetaThrdDim]<>" mrad"<>"\n"<>*)
 (*"\[Phi] = "<>ToString[iCntRealSourceAzimuth]<>" of "<>ToString[numPhoInAzimuthDetectedL]<>" - "<>*)
 (*ToString[nfpm2[thisAzimuthAngleL/Pi]]<>" \[Pi]"(*<>ToString[Rationalize@Round[thisAzimuthAngle/Pi,0.1]]<>"\[Pi]"*)*)
 (*,*)
@@ -8106,8 +8153,8 @@ endEvalPrintOut[];
 (*If[doEvalOpticsPerformance$debug,*)
 (*Print[plot=Multicolumn[Map[Show[#,ImageSize->250]&,allPlotsOneTrackL],4,Appearance->"Horizontal",Spacings->{2,5}]];*)
 (*exportGraphicsToPDF[plot,"plotAll-fixedAzimuth-L"<>"pltAziAllTrk-"<>*)
-(*"TX"<>ToString[PaddedForm[thetaY,4,NumberPadding->{"0","0"}]]<>*)
-(*"TY"<>ToString[PaddedForm[thetaX,4,NumberPadding->{"0","0"}]]*)
+(*"TX"<>ToString[PaddedForm[thetaTrnsvrs,4,NumberPadding->{"0","0"}]]<>*)
+(*"TY"<>ToString[PaddedForm[thetaThrdDim,4,NumberPadding->{"0","0"}]]*)
 (*,"-optics-",*)
 (*tagString,True,$dirOut];*)
 (*];*)
@@ -8124,13 +8171,13 @@ endEvalPrintOut[];
 (*If[doEvalOpticsPerformance$debug,*)
 (*Print@Show[plotFocusingResultsL];*)
 (*exportGraphicsToPDF[plotFocusingResultsL,"plot-fixedAzimuth-L"<>"focErrAziTrk-"<>*)
-(*"TX"<>ToString[PaddedForm[thetaY,4,NumberPadding->{"0","0"}]]<>*)
-(*"TY"<>ToString[PaddedForm[thetaX,4,NumberPadding->{"0","0"}]]*)
+(*"TX"<>ToString[PaddedForm[thetaTrnsvrs,4,NumberPadding->{"0","0"}]]<>*)
+(*"TY"<>ToString[PaddedForm[thetaThrdDim,4,NumberPadding->{"0","0"}]]*)
 (*,"-optics-",*)
 (*tagString,True,$dirOut];*)
 (*];*)
 (*(**)*)
-(*Print[" trackId                                                                = ",trackId];Print[" theta_Y (REAL vertical)>0 (mrad)                                       = ",thetaY];Print[" theta_X +/-(REAL horizontal) (mrad)                                    = ",thetaX];Print[" average ring center (mm)                                               = ",nf[ringCenterFitUVL,8,2]];Print[" average ring radius (mm)                                               = ",nf[ringRadiusFitL,8,2]];*)
+(*Print[" trackId                                                                = ",trackId];Print[" theta_Y (REAL vertical)>0 (mrad)                                       = ",thetaTrnsvrs];Print[" theta_X +/-(REAL horizontal) (mrad)                                    = ",thetaThrdDim];Print[" average ring center (mm)                                               = ",nf[ringCenterFitUVL,8,2]];Print[" average ring radius (mm)                                               = ",nf[ringRadiusFitL,8,2]];*)
 (*Print[" the list Of WavLen SIM (nm)                                            = ",nf[theListOfWavLenSim,8,0]];Print[" the list Of ThetaC SIM (rad)                                           = ",nf[theListOfThetaCSim,8,1]];Print[" focal Length Nominal (mm)                                              = ",nf[focalLengthNominalL,8,1,13]];Print[" focal Length Effective (mm)                                            = ",nf[focalLengthEffectiveL,8,1,13]];*)
 (*(*properties at azimuth*)*)
 (*Print[" all azimuth angles                                                     = ",nf[allAzimuthAnglesL,8,2]];*)
@@ -8810,10 +8857,10 @@ endEvalPrintOut[];
 (*numPhoAlongTrack=11;*)
 (*numPhoInAzimuth=1;(* must be 1, here only one azimuth! *)*)
 (*azimuthAngleTwist=0;(*(1.5\[Pi]/2)/Degree//N;*)*)
-(*thetaX=0.075;(*test*)*)
-(*thetaY=0.075;(*test*)*)
+(*thetaThrdDim=0.075;(*test*)*)
+(*thetaTrnsvrs=0.075;(*test*)*)
 (*(**)*)
-(*mySourceFindFocus={CherenkovPhotonsXYTrack[thetaMax/Degree,numPhoAlongTrack,numPhoInAzimuth,thetaX,thetaY,0,1,azimuthAngleTwist]};*)
+(*mySourceFindFocus={CherenkovPhotonsXYTrack[thetaMax/Degree,numPhoAlongTrack,numPhoInAzimuth,thetaThrdDim,thetaTrnsvrs,0,1,azimuthAngleTwist]};*)
 (*(* Remove the Quartz as it block the rays !@#$% *)*)
 (*opticalSystemLHCbRICHFindFocus=Quiet[{mySourceFindFocus,myOptics}];*)
 (*traced=TurboPlot[opticalSystemLHCbRICHFindFocus,SequentialTrace->False];*)

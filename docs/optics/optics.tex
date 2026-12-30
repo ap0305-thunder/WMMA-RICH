@@ -67,7 +67,7 @@
 \begin{document}
 \begin{center}
 {\LARGE The optics of the RICH detectors}\\[5pt]
-{\large Ray tracing with spherical mirrors, paraxial matrix, back-tracing}\\[7pt] 2026-12-29
+{\large Ray tracing with spherical mirrors, paraxial matrix, back-tracing}\\[7pt] 2026-12-30
 \end{center}
 
 \noindent
@@ -153,7 +153,8 @@ $k$ & -- & $k=2f/R$: 1 when the focal plane is at $R/2$ \\
 $\vtg=(t_x,t_y)$ & -- & slopes of the photon, $\tan\theta\,(\cos\varphi,\sin\varphi)$ \\
 $\vr$ & \code{thePQ0x}, \code{thePQ0y} & $(x,y)$ of the point where the photon line crosses the plane $z=0$, through $O$ \\
 $\vt$; $\Theta,\Phi$ & \code{$\Theta$}, \code{$\Phi$} & direction of the track, and its polar angles \\
-$\theta_V,\theta_H$ & \code{toTP}, \code{toHA} & vertical and horizontal angle of the track ($\theta_Y$, $\theta_X$ in \code{optics.nb}) \\
+$\theta_V,\theta_H$ & \code{toTP}, \code{toHA} & vertical and horizontal angle of the track in \code{geometricalOptics.nb} \\
+$\theta_T,\theta_3$ & \code{thetaTrnsvrs}, \code{thetaThrdDim} & angles of the track in \code{optics.nb} (section~\ref{sec:axes}) \\
 $\gamma,\eta$ & \code{$\gamma$}, \code{$\eta$} & Cherenkov angle, with respect to the track, and azimuth of the photon around the track \\
 $\Lambda$ & \code{emisLen} & length of the track where photons are emitted ($L$ in the output of \code{optics.nb}) \\
 $L$, $d$ & \code{ll}, \code{dd} & path of the central ray from the start to the mirror, and from the mirror to the focal plane \\
@@ -216,6 +217,41 @@ RICH1 Upg2 & 5161.8795 & $(0,\ 0,\ -3061.8795)$ & 0 & 2584.613 & 1.00142 & $(0,0
 (section~\ref{sec:window}).}
 \label{tab:geo}
 \end{table}
+
+\subsection{Axes and track angles of \texorpdfstring{\code{optics.nb}}{optics.nb}, and LHCb}
+\label{sec:axes}
+
+LHCb has a right-handed frame with the origin in the nominal collision point: $z$ along the beam, $y$ vertical, upwards, $x$ horizontal, to the
+left for who looks along $+z$. Optica has the same origin, and $X$ along the beam. The mirrors are tilted in the plane $XY$, the \emph{tilt plane},
+and their centres of curvature are in it. This plane is vertical in RICH1 and horizontal in RICH2: the same Optica axis is a different LHCb axis in
+the two detectors (table~\ref{tab:axes}).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l c l l l l@{}}
+\toprule
+Direction & Optica & Names of the positions & Angle of the track & RICH1 & RICH2 \\
+\midrule
+along the beam & $X$ & \code{z...} & -- & $+z$ & $+z$ \\
+transverse (tilt plane) & $Y$ & \code{x...}, \code{...Trnsvrs...} & $\theta_T$, \code{thetaTrnsvrs} & $+y$ (up) & $+x$ \\
+third dimension & $Z$ & \code{y...}, \code{...ThrdDim...} & $\theta_3$, \code{thetaThrdDim} & $-x$ & $+y$ (up) \\
+\bottomrule
+\end{tabular}
+\caption{The axes of Optica in \code{optics.nb} and in the definition files \file{src/optics-def-LHCb*.wl}, and the axes of LHCb. In the names of the
+positions (\code{xPriMir}, \code{yPriMir}, \dots) $x$ and $y$ are \emph{not} those of LHCb.}
+\label{tab:axes}
+\end{table}
+
+The two angles are those between the beam and the projections of the track on the planes $XY$ and $XZ$:
+\begin{equation}
+  \vt=\frac{(1,\ \tan\theta_T,\ \tan\theta_3)}{\sqrt{1+\tan^2\theta_T+\tan^2\theta_3}}\qquad\text{in the order } X,Y,Z .
+  \label{eq:trackangles}
+\end{equation}
+For RICH1, $\theta_3$ is $\theta_H$ of \eqref{eq:trk}, with the opposite sign, and $\tan\theta_V=\tan\theta_T\cos\theta_H$: $\theta_V$ is the angle between the
+track and the horizontal plane, a little smaller than $\theta_T$ (0.239 for $\theta_T=0.25$, $\theta_3=0.3$).
+
+For a track along the beam, the azimuth \code{phiC} of a photon is 0 towards $-Y$ and $90^\circ$ towards $+Z$ (section~\ref{sec:back}). Until 2026-12-30 the angles had
+the names \code{thetaY} and \code{thetaX}, from $Y$ and $X$ of LHCb in RICH1; they were wrong for RICH2.
 
 %=====================================================================================================================
 \section{The hit of a photon on the focal plane}
@@ -626,7 +662,7 @@ displaced sideways by $\mathbf{x}=(x_1,x_2)$ and its direction differs by $\math
   \label{eq:abcd}
 \end{equation}
 Direction 1 is in the plane of incidence: at the start on the side of $O$, at the screen the mirror image of this (\code{frameIn}, \code{frameOut}). Direction 2 is
-across the plane, the same before and after. In \code{optics.nb} the plane is that where the mirrors are tilted, $x$--$y$ of Optica. $\mathbf{x}'$ is measured from the hit of the central ray, perpendicular to that ray.
+across the plane, the same before and after. In \code{optics.nb} the plane is that where the mirrors are tilted, $X$--$Y$ of Optica (section~\ref{sec:axes}). $\mathbf{x}'$ is measured from the hit of the central ray, perpendicular to that ray.
 
 \begin{figure}[ht!]
 \centering
@@ -725,10 +761,10 @@ entrance, displaced by $-s_e\,\mathbf{t}$. So its position and direction at the 
 \end{equation}
 where $A$, $B_0$, $C$, $D_0$ are the matrices at the entrance. One least-squares fit for each track and primary mirror gives them, and
 \eqref{eq:fromrays} gives the matrices at any other emission point: $A$ and $C$ stay, $B=B_0-s_e A$, $D=D_0-s_e C$. All the photons must have the same Cherenkov angle.
-Then \code{paraxialRaysFit} fits each element with a polynomial in the two angles of the track. The optics are symmetric for $\theta_X\to-\theta_X$, so
-the diagonal elements have only even powers of $\theta_X$ and the others only odd ones. The sum of the two powers is at most the order of the fit, 4 since 2026-12-29;
-$\theta_Y$ goes only up to the third power, because a mirror of the split optics sees only 4 different $\theta_Y$. Order 3, used before, has no term $\theta_X^4$ in the diagonal
-elements: against $\theta_Y$, the curve of each $\theta_X$ was shifted from its points by the same amount everywhere.
+Then \code{paraxialRaysFit} fits each element with a polynomial in the two angles of the track. The optics are symmetric for $\theta_3\to-\theta_3$, so
+the diagonal elements have only even powers of $\theta_3$ and the others only odd ones. The sum of the two powers is at most the order of the fit, 4 since 2026-12-29;
+$\theta_T$ goes only up to the third power, because a mirror of the split optics sees only 4 different $\theta_T$. Order 3, used before, has no term $\theta_3^4$ in the diagonal
+elements: against $\theta_T$, the curve of each $\theta_3$ was shifted from its points by the same amount everywhere.
 
 For the six optics (2026-12-27) $B$ agrees with the displaced rays within 2.1~mm/rad (0.1\,\%: the ring is not paraxial). On the 36 to 40 tracks of \code{manyTracks}
 (2026-12-29) the largest error of the fit on the hit of the track is 2.6~mm with order 2, 0.17~mm with order 3 and 0.03~mm with order 4; on $B$, in RICH1, it is
@@ -1129,7 +1165,7 @@ table~\ref{tab:back}, and for 600 random photons in the geometry of RICH1 2022. 
   \vm=R\,(\cos\alpha\;\mathbf{e}_1+\sin\alpha\;\mathbf{e}_2),\qquad \vu=\frac{\vm-\vp}{|\vm-\vp|},\qquad \cos\gamma=\vu\cdot\vt .
   \label{eq:backphoton}
 \end{equation}
-The azimuth \code{phiC} is measured from $\vt\times\ez$, with the $z$ axis of Optica, towards $(\vt\times\ez)\times\vt$, as in the photon generators of
+The azimuth \code{phiC} is measured from $\vt\times\ez$, with the $Z$ axis of Optica (table~\ref{tab:axes}), towards $(\vt\times\ez)\times\vt$, as in the photon generators of
 \code{optics.nb}. With the same $z$ axis it is $\eta+\pi/2$ of \eqref{eq:chr}.
 
 \paragraph{Quartz window.} The hit behind the window lies on the photon shifted by $\mathbf{s}$ of \eqref{eq:shift}, so the quartic solved with $\vh-\mathbf{s}$ is
@@ -1212,7 +1248,7 @@ In the next section there, MATRICES FROM THE RAYS OF THE RUN; for the fit choose
 raysResults = paraxialRaysRun[analyzedSystem];  paraxialRaysPrint[raysResults, 0.5]   (* 0.5: the middle of the track *)
 raysFit = paraxialRaysFit[raysResults, Automatic];            (* polynomials of order 4, 3 or 2 in the angles of the track *)
 paraxialRaysPlot[raysResults, {"B", 1, 1}, 0.5, raysFit]      (* points and fit *)
-paraxialRaysFromFit[raysFit, "M", 0.5, {0.180, 0.100}]        (* any track {thetaY, thetaX}, rad; "L", "H": split *)
+paraxialRaysFromFit[raysFit, "M", 0.5, {0.180, 0.100}]        (* any track {thetaTrnsvrs, thetaThrdDim}, rad; "L", "H": split *)
 hits = hitsExactParaxialFromOPTICA[0.05, 2.*Pi*Range[0, 11]/12, {0.1, 0.5, 0.9}, {0.180, 0.100}, raysFit];
 hits["photons"][[All, "exact"]]                               (* also "paraxial"; {z, y, x}, mm *)
 hitsExactParaxialFromOPTICAPlot[hits]

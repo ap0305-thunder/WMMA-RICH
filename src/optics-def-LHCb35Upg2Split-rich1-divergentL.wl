@@ -5,6 +5,8 @@
 
 
 (* ::Input::Initialization:: *)
+(* 2026-12-30: the names of the axes in this file. z...: along the beam. x..., ...Trnsvrs...: transverse, in the tilt plane; it is y of LHCb (vertical, up).
+   y..., ...ThrdDim...: third dimension; it is -x of LHCb (horizontal). So these x and y are not the LHCb ones. See the table at the top of optics.wl *)
 (**************************************************************************************************)
 
 bigBanner[" loading optics : "<>ToString[whichOptics]<>"-"<>ToString[opticsType]<>" for RICH : "<>ToString[iRICH]];

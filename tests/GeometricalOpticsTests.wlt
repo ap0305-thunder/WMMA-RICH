@@ -388,7 +388,8 @@ VerificationTest[
    2026-12-28: the screen of the FTDR optics is component 4 (it was 3): the back of the flat mirror is component 1 *)
 goOnRing[{geometry_, screen_, trackY_}] := Module[{run, table, centre, first, theta, hits},
   run = Import[FileNameJoin[{RICHRegression`$ProjectRoot, "tests", "reference", "optics", "LHCb-" <> geometry[[1]] <> "_" <> geometry[[2]] <> "_Ale.wxf"}]];
-  table = run["BackTrace"]["TrackTable"];
+  (* 2026-12-30: thetaY and thetaX are now thetaTrnsvrs and thetaThrdDim; the stored runs written before have the old names *)
+  table = Map[KeyMap[Replace[{"thetaY" -> "thetaTrnsvrs", "thetaX" -> "thetaThrdDim"}]], run["BackTrace"]["TrackTable"]];
   centre = Most[(geometricalOptics`geometryFromRun @@ geometry)["screenCentre"]];
   (* 2026-12-28: counted from the last of the 17 emission points (it was from the first): in the FTDR RICH1 no photon of the first 3 points
      arrives, they hit the back of the flat mirror *)
@@ -396,9 +397,9 @@ goOnRing[{geometry_, screen_, trackY_}] := Module[{run, table, centre, first, th
   theta = table[[1]]["thetaCTrueMean"];
   hits = Select[run["HitsOnTheFS2D"], #[[5]] == screen && (trackY === All || Mod[#[[2]], 1000] == trackY) &];
   Max[Map[Function[hit, Module[{row, d, track, away, phi, slope},
-      row = First[Select[table, 10^9 + 1000*Round[1000*#["thetaX"] - 0.2] + Round[1000*#["thetaY"] - 0.2] == hit[[2]] &]];
-      (* optics.nb: thetaY is the angle in the plane of the two mirrors: vertical in RICH1, horizontal in RICH2 *)
-      d = Normalize[{Tan[row["thetaX"]], Tan[row["thetaY"]], 1.}];
+      row = First[Select[table, 10^9 + 1000*Round[1000*#["thetaThrdDim"] - 0.2] + Round[1000*#["thetaTrnsvrs"] - 0.2] == hit[[2]] &]];
+      (* optics.nb: thetaTrnsvrs is the angle in the tilt plane of the mirrors: vertical in RICH1, horizontal in RICH2 *)
+      d = Normalize[{Tan[row["thetaThrdDim"]], Tan[row["thetaTrnsvrs"]], 1.}];
       If[geometry[[1]] == "RICH2", d = d[[{2, 1, 3}]]];
       track = {ArcSin[d[[2]]], ArcTan[d[[3]], d[[1]]]};
       away[p_] := geometricalOptics`hitsExactParaxialGeometricalOptics[theta, p, 0.001 + 0.998*Round[1000*(hit[[4]] - first)]/16, track, geometry]["exact"] - centre - hit[[1]];

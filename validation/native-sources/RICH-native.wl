@@ -1983,7 +1983,9 @@ killStop*)
 (*
 {X,Y,Z}:= optica coordinates;
 {x,y,z}:= LHCb coordinates;
-Z <- x // X <- y // Y <- z;
+2026-12-30: corrected (it was: Z <- x // X <- y // Y <- z). The full table is at the top of optics.wl.
+RICH1: X <- z // Y <- y (up) // Z <- -x
+RICH2: X <- z // Y <- x // Z <- y (up); the labels of RICH2:
 AxesLabel\[Rule]{"z(mm) {X}","x(mm) {Y}","y(mm) {Z}"}
 *)
 (**************************************************************************************************)

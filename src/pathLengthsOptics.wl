@@ -17,6 +17,9 @@
       sum / c is the arrival time without the index. The table has one row per track and focal surface: in the split optics the
    photons of one track can go to both, and the two paths differ by several hundred mm.
 
+   2026-12-30: the axes and the angles of a track, thetaTrnsvrs (tilt plane) and thetaThrdDim (across it), are explained at the top of
+   optics.wl.
+
    Runs in Global`, as optics.wl; read after quarticBackTraceOptics.wl, whose functions read the run (backTraceTracks,
    backTraceConfiguration, backTraceRead). The globals of the run are only read. Written directly as .wl (no native copy). *)
 
@@ -50,13 +53,13 @@ radiatorPathRun[zEntrance_?NumericQ] := Module[{flats},
     Print[" RADIATOR PATH LENGTH: LHCb optics with the gun or chr source only: skipped"]; Return[Missing["NoTracks"], Module]];
   flats = radiatorPathFlats[];
   Map[Function[track, Module[{entrance, starts, start},
-      entrance = zEntrance*{1., Tan[track["thetaY"]], Tan[track["thetaX"]]};
+      entrance = zEntrance*{1., Tan[track["thetaTrnsvrs"]], Tan[track["thetaThrdDim"]]};
       (* the possible starts: the entrance, and the crossings before the primary mirror. The last one along the track counts *)
       starts = Prepend[Map[{#[[1]], radiatorPathCrossing[#[[2]], track["trackDir"]]} &, flats], {"gas entrance", entrance}];
       starts = Select[starts, ListQ[#[[2]]] && Norm[#[[2]]] < Norm[track["rEnd"]] &];
       If[starts === {}, starts = {{"gas entrance", entrance}}];
       start = Last[SortBy[starts, Norm[#[[2]]] &]];
-      <|"thetaY" -> track["thetaY"], "thetaX" -> track["thetaX"], "startsAt" -> start[[1]], "start" -> start[[2]], "end" -> track["rEnd"],
+      <|"thetaTrnsvrs" -> track["thetaTrnsvrs"], "thetaThrdDim" -> track["thetaThrdDim"], "startsAt" -> start[[1]], "start" -> start[[2]], "end" -> track["rEnd"],
         "length" -> Norm[track["rEnd"] - start[[2]]], "fromEntrance" -> Norm[track["rEnd"] - entrance]|>]],
     backTraceTracks[]]
 ];
@@ -64,22 +67,22 @@ radiatorPathRun[zEntrance_?NumericQ] := Module[{flats},
 (* 2026-12-29 (owner): the emission-point (focusing) errors are for the emission along the useful path only: the light emitted before a
    flat mirror is lost. Before, the errors of the FTDR and split optics were scaled to the whole path in the gas: too large.
    The part of the gas path of each track that is useful: useful path / path from the gas entrance; it is exactly 1 for a track that
-   does not cross a flat mirror. An Association {thetaY, thetaX} (mrad, rounded as in the SourceID of the track) -> part;
+   does not cross a flat mirror. An Association {thetaTrnsvrs, thetaThrdDim} (mrad, rounded as in the SourceID of the track) -> part;
    empty if there are no tracks. Used by doEvalOpticsPerformance (optics.nb), the back-tracing and the paraxial matrix *)
 radiatorPathParts[] := If[! pathLengthsTracksQ[], <||>,
-  Association[Map[Round[1000*{#["thetaY"], #["thetaX"]}] -> #["length"]/#["fromEntrance"] &, radiatorPathRun[zFrstEmission]]]];
+  Association[Map[Round[1000*{#["thetaTrnsvrs"], #["thetaThrdDim"]}] -> #["length"]/#["fromEntrance"] &, radiatorPathRun[zFrstEmission]]]];
 (* the useful part of one track, angles in mrad; 1 for a track that is not in the list (for example the beam line) *)
-radiatorPathPartOf[parts_Association, thetaY_, thetaX_] := Lookup[parts, Key[Round[{thetaY, thetaX}]], 1.];
+radiatorPathPartOf[parts_Association, thetaTrnsvrs_, thetaThrdDim_] := Lookup[parts, Key[Round[{thetaTrnsvrs, thetaThrdDim}]], 1.];
 (* the tracks of the run (backTraceTracks), each with its "usefulPart" *)
 radiatorPathTracks[] := With[{parts = radiatorPathParts[]},
-  Map[Append[#, "usefulPart" -> radiatorPathPartOf[parts, 1000*#["thetaY"], 1000*#["thetaX"]]] &, backTraceTracks[]]];
+  Map[Append[#, "usefulPart" -> radiatorPathPartOf[parts, 1000*#["thetaTrnsvrs"], 1000*#["thetaThrdDim"]]] &, backTraceTracks[]]];
 
 radiatorPathPrint[results_List] := Module[{lengths = results[[All, "length"]]},
   Print[Grid[Prepend[
-      MapIndexed[{#2[[1]], NumberForm[1000.*#1["thetaY"], {6, 1}], NumberForm[1000.*#1["thetaX"], {6, 1}], #1["startsAt"],
+      MapIndexed[{#2[[1]], NumberForm[1000.*#1["thetaTrnsvrs"], {6, 1}], NumberForm[1000.*#1["thetaThrdDim"], {6, 1}], #1["startsAt"],
         NumberForm[#1["start"][[1]], {8, 1}], NumberForm[#1["end"][[1]], {8, 1}], NumberForm[#1["length"], {8, 1}],
         NumberForm[#1["fromEntrance"], {8, 1}]} &, results],
-      {"track", "thetaY\n(mrad)", "thetaX\n(mrad)", "starts at", "z start\n(mm)", "z end\n(mm)", "useful path\n(mm)",
+      {"track", "thetaTrnsvrs\n(mrad)", "thetaThrdDim\n(mrad)", "starts at", "z start\n(mm)", "z end\n(mm)", "useful path\n(mm)",
         "from the gas\nentrance (mm)"}], Frame -> All, Alignment -> Right]];
   Print[" useful radiator path (mm):   mean ", Round[Mean[lengths], 0.1], "   shortest ", Round[Min[lengths], 0.1],
     "   longest ", Round[Max[lengths], 0.1], "   tracks that cross a flat mirror: ",
@@ -148,10 +151,10 @@ timingPathDifferences[results_List] := Map[Function[group, With[{mean = Mean[gro
 timingPathPrint[results_List] := Module[{tracks = backTraceTracks[], rows = timingPathTrackRows[results]},
   Print[" particle from the origin at the speed of light, then the photon to the focal surface: geometric lengths (mm), without the refractive index"];
   Print[Grid[Prepend[
-      Map[Join[{#[[1]], NumberForm[1000.*tracks[[#[[1]], "thetaY"]], {6, 1}], NumberForm[1000.*tracks[[#[[1]], "thetaX"]], {6, 1}], #[[2]], #[[3]]},
+      Map[Join[{#[[1]], NumberForm[1000.*tracks[[#[[1]], "thetaTrnsvrs"]], {6, 1}], NumberForm[1000.*tracks[[#[[1]], "thetaThrdDim"]], {6, 1}], #[[2]], #[[3]]},
         Map[NumberForm[#, {8, 1}] &, #[[4 ;; 6]]], {NumberForm[#[[7]], {6, 2}]}, Map[NumberForm[#, {8, 1}] &, #[[8 ;; 9]]],
         {NumberForm[#[[9]] - #[[8]], {6, 2}]}] &, rows],
-      {"track", "thetaY\n(mrad)", "thetaX\n(mrad)", "focal\nsurface", "photons", "particle\nmean", "photon\nmean", "sum\nmean", "sum\nRMS",
+      {"track", "thetaTrnsvrs\n(mrad)", "thetaThrdDim\n(mrad)", "focal\nsurface", "photons", "particle\nmean", "photon\nmean", "sum\nmean", "sum\nRMS",
         "sum\nshortest", "sum\nlongest", "longest -\nshortest"}], Frame -> All, Alignment -> Right]];
 ];
 timingPathPrint[_Missing] := Null;

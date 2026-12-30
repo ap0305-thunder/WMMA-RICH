@@ -37,7 +37,7 @@ VerificationTest[
 VerificationTest[
   Block[{detectorFamily = "LHCb", trackAngles = {{0., 0.}}, allREnd = {{2000., 0., 0.}}, radiatorPathFlats, radiatorPathCrossing, backTraceTracks},
     radiatorPathFlats[] := {{"L", 1}, {"H", 2}};
-    backTraceTracks[] := {<|"thetaY" -> 0., "thetaX" -> 0., "rEnd" -> {2000., 0., 0.}, "trackDir" -> {1., 0., 0.}|>};
+    backTraceTracks[] := {<|"thetaTrnsvrs" -> 0., "thetaThrdDim" -> 0., "rEnd" -> {2000., 0., 0.}, "trackDir" -> {1., 0., 0.}|>};
     Map[Function[z, radiatorPathCrossing[k_, _] := If[NumericQ[z[[k]]], {z[[k]], 0., 0.}, Missing["NotCrossed"]];
       Lookup[First[radiatorPathRun[1100.]], {"startsAt", "length", "fromEntrance"}]],
      {{1300., None}, {1300., 1500.}, {None, None}, {1000., None}}]],
@@ -52,7 +52,7 @@ VerificationTest[
   Block[{detectorFamily = "LHCb", zFrstEmission = 1000., trackAngles = {{0.1, 0.}, {0.05, 0.02}, {0., 0.}}, allREnd = ConstantArray[{2000., 0., 0.}, 3],
       radiatorPathFlats, radiatorPathCrossing, backTraceTracks, parts},
     radiatorPathFlats[] := {{"L", 1}};
-    backTraceTracks[] := Map[<|"thetaY" -> #[[1]], "thetaX" -> #[[2]], "rEnd" -> 2000.*{1., Tan[#[[1]]], Tan[#[[2]]]},
+    backTraceTracks[] := Map[<|"thetaTrnsvrs" -> #[[1]], "thetaThrdDim" -> #[[2]], "rEnd" -> 2000.*{1., Tan[#[[1]]], Tan[#[[2]]]},
       "trackDir" -> {1., Tan[#[[1]]], Tan[#[[2]]]}|> &, trackAngles];
     radiatorPathCrossing[_, dir_] := If[dir[[2]] > 0.01, 1500.*dir, Missing["NotCrossed"]];
     parts = radiatorPathParts[];

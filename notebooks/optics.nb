@@ -3564,10 +3564,33 @@ use: \",lastOpticsDefinition[\"file\"]]\n];", "Input", CellTags ->
                 "0545ffc4-9d8a-0444-a757-6d4b98f305c3"]}, Closed]]}, 
           Closed]], Cell[CellGroupData[{Cell["LIGHT ", "Subsubtitle", 
             ExpressionUUID -> "dcf66d3b-eee8-5a41-b328-51ffa403a517"], 
-           Cell[CellGroupData[{Cell["COMMON SETTINGS", "Section", 
-               ExpressionUUID -> "a53c8fc1-ce8c-4bac-b7f5-877a4086b1ed"], 
-              Cell["(*2026-12-24: the technical prints of this cell only with \
-debugPrintEnabledFlag=True (\"debug print\" in the run \
+           Cell[CellGroupData[{Cell["COORDINATES AND ANGLES OF THE TRACKS", 
+               "Section"], Cell["(* 2026-12-30: only an explanation, nothing \
+to evaluate. The same table is at the top of src/optics.wl *)\r\n(*\r\nLHCb: \
+right-handed {x,y,z}, origin in the nominal collision point. z along the \
+beam, y vertical (up), x horizontal (to the left, looking along \
++z).\r\nOptica: right-handed {X,Y,Z}, the same origin, X along the beam. The \
+mirrors are tilted in the plane XY, the tilt plane: their centres of \
+curvature are in it.\r\n\r\ndirection         Optica   names of the positions \
+   angle of the track   LHCb, RICH1   LHCb, RICH2\r\nalong the beam      X    \
+  z...                      -                    +z            \
++z\r\ntransverse          Y      x..., ...Trnsvrs...       thetaTrnsvrs       \
+  +y (up)       +x\r\nthird dimension     Z      y..., ...ThrdDim...       \
+thetaThrdDim         -x            +y (up)\r\n\r\nThe tilt plane is vertical \
+in RICH1 and horizontal in RICH2.\r\nThe x and y of the positions (xPriMir, \
+yPriMir, ...) are the transverse and the third dimension, not x and y of \
+LHCb.\r\n\r\nA track starts at the origin. thetaTrnsvrs, thetaThrdDim: the \
+angles between the beam and the projections of the track on XY and on \
+XZ\r\n(rad in the sources, mrad in the tables and in the track \
+id):\r\ndirection = Normalize[{1, Tan[thetaTrnsvrs], \
+Tan[thetaThrdDim]}]\r\nFunctions and lists of tracks take {thetaTrnsvrs, \
+thetaThrdDim}, in this order. Until 2026-12-30 the names were thetaY, \
+thetaX.\r\nTrack id 1007298124: number 7, thetaThrdDim 298, thetaTrnsvrs 124 \
+mrad.\r\n*)", "Input"]}, Open]], Cell[CellGroupData[{Cell["COMMON SETTINGS", 
+               "Section", ExpressionUUID -> 
+                "a53c8fc1-ce8c-4bac-b7f5-877a4086b1ed"], Cell["(*2026-12-24: \
+the technical prints of this cell only with debugPrintEnabledFlag=True \
+(\"debug print\" in the run \
 panel)*)\n(*=================================================================\
 ========*)\n(* COMMON TO ALL THE SOURCES (2026-12-23: cleaned up; the values \
 are the same as before) *)\n(* 1. wavelengths and Cherenkov angles   2. first \
@@ -3654,33 +3677,35 @@ with at least 5 azimuth directions. The ray-trace time (AnalyzeSystem) grows \
 about as the square of the total number of rays in the trace: 12 tracks x 7 \
 wavelengths x 5 x 12 = 5040 rays took hours; 3 x 8 gives 2016 \
 rays*)\nnumPhoAlongTrack=3;\nnumPhoInAzimuth=8;\ntwistDegree=0;(*twist in \
-Degrees!!!*)\n(* largest track angles (rad): dThetaT along the two halves of \
-the RICH (thetaY), dTheta3 orthogonal to it (thetaX) \
-*)\nIf[iRICH==1,dThetaT=0.250;dTheta3=0.300];(*T: \
-vertical*)\nIf[iRICH==2,dThetaT=0.120;dTheta3=0.100];(*T: horizontal*)\n(* \
-the tracks: {thetaY/dThetaT, thetaX/dTheta3, third number of the track id}. \
-Positive angles only: encodeTrackId takes 0 to 1000 mrad \
+Degrees!!!*)\n(* largest track angles (rad): dThetaTrnsvrs in the tilt plane, \
+along the two halves of the RICH; dThetaThrdDim orthogonal to it \
+*)\nIf[iRICH==1,dThetaTrnsvrs=0.250;dThetaThrdDim=0.300];(*transverse: \
+vertical*)\nIf[iRICH==2,dThetaTrnsvrs=0.120;dThetaThrdDim=0.100];(*transverse\
+: horizontal*)\n(* the tracks: {thetaTrnsvrs/dThetaTrnsvrs, \
+thetaThrdDim/dThetaThrdDim, third number of the track id}. Positive angles \
+only: encodeTrackId takes 0 to 1000 mrad \
 *)\nchrTracks={\n{0.0,0,0},{0.0,1,0},\n{0.5,0,0},\n{0.3,0.1,0},{0.4,0.2,0},{0\
 .5,0.3,0},{0.5,0.5,333},{0.7,0.5,0},{0.8,0.6,0},{0.9,0.7,0},\n{1.0,0,0},{1.0,\
 1,0}};\n(* one list per track, with one entry per wavelength (nm) \
 *)\n(*2026-12-17: every track has its own id, the same for all its \
 wavelengths (docs/TODO.md 31: the analysis then puts the wavelengths of a \
 track \
-together)*)\nmySource=Map[Function[track,With[{thetaY=track[[1]]*dThetaT,thet\
-aX=track[[2]]*dTheta3},\nMap[CherenkovPhotonsXYTrack[chrnkvAngle[partMass,par\
-tMomentum,#]/Degree,numPhoAlongTrack,numPhoInAzimuth,thetaY,thetaX,0,1,twistD\
-egree,#/1000,\nencodeTrackId[trkAE[thetaY],trkAE[thetaX],track[[3]]]]&,listOf\
-WavLenSim]]],chrTracks];\nopticalSystemLHCbRICH:={mySource,myOptics,myBoundar\
-y};\n];", "Input", Evaluatable -> True, CellChangeTimes -> 
-                {3.945862080410919*^9, 3.9468070237038136*^9, 
-                 {3.988033744200485*^9, 3.9880338090697384*^9}, 
-                 {3.9880338414165516*^9, 3.9880338415775146*^9}}, 
-               CellLabel -> "In[378]:=", ExpressionUUID -> 
-                "4d303dd9-5102-42d9-bb99-68a2f2c77f8f"], Cell["chr for ARC: \
-whichSource = \"chr\", sourceType = \"ARC\" (2026-11-13, from arc.nb > Test \
-1, traceCell). The detector list src/detectors.wl offers this type only for \
-the ARC detectors, and the type LHCb (cell above) only for the others.", 
-               "Text", CellTags -> "FIX-2026-11-13", ExpressionUUID -> 
+together)*)\nmySource=Map[Function[track,With[{thetaTrnsvrs=track[[1]]*dTheta\
+Trnsvrs,thetaThrdDim=track[[2]]*dThetaThrdDim},\nMap[CherenkovPhotonsXYTrack[\
+chrnkvAngle[partMass,partMomentum,#]/Degree,numPhoAlongTrack,numPhoInAzimuth,\
+thetaTrnsvrs,thetaThrdDim,0,1,twistDegree,#/1000,\nencodeTrackId[trkAE[thetaT\
+rnsvrs],trkAE[thetaThrdDim],track[[3]]]]&,listOfWavLenSim]]],chrTracks];\nopt\
+icalSystemLHCbRICH:={mySource,myOptics,myBoundary};\n];", "Input", 
+               Evaluatable -> True, CellChangeTimes -> {3.945862080410919*^9, 
+                 3.9468070237038136*^9, {3.988033744200485*^9, 
+                  3.9880338090697384*^9}, {3.9880338414165516*^9, 
+                  3.9880338415775146*^9}}, CellLabel -> "In[378]:=", 
+               ExpressionUUID -> "4d303dd9-5102-42d9-bb99-68a2f2c77f8f"], 
+              Cell["chr for ARC: whichSource = \"chr\", sourceType = \"ARC\" \
+(2026-11-13, from arc.nb > Test 1, traceCell). The detector list \
+src/detectors.wl offers this type only for the ARC detectors, and the type \
+LHCb (cell above) only for the others.", "Text", CellTags -> 
+                "FIX-2026-11-13", ExpressionUUID -> 
                 "8194cff1-123b-bb46-b75f-9e8d9f6491e7"], Cell["(*============\
 =============================================================*)\n(* \
 whichSource = \"chr\", sourceType = \"ARC\" (2026-11-13, from arc.nb > Test \
@@ -3743,13 +3768,13 @@ ound[Max[listOfThetaCSim]/1000/Degree,0.001];\nprintD[nf3@{minWavLenSim,medWa\
 vLenSim,maxWavLenSim}];\nprintD[nf3@{minThetaCSim,medThetaCSim,maxThetaCSim}]\
 ;\n(**)\n(* 2. TRACK DIRECTIONS: a grid of angles from minAcc/100 to the \
 maximum acceptance *)\n(* ThrdDim: orthogonal to the direction of the two \
-halves of the RICH: horizontal (X LHCb) in RICH1, vertical (Y LHCb) in RICH2 \
-*)\n(* Trnsvrs: along the direction of the two halves of the RICH: vertical \
-(Y LHCb) in RICH1, horizontal (X LHCb) in RICH2 *)\n(* minAcc, max...: rad; \
-step...: mrad. The step is a little less than max/2 or max/4, so that the \
-last angle stays below the maximum *)\n(*2026-12-23: the steps are written \
-here (149 = 300/2-1, ...); they were calculated from numStepsThrdDim and \
-numStepsTrnsvrs, which gave one angle more than the number of \
+halves of the RICH: horizontal (-x of LHCb) in RICH1, vertical (y of LHCb) in \
+RICH2 *)\n(* Trnsvrs: along the direction of the two halves of the RICH: \
+vertical (y of LHCb) in RICH1, horizontal (x of LHCb) in RICH2 *)\n(* minAcc, \
+max...: rad; step...: mrad. The step is a little less than max/2 or max/4, so \
+that the last angle stays below the maximum *)\n(*2026-12-23: the steps are \
+written here (149 = 300/2-1, ...); they were calculated from numStepsThrdDim \
+and numStepsTrnsvrs, which gave one angle more than the number of \
 steps*)\nminAcc=0.020;(*a common value for RICH1 and \
 RICH2*)\nminThrdDim=0;\nminTrnsvrs=0;\nIf[iRICH==1,\nmaxThrdDim=.300;stepThrd\
 Dim=149.;(*0, 149, 298 mrad*)\nmaxTrnsvrs=.250;stepTrnsvrs=124.;(*0, 124, 248 \
@@ -3768,18 +3793,19 @@ both mirrors) \
 inAcc/100)+{0,70,140,210,280};\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+{30,60,\
 90,115,150,180,210,240}];\nIf[iRICH==2,\ntheThetaBaseThrdDim=(1000*minAcc/100\
 )+{0,25,50,75,95};\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+{5,10,15,20,40,65,9\
-0,115}]\n];\n(* theThetas: the tracks, {ThrdDim, Trnsvrs} in rad = {thetaX, \
-thetaY} of CherenkovPhotonsXYTrack \
-*)\ntheThetas=N@Flatten[Outer[{#1,#2}&,theThetaBaseThrdDim/1000,theThetaBaseT\
+0,115}]\n];\n(* theThetas: the tracks, {thetaTrnsvrs, thetaThrdDim} in rad, \
+the order of CherenkovPhotonsXYTrack (2026-12-30: it was the opposite; the \
+tracks and their sequence are the same) \
+*)\ntheThetas=N@Flatten[Outer[{#2,#1}&,theThetaBaseThrdDim/1000,theThetaBaseT\
 rnsvrs/1000],1];\nPrint@ListPlot[Sort@Map[Norm,theThetas],Filling->Axis,Mesh-\
 >All,Joined->True];\n(* without the tracks along the beam line (closer than \
 minAcc) and those out of the acceptance \
-*)\ntheThetas=Select[theThetas,(Norm[#]>=(minAcc+1/1000)&&#[[1]]<=maxThrdDim&\
-&#[[2]]<=maxTrnsvrs)&];\ntheThetas=Sort[Sort[theThetas,(#1[[2]]>#2[[2]])&],(#\
-1[[1]]<#2[[1]])&];\nPrint[\" number of tracks of the gun: \
-\",Length[theThetas]];\nplot=Graphics[{PointSize[0.06],Red,Point[theThetas]},\
-\nPlotLabel->\" Grid of track angles (mrad) \\n ascissa: ThrdDim/Ortho == \
-{HOR if RICH1}||{VER if RICH2} \\n ordinate: Trnsvers/Along \
+*)\ntheThetas=Select[theThetas,(Norm[#]>=(minAcc+1/1000)&&#[[1]]<=maxTrnsvrs&\
+&#[[2]]<=maxThrdDim)&];\ntheThetas=Sort[Sort[theThetas,(#1[[1]]>#2[[1]])&],(#\
+1[[2]]<#2[[2]])&];\nPrint[\" number of tracks of the gun: \
+\",Length[theThetas]];\nplot=Graphics[{PointSize[0.06],Red,Point[Map[Reverse,\
+theThetas]]},\nPlotLabel->\" Grid of track angles (mrad) \\n ascissa: \
+ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \\n ordinate: Trnsvers/Along \
 \",\nEpilog->{},AspectRatio->Automatic,PlotRange->{{0,maxThrdDim},{0,maxTrnsv\
 rs}}];\nPrint@plot;\nexportGraphicsToPDF[plot,\"gridOfTracks\",\"-optics-\",t\
 agString,True,$dirOut];\n(**)\n(* 3. NUMBER OF PHOTONS: {points along the \
@@ -3796,38 +3822,40 @@ tracks are many; the fit of the matrices of a track needs at least \
 \[Pi]/2)/Degree]},(*few photons: they are multiplied by the number of \
 wavelengths (8)*)\n\"chromaticAtZ\",{5,12,0},(*5 = the number of z of \
 mySourceChromFocusSpread*)\n\"pathLength\",{1,1,0}];(*the azimuth is \
-random*)\n(**)\n(* 4. THE SOURCES. Track id: encodeTrackId[thetaY, thetaX, n] \
-(angles in mrad) *)\n(* focus: one wavelength \
+random*)\n(**)\n(* 4. THE SOURCES. Track id: encodeTrackId[thetaTrnsvrs, \
+thetaThrdDim, n] (angles in mrad) *)\n(* focus: one wavelength \
 *)\nmySourceFocusSpread:={\nTable[{\nCherenkovPhotonsXYTrack[medThetaCSim,num\
-PhoAlongTrack,numPhoInAzimuth,theThetas[[j]][[2]],theThetas[[j]][[1]],0,1,azi\
-muthAngleTwist,medWavLenSim,\nencodeTrackId[trkAE[theThetas[[j]][[2]]],trkAE[\
-theThetas[[j]][[1]]],0]]\n},{j,1,Length@theThetas}]\n};\n(* chromatic: all \
+PhoAlongTrack,numPhoInAzimuth,theThetas[[j]][[1]],theThetas[[j]][[2]],0,1,azi\
+muthAngleTwist,medWavLenSim,\nencodeTrackId[trkAE[theThetas[[j]][[1]]],trkAE[\
+theThetas[[j]][[2]]],0]]\n},{j,1,Length@theThetas}]\n};\n(* chromatic: all \
 the wavelengths, each with its Cherenkov angle; n = number of the wavelength, \
 so that the analysis takes the rings of the wavelengths one by one \
 *)\n(*2026-12-23: it was a commented block, FOR CHROMATIC ERROR; there the \
 two track angles were in the other order, and n was 2 for every \
 wavelength*)\nmySourceChromatic:={\nTable[{\nCherenkovPhotonsXYTrack[(listOfT\
-hetaCSim[[i]]/1000)/Degree,numPhoAlongTrack,numPhoInAzimuth,theThetas[[j]][[2\
-]],theThetas[[j]][[1]],0,1,azimuthAngleTwist,listOfWavLenSim[[i]]/1000,\nenco\
-deTrackId[trkAE[theThetas[[j]][[2]]],trkAE[theThetas[[j]][[1]]],i]]\n},{i,1,L\
+hetaCSim[[i]]/1000)/Degree,numPhoAlongTrack,numPhoInAzimuth,theThetas[[j]][[1\
+]],theThetas[[j]][[2]],0,1,azimuthAngleTwist,listOfWavLenSim[[i]]/1000,\nenco\
+deTrackId[trkAE[theThetas[[j]][[1]]],trkAE[theThetas[[j]][[2]]],i]]\n},{i,1,L\
 ength@listOfWavLenSim},{j,1,Length@theThetas}]\n};\n(* chromaticAtZ: 3 \
 wavelengths at 5 fixed z, evenly from zFrstEmission to zLastEmission; n = 1, \
 2, 3 for the shortest, median and longest wavelength *)\n(*2026-12-23 FIX: \
 the largest Cherenkov angle was with the longest wavelength (and the smallest \
 with the shortest), and the two angles of the track id were in the other \
 order*)\nmySourceChromFocusSpread:={\nTable[\nchrPhoXYAtZ[line[[1]],theThetas\
-[[j]][[1]],theThetas[[j]][[2]],\nN[zFrstEmission+((k-1)/4)*(zLastEmission-zFr\
-stEmission)],\nnumPhoInAzimuth,0,1,azimuthAngleTwist,\nline[[2]]+k/1000,(*0.0\
-01 micron more at each z, to mark the emission point, as in \
-CherenkovPhotonsXYTrack*)\nencodeTrackId[trkAE[theThetas[[j]][[2]]],trkAE[the\
-Thetas[[j]][[1]]],line[[3]]]]\n,{j,1,Length@theThetas},{k,1,5},{line,{{maxThe\
+[[j]][[1]],theThetas[[j]][[2]],(*2026-12-30: thetaTrnsvrs first, as in the \
+other \
+functions*)\nN[zFrstEmission+((k-1)/4)*(zLastEmission-zFrstEmission)],\nnumPh\
+oInAzimuth,0,1,azimuthAngleTwist,\nline[[2]]+k/1000,(*0.001 micron more at \
+each z, to mark the emission point, as in \
+CherenkovPhotonsXYTrack*)\nencodeTrackId[trkAE[theThetas[[j]][[1]]],trkAE[the\
+Thetas[[j]][[2]]],line[[3]]]]\n,{j,1,Length@theThetas},{k,1,5},{line,{{maxThe\
 taCSim,minWavLenSim,1},{medThetaCSim,medWavLenSim,2},{minThetaCSim,maxWavLenS\
 im,3}}}]\n};\n(* pathLength: one photon per track \
 *)\nmySourceRadPathLengthScan:=Table[{\nCherenkovPhotonsXYTrack[medThetaCSim,\
-1,1,theThetas[[j]][[2]],theThetas[[j]][[1]],0,1,\nRandomReal[{0,360}],(*just \
+1,1,theThetas[[j]][[1]],theThetas[[j]][[2]],0,1,\nRandomReal[{0,360}],(*just \
 randomize the single azimuth, not \
-critical*)\nmedWavLenSim,encodeTrackId[trkAE[theThetas[[j]][[2]]],trkAE[theTh\
-etas[[j]][[1]]],0]]\n},{j,1,Length@theThetas}];\n(* two rings of rays along \
+critical*)\nmedWavLenSim,encodeTrackId[trkAE[theThetas[[j]][[1]]],trkAE[theTh\
+etas[[j]][[2]]],0]]\n},{j,1,Length@theThetas}];\n(* two rings of rays along \
 the beam line; n = 999 and wavelength 0.999 micron: not real photons (the \
 wavelength matters only for the quartz) \
 *)\nmySourceFakeTheBeamLine:={\nchrPhoXYAtZ[N[minAcc/Degree],0,0,zFrstEmissio\
@@ -4079,10 +4107,11 @@ evaluated)\"}]]];\n(*source*)\nsrc=Switch[whichSource,\n\"gun\",{\"minAcc\",\
 \"maxTrnsvrs\",\"numPhoAlongTrack\",\"numPhoInAzimuth\",\"azimuthAngleTwist\"\
 ,\"minWavLenSim\",\"medWavLenSim\",\"maxWavLenSim\",\"minThetaCSim\",\"medThe\
 taCSim\",\"maxThetaCSim\",\"theThetas\"},\n\"chr\",{\"numPhoAlongTrack\",\"nu\
-mPhoInAzimuth\",\"twistDegree\",\"dThetaT\",\"dTheta3\",\"chrTracks\",\"partM\
-ass\",\"partMomentum\"},\n\"line\",{\"distanceLineFromPD\",\"lenghtOfLine\",\
-\"directionAnglesLineLight\",\"zLinePD\",\"xLinePD\",\"tiltLinePD\"},\n_,{}];\
-\nlines=Join[lines,runSummaryBlock[\"SOURCE (\"<>ToString[whichSource]<>\", \
+mPhoInAzimuth\",\"twistDegree\",\"dThetaTrnsvrs\",\"dThetaThrdDim\",\"chrTrac\
+ks\",\"partMass\",\"partMomentum\"},\n\"line\",{\"distanceLineFromPD\",\"leng\
+htOfLine\",\"directionAnglesLineLight\",\"zLinePD\",\"xLinePD\",\"tiltLinePD\
+\"},\n_,{}];\nlines=Join[lines,runSummaryBlock[\"SOURCE \
+(\"<>ToString[whichSource]<>\", \
 \"<>ToString[sourceType]<>\")\",Join[\nSwitch[whichSource,\n\"gun\",{runSumma\
 ryLine[\"number of tracks \
 (Length[theThetas])\",If[ListQ[theThetas],Length[theThetas],\"-\"]]},\n\"grd\
@@ -4487,27 +4516,30 @@ here*)\nRICHCheckGasIndex[];", "Input", ExpressionUUID ->
                    RowBox[{"True", " ", RowBox[{"(", RowBox[
                         {"\"debug print\"", " ", "in", " ", "the", " ", 
                          "run", " ", "panel"}], ")"}]}]}], "*)"}], "\n", 
-               RowBox[{RowBox[{RowBox[{"myGrid", ":=", RowBox[{"Apply", "[", 
-                       RowBox[{"myGridSkel", ",", RowBox[{"MapAt", "[", 
-                          RowBox[{RowBox[{RowBox[{"Min", "[", "#", "]"}], 
-                          "&"}], ",", RowBox[{"MapAt", "[", RowBox[{RowBox[
-                          {RowBox[{"Max", "[", "#", "]"}], "&"}], ",", RowBox[
-                          {"MapAt", "[", RowBox[{RowBox[{RowBox[{"Min", "[", 
-                          "#", "]"}], "&"}], ",", RowBox[{"MapAt", "[", 
+               RowBox[{"(*", "2026-12-30: plAxesLabel: the three axes of \
+Optica, X (beam), Y (transverse), Z (third dimension), with their names in \
+LHCb: z, y, -x in RICH1; z, x, y in RICH2. It is used by the 3D plots of the \
+ray starts and ends", "*)"}], "\n", RowBox[{RowBox[{RowBox[{"myGrid", ":=", 
+                     RowBox[{"Apply", "[", RowBox[{"myGridSkel", ",", 
+                         RowBox[{"MapAt", "[", RowBox[{RowBox[{RowBox[{"Min", 
+                          "[", "#", "]"}], "&"}], ",", RowBox[{"MapAt", "[", 
                           RowBox[{RowBox[{RowBox[{"Max", "[", "#", "]"}], 
-                          "&"}], ",", RowBox[{"Transpose", "[", RowBox[
-                          {"Flatten", "@", RowBox[{"{", "plotRange2DFull", 
-                          "}"}]}], "]"}], ",", "4"}], "]"}], ",", "3"}], 
-                          "]"}], ",", "2"}], "]"}], ",", "1"}], "]"}]}], 
-                       "]"}]}], ";"}], "\[IndentingNewLine]", RowBox[
-                  {"(*", "*)"}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{"debugPrintD", "[", RowBox[{"Max", "[", RowBox[
-                        {"1.1", "*", RowBox[{RowBox[{"(", "           ", 
-                          RowBox[{"Select", "[", "      ", RowBox[{RowBox[
-                          {"Symbol", "/@", RowBox[{"Names", "[", 
-                          "\"*sizeThrdDim*\"", "]"}]}], "         ", ",", 
-                          "NumericQ"}], "]"}], "        ", ")"}], "/", 
-                          "2"}]}], "]"}], "]"}], ";"}], 
+                          "&"}], ",", RowBox[{"MapAt", "[", RowBox[{RowBox[
+                          {RowBox[{"Min", "[", "#", "]"}], "&"}], ",", RowBox[
+                          {"MapAt", "[", RowBox[{RowBox[{RowBox[{"Max", "[", 
+                          "#", "]"}], "&"}], ",", RowBox[{"Transpose", "[", 
+                          RowBox[{"Flatten", "@", RowBox[{"{", 
+                          "plotRange2DFull", "}"}]}], "]"}], ",", "4"}], 
+                          "]"}], ",", "3"}], "]"}], ",", "2"}], "]"}], ",", 
+                          "1"}], "]"}]}], "]"}]}], ";"}], 
+                 "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{"debugPrintD", "[", 
+                     RowBox[{"Max", "[", RowBox[{"1.1", "*", RowBox[
+                          {RowBox[{"(", "           ", RowBox[{"Select", "[", 
+                          "      ", RowBox[{RowBox[{"Symbol", "/@", RowBox[
+                          {"Names", "[", "\"*sizeThrdDim*\"", "]"}]}], 
+                          "         ", ",", "NumericQ"}], "]"}], "        ", 
+                          ")"}], "/", "2"}]}], "]"}], "]"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"debugPrintD", "[", 
                      RowBox[{"Max", "[", RowBox[{"1.1", "*", RowBox[{"(", 
                           "          ", RowBox[{"Select", "[", RowBox[
@@ -4554,7 +4586,7 @@ here*)\nRICHCheckGasIndex[];", "Input", ExpressionUUID ->
                          "\[IndentingNewLine]", RowBox[{"plAxesLabel", "=", 
                           RowBox[{"{", RowBox[{"\"z (mm) beam enter LHCb\"", 
                           ",", "\"y (mm) REAL zenith\"", ",", 
-                          "\"x (mm) real horizontal\""}], "}"}]}], ";", 
+                          "\"-x (mm) real horizontal\""}], "}"}]}], ";", 
                          "\[IndentingNewLine]", RowBox[{"plViewPoint", "=", 
                           "Top"}]}]}], "\[IndentingNewLine]", "]"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
@@ -8055,8 +8087,7 @@ MUST CHECK AND DEFINE onThe_!!! \"", "]"}], ";", "\[IndentingNewLine]",
                           "RayStart", ",", "onTheBox"}], "]"}], "]"}]}], 
                           "}"}]}], "\[IndentingNewLine]", "}"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"AxesLabel", 
-                          "\[Rule]", RowBox[{"{", RowBox[{"\"z (mm)\"", ",", 
-                          "\"y (mm)\"", ",", "\"x (mm)\""}], "}"}]}], ",", 
+                          "\[Rule]", "plAxesLabel"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"Axes", "\[Rule]", 
                           "True"}], ",", "\[IndentingNewLine]", RowBox[
                           {"ImageSize", "->", "Large"}], ",", 
@@ -8107,9 +8138,7 @@ MUST CHECK AND DEFINE onThe_!!! \"", "]"}], ";", "\[IndentingNewLine]",
                           "analyzedSystem", ",", "RayEnd", ",", "onTheBox"}], 
                           "]"}], "]"}]}], "}"}]}], "\[IndentingNewLine]", 
                           "}"}], ",", "\[IndentingNewLine]", RowBox[
-                          {"AxesLabel", "\[Rule]", RowBox[{"{", RowBox[
-                          {"\"z (mm)\"", ",", "\"y (mm)\"", ",", 
-                          "\"x (mm)\""}], "}"}]}], ",", 
+                          {"AxesLabel", "\[Rule]", "plAxesLabel"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"Axes", "\[Rule]", 
                           "True"}], ",", "\[IndentingNewLine]", RowBox[
                           {"ImageSize", "->", "Large"}], ",", 
@@ -8209,8 +8238,7 @@ rays on the FS                 \"", ",", RowBox[{"Length", "[",
                           "RayStart", ",", "onTheBox"}], "]"}], "]"}]}], 
                           "}"}]}], "\[IndentingNewLine]", "}"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"AxesLabel", 
-                          "\[Rule]", RowBox[{"{", RowBox[{"\"z (mm)\"", ",", 
-                          "\"y (mm)\"", ",", "\"x (mm)\""}], "}"}]}], ",", 
+                          "\[Rule]", "plAxesLabel"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"Axes", "\[Rule]", 
                           "True"}], ",", "\[IndentingNewLine]", RowBox[
                           {"ImageSize", "->", "Large"}], ",", 
@@ -8271,8 +8299,7 @@ rays on the FS                 \"", ",", RowBox[{"Length", "[",
                           "RayEnd", ",", "onTheBox"}], "]"}], "]"}]}], 
                           "}"}]}], "\[IndentingNewLine]", "}"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"AxesLabel", 
-                          "\[Rule]", RowBox[{"{", RowBox[{"\"z (mm)\"", ",", 
-                          "\"y (mm)\"", ",", "\"x (mm)\""}], "}"}]}], ",", 
+                          "\[Rule]", "plAxesLabel"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"Axes", "\[Rule]", 
                           "True"}], ",", "\[IndentingNewLine]", RowBox[
                           {"ImageSize", "->", "Large"}], ",", 
@@ -8301,7 +8328,11 @@ rays on the FS                 \"", ",", RowBox[{"Length", "[",
                      BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"2026", 
                           "-", "12", "-", "23"}], ":", " ", RowBox[{"LHCb", 
                           " ", "optics", " ", "only"}]}], "*)"}], "\n", 
-                        RowBox[{RowBox[{"If", "[", RowBox[{RowBox[
+                        RowBox[{"(*", "2026-12-30: theAxesLabelFS: the axes \
+of the plots of the hits; the abscissa is the third dimension (RICH1 \
+horizontal, RICH2 vertical), the ordinate the transverse one. In RICH2 the \
+plot is turned by theRotAngle, so that the vertical of LHCb is up on the \
+page", "*)"}], "\n", RowBox[{RowBox[{"If", "[", RowBox[{RowBox[
                           {"detectorFamily", "==", "\"LHCb\""}], ",", 
                           "\[IndentingNewLine]", RowBox[{RowBox[{"theGridFS", 
                           "=", RowBox[{"{", RowBox[{RowBox[{"Table", "[", 
@@ -8322,14 +8353,19 @@ rays on the FS                 \"", ",", RowBox[{"Length", "[",
                           ";", "\[IndentingNewLine]", RowBox[{"If", "[", 
                           RowBox[{RowBox[{"iRICH", "==", "1"}], ",", RowBox[
                           {RowBox[{"theRotAngle", "=", "0"}], ";", RowBox[
-                          {"thisPlotLabel", "=", "\"RICH1 - looking along the \
-beam; up/down is up/down \""}]}]}], "]"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"If", "[", RowBox[{RowBox[{"iRICH", "==", "2"}], 
-                          ",", RowBox[{RowBox[{"theRotAngle", "=", RowBox[
-                          {"Pi", "/", "2"}]}], ";", RowBox[{"thisPlotLabel", 
-                          "=", "\"RICH2 - looking along the beam; up/down is \
-up/down \""}]}]}], "]"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"maxSizeThrdDimScreen", "=", RowBox[{"Max", "[", 
+                          {"theAxesLabelFS", "=", RowBox[{"{", RowBox[
+                          {"\" hor1 (mm)\"", ",", "\" ver1 (mm)\""}], 
+                          "}"}]}], ";", RowBox[{"thisPlotLabel", "=", "\"RICH\
+1 - looking along the beam; up/down is up/down \""}]}]}], "]"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
+                          {RowBox[{"iRICH", "==", "2"}], ",", RowBox[{RowBox[
+                          {"theRotAngle", "=", RowBox[{"Pi", "/", "2"}]}], 
+                          ";", RowBox[{"theAxesLabelFS", "=", RowBox[{"{", 
+                          RowBox[{"\" ver1 (mm)\"", ",", "\" hor1 (mm)\""}], 
+                          "}"}]}], ";", RowBox[{"thisPlotLabel", "=", "\"RICH\
+2 - looking along the beam; up/down is up/down \""}]}]}], "]"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{
+                          "maxSizeThrdDimScreen", "=", RowBox[{"Max", "[", 
                           RowBox[{"{", RowBox[{"sizeThrdDimScreen", ",", 
                           "sizeThrdDimScreen"}], "}"}], "]"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{
@@ -8535,21 +8571,19 @@ SYSTEM MUST CHECK AND DEFINE onTheFS!!! \"", "]"}], ";",
                           "/@", "raysOnTheFS2D"}], "]"}], ",", RowBox[
                           {"AspectRatio", "->", "Automatic"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"AxesLabel", "->", 
-                          RowBox[{"{", RowBox[{"\" hor1 (mm)\"", ",", 
-                          "\" ver1 (mm)\""}], "}"}]}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"PlotLabel", "->", 
-                          "thisPlotLabel"}], ",", "\[IndentingNewLine]", 
-                          RowBox[{"GridLines", "->", "theGridFS"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"Ticks", "->", 
-                          "theTicksFS"}]}], "\[IndentingNewLine]", "]"}]}], 
-                          "]"}], ",", "theRotAngle"}], "]"}], 
-                          "\[IndentingNewLine]", "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[{RowBox[
-                          {"===", "===", "===", "===", "===", "===", "===", 
+                          "theAxesLabelFS"}], ",", "\[IndentingNewLine]", 
+                          RowBox[{"PlotLabel", "->", "thisPlotLabel"}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"GridLines", "->", 
+                          "theGridFS"}], ",", "\[IndentingNewLine]", RowBox[
+                          {"Ticks", "->", "theTicksFS"}]}], 
+                          "\[IndentingNewLine]", "]"}]}], "]"}], ",", 
+                          "theRotAngle"}], "]"}], "\[IndentingNewLine]", 
+                          "]"}], ";", "\[IndentingNewLine]", RowBox[{"(*", 
+                          RowBox[{RowBox[{"===", "===", "===", "===", "===", 
                           "===", "===", "===", "===", "===", "===", "===", 
                           "===", "===", "===", "===", "===", "===", "===", 
-                          "===", "===", "==="}], "=", RowBox[{"===", "===", 
-                          "===", "===", "=="}]}], "*)"}], 
+                          "===", "===", "===", "===", "==="}], "=", RowBox[
+                          {"===", "===", "===", "===", "=="}]}], "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
                           {"iSurf", ",", "\[IndentingNewLine]", RowBox[
                           {RowBox[{"debugPrint", "[", 
@@ -8611,21 +8645,19 @@ SYSTEM MUST CHECK AND DEFINE onTheFS!!! \"", "]"}], ";",
                           "True"}], ",", "\[IndentingNewLine]", RowBox[
                           {"ImageSize", "\[Rule]", "Full"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"AxesLabel", "->", 
-                          RowBox[{"{", RowBox[{"\" hor1 (mm)\"", ",", 
-                          "\" ver1 (mm)\""}], "}"}]}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"PlotLabel", "->", 
-                          "thisPlotLabel"}], ",", "\[IndentingNewLine]", 
-                          RowBox[{"PlotRange", "\[Rule]", RowBox[{"{", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"{", RowBox[
-                          {RowBox[{RowBox[{"-", "sizeThrdDimScreen"}], "/", 
-                          "2"}], ",", RowBox[{RowBox[{"+", 
-                          "sizeThrdDimScreen"}], "/", "2"}]}], "}"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"{", RowBox[{RowBox[
-                          {RowBox[{"-", "sizeTrnsvrsScreen"}], "/", "2"}], 
-                          ",", RowBox[{RowBox[{"+", "sizeTrnsvrsScreen"}], 
-                          "/", "2"}]}], "}"}]}], "}"}]}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"AspectRatio", 
-                          "\[Rule]", "Automatic"}], ",", 
+                          "theAxesLabelFS"}], ",", "\[IndentingNewLine]", 
+                          RowBox[{"PlotLabel", "->", "thisPlotLabel"}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"PlotRange", 
+                          "\[Rule]", RowBox[{"{", "\[IndentingNewLine]", 
+                          RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[{"-", 
+                          "sizeThrdDimScreen"}], "/", "2"}], ",", RowBox[
+                          {RowBox[{"+", "sizeThrdDimScreen"}], "/", "2"}]}], 
+                          "}"}], ",", "\[IndentingNewLine]", RowBox[{"{", 
+                          RowBox[{RowBox[{RowBox[{"-", "sizeTrnsvrsScreen"}], 
+                          "/", "2"}], ",", RowBox[{RowBox[{"+", 
+                          "sizeTrnsvrsScreen"}], "/", "2"}]}], "}"}]}], 
+                          "}"}]}], ",", "\[IndentingNewLine]", RowBox[
+                          {"AspectRatio", "\[Rule]", "Automatic"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"GridLines", "->", 
                           "theGridFS"}], ",", "\[IndentingNewLine]", RowBox[
                           {"Ticks", "->", "theTicksFS"}]}], 
@@ -8769,25 +8801,28 @@ SYSTEM MUST CHECK AND DEFINE onTheFS!!! \"", "]"}], ";",
                           {"True", " ", RowBox[{"(", RowBox[
                           {"\"debug print\"", " ", "in", " ", "the", " ", 
                           "run", " ", "panel"}], ")"}]}]}], "*)"}], "\n", 
-                        RowBox[{"(*", RowBox[{RowBox[{"===", "===", "===", 
+                        RowBox[{"(*", "2026-12-30: the first plot (both \
+halves) is turned and titled as the one of the non-split optics: before, it \
+was not turned for RICH2 and its title said RICH1. The plots of the single \
+halves are not turned", "*)"}], "\n", RowBox[{"(*", RowBox[{RowBox[{"===", 
                           "===", "===", "===", "===", "===", "===", "===", 
                           "===", "===", "===", "===", "===", "===", "===", 
-                          "===", "===", "===", "===", "===", "===", "==="}], 
-                          "=", RowBox[{"===", "===", "===", "===", "=="}]}], 
-                          "*)"}], RowBox[{"(*", " ", RowBox[{RowBox[
-                          {RowBox[{"SurfaceNumber", " ", "is", " ", "PER"}], 
-                          "-", RowBox[{RowBox[{"COMPONENT", "!!"}], "!"}]}], 
-                          " ", "//", " ", RowBox[{"if", " ", "you", " ", 
-                          "resonate", " ", "all", " ", "then", " ", 
-                          "SufaceNumber", " ", "uniquely", " ", "identifies", 
-                          " ", "the", " ", "different", " ", RowBox[{RowBox[
-                          {"surfaces", "!!"}], "!"}]}]}], " ", "*)"}], 
-                        "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {RowBox[{"===", "===", "===", "===", "===", "===", 
+                          "===", "===", "===", "===", "===", "===", "===", 
+                          "===", "==="}], "=", RowBox[{"===", "===", "===", 
+                          "===", "=="}]}], "*)"}], RowBox[{"(*", " ", 
+                          RowBox[{RowBox[{RowBox[{"SurfaceNumber", " ", "is", 
+                          " ", "PER"}], "-", RowBox[{RowBox[{"COMPONENT", 
+                          "!!"}], "!"}]}], " ", "//", " ", RowBox[{"if", " ", 
+                          "you", " ", "resonate", " ", "all", " ", "then", 
+                          " ", "SufaceNumber", " ", "uniquely", " ", 
+                          "identifies", " ", "the", " ", "different", " ", 
+                          RowBox[{RowBox[{"surfaces", "!!"}], "!"}]}]}], " ", 
+                          "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                          RowBox[{RowBox[{"===", "===", "===", "===", "===", 
                           "===", "===", "===", "===", "===", "===", "===", 
                           "===", "===", "===", "===", "===", "===", "===", 
-                          "===", "===", "===", "==="}], "=", RowBox[{"===", 
-                          "===", "===", "===", "=="}]}], "*)"}], 
+                          "===", "===", "===", "===", "==="}], "=", RowBox[
+                          {"===", "===", "===", "===", "=="}]}], "*)"}], 
                         "\[IndentingNewLine]", RowBox[{RowBox[{"If", "[", 
                           RowBox[{RowBox[{RowBox[{"(", RowBox[
                           {"detectorFamily", "==", "\"LHCb\""}], ")"}], "&&", 
@@ -8928,11 +8963,10 @@ SYSTEM MUST CHECK AND DEFINE onTheFS!!! \"", "]"}], ";",
                           "]"}]}], "}"}]}], "}"}], "\[IndentingNewLine]", 
                           ",", RowBox[{"AspectRatio", "->", "Automatic"}], 
                           ",", "\[IndentingNewLine]", RowBox[{"AxesLabel", 
-                          "->", RowBox[{"{", RowBox[{"\" hor1 (mm)\"", ",", 
-                          "\" ver1 (mm)\""}], "}"}]}], ",", 
+                          "->", "theAxesLabelFS"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"PlotLabel", "->", 
-                          "\"RICH1 - looking along the beam; up is up \""}]}]\
-, "\[IndentingNewLine]", "]"}], "]"}], ",", "0"}], "]"}], 
+                          "thisPlotLabel"}]}], "\[IndentingNewLine]", "]"}], 
+                          "]"}], ",", "theRotAngle"}], "]"}], 
                           "\[IndentingNewLine]", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"(*", RowBox[{RowBox[
                           {"===", "===", "===", "===", "===", "===", "===", 
@@ -9062,24 +9096,22 @@ SYSTEM MUST CHECK AND DEFINE onTheFS!!! \"", "]"}], ";",
                           "->", "theGridFS"}], ",", RowBox[{"Axes", 
                           "\[Rule]", "True"}], ",", RowBox[{"ImageSize", 
                           "\[Rule]", "Full"}], ",", "\[IndentingNewLine]", 
-                          RowBox[{"AxesLabel", "->", RowBox[{"{", RowBox[
-                          {"\" hor1 (mm)\"", ",", "\" ver1 (mm)\""}], 
-                          "}"}]}], ",", "\[IndentingNewLine]", RowBox[
-                          {"PlotLabel", "->", "\" H *** If RICH1 - looking \
-along the beam; up is zenith \""}], ",", "\[IndentingNewLine]", RowBox[
-                          {"PlotRange", "\[Rule]", RowBox[{"{", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"{", RowBox[
-                          {RowBox[{RowBox[{"-", "sizeThrdDimScreenH"}], "/", 
-                          "2"}], ",", RowBox[{RowBox[{"+", 
-                          "sizeThrdDimScreenH"}], "/", "2"}]}], "}"}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"{", RowBox[{RowBox[
-                          {RowBox[{"-", "sizeTrnsvrsScreenH"}], "/", "2"}], 
-                          ",", RowBox[{RowBox[{"+", "sizeTrnsvrsScreenH"}], 
-                          "/", "2"}]}], "}"}]}], "}"}]}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"AspectRatio", 
-                          "\[Rule]", "Automatic"}]}], "]"}], "]"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{
-                          "plotHitsOnThePDAH2", "=", RowBox[{"MapAt", "[", 
+                          RowBox[{"AxesLabel", "->", "theAxesLabelFS"}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"PlotLabel", "->", "\
+\" H *** If RICH1 - looking along the beam; up is zenith \""}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"PlotRange", 
+                          "\[Rule]", RowBox[{"{", "\[IndentingNewLine]", 
+                          RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[{"-", 
+                          "sizeThrdDimScreenH"}], "/", "2"}], ",", RowBox[
+                          {RowBox[{"+", "sizeThrdDimScreenH"}], "/", "2"}]}], 
+                          "}"}], ",", "\[IndentingNewLine]", RowBox[{"{", 
+                          RowBox[{RowBox[{RowBox[{"-", 
+                          "sizeTrnsvrsScreenH"}], "/", "2"}], ",", RowBox[
+                          {RowBox[{"+", "sizeTrnsvrsScreenH"}], "/", "2"}]}], 
+                          "}"}]}], "}"}]}], ",", "\[IndentingNewLine]", 
+                          RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], 
+                          "]"}], "]"}]}], ";", "\[IndentingNewLine]", RowBox[
+                          {"plotHitsOnThePDAH2", "=", RowBox[{"MapAt", "[", 
                           RowBox[{RowBox[{RowBox[{"GeometricTransformation", 
                           "[", RowBox[{"#", ",", RowBox[{
                           "ReflectionTransform", "[", RowBox[{"{", RowBox[
@@ -9144,23 +9176,22 @@ along the beam; up is zenith \""}], ",", "\[IndentingNewLine]", RowBox[
                           {"Axes", "\[Rule]", "True"}], ",", RowBox[{
                           "ImageSize", "\[Rule]", "Full"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"AxesLabel", "->", 
-                          RowBox[{"{", RowBox[{"\" hor1 (mm)\"", ",", 
-                          "\" ver1 (mm)\""}], "}"}]}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"PlotLabel", "->", "\
-\" L *** If RICH1 - looking along the beam; up is zenith \""}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"PlotRange", 
-                          "\[Rule]", RowBox[{"{", "\[IndentingNewLine]", 
-                          RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[{"-", 
-                          "sizeThrdDimScreenL"}], "/", "2"}], ",", RowBox[
-                          {RowBox[{"+", "sizeThrdDimScreenL"}], "/", "2"}]}], 
-                          "}"}], ",", "\[IndentingNewLine]", RowBox[{"{", 
-                          RowBox[{RowBox[{RowBox[{"-", 
-                          "sizeTrnsvrsScreenL"}], "/", "2"}], ",", RowBox[
-                          {RowBox[{"+", "sizeTrnsvrsScreenL"}], "/", "2"}]}], 
-                          "}"}]}], "}"}]}], ",", "\[IndentingNewLine]", 
-                          RowBox[{"AspectRatio", "\[Rule]", "Automatic"}]}], 
-                          "]"}], "]"}]}], ";", "\[IndentingNewLine]", RowBox[
-                          {"plotHitsOnThePDAL2", "=", RowBox[{"MapAt", "[", 
+                          "theAxesLabelFS"}], ",", "\[IndentingNewLine]", 
+                          RowBox[{"PlotLabel", "->", "\" L *** If RICH1 - \
+looking along the beam; up is zenith \""}], ",", "\[IndentingNewLine]", 
+                          RowBox[{"PlotRange", "\[Rule]", RowBox[{"{", 
+                          "\[IndentingNewLine]", RowBox[{RowBox[{"{", RowBox[
+                          {RowBox[{RowBox[{"-", "sizeThrdDimScreenL"}], "/", 
+                          "2"}], ",", RowBox[{RowBox[{"+", 
+                          "sizeThrdDimScreenL"}], "/", "2"}]}], "}"}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"{", RowBox[{RowBox[
+                          {RowBox[{"-", "sizeTrnsvrsScreenL"}], "/", "2"}], 
+                          ",", RowBox[{RowBox[{"+", "sizeTrnsvrsScreenL"}], 
+                          "/", "2"}]}], "}"}]}], "}"}]}], ",", 
+                          "\[IndentingNewLine]", RowBox[{"AspectRatio", 
+                          "\[Rule]", "Automatic"}]}], "]"}], "]"}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{
+                          "plotHitsOnThePDAL2", "=", RowBox[{"MapAt", "[", 
                           RowBox[{RowBox[{RowBox[{"GeometricTransformation", 
                           "[", RowBox[{"#", ",", RowBox[{
                           "ReflectionTransform", "[", RowBox[{"{", RowBox[
@@ -10069,40 +10100,40 @@ PathResults],radiatorPathPlot=Histogram[radiatorPathResults[[All,\"length\"]]\
 (mm)\",\"tracks\"},PlotLabel->tagString]](*how the lengths are distributed \
 over the tracks*)", "Input", ExpressionUUID -> 
              "94da223d-7c0b-469e-800e-2621da05c499"], Cell["If[ListQ[radiator\
-PathResults],ListPointPlot3D[Map[{1000.*#[\"thetaX\"],1000.*#[\"thetaY\"],#[\
-\"length\"]}&,radiatorPathResults],Filling->Axis,PlotRange->{All,All,{0,All}}\
-,AxesLabel->{\"thetaX (mrad)\",\"thetaY (mrad)\",\"path \
-(mm)\"},PlotLabel->tagString]](*the length against the two angles of the \
-track*)", "Input", ExpressionUUID -> "f987846d-9fec-45b0-846d-df63bf7f6d57"], 
-           Cell["If[ListQ[radiatorPathResults],exportGraphicsToPDF[radiatorPa\
-thPlot,\"RadiatorPathLength\",\"-optics-\",tagString,True,$dirOut]](*the \
-histogram as PDF*)", "Input", ExpressionUUID -> 
-             "32442a04-98c2-4e73-91e4-a8b9f284ced0"]}, Open]], 
-        Cell[CellGroupData[{Cell["PARTICLE + PHOTON PATH, FOR THE TIMING", 
-            "Subsubtitle", ExpressionUUID -> 
-             "60eacdba-dfc1-41cd-9139-4634e23ff07a"], Cell["2026-12-29 \
-(owner's request). For each photon that reaches a focal surface, in mm: the \
-path of the particle from the origin to the emission point (speed of light), \
-the path of the photon from there to the focal surface (sum of its segments \
-in the ray trace), and their sum. Geometric lengths: the refractive index of \
-the gas and of the quartz window is not in them. Functions: \
-src/pathLengthsOptics.wl.", "Text", ExpressionUUID -> 
-             "9e5c3167-bbe4-45d0-a945-4f44ec6a8961"], Cell["timingPathResults\
-=If[detectorFamily==\"LHCb\"&&(Length[analyzedSystem]>0),timingPathRun[analyz\
-edSystem],Missing[\"NoRayTrace\"]];(*one association per photon: track, \
-fracOfTrackPath, azimuth number, the three lengths (mm)*)", "Input", 
-            ExpressionUUID -> "3fd06b44-0ae9-4881-bee6-4e60b0291e2e"], 
-           Cell["timingPathPrint[timingPathResults](*one row per track and \
-focal surface: the mean lengths, and the spread of the sum over the photons. \
-In the split optics the photons of a track can go to both focal surfaces, L \
-and H*)", "Input", ExpressionUUID -> "86d4aca2-36b1-4e70-9206-e668dfbf7d6a"], 
-           Cell["If[ListQ[timingPathResults],timingPathDiff=timingPathDiffere\
-nces[timingPathResults]];(*for each track and focal surface (the rows of the \
-table): {fraction of the track path at the emission point, sum - mean of \
-these photons (mm)}*)", "Input", ExpressionUUID -> 
-             "064ca661-f987-445e-a568-ea121f2217a3"], Cell["If[ListQ[timingPa\
-thResults],ListPlot[timingPathDiff,Frame->True,PlotRange->All,PlotLegends->Ma\
-p[ToString[#[[1]]]<>\" \
+PathResults],ListPointPlot3D[Map[{1000.*#[\"thetaThrdDim\"],1000.*#[\"thetaTr\
+nsvrs\"],#[\"length\"]}&,radiatorPathResults],Filling->Axis,PlotRange->{All,A\
+ll,{0,All}},AxesLabel->{\"thetaThrdDim (mrad)\",\"thetaTrnsvrs \
+(mrad)\",\"path (mm)\"},PlotLabel->tagString]](*the length against the two \
+angles of the track*)", "Input", ExpressionUUID -> 
+             "f987846d-9fec-45b0-846d-df63bf7f6d57"], Cell["If[ListQ[radiator\
+PathResults],exportGraphicsToPDF[radiatorPathPlot,\"RadiatorPathLength\",\"-o\
+ptics-\",tagString,True,$dirOut]](*the histogram as PDF*)", "Input", 
+            ExpressionUUID -> "32442a04-98c2-4e73-91e4-a8b9f284ced0"]}, 
+          Open]], Cell[CellGroupData[
+          {Cell["PARTICLE + PHOTON PATH, FOR THE TIMING", "Subsubtitle", 
+            ExpressionUUID -> "60eacdba-dfc1-41cd-9139-4634e23ff07a"], 
+           Cell["2026-12-29 (owner's request). For each photon that reaches a \
+focal surface, in mm: the path of the particle from the origin to the \
+emission point (speed of light), the path of the photon from there to the \
+focal surface (sum of its segments in the ray trace), and their sum. \
+Geometric lengths: the refractive index of the gas and of the quartz window \
+is not in them. Functions: src/pathLengthsOptics.wl.", "Text", 
+            ExpressionUUID -> "9e5c3167-bbe4-45d0-a945-4f44ec6a8961"], 
+           Cell["timingPathResults=If[detectorFamily==\"LHCb\"&&(Length[analy\
+zedSystem]>0),timingPathRun[analyzedSystem],Missing[\"NoRayTrace\"]];(*one \
+association per photon: track, fracOfTrackPath, azimuth number, the three \
+lengths (mm)*)", "Input", ExpressionUUID -> 
+             "3fd06b44-0ae9-4881-bee6-4e60b0291e2e"], Cell["timingPathPrint[t\
+imingPathResults](*one row per track and focal surface: the mean lengths, and \
+the spread of the sum over the photons. In the split optics the photons of a \
+track can go to both focal surfaces, L and H*)", "Input", ExpressionUUID -> 
+             "86d4aca2-36b1-4e70-9206-e668dfbf7d6a"], Cell["If[ListQ[timingPa\
+thResults],timingPathDiff=timingPathDifferences[timingPathResults]];(*for \
+each track and focal surface (the rows of the table): {fraction of the track \
+path at the emission point, sum - mean of these photons (mm)}*)", "Input", 
+            ExpressionUUID -> "064ca661-f987-445e-a568-ea121f2217a3"], 
+           Cell["If[ListQ[timingPathResults],ListPlot[timingPathDiff,Frame->T\
+rue,PlotRange->All,PlotLegends->Map[ToString[#[[1]]]<>\" \
 \"<>#[[2]]&,timingPathTrackRows[timingPathResults]],FrameLabel->{\"fraction \
 of the track path at the emission point\",\"sum - mean of the track and focal \
 surface (mm)\"},PlotLabel->tagString]](*how the sum changes along the track, \
@@ -11263,9 +11294,14 @@ plotEllipse (may be indistinguishible in the graph...)\"", "]"}], ";"}],
                       RowBox[{"True", " ", RowBox[{"(", RowBox[
                           {"\"debug print\"", " ", "in", " ", "the", " ", 
                           "run", " ", "panel"}], ")"}]}]}], "*)"}], "\n", 
-                  RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[{"FIX", " ", 
-                          "2026"}], "-", "12", "-", "19"}], ":", " ", 
-                        RowBox[{RowBox[{"Position", "[", RowBox[{"list", ",", 
+                  RowBox[{"(*", "2026-12-30: thetaTrnsvrs, thetaThrdDim \
+(mrad): the angles of the track in the tilt plane of the mirrors and in the \
+third dimension, read from the track id (they were thetaY, thetaX). In the \
+file names of the fixed-azimuth plots: Trns124Thrd298 (before, TX was \
+followed by thetaY and TY by thetaX)", "*)"}], "\n", RowBox[{"(*", 
+                    RowBox[{RowBox[{RowBox[{RowBox[{"FIX", " ", "2026"}], 
+                          "-", "12", "-", "19"}], ":", " ", RowBox[
+                         {RowBox[{"Position", "[", RowBox[{"list", ",", 
                           RowBox[{"_", "?", "crit"}], ",", RowBox[{"{", "1", 
                           "}"}], ",", RowBox[{"Heads", "->", "False"}]}], 
                           "]"}], " ", "instead", " ", "of", " ", RowBox[
@@ -11294,21 +11330,21 @@ plotEllipse (may be indistinguishible in the graph...)\"", "]"}], ";"}],
                         RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[
                           {"tmp", ",", "tmp1", ",", 
                           "allPhotonHitsOnTheFS2DGroupedByTrack2", ",", 
-                          "\[IndentingNewLine]", "srcNum", ",", "thetaY", 
-                          ",", "thetaX", ",", "trackId", ",", 
-                          "numberOfTracks", ",", "\[IndentingNewLine]", 
-                          "plot1", ",", "plot2", ",", "plot", ",", RowBox[
-                          {"(*", RowBox[{"plotHitsAtFixedAzimuth", ","}], 
-                          "*)"}], "plotEllipse", ",", "plotCircle", ",", 
-                          "plott", ",", "\[IndentingNewLine]", 
-                          "allPlotsOneTrack", ",", "\[IndentingNewLine]", 
-                          "theListOfWavLenSim", ",", "theListOfThetaCSim", 
-                          ",", "theListOfWavLenOut", ",", 
-                          "\[IndentingNewLine]", "thisEllipseResult", ",", 
-                          "\[IndentingNewLine]", "trackFootPrintUV", ",", 
-                          "ringRadius", ",", "\[IndentingNewLine]", 
-                          "ringCenterFitUV", ",", "ringRadiusFit", ",", 
-                          "\[IndentingNewLine]", 
+                          "\[IndentingNewLine]", "srcNum", ",", 
+                          "thetaTrnsvrs", ",", "thetaThrdDim", ",", 
+                          "trackId", ",", "numberOfTracks", ",", 
+                          "\[IndentingNewLine]", "plot1", ",", "plot2", ",", 
+                          "plot", ",", RowBox[{"(*", RowBox[
+                          {"plotHitsAtFixedAzimuth", ","}], "*)"}], 
+                          "plotEllipse", ",", "plotCircle", ",", "plott", 
+                          ",", "\[IndentingNewLine]", "allPlotsOneTrack", 
+                          ",", "\[IndentingNewLine]", "theListOfWavLenSim", 
+                          ",", "theListOfThetaCSim", ",", 
+                          "theListOfWavLenOut", ",", "\[IndentingNewLine]", 
+                          "thisEllipseResult", ",", "\[IndentingNewLine]", 
+                          "trackFootPrintUV", ",", "ringRadius", ",", 
+                          "\[IndentingNewLine]", "ringCenterFitUV", ",", 
+                          "ringRadiusFit", ",", "\[IndentingNewLine]", 
                           "associateOrderNumberToAzimuthSectorFull", ",", 
                           "associateOrderNumberToAzimuthSector", ",", 
                           "\[IndentingNewLine]", "a$", ",", "b$", ",", "c$", 
@@ -11491,8 +11527,8 @@ the source generation \"", "]"}]}], "]"}], ";", "\[IndentingNewLine]",
                           {"trackResultsNames", "=", RowBox[{"{", 
                           "\[IndentingNewLine]", RowBox[{"\"trackId\"", ",", 
                           "\[IndentingNewLine]", "\"srcNum\"", ",", 
-                          "\[IndentingNewLine]", "\"thetaY\"", ",", 
-                          "\[IndentingNewLine]", "\"thetaX\"", ",", 
+                          "\[IndentingNewLine]", "\"thetaTrnsvrs\"", ",", 
+                          "\[IndentingNewLine]", "\"thetaThrdDim\"", ",", 
                           "\[IndentingNewLine]", "\"trackFootPrintUV\"", ",", 
                           "\[IndentingNewLine]", "\"ringRadius\"", ",", 
                           "\[IndentingNewLine]", "\"focalLengthEffective\"", 
@@ -11534,16 +11570,16 @@ the source generation \"", "]"}]}], "]"}], ";", "\[IndentingNewLine]",
                           {"trackResultsH", ":=", RowBox[{"{", 
                           "\[IndentingNewLine]", RowBox[{"trackId", ",", 
                           "\[IndentingNewLine]", "srcNum", ",", 
-                          "\[IndentingNewLine]", "thetaY", ",", RowBox[{"(*", 
-                          RowBox[{RowBox[{"if", " ", "generating", " ", 
-                          "tracks", " ", "at", " ", "different", " ", 
+                          "\[IndentingNewLine]", "thetaTrnsvrs", ",", RowBox[
+                          {"(*", RowBox[{RowBox[{"if", " ", "generating", 
+                          " ", "tracks", " ", "at", " ", "different", " ", 
                           "angles", " ", "must", " ", "be", " ", 
                           "recalculated", " ", "here", " ", "from", " ", 
                           "reading"}], "-", RowBox[{"back", " ", RowBox[
                           {"tracks", "!!"}]}]}], "*)"}], 
-                          "\[IndentingNewLine]", "thetaX", ",", RowBox[{"(*", 
-                          RowBox[{RowBox[{"if", " ", "generating", " ", 
-                          "tracks", " ", "at", " ", "different", " ", 
+                          "\[IndentingNewLine]", "thetaThrdDim", ",", RowBox[
+                          {"(*", RowBox[{RowBox[{"if", " ", "generating", 
+                          " ", "tracks", " ", "at", " ", "different", " ", 
                           "angles", " ", "must", " ", "be", " ", 
                           "recalculated", " ", "here", " ", "from", " ", 
                           "reading"}], "-", RowBox[{"back", " ", RowBox[
@@ -11583,16 +11619,16 @@ the source generation \"", "]"}]}], "]"}], ";", "\[IndentingNewLine]",
                           {"trackResultsL", ":=", RowBox[{"{", 
                           "\[IndentingNewLine]", RowBox[{"trackId", ",", 
                           "\[IndentingNewLine]", "srcNum", ",", 
-                          "\[IndentingNewLine]", "thetaY", ",", RowBox[{"(*", 
-                          RowBox[{RowBox[{"if", " ", "generating", " ", 
-                          "tracks", " ", "at", " ", "different", " ", 
+                          "\[IndentingNewLine]", "thetaTrnsvrs", ",", RowBox[
+                          {"(*", RowBox[{RowBox[{"if", " ", "generating", 
+                          " ", "tracks", " ", "at", " ", "different", " ", 
                           "angles", " ", "must", " ", "be", " ", 
                           "recalculated", " ", "here", " ", "from", " ", 
                           "reading"}], "-", RowBox[{"back", " ", RowBox[
                           {"tracks", "!!"}]}]}], "*)"}], 
-                          "\[IndentingNewLine]", "thetaX", ",", RowBox[{"(*", 
-                          RowBox[{RowBox[{"if", " ", "generating", " ", 
-                          "tracks", " ", "at", " ", "different", " ", 
+                          "\[IndentingNewLine]", "thetaThrdDim", ",", RowBox[
+                          {"(*", RowBox[{RowBox[{"if", " ", "generating", 
+                          " ", "tracks", " ", "at", " ", "different", " ", 
                           "angles", " ", "must", " ", "be", " ", 
                           "recalculated", " ", "here", " ", "from", " ", 
                           "reading"}], "-", RowBox[{"back", " ", RowBox[
@@ -12110,14 +12146,14 @@ radiatorPathParts: pathLengthsOptics.wl", "*)"}], "\n", RowBox[
                           {"ToString", "[", "trackId", "]"}]}], 
                           "\[IndentingNewLine]", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{RowBox[{"{", RowBox[
-                          {"srcNum", ",", "thetaX", ",", "thetaY"}], "}"}], 
-                          "=", RowBox[{"Round", "[", RowBox[{"decodeTrackId", 
-                          "[", "trackId", "]"}], "]"}]}], ";", "\n", RowBox[
-                          {"usefulPathPart", "=", RowBox[{
-                          "radiatorPathPartOf", "[", RowBox[{
-                          "usefulPathParts", ",", "thetaY", ",", "thetaX"}], 
-                          "]"}]}], ";", RowBox[{"(*", "useful path / path in \
-the gas; 1 without a flat mirror on the track", "*)"}], 
+                          {"srcNum", ",", "thetaTrnsvrs", ",", 
+                          "thetaThrdDim"}], "}"}], "=", RowBox[{"Round", "[", 
+                          RowBox[{"decodeTrackId", "[", "trackId", "]"}], 
+                          "]"}]}], ";", "\n", RowBox[{"usefulPathPart", "=", 
+                          RowBox[{"radiatorPathPartOf", "[", RowBox[
+                          {"usefulPathParts", ",", "thetaTrnsvrs", ",", 
+                          "thetaThrdDim"}], "]"}]}], ";", RowBox[{"(*", "usef\
+ul path / path in the gas; 1 without a flat mirror on the track", "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"thisGraphicsInset", 
                           "=", RowBox[{"Inset", "[", RowBox[{RowBox[
                           {"Framed", "[", RowBox[{RowBox[{"Style", "[", 
@@ -12128,42 +12164,44 @@ the gas; 1 without a flat mirror on the track", "*)"}],
                           "]"}], ",", RowBox[{"{", RowBox[{"0.99", ",", 
                           "0.99"}], "}"}]}], "]"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{
-                          "thisGraphicsInsetText", "=", RowBox[
-                          {"\" \!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = \
-\"", "<>", RowBox[{"ToString", "[", "thetaY", "]"}], "<>", "\"   \"", "<>", 
-                          "\" \!\(\*SubscriptBox[\(\[Theta]\), \(X\)]\) = \""\
-, "<>", RowBox[{"ToString", "[", "thetaX", "]"}]}]}], ";", 
+                          "thisGraphicsInsetText", "=", RowBox[{"\" \
+\!\(\*SubscriptBox[\(\[Theta]\), \(Trnsvrs\)]\) = \"", "<>", RowBox[
+                          {"ToString", "[", "thetaTrnsvrs", "]"}], "<>", 
+                          "\"   \"", "<>", "\" \
+\!\(\*SubscriptBox[\(\[Theta]\), \(ThrdDim\)]\) = \"", "<>", RowBox[
+                          {"ToString", "[", "thetaThrdDim", "]"}]}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{"debugPrintD", "@", 
                           "thisGraphicsInsetText"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"debugPrintD", "[", 
-                          RowBox[{"{", RowBox[{"srcNum", ",", "thetaX", ",", 
-                          "thetaY"}], "}"}], "]"}], ";", 
+                          RowBox[{"{", RowBox[{"srcNum", ",", "thetaTrnsvrs", 
+                          ",", "thetaThrdDim"}], "}"}], "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
                           {RowBox[{"srcNum", "==", "999"}], ",", 
                           "\[IndentingNewLine]", RowBox[{RowBox[{"bigBanner", 
                           "[", "\"This is by definition a particle along the \
 beam line, for drawing purposes only....\"", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"debugPrint", "[", 
-                          "\" must be {thetaX,thetaY}=={0,0}\"", "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"debugPrintD", "[", 
-                          RowBox[{"{", RowBox[{"srcNum", ",", "thetaX", ",", 
-                          "thetaY"}], "}"}], "]"}]}]}], 
-                          "\[IndentingNewLine]", "]"}], ";", 
+                          "\" must be {thetaTrnsvrs,thetaThrdDim}=={0,0}\"", 
+                          "]"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"debugPrintD", "[", RowBox[{"{", RowBox[{"srcNum", 
+                          ",", "thetaTrnsvrs", ",", "thetaThrdDim"}], "}"}], 
+                          "]"}]}]}], "\[IndentingNewLine]", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
                           {RowBox[{"srcNum", ">", "999"}], ",", 
                           "\[IndentingNewLine]", RowBox[{RowBox[{"bigBanner", 
                           "[", "\"Too large SrcNum... not implemented\"", 
                           "]"}], ";", "\[IndentingNewLine]", RowBox[
                           {"printD", "[", RowBox[{"{", RowBox[{"srcNum", ",", 
-                          "thetaX", ",", "thetaY"}], "}"}], "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"Return", "[", 
-                          "]"}]}]}], "\[IndentingNewLine]", "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"allPhotonHitsOnTheF\
-S2DSingleTrackGroupedByComponent", "=", RowBox[{"GatherBy", "[", RowBox[
-                          {"allPhotonHitsOnTheFS2DSingleTrack", ",", RowBox[
-                          {RowBox[{"#", "[", RowBox[{"[", "5", "]"}], "]"}], 
-                          "&"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"debugPrint", "[", RowBox[{
+                          "thetaTrnsvrs", ",", "thetaThrdDim"}], "}"}], 
+                          "]"}], ";", "\[IndentingNewLine]", RowBox[
+                          {"Return", "[", "]"}]}]}], "\[IndentingNewLine]", 
+                          "]"}], ";", "\[IndentingNewLine]", RowBox[{"allPhot\
+onHitsOnTheFS2DSingleTrackGroupedByComponent", "=", RowBox[{"GatherBy", "[", 
+                          RowBox[{"allPhotonHitsOnTheFS2DSingleTrack", ",", 
+                          RowBox[{RowBox[{"#", "[", RowBox[{"[", "5", "]"}], 
+                          "]"}], "&"}]}], "]"}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"debugPrint", "[", 
+                          RowBox[{
                           "\" number of PDAs the track has hits on \"", ",", 
                           RowBox[{"Length", "@", "allPhotonHitsOnTheFS2DSingl\
 eTrackGroupedByComponent"}]}], "]"}], ";", "\[IndentingNewLine]", RowBox[
@@ -12309,8 +12347,8 @@ t"}], ";", "\[IndentingNewLine]", RowBox[{"(*", "*)"}],
                           {"splitOpticsQ", ",", "\[IndentingNewLine]", RowBox[
                           {RowBox[{"trackDir", "=", RowBox[{"Normalize", "[", 
                           RowBox[{"{", RowBox[{"1", ",", RowBox[{"Tan", "[", 
-                          RowBox[{"thetaY", "/", "1000."}], "]"}], ",", 
-                          RowBox[{"Tan", "[", RowBox[{"thetaX", "/", 
+                          RowBox[{"thetaTrnsvrs", "/", "1000."}], "]"}], ",", 
+                          RowBox[{"Tan", "[", RowBox[{"thetaThrdDim", "/", 
                           "1000."}], "]"}]}], "}"}], "]"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{"rStartTrack", "=", 
                           RowBox[{"{", RowBox[{"0.", ",", "0.", ",", "0."}], 
@@ -13090,8 +13128,8 @@ plotCircle and plotEllipse (may be indistinguishible in the graph...) -  L\""\
                           "points", "]"}], "[", RowBox[{"[", "2", "]"}], 
                           "]"}]}], ";", "\[IndentingNewLine]", RowBox[
                           {"debugPrint", "[", "\" must be \
-{thetaX,thetaY}=={0,0} ==>> redefine trackFootPrintUV\"", "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"printD", "[", 
+{thetaTrnsvrs,thetaThrdDim}=={0,0} ==>> redefine trackFootPrintUV\"", "]"}], 
+                          ";", "\[IndentingNewLine]", RowBox[{"printD", "[", 
                           "ringCenterBeamUV", "]"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"printD", "[", 
                           "ringRadiusBeam", "]"}], ";", 
@@ -13482,12 +13520,12 @@ ckGroupedByAziGroupedByWavLenUVH", "]"}], ",", "\[IndentingNewLine]", "Blue",
                           "\[IndentingNewLine]", RowBox[{"Ticks", "->", 
                           "Automatic"}], ",", RowBox[{"GridLines", "->", 
                           "grids"}], ",", RowBox[{"PlotLabel", "->", RowBox[
-                          {"\"H - \"", "<>", "\[IndentingNewLine]", 
-                          "\"\!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = \"", 
-                          "<>", RowBox[{"ToString", "[", "thetaY", "]"}], 
-                          "<>", "\" mrad\"", "<>", "\" - \"", "<>", "\"\!\(\*\
-SubscriptBox[\(\[Theta]\), \(X\(\\ \)\)]\) = \[PlusMinus] \"", "<>", RowBox[
-                          {"ToString", "[", "thetaX", "]"}], "<>", 
+                          {"\"H - \"", "<>", "\[IndentingNewLine]", "\"\!\(\*\
+SubscriptBox[\(\[Theta]\), \(Trnsvrs\)]\) = \"", "<>", RowBox[{"ToString", 
+                          "[", "thetaTrnsvrs", "]"}], "<>", "\" mrad\"", 
+                          "<>", "\" - \"", "<>", "\"\!\(\*SubscriptBox[\(\
+\[Theta]\), \(ThrdDim\(\\ \)\)]\) = \[PlusMinus] \"", "<>", RowBox[{
+                          "ToString", "[", "thetaThrdDim", "]"}], "<>", 
                           "\" mrad\"", "<>", "\"\\n\"", "<>", 
                           "\[IndentingNewLine]", "\"\[Phi] = \"", "<>", 
                           RowBox[{"ToString", "[", "iCntRealSourceAzimuth", 
@@ -13888,15 +13926,11 @@ muthUVH"}], ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", "@",
                           "exportGraphicsToPDF", "[", RowBox[{"plot", ",", 
                           RowBox[{"\"plotAll-fixedAzimuth-H\"", "<>", 
                           "\"pltAziAllTrk-\"", "<>", "\[IndentingNewLine]", 
-                          "\"TX\"", "<>", RowBox[{"ToString", "[", RowBox[
-                          {"PaddedForm", "[", RowBox[{"thetaY", ",", "4", 
-                          ",", RowBox[{"NumberPadding", "->", RowBox[{"{", 
-                          RowBox[{"\"0\"", ",", "\"0\""}], "}"}]}]}], "]"}], 
-                          "]"}], "<>", "\[IndentingNewLine]", "\"TY\"", "<>", 
-                          RowBox[{"ToString", "[", RowBox[{"PaddedForm", "[", 
-                          RowBox[{"thetaX", ",", "4", ",", RowBox[{
-                          "NumberPadding", "->", RowBox[{"{", RowBox[{
-                          "\"0\"", ",", "\"0\""}], "}"}]}]}], "]"}], "]"}]}], 
+                          "\"Trns\"", "<>", RowBox[{"IntegerString", "[", 
+                          RowBox[{"thetaTrnsvrs", ",", "10", ",", "3"}], 
+                          "]"}], "<>", "\[IndentingNewLine]", "\"Thrd\"", 
+                          "<>", RowBox[{"IntegerString", "[", RowBox[{
+                          "thetaThrdDim", ",", "10", ",", "3"}], "]"}]}], 
                           "\[IndentingNewLine]", ",", "\"-optics-\"", ",", 
                           "\[IndentingNewLine]", "tagString", ",", "True", 
                           ",", "$dirOut"}], "]"}], ";"}]}], 
@@ -13948,15 +13982,11 @@ muthUVH"}], ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", "@",
                           "plotFocusingResultsH", ",", RowBox[{
                           "\"plot-fixedAzimuth-H\"", "<>", 
                           "\"focErrAziTrk-\"", "<>", "\[IndentingNewLine]", 
-                          "\"TX\"", "<>", RowBox[{"ToString", "[", RowBox[
-                          {"PaddedForm", "[", RowBox[{"thetaY", ",", "4", 
-                          ",", RowBox[{"NumberPadding", "->", RowBox[{"{", 
-                          RowBox[{"\"0\"", ",", "\"0\""}], "}"}]}]}], "]"}], 
-                          "]"}], "<>", "\[IndentingNewLine]", "\"TY\"", "<>", 
-                          RowBox[{"ToString", "[", RowBox[{"PaddedForm", "[", 
-                          RowBox[{"thetaX", ",", "4", ",", RowBox[{
-                          "NumberPadding", "->", RowBox[{"{", RowBox[{
-                          "\"0\"", ",", "\"0\""}], "}"}]}]}], "]"}], "]"}]}], 
+                          "\"Trns\"", "<>", RowBox[{"IntegerString", "[", 
+                          RowBox[{"thetaTrnsvrs", ",", "10", ",", "3"}], 
+                          "]"}], "<>", "\[IndentingNewLine]", "\"Thrd\"", 
+                          "<>", RowBox[{"IntegerString", "[", RowBox[{
+                          "thetaThrdDim", ",", "10", ",", "3"}], "]"}]}], 
                           "\[IndentingNewLine]", ",", "\"-optics-\"", ",", 
                           "\[IndentingNewLine]", "tagString", ",", "True", 
                           ",", "$dirOut"}], "]"}], ";"}]}], 
@@ -13965,24 +13995,25 @@ muthUVH"}], ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", "@",
                           "\[IndentingNewLine]", RowBox[{"Print", "[", RowBox[
                           {"\" trackId                                        \
                         = \"", ",", "trackId"}], "]"}], ";", RowBox[{"Print", 
-                          "[", RowBox[{"\" theta_Y (REAL vertical)>0 (mrad)   \
-                                    = \"", ",", "thetaY"}], "]"}], ";", 
-                          RowBox[{"Print", "[", RowBox[{"\" theta_X +/-(REAL \
-horizontal) (mrad)                                    = \"", ",", "thetaX"}], 
-                          "]"}], ";", RowBox[{"Print", "[", RowBox[{"\" \
-average ring center (mm)                                               = \"", 
-                          ",", RowBox[{"nf", "[", RowBox[{"ringCenterFitUVH", 
-                          ",", "8", ",", "2"}], "]"}]}], "]"}], ";", RowBox[
-                          {"Print", "[", RowBox[{"\" average ring radius (mm) \
-                                              = \"", ",", RowBox[{"nf", "[", 
-                          RowBox[{"ringRadiusFitH", ",", "8", ",", "2"}], 
-                          "]"}]}], "]"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"debugPrint", "[", RowBox[{"\" the list Of WavLen \
-SIM (nm)                                            = \"", ",", RowBox[{"nf", 
-                          "[", RowBox[{"theListOfWavLenSim", ",", "8", ",", 
-                          "0"}], "]"}]}], "]"}], ";", RowBox[{"debugPrint", 
-                          "[", RowBox[{"\" the list Of ThetaC SIM (rad)       \
+                          "[", RowBox[{"\" thetaTrnsvrs > 0 (RICH1 vertical, \
+RICH2 horizontal) (mrad)              = \"", ",", "thetaTrnsvrs"}], "]"}], 
+                          ";", RowBox[{"Print", "[", RowBox[{"\" +/- \
+thetaThrdDim (RICH1 horizontal, RICH2 vertical) (mrad)              = \"", 
+                          ",", "thetaThrdDim"}], "]"}], ";", RowBox[{"Print", 
+                          "[", RowBox[{"\" average ring center (mm)           \
                                     = \"", ",", RowBox[{"nf", "[", RowBox[
+                          {"ringCenterFitUVH", ",", "8", ",", "2"}], "]"}]}], 
+                          "]"}], ";", RowBox[{"Print", "[", RowBox[{"\" \
+average ring radius (mm)                                               = \"", 
+                          ",", RowBox[{"nf", "[", RowBox[{"ringRadiusFitH", 
+                          ",", "8", ",", "2"}], "]"}]}], "]"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"debugPrint", "[", 
+                          RowBox[{"\" the list Of WavLen SIM (nm)             \
+                               = \"", ",", RowBox[{"nf", "[", RowBox[
+                          {"theListOfWavLenSim", ",", "8", ",", "0"}], 
+                          "]"}]}], "]"}], ";", RowBox[{"debugPrint", "[", 
+                          RowBox[{"\" the list Of ThetaC SIM (rad)            \
+                               = \"", ",", RowBox[{"nf", "[", RowBox[
                           {"theListOfThetaCSim", ",", "8", ",", "1"}], 
                           "]"}]}], "]"}], ";", RowBox[{"Print", "[", RowBox[
                           {"\" focal Length Nominal (mm)                      \
@@ -14413,12 +14444,12 @@ itsOnTheFS2DSingleTrackGroupedByAziGroupedByWavLenUVL", "]"}], ",",
                           "\[IndentingNewLine]", RowBox[{"Ticks", "->", 
                           "Automatic"}], ",", RowBox[{"GridLines", "->", 
                           "grids"}], ",", RowBox[{"PlotLabel", "->", RowBox[
-                          {"\"L - \"", "<>", "\[IndentingNewLine]", "   ", 
-                          "\"\!\(\*SubscriptBox[\(\[Theta]\), \(Y\)]\) = \"", 
-                          "<>", RowBox[{"ToString", "[", "thetaY", "]"}], 
-                          "<>", "\" mrad\"", "<>", "\" - \"", "<>", "\"\!\(\*\
-SubscriptBox[\(\[Theta]\), \(X\(\\ \)\)]\) = \[PlusMinus] \"", "<>", RowBox[
-                          {"ToString", "[", "thetaX", "]"}], "<>", 
+                          {"\"L - \"", "<>", "\[IndentingNewLine]", "   ", "\
+\"\!\(\*SubscriptBox[\(\[Theta]\), \(Trnsvrs\)]\) = \"", "<>", RowBox[
+                          {"ToString", "[", "thetaTrnsvrs", "]"}], "<>", 
+                          "\" mrad\"", "<>", "\" - \"", "<>", "\"\!\(\*Subscr\
+iptBox[\(\[Theta]\), \(ThrdDim\(\\ \)\)]\) = \[PlusMinus] \"", "<>", RowBox[
+                          {"ToString", "[", "thetaThrdDim", "]"}], "<>", 
                           "\" mrad\"", "<>", "\"\\n\"", "<>", 
                           "\[IndentingNewLine]", "\"\[Phi] = \"", "<>", 
                           RowBox[{"ToString", "[", "iCntRealSourceAzimuth", 
@@ -14817,15 +14848,11 @@ muthUVL"}], ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", "@",
                           "exportGraphicsToPDF", "[", RowBox[{"plot", ",", 
                           RowBox[{"\"plotAll-fixedAzimuth-L\"", "<>", 
                           "\"pltAziAllTrk-\"", "<>", "\[IndentingNewLine]", 
-                          "\"TX\"", "<>", RowBox[{"ToString", "[", RowBox[
-                          {"PaddedForm", "[", RowBox[{"thetaY", ",", "4", 
-                          ",", RowBox[{"NumberPadding", "->", RowBox[{"{", 
-                          RowBox[{"\"0\"", ",", "\"0\""}], "}"}]}]}], "]"}], 
-                          "]"}], "<>", "\[IndentingNewLine]", "\"TY\"", "<>", 
-                          RowBox[{"ToString", "[", RowBox[{"PaddedForm", "[", 
-                          RowBox[{"thetaX", ",", "4", ",", RowBox[{
-                          "NumberPadding", "->", RowBox[{"{", RowBox[{
-                          "\"0\"", ",", "\"0\""}], "}"}]}]}], "]"}], "]"}]}], 
+                          "\"Trns\"", "<>", RowBox[{"IntegerString", "[", 
+                          RowBox[{"thetaTrnsvrs", ",", "10", ",", "3"}], 
+                          "]"}], "<>", "\[IndentingNewLine]", "\"Thrd\"", 
+                          "<>", RowBox[{"IntegerString", "[", RowBox[{
+                          "thetaThrdDim", ",", "10", ",", "3"}], "]"}]}], 
                           "\[IndentingNewLine]", ",", "\"-optics-\"", ",", 
                           "\[IndentingNewLine]", "tagString", ",", "True", 
                           ",", "$dirOut"}], "]"}], ";"}]}], 
@@ -14875,15 +14902,11 @@ muthUVL"}], ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", "@",
                           "plotFocusingResultsL", ",", RowBox[{
                           "\"plot-fixedAzimuth-L\"", "<>", 
                           "\"focErrAziTrk-\"", "<>", "\[IndentingNewLine]", 
-                          "\"TX\"", "<>", RowBox[{"ToString", "[", RowBox[
-                          {"PaddedForm", "[", RowBox[{"thetaY", ",", "4", 
-                          ",", RowBox[{"NumberPadding", "->", RowBox[{"{", 
-                          RowBox[{"\"0\"", ",", "\"0\""}], "}"}]}]}], "]"}], 
-                          "]"}], "<>", "\[IndentingNewLine]", "\"TY\"", "<>", 
-                          RowBox[{"ToString", "[", RowBox[{"PaddedForm", "[", 
-                          RowBox[{"thetaX", ",", "4", ",", RowBox[{
-                          "NumberPadding", "->", RowBox[{"{", RowBox[{
-                          "\"0\"", ",", "\"0\""}], "}"}]}]}], "]"}], "]"}]}], 
+                          "\"Trns\"", "<>", RowBox[{"IntegerString", "[", 
+                          RowBox[{"thetaTrnsvrs", ",", "10", ",", "3"}], 
+                          "]"}], "<>", "\[IndentingNewLine]", "\"Thrd\"", 
+                          "<>", RowBox[{"IntegerString", "[", RowBox[{
+                          "thetaThrdDim", ",", "10", ",", "3"}], "]"}]}], 
                           "\[IndentingNewLine]", ",", "\"-optics-\"", ",", 
                           "\[IndentingNewLine]", "tagString", ",", "True", 
                           ",", "$dirOut"}], "]"}], ";"}]}], 
@@ -14892,24 +14915,25 @@ muthUVL"}], ";", "\[IndentingNewLine]", RowBox[{"debugPrintD", "@",
                           "\[IndentingNewLine]", RowBox[{"Print", "[", RowBox[
                           {"\" trackId                                        \
                         = \"", ",", "trackId"}], "]"}], ";", RowBox[{"Print", 
-                          "[", RowBox[{"\" theta_Y (REAL vertical)>0 (mrad)   \
-                                    = \"", ",", "thetaY"}], "]"}], ";", 
-                          RowBox[{"Print", "[", RowBox[{"\" theta_X +/-(REAL \
-horizontal) (mrad)                                    = \"", ",", "thetaX"}], 
-                          "]"}], ";", RowBox[{"Print", "[", RowBox[{"\" \
-average ring center (mm)                                               = \"", 
-                          ",", RowBox[{"nf", "[", RowBox[{"ringCenterFitUVL", 
-                          ",", "8", ",", "2"}], "]"}]}], "]"}], ";", RowBox[
-                          {"Print", "[", RowBox[{"\" average ring radius (mm) \
-                                              = \"", ",", RowBox[{"nf", "[", 
-                          RowBox[{"ringRadiusFitL", ",", "8", ",", "2"}], 
-                          "]"}]}], "]"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"debugPrint", "[", RowBox[{"\" the list Of WavLen \
-SIM (nm)                                            = \"", ",", RowBox[{"nf", 
-                          "[", RowBox[{"theListOfWavLenSim", ",", "8", ",", 
-                          "0"}], "]"}]}], "]"}], ";", RowBox[{"debugPrint", 
-                          "[", RowBox[{"\" the list Of ThetaC SIM (rad)       \
+                          "[", RowBox[{"\" thetaTrnsvrs > 0 (RICH1 vertical, \
+RICH2 horizontal) (mrad)              = \"", ",", "thetaTrnsvrs"}], "]"}], 
+                          ";", RowBox[{"Print", "[", RowBox[{"\" +/- \
+thetaThrdDim (RICH1 horizontal, RICH2 vertical) (mrad)              = \"", 
+                          ",", "thetaThrdDim"}], "]"}], ";", RowBox[{"Print", 
+                          "[", RowBox[{"\" average ring center (mm)           \
                                     = \"", ",", RowBox[{"nf", "[", RowBox[
+                          {"ringCenterFitUVL", ",", "8", ",", "2"}], "]"}]}], 
+                          "]"}], ";", RowBox[{"Print", "[", RowBox[{"\" \
+average ring radius (mm)                                               = \"", 
+                          ",", RowBox[{"nf", "[", RowBox[{"ringRadiusFitL", 
+                          ",", "8", ",", "2"}], "]"}]}], "]"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"debugPrint", "[", 
+                          RowBox[{"\" the list Of WavLen SIM (nm)             \
+                               = \"", ",", RowBox[{"nf", "[", RowBox[
+                          {"theListOfWavLenSim", ",", "8", ",", "0"}], 
+                          "]"}]}], "]"}], ";", RowBox[{"debugPrint", "[", 
+                          RowBox[{"\" the list Of ThetaC SIM (rad)            \
+                               = \"", ",", RowBox[{"nf", "[", RowBox[
                           {"theListOfThetaCSim", ",", "8", ",", "1"}], 
                           "]"}]}], "]"}], ";", RowBox[{"Print", "[", RowBox[
                           {"\" focal Length Nominal (mm)                      \
@@ -15751,12 +15775,15 @@ have usable hits - skipping broken ring reco \"", "]"}], ";"}]}],
                          RowBox[{"True", " ", RowBox[{"(", RowBox[
                           {"\"debug print\"", " ", "in", " ", "the", " ", 
                           "run", " ", "panel"}], ")"}]}]}], "*)"}], "\n", 
-                     RowBox[{RowBox[{RowBox[{"If", "[", RowBox[{RowBox[
-                          {"iRICH", "==", "1"}], ",", RowBox[{"(*", RowBox[
-                          {RowBox[{"swap", " ", "coordinates", " ", "for", 
-                          " ", "visualization", " ", "purposes", " ", 
-                          "only"}], " ", "//", " ", RowBox[{"if", " ", "not", 
-                          " ", "needed", " ", "you", " ", "can", " ", 
+                     RowBox[{"(*", "2026-12-30: columns: thetaThrdDim, \
+thetaTrnsvrs (mrad; thetaThrdDim first because it is the abscissa of the \
+plots), focusing error, effective focal length; the same for the two RICHes", 
+                       "*)"}], "\n", RowBox[{RowBox[{RowBox[{"If", "[", 
+                          RowBox[{RowBox[{"iRICH", "==", "1"}], ",", RowBox[
+                          {"(*", RowBox[{RowBox[{"swap", " ", "coordinates", 
+                          " ", "for", " ", "visualization", " ", "purposes", 
+                          " ", "only"}], " ", "//", " ", RowBox[{"if", " ", 
+                          "not", " ", "needed", " ", "you", " ", "can", " ", 
                           "merge", " ", RowBox[{"rich1", "/", "rich2"}]}]}], 
                           " ", "*)"}], "\[IndentingNewLine]", RowBox[
                           {RowBox[{"focusingErrorAngleRingAll", "=", RowBox[
@@ -16663,23 +16690,27 @@ rAxisMrad\",\"-optics-\",tagString,True,$dirOut];];", "Input",
                           "debugPrintEnabledFlag"}]}], "=", RowBox[{"True", 
                         " ", RowBox[{"(", RowBox[{"\"debug print\"", " ", 
                           "in", " ", "the", " ", "run", " ", "panel"}], 
-                          ")"}]}]}], "*)"}], "\n", StyleBox[RowBox[
-                    {"(*", RowBox[{"to", " ", "fix", " ", "1", RowBox[
-                        {"mm", "/", "focLenEff"}]}], "*)"}], Background -> 
-                    RGBColor[1, 0.9, 1]], "\[IndentingNewLine]", 
-                  "\[IndentingNewLine]", "\[IndentingNewLine]", RowBox[
-                   {RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{"iRICH", "==", 
-                          "1"}], ",", RowBox[{"(*", RowBox[{"swap", " ", 
-                          "coordinates", " ", "for", " ", "visualization", 
-                          " ", "purposes", " ", "only"}], "*)"}], RowBox[
-                          {RowBox[{"pixelErrorAngleRingAll", "=", RowBox[
-                          {"Drop", "[", RowBox[{RowBox[{"Transpose", "[", 
-                          RowBox[{"{", RowBox[{RowBox[{"allResults", "[", 
-                          RowBox[{"[", RowBox[{"All", ",", "4"}], "]"}], 
-                          "]"}], ",", RowBox[{"allResults", "[", RowBox[{"[", 
-                          RowBox[{"All", ",", "3"}], "]"}], "]"}], ",", 
+                          ")"}]}]}], "*)"}], "\n", RowBox[{"(*", "2026-12-30 \
+FIX: columns thetaThrdDim, thetaTrnsvrs (mrad), effective focal length, \
+focusing error, for the two RICHes. For RICH2 the two angles were exchanged, \
+so the cell below would have cut on the wrong one (its limit is not set, so \
+nothing was cut)", "*)"}], "\n", StyleBox[RowBox[{"(*", RowBox[{"to", " ", 
+                       "fix", " ", "1", RowBox[{"mm", "/", "focLenEff"}]}], 
+                     "*)"}], Background -> RGBColor[1, 0.9, 1]], 
+                  "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                  "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"If", "[", 
+                        RowBox[{RowBox[{"iRICH", "==", "1"}], ",", RowBox[
+                          {"(*", RowBox[{"swap", " ", "coordinates", " ", 
+                          "for", " ", "visualization", " ", "purposes", " ", 
+                          "only"}], "*)"}], RowBox[{RowBox[
+                          {"pixelErrorAngleRingAll", "=", RowBox[{"Drop", 
+                          "[", RowBox[{RowBox[{"Transpose", "[", RowBox[{"{", 
+                          RowBox[{RowBox[{"allResults", "[", RowBox[{"[", 
+                          RowBox[{"All", ",", "4"}], "]"}], "]"}], ",", 
                           RowBox[{"allResults", "[", RowBox[{"[", RowBox[
-                          {"All", ",", "7"}], "]"}], "]"}], ",", RowBox[
+                          {"All", ",", "3"}], "]"}], "]"}], ",", RowBox[
+                          {"allResults", "[", RowBox[{"[", RowBox[{"All", 
+                          ",", "7"}], "]"}], "]"}], ",", RowBox[
                           {"allResults", "[", RowBox[{"[", RowBox[{"All", 
                           ",", "20"}], "]"}], "]"}]}], "}"}], "]"}], ",", 
                           "1"}], "]"}]}], ";"}]}], RowBox[{"(*", RowBox[
@@ -16693,9 +16724,9 @@ rAxisMrad\",\"-optics-\",tagString,True,$dirOut];];", "Input",
                           {"pixelErrorAngleRingAll", "=", RowBox[{"Drop", 
                           "[", RowBox[{RowBox[{"Transpose", "[", RowBox[{"{", 
                           RowBox[{RowBox[{"allResults", "[", RowBox[{"[", 
-                          RowBox[{"All", ",", "3"}], "]"}], "]"}], ",", 
+                          RowBox[{"All", ",", "4"}], "]"}], "]"}], ",", 
                           RowBox[{"allResults", "[", RowBox[{"[", RowBox[
-                          {"All", ",", "4"}], "]"}], "]"}], ",", RowBox[
+                          {"All", ",", "3"}], "]"}], "]"}], ",", RowBox[
                           {"allResults", "[", RowBox[{"[", RowBox[{"All", 
                           ",", "7"}], "]"}], "]"}], ",", RowBox[
                           {"allResults", "[", RowBox[{"[", RowBox[{"All", 
@@ -16723,39 +16754,18 @@ rAxisMrad\",\"-optics-\",tagString,True,$dirOut];];", "Input",
                       RowBox[{"True", " ", RowBox[{"(", RowBox[
                           {"\"debug print\"", " ", "in", " ", "the", " ", 
                           "run", " ", "panel"}], ")"}]}]}], "*)"}], "\n", 
-                  RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2026", "-", "12", 
-                          "-", RowBox[{"23", " ", "TO", " ", "FIX", " ", 
-                          RowBox[{"(", "review", ")"}]}]}], ":", " ", 
-                        RowBox[{"limitThetaAngle", " ", "is", " ", "set", 
-                          " ", "only", " ", "in", " ", "a", " ", "cell", " ", 
-                          "that", " ", "is", " ", "switched", " ", "off", 
-                          " ", RowBox[{"(", RowBox[{"gas", " ", "radiator", 
-                          " ", "path", " ", "length"}], ")"}]}]}], ",", " ", 
-                      RowBox[{"so", " ", "nothing", " ", "is", " ", "cut", 
-                        " ", RowBox[{"here", ":", " ", RowBox[{"the", " ", 
-                          "L", " ", "and", " ", "the", " ", "H", " ", 
-                          "table", " ", "hold", " ", "the", " ", "same", " ", 
-                          RowBox[{"tracks", ".", " ", "Its"}], " ", "value", 
-                          " ", "there"}]}]}], ",", " ", "0.03", ",", " ", 
-                      RowBox[{RowBox[{"is", " ", "in", " ", "rad"}], ";", 
-                        " ", RowBox[{"the", " ", "angles", " ", "of", " ", 
-                          "this", " ", "table", " ", "are", " ", "in", " ", 
-                          RowBox[{"mrad", ".", " ", "Also"}]}]}], ",", " ", 
-                      RowBox[{"column", " ", "2", " ", "is", " ", "thetaY", 
-                        " ", "for", " ", "RICH1", " ", "and", " ", "thetaX", 
-                        " ", "for", " ", "RICH2", " ", RowBox[{"(", RowBox[
-                          {RowBox[{"the", " ", "cell", " ", "above", " ", 
-                          "swaps", " ", "them", " ", "for", " ", "RICH2", 
-                          " ", "only"}], ";", " ", RowBox[{"ELAB", " ", 
-                          "RESULTS", " ", "uses", " ", "thetaY", " ", "for", 
-                          " ", "both"}]}], ")"}]}]}], "*)"}], "\n", 
-                  RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[{"FIX", " ", 
-                          "2026"}], "-", "12", "-", "19"}], ":", " ", 
-                        RowBox[{RowBox[{"Position", "[", RowBox[{"list", ",", 
-                          RowBox[{"_", "?", "crit"}], ",", RowBox[{"{", "1", 
-                          "}"}], ",", RowBox[{"Heads", "->", "False"}]}], 
-                          "]"}], " ", "instead", " ", "of", " ", RowBox[
-                          {RowBox[{"ResourceFunction", "[", 
+                  RowBox[{"(*", "2026-12-23 TO FIX (review): limitThetaAngle \
+is set only in a cell that is switched off (gas radiator path length), so \
+nothing is cut here: the L and the H table hold the same tracks. Its value \
+there, 0.03, is in rad; the angles of this table are in mrad. Column 2 is \
+thetaTrnsvrs for the two RICHes (2026-12-30: fixed in the cell above)", 
+                    "*)"}], "\n", RowBox[{"(*", RowBox[{RowBox[{RowBox[
+                         {RowBox[{"FIX", " ", "2026"}], "-", "12", "-", 
+                          "19"}], ":", " ", RowBox[{RowBox[{"Position", "[", 
+                          RowBox[{"list", ",", RowBox[{"_", "?", "crit"}], 
+                          ",", RowBox[{"{", "1", "}"}], ",", RowBox[{"Heads", 
+                          "->", "False"}]}], "]"}], " ", "instead", " ", 
+                          "of", " ", RowBox[{RowBox[{"ResourceFunction", "[", 
                           "SelectPositions", "]"}], "[", RowBox[{"list", ",", 
                           "crit"}], "]"}]}]}], ",", " ", RowBox[
                        {RowBox[{"the", " ", "same", " ", "positions"}], ";", 
@@ -17231,7 +17241,7 @@ mirror*)\nraysFracOfTrackPath=0.5;", "Input", ExpressionUUID ->
 the polynomials in the two angles of the track: 4, 3 or 2; Automatic: for \
 each mirror, the largest one for which its tracks are enough. 2026-12-29: \
 order 4 added; with 3 the elements 11 and 22 have no term \
-thetaX^4*)\nraysFitOrder=Automatic;", "Input", ExpressionUUID -> 
+thetaThrdDim^4*)\nraysFitOrder=Automatic;", "Input", ExpressionUUID -> 
              "18a75cf6-b5f9-114e-9780-1ebfdcad3f62"], Cell["(*the matrices, \
 for each track and primary \
 mirror*)\nraysResults=paraxialRaysRun[raysSystem];", "Input", 
@@ -17281,14 +17291,15 @@ s[\"rows\"],#[\"half\"]==raysMirror&],{}];", "Input", ExpressionUUID ->
 ones with the most photons there: not at the boundary between L and \
 H*)\nraysRowsOfMirror=MaximalBy[raysRowsOfMirror,#[\"photons\"]&];", "Input", 
             ExpressionUUID -> "33e6987b-9616-7c4e-9c55-309e41855e2a"], 
-           Cell["(*the track for the example below: {thetaY, thetaX} in rad, \
-the mean of those tracks; without them, the middle of the acceptance. To \
-choose another one: raysTrack={...} in a new cell after this \
-one*)\nraysTrack=If[raysRowsOfMirror=!={},{Mean[Map[#[\"thetaY\"]&,raysRowsOf\
-Mirror]],Mean[Map[#[\"thetaX\"]&,raysRowsOfMirror]]},{trnsvrsAcc,thrdDimAcc}/\
-2.]", "Input", ExpressionUUID -> "adf881a8-82e3-da46-a903-ec10f3206232"], 
-           Cell["(*the matrices, the path in the gas and the hit of that \
-track, from the \
+           Cell["(*the track for the example below: {thetaTrnsvrs, \
+thetaThrdDim} in rad, the mean of those tracks; without them, the middle of \
+the acceptance. To choose another one: raysTrack={...} in a new cell after \
+this \
+one*)\nraysTrack=If[raysRowsOfMirror=!={},{Mean[Map[#[\"thetaTrnsvrs\"]&,rays\
+RowsOfMirror]],Mean[Map[#[\"thetaThrdDim\"]&,raysRowsOfMirror]]},{trnsvrsAcc,\
+thrdDimAcc}/2.]", "Input", ExpressionUUID -> 
+             "adf881a8-82e3-da46-a903-ec10f3206232"], Cell["(*the matrices, \
+the path in the gas and the hit of that track, from the \
 fit*)\nparaxialRaysFromFit[raysFit,raysMirror,raysFracOfTrackPath,raysTrack]"\
 , "Input", ExpressionUUID -> "c1e59422-11f0-4dc1-8965-9dfe0dd4689f"], 
            Cell["Hits of one track, exact and paraxial \
@@ -17301,11 +17312,12 @@ angle (rad)*)\nhitsThetaCher=If[iRICH==1,0.050,0.030];", "Input",
             ExpressionUUID -> "ed50ce65-6aa3-4289-b8b9-a80ddb1938c5"], 
            Cell["(*the azimuths of the photons around the track (rad): 0 in \
 the tilt plane, on the side of larger \
-thetaY*)\nhitsPhiCher=2.*Pi*Range[0,11]/12;", "Input", ExpressionUUID -> 
-             "799e05a5-1a54-492d-a67d-5b09b873be52"], Cell["(*the emission \
-points: one number or a list*)\nhitsFracOfTrackPath={0.1,0.5,0.9};", "Input", 
-            ExpressionUUID -> "8122d34f-f52d-4cf5-8b9e-13dbff7dc8ef"], 
-           Cell["(*the hits of the track raysTrack, chosen \
+thetaTrnsvrs*)\nhitsPhiCher=2.*Pi*Range[0,11]/12;", "Input", 
+            ExpressionUUID -> "799e05a5-1a54-492d-a67d-5b09b873be52"], 
+           Cell["(*the emission points: one number or a \
+list*)\nhitsFracOfTrackPath={0.1,0.5,0.9};", "Input", ExpressionUUID -> 
+             "8122d34f-f52d-4cf5-8b9e-13dbff7dc8ef"], Cell["(*the hits of the \
+track raysTrack, chosen \
 above*)\nraysHits=hitsExactParaxialFromOPTICA[hitsThetaCher,hitsPhiCher,hitsF\
 racOfTrackPath,raysTrack,raysFit];", "Input", ExpressionUUID -> 
              "e7f849c4-8354-455e-b053-cb92ca8ba5d3"], Cell["(*the plot: one \
@@ -17752,21 +17764,21 @@ TRACK AND ITS CHERENKOV PHOTONS AT FIXED AZIMUTH\"", "]"}], ";"}],
                      {"(*", RowBox[{RowBox[{RowBox[{RowBox[{"(", RowBox[
                           {"1.5", RowBox[{"\[Pi]", "/", "2"}]}], ")"}], "/", 
                           "Degree"}], "//", "N"}], ";"}], "*)"}], 
-                    "\[IndentingNewLine]", RowBox[{RowBox[{"thetaX", "=", 
-                        "0.075"}], ";"}], RowBox[{"(*", "test", "*)"}], 
-                    "\[IndentingNewLine]", RowBox[{RowBox[{"thetaY", "=", 
-                        "0.075"}], ";"}], RowBox[{"(*", "test", "*)"}], 
+                    "\[IndentingNewLine]", RowBox[{RowBox[{"thetaThrdDim", 
+                        "=", "0.075"}], ";"}], RowBox[{"(*", "test", "*)"}], 
+                    "\[IndentingNewLine]", RowBox[{RowBox[{"thetaTrnsvrs", 
+                        "=", "0.075"}], ";"}], RowBox[{"(*", "test", "*)"}], 
                     "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
                     "\[IndentingNewLine]", RowBox[{RowBox[
                        {"mySourceFindFocus", "=", RowBox[{"{", RowBox[
                           {"CherenkovPhotonsXYTrack", "[", RowBox[{RowBox[
                           {"thetaMax", "/", "Degree"}], ",", 
                           "numPhoAlongTrack", ",", "numPhoInAzimuth", ",", 
-                          "thetaX", ",", "thetaY", ",", "0", ",", "1", ",", 
-                          "azimuthAngleTwist"}], "]"}], "}"}]}], ";"}], 
-                    "\[IndentingNewLine]", RowBox[{"(*", " ", RowBox[
-                       {"Remove", " ", "the", " ", "Quartz", " ", "as", " ", 
-                        "it", " ", "block", " ", "the", " ", RowBox[
+                          "thetaTrnsvrs", ",", "thetaThrdDim", ",", "0", ",", 
+                          "1", ",", "azimuthAngleTwist"}], "]"}], "}"}]}], 
+                      ";"}], "\[IndentingNewLine]", RowBox[{"(*", " ", 
+                      RowBox[{"Remove", " ", "the", " ", "Quartz", " ", "as", 
+                        " ", "it", " ", "block", " ", "the", " ", RowBox[
                          {RowBox[{"rays", " ", "!"}], "@", "#$"}], "%"}], 
                       " ", "*)"}], "\[IndentingNewLine]", RowBox[
                      {RowBox[{"opticalSystemLHCbRICHFindFocus", "=", 

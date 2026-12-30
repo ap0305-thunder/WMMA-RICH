@@ -43,6 +43,18 @@ newNames[a_Association] := Module[{b = KeyDrop[a, "tagString"]},
   b];
 newNames[x_] := x;
 Do[ref[k] = newNames[ref[k]]; run[k] = newNames[run[k]], {k, {"RunOptions", "Geometry"}}];
+(* 2026-12-30: the two angles of a track: thetaY -> thetaTrnsvrs, thetaX -> thetaThrdDim, in the tables and in the keys. The tracks of the
+   source (theThetas) are now {thetaTrnsvrs, thetaThrdDim}, they were the other way round. A run written before is given the new names
+   and the new order, so that the baselines written before stay valid *)
+newAngleNames[a_Association] := KeyMap[newAngleNames, Map[newAngleNames, a]];
+newAngleNames[l_List] := If[ArrayQ[l, _, NumericQ], l, Map[newAngleNames, l]];
+newAngleNames["thetaY"] = "thetaTrnsvrs"; newAngleNames["thetaX"] = "thetaThrdDim"; newAngleNames[x_] := x;
+newAngles[r_Association] := Module[{b = r},
+  If[FreeQ[Lookup[r, "AllResults", {}], "thetaY"], Return[r]];
+  Do[If[KeyExistsQ[b, k], b[k] = newAngleNames[b[k]]], {k, {"AllResults", "BackTrace", "BackTraceEmissionMatrix"}}];
+  If[MatchQ[b["Source"], _Association] && MatchQ[b["Source"]["theThetas"], {{_, _} ..}], b["Source"] = Append[b["Source"], "theThetas" -> Map[Reverse, b["Source"]["theThetas"]]]];
+  b];
+ref = newAngles[ref]; run = newAngles[run];
 
 items = {
   {"Configuration", ref["Configuration"], run["Configuration"]},

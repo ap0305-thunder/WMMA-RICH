@@ -127,7 +127,7 @@ VerificationTest[
     ph1 = btTestPhotons[g, 80, False]; ph2 = btTestPhotons[g, 80, True];
     s0 = g["screen"][[1]]; a1 = Normalize[Cross[g["screen"][[2]], {0., 0., 1.}]]; a2 = Cross[g["screen"][[2]], a1];
     uvOf[d_] := {(d - s0) . a1, (d - s0) . a2};
-    tracks = {<|"thetaY" -> 0.10, "thetaX" -> 0.05, "rEnt" -> g["rEnt"], "rEnd" -> g["rEnd"], "trackDir" -> g["trackDir"]|>};
+    tracks = {<|"thetaTrnsvrs" -> 0.10, "thetaThrdDim" -> 0.05, "rEnt" -> g["rEnt"], "rEnd" -> g["rEnd"], "trackDir" -> g["trackDir"]|>};
     tracks = {tracks[[1]], tracks[[1]]};   (* the same track twice: photons without and with the plate *)
     photons = Join[
       Map[<|"track" -> 1, "E" -> #[[1]], "V" -> #[[2]], "pri" -> "L", "D" -> #[[3]], "uv" -> uvOf[#[[3]]], "fs" -> 5,
@@ -162,7 +162,7 @@ VerificationTest[
         "dThetaOther" -> <||>, "window" -> False|>, {i, 4}, {f, {0., 0.5, 1.}}]];
     extra = <|"track" -> 1, "pri" -> "L", "phiCTrue" -> -0.7, "fTrue" -> 0.5, "dThetaF" -> 0.01, "thetaCTrue" -> 0.05,
       "dThetaExact" -> 0., "dThetaPix" -> 0., "dThetaFPix" -> 0., "dThetaOther" -> <||>, "window" -> False|>;
-    table = qbtTrackTable[Append[rows, extra], {<|"thetaY" -> 0.1, "thetaX" -> 0.|>}];
+    table = qbtTrackTable[Append[rows, extra], {<|"thetaTrnsvrs" -> 0.1, "thetaThrdDim" -> 0.|>}];
     {Abs[qbtEmissionUniform[rows] - Mean[Abs[slopes]]/Sqrt[12.]] < 1.*^-15,
      Abs[table[[1, "emissionUniform"]] - Mean[Abs[slopes]]/Sqrt[12.]] < 1.*^-15,
      Abs[table[[1, "emissionUniformByMirror"]]["H"] - Mean[Abs[slopes[[{1, 2}]]]]/Sqrt[12.]] < 1.*^-15,
@@ -223,7 +223,7 @@ VerificationTest[
     fs = margin + (1 - 2*margin)*Range[0, 3]/3;
     s0 = g["screen"][[1]]; a1 = Normalize[Cross[g["screen"][[2]], {0., 0., 1.}]]; a2 = Cross[g["screen"][[2]], a1];
     uvOf[d_] := {(d - s0) . a1, (d - s0) . a2};
-    tracks = ConstantArray[<|"thetaY" -> 0.10, "thetaX" -> 0.05, "rEnt" -> g["rEnt"], "rEnd" -> g["rEnd"], "trackDir" -> g["trackDir"]|>, 2];
+    tracks = ConstantArray[<|"thetaTrnsvrs" -> 0.10, "thetaThrdDim" -> 0.05, "rEnt" -> g["rEnt"], "rEnd" -> g["rEnd"], "trackDir" -> g["trackDir"]|>, 2];
     (* ph[[k, m, i]] = {E, V, D}: track k (2: through the plate), azimuth m, true fraction i *)
     ph = Table[btTestForward[g, fs[[i]], th, phis[[m]], k == 2], {k, 2}, {m, 3}, {i, 4}];
     photons = Flatten[Table[If[{k, m, i} === lost, Nothing,

@@ -10,10 +10,13 @@
      direction by paraxialStepRad, both signs, in two directions). Near the central ray
         position on the screen = A . (sideways displacement) + B . (change of direction)
         direction at the screen = C . (sideways displacement) + D . (change of direction)
-     with A, B, C, D 2x2 matrices: direction 1 is in the plane where the mirrors are tilted (x-y of Optica), direction 2
+     with A, B, C, D 2x2 matrices: direction 1 is in the plane where the mirrors are tilted (X-Y of Optica), direction 2
      across it. Positions are measured in the plane perpendicular to the central ray, at its hit on the screen.
    Optica has a function for this, FindABCDMatrix: it agrees for a ray exactly in the tilt plane, but for the rays of real
    tracks, a little out of it, its result is not usable (checked 2026-12-23): hence the displaced rays.
+
+   2026-12-30: the axes and the angles of a track, thetaTrnsvrs and thetaThrdDim, are explained at the top of optics.wl. In this file
+   the z, y, x of a point are its X, Y, Z of Optica: along the beam, transverse (in the tilt plane), third dimension (across it).
 
    From the matrix:
    - focus: parallel light (same direction, different positions) meets where A = 0. At a distance s beyond the screen, along
@@ -183,7 +186,7 @@ paraxialOpticsRun[system_] := Module[{t0 = AbsoluteTime[], tracks, photons, grou
          optics), as doEvalOpticsPerformance. 2026-12-29 (owner): before, the distance of the first and last emission points of the
          photons on the screen, while doEvalOpticsPerformance scaled to the whole path in the gas *)
       range = track["usefulPart"]*Norm[track["rEnd"] - track["rEnt"]];
-      <|"track" -> key[[1]], "thetaY" -> 1000*track["thetaY"], "thetaX" -> 1000*track["thetaX"], "half" -> key[[2]],
+      <|"track" -> key[[1]], "thetaTrnsvrs" -> 1000*track["thetaTrnsvrs"], "thetaThrdDim" -> 1000*track["thetaThrdDim"], "half" -> key[[2]],
         "photons" -> Length[group], "start" -> startPoint, "dir" -> dir, "matrix" -> m, "focus" -> focus,
         "error" -> If[AssociationQ[focus], paraxialErrorMrad[m, shifts, range], Missing["NoMatrix"]],
         "errorAtBest" -> If[AssociationQ[focus], paraxialErrorMrad[m, shifts, range, focus["best"]], Missing["NoMatrix"]],
@@ -207,7 +210,7 @@ paraxialPrint[results_] := Module[{rows, cell, lines, get},
   cell[f_, d_] := Map[paraxialNumber[f[#], d] &, rows];
   lines = {
     Join[{"track number"}, Map[ToString[#["track"]] &, rows]],
-    Join[{"track thetaY, thetaX (mrad)"}, Map[ToString[Round[#["thetaY"]]] <> ", " <> ToString[Round[#["thetaX"]]] &, rows]],
+    Join[{"track thetaTrnsvrs, thetaThrdDim (mrad)"}, Map[ToString[Round[#["thetaTrnsvrs"]]] <> ", " <> ToString[Round[#["thetaThrdDim"]]] &, rows]],
     Join[{"primary mirror"}, Map[#["half"] &, rows]],
     Join[{"photons"}, Map[ToString[#["photons"]] &, rows]],
     Join[{"A, tilt plane"}, cell[If[AssociationQ[#["matrix"]], #["matrix"]["A"][[1, 1]]] &, 5]],
@@ -270,7 +273,7 @@ paraxialPrint[results_] := Module[{rows, cell, lines, get},
      m = paraxialRaysAt[First[raysResults["rows"]], 0.5];  m["B"]         the matrices of one row; paraxialFocus[m] works too
      paraxialRaysPlot[raysResults, {"B", 1, 1}, 0.5]                      an element against the angles of the track
      raysFit = paraxialRaysFit[raysResults, Automatic];                   polynomials in the two angles of the track, order 4, 3 or 2
-     paraxialRaysFromFit[raysFit, "M", 0.5, {0.124, 0.1}]                 the matrices of any track {thetaY, thetaX}, in rad ("M", "L", "H")
+     paraxialRaysFromFit[raysFit, "M", 0.5, {0.124, 0.1}]                 the matrices of any track {thetaTrnsvrs, thetaThrdDim}, in rad ("M", "L", "H")
      paraxialRaysPlot[raysResults, {"B", 1, 1}, 0.5, raysFit]             points and fit
    ================================================================================================================== *)
 
@@ -374,7 +377,7 @@ paraxialRaysRun[system_] := Module[{t0 = AbsoluteTime[], conf, tracks, hits, gro
       m = paraxialRaysMatrix[rays, track["trackDir"], track["rEnt"]];
       (* the hit of the track belongs to this half if it is near the ring centre of the fit: the other screen is far away *)
       If[! (AssociationQ[m] && VectorQ[hit, NumericQ] && Length[hit] == 3 && Norm[hit - m["fitHit"]] < 20.), hit = Missing["NoHit"]];
-      <|"track" -> key[[1]], "half" -> key[[2]], "thetaY" -> track["thetaY"], "thetaX" -> track["thetaX"],
+      <|"track" -> key[[1]], "half" -> key[[2]], "thetaTrnsvrs" -> track["thetaTrnsvrs"], "thetaThrdDim" -> track["thetaThrdDim"],
         "photons" -> Length[rays], "pathGas" -> Norm[track["rEnd"] - track["rEnt"]], "hit" -> hit, "matrix" -> m|>]],
     groups];
   <|"rows" -> rows, "seconds" -> AbsoluteTime[] - t0|>
@@ -412,11 +415,11 @@ paraxialFocus[Except[_Association]] := Missing["NoMatrix"];
 (* the table of the run at the emission point fracOfTrackPath: one row per track and half, because the tracks can be many *)
 paraxialRaysPrint[results_, fracOfTrackPath_ : 0.5] := Module[{heading, lines, n = paraxialNumber},
   If[! AssociationQ[results], Print[" MATRICES FROM THE RAYS: no results (", results, ")"]; Return[Null]];
-  heading = {"track", "thetaY\n(mrad)", "thetaX\n(mrad)", "mirror", "photons", "A\ntilt plane", "A\nacross", "B (mm/rad)\ntilt plane",
+  heading = {"track", "thetaTrnsvrs\n(mrad)", "thetaThrdDim\n(mrad)", "mirror", "photons", "A\ntilt plane", "A\nacross", "B (mm/rad)\ntilt plane",
     "B (mm/rad)\nacross", "C (1/mm)\ntilt plane", "C (1/mm)\nacross", "D\ntilt plane", "D\nacross", "hit of the track\nz, y, x (mm)", "residual\n(mm)"};
   lines = Map[Function[row, Module[{m = paraxialRaysAt[row, fracOfTrackPath], el},
       el[name_, i_] := If[AssociationQ[m], m[name][[i, i]], m];
-      {row["track"], n[1000*row["thetaY"], 1], n[1000*row["thetaX"], 1], row["half"], row["photons"],
+      {row["track"], n[1000*row["thetaTrnsvrs"], 1], n[1000*row["thetaThrdDim"], 1], row["half"], row["photons"],
         n[el["A", 1], 5], n[el["A", 2], 5], n[el["B", 1], 1], n[el["B", 2], 1], n[el["C", 1], 7], n[el["C", 2], 7], n[el["D", 1], 4], n[el["D", 2], 4],
         If[ListQ[row["hit"]], StringRiffle[Map[n[#, 1] &, row["hit"]], ", "], "-"],
         If[AssociationQ[row["matrix"]], n[row["matrix"]["residual"], 3], "-"]}]], results["rows"]];
@@ -430,13 +433,13 @@ paraxialRaysPrint[results_, fracOfTrackPath_ : 0.5] := Module[{heading, lines, n
 (* x^n, with x^0 = 1 also for x = 0 *)
 paraxialRaysPower[x_, n_] := If[n == 0, 1., x^n];
 
-(* 2026-12-29, order 4 (owner's request). With order 3 the elements 11 and 22 had no term thetaX^4: in the plots of paraxialRaysPlot each
-   colour (thetaX) was shifted from its points by the same amount at all thetaY.
-   The powers {of thetaY, of thetaX} of the polynomials: their sum is at most "order", and the one of thetaY is at most 3. A split mirror
-   sees only 4 different thetaY of the manyTracks source, so thetaY^4 cannot be found there; the other optics do not need it *)
+(* 2026-12-29, order 4 (owner's request). With order 3 the elements 11 and 22 had no term thetaThrdDim^4: in the plots of paraxialRaysPlot each
+   colour (thetaThrdDim) was shifted from its points by the same amount at all thetaTrnsvrs.
+   The powers {of thetaTrnsvrs, of thetaThrdDim} of the polynomials: their sum is at most "order", and the one of thetaTrnsvrs is at most 3. A split mirror
+   sees only 4 different thetaTrnsvrs of the manyTracks source, so thetaTrnsvrs^4 cannot be found there; the other optics do not need it *)
 paraxialRaysPowers[order_Integer] := Select[Tuples[Range[0, order], 2], Total[#] <= order && #[[1]] <= 3 &];
 
-(* the terms of the polynomials: a line for each track, a column for each pair of powers. angles: {{thetaY, thetaX}, ...}; they are divided
+(* the terms of the polynomials: a line for each track, a column for each pair of powers. angles: {{thetaTrnsvrs, thetaThrdDim}, ...}; they are divided
    by scale, the largest ones: numbers of similar size in the fit *)
 paraxialRaysTerms[angles_List, powers_List, scale_List] := Map[Function[t,
   Map[paraxialRaysPower[t[[1]]/scale[[1]], #[[1]]]*paraxialRaysPower[t[[2]]/scale[[2]], #[[2]]] &, powers]], angles];
@@ -446,16 +449,16 @@ paraxialRaysTerms[angles_List, powers_List, scale_List] := Map[Function[t,
 paraxialRaysEnoughTracks[rows_List, order_Integer] := Module[{powers = paraxialRaysPowers[order], even, odd, angles, scale},
   even = Select[powers, EvenQ[#[[2]]] &]; odd = Select[powers, OddQ[#[[2]]] &];
   If[Length[rows] < Length[even] + 2, Return[False]];
-  angles = Map[Round[1000.*{#["thetaY"], #["thetaX"]}, 1.] &, rows];
+  angles = Map[Round[1000.*{#["thetaTrnsvrs"], #["thetaThrdDim"]}, 1.] &, rows];
   scale = Map[Max[Abs[#], 1.] &, Transpose[angles]];
   MatrixRank[paraxialRaysTerms[angles, even, scale]] == Length[even] && MatrixRank[paraxialRaysTerms[angles, odd, scale]] == Length[odd]
 ];
 
-(* How the matrices change with the track: for each half, a least-squares polynomial in thetaY and thetaX, up to "order" (2, 3 or 4), for each
+(* How the matrices change with the track: for each half, a least-squares polynomial in thetaTrnsvrs and thetaThrdDim, up to "order" (2, 3 or 4), for each
    element of A, B0, C, D0, for the path in the gas and for the hit. The optics are the same on the two sides of the tilt plane
-   (thetaX -> -thetaX): the elements 11 and 22, the path and z, y of the hit have only even powers of thetaX; the elements 12 and
+   (thetaThrdDim -> -thetaThrdDim): the elements 11 and 22, the path and z, y of the hit have only even powers of thetaThrdDim; the elements 12 and
    21 and x of the hit only odd ones. So order 2 needs 4 tracks per half, order 3 needs 6, order 4 needs 8, with at least 3, 4, 4 different
-   thetaY (order 4 also 3 different thetaX, without sign); with more tracks the errors mean something. The path in the gas ends on the mirror where the track itself arrives: in the split
+   thetaTrnsvrs (order 4 also 3 different thetaThrdDim, without sign); with more tracks the errors mean something. The path in the gas ends on the mirror where the track itself arrives: in the split
    optics, near the edge, it can be the other one, so the path and the hit are fitted only on the tracks with a hit on this half.
    "largestErrors": the largest difference fit - rays, on the tracks of the fit, at the entrance and at the end of the track *)
 paraxialRaysFit[results_, order_Integer : 2] := Module[{fitHalf},
@@ -465,22 +468,22 @@ paraxialRaysFit[results_, order_Integer : 2] := Module[{fitHalf},
     powers = paraxialRaysPowers[order];
     even = Select[powers, EvenQ[#[[2]]] &]; odd = Select[powers, OddQ[#[[2]]] &];
     (* the angles are divided by the largest ones: numbers of similar size in the fit *)
-    scale = Map[Max[Abs[#], 0.001] &, {rows[[All, "thetaY"]], rows[[All, "thetaX"]]}];
-    terms[some_, which_] := paraxialRaysTerms[Map[{#["thetaY"], #["thetaX"]} &, some], which, scale];
+    scale = Map[Max[Abs[#], 0.001] &, {rows[[All, "thetaTrnsvrs"]], rows[[All, "thetaThrdDim"]]}];
+    terms[some_, which_] := paraxialRaysTerms[Map[{#["thetaTrnsvrs"], #["thetaThrdDim"]} &, some], which, scale];
     If[MatrixRank[terms[rows, even]] < Length[even] || (odd =!= {} && MatrixRank[terms[rows, odd]] < Length[odd]),
       Print[" FIT OF THE MATRICES, mirror ", half, ": ", Length[rows], " tracks are not enough, or not different enough, for order ", order,
-        " (at least ", Length[even], " tracks, with ", Min[order, 3] + 1, " different thetaY)"]; Return[Missing["FewTracks"]]];
+        " (at least ", Length[even], " tracks, with ", Min[order, 3] + 1, " different thetaTrnsvrs)"]; Return[Missing["FewTracks"]]];
     solve[some_, which_, values_] := If[which === {}, {}, LeastSquares[terms[some, which], values]];
     withHit = Select[rows, ListQ[#["hit"]] &];
     If[withHit === {} || MatrixRank[terms[withHit, even]] < Length[even] || (odd =!= {} && MatrixRank[terms[withHit, odd]] < Length[odd]), withHit = {}];
     (* no hits, or too few: the path from all the tracks *)
     pathRows = If[withHit === {}, rows, withHit];
     (* 2026-12-28, second order: on the two sides of the tilt plane a2 and r2 have opposite signs. So, of the 9 terms, those with a2 to an
-       even power have r1 even and r2 odd in thetaX, the others (2, 4, 7, 9) the opposite; the constant is as the first ones *)
+       even power have r1 even and r2 odd in thetaThrdDim, the others (2, 4, 7, 9) the opposite; the constant is as the first ones *)
     secondQ = withHit =!= {} && AllTrue[rows, KeyExistsQ[#["matrix"], "screenTerms"] &];
     element[row_, evenQ_] := Table[row["matrix"]["screenTerms"][[k, If[MemberQ[{2, 4, 7, 9}, k] === evenQ, 2, 1]]], {k, 9}];
     fit = <|"half" -> half, "order" -> order, "tracks" -> Length[rows], "tracksWithHit" -> Length[withHit], "scale" -> scale,
-      "rangeY" -> MinMax[rows[[All, "thetaY"]]], "rangeX" -> MinMax[Abs[rows[[All, "thetaX"]]]],
+      "rangeTrnsvrs" -> MinMax[rows[[All, "thetaTrnsvrs"]]], "rangeThrdDim" -> MinMax[Abs[rows[[All, "thetaThrdDim"]]]],
       "evenPowers" -> even, "oddPowers" -> odd,
       (* even: 11 and 22 of A, B0, C, D0; odd: 12 and 21 of the same *)
       "even" -> solve[rows, even, Map[Flatten[Map[Function[name, {#["matrix"][name][[1, 1]], #["matrix"][name][[2, 2]]}], {"A", "B0", "C", "D0"}]] &, rows]],
@@ -498,12 +501,12 @@ paraxialRaysFit[results_, order_Integer : 2] := Module[{fitHalf},
       "constantOdd" -> If[secondQ, solve[withHit, odd, Map[paraxialRaysConstant[#][[{2}]] &, withHit]], Missing["NoSecondOrder"]],
       "tan2" -> If[secondQ, Mean[Map[#["matrix"]["tan2"] &, rows]], Missing["NoSecondOrder"]]|>;
     (* at the same distance from the entrance: the path of the row, not the one of the fit *)
-    diff[name_, some_, fracs_] := Max[Table[Module[{tr = {row["thetaY"], row["thetaX"]}, path},
+    diff[name_, some_, fracs_] := Max[Table[Module[{tr = {row["thetaTrnsvrs"], row["thetaThrdDim"]}, path},
         path = paraxialRaysFromFit[<|half -> fit|>, half, 0., tr]["pathGas"];
         Abs[paraxialRaysFromFit[<|half -> fit|>, half, frac*row["pathGas"]/path, tr][name] - paraxialRaysAt[row, frac][name]]],
         {row, some}, {frac, fracs}]];
     errors = Association[Map[# -> diff[#, rows, {0., 1.}] &, {"A", "B", "C", "D"}]];
-    errors["path"] = Max[Map[Abs[paraxialRaysFromFit[<|half -> fit|>, half, 0., {#["thetaY"], #["thetaX"]}]["pathGas"] - #["pathGas"]] &, pathRows]];
+    errors["path"] = Max[Map[Abs[paraxialRaysFromFit[<|half -> fit|>, half, 0., {#["thetaTrnsvrs"], #["thetaThrdDim"]}]["pathGas"] - #["pathGas"]] &, pathRows]];
     errors["hit"] = If[withHit === {}, Missing["NoHits"], diff["hit", withHit, {0.}]];
     fit["largestErrors"] = errors;
     Print[" FIT OF THE MATRICES, mirror ", half, ": order ", order, ", ", Length[rows], " tracks, ", Length[even],
@@ -529,21 +532,21 @@ paraxialRaysFit[results_, Automatic] := Module[{groups, orderOf},
 ];
 
 (* True for a track inside the angles of the fit of its mirror *)
-paraxialRaysInsideFit[fit_Association, {thetaY_, thetaX_}] := Between[thetaY, fit["rangeY"] + {-1.*^-9, 1.*^-9}] && Abs[thetaX] <= fit["rangeX"][[2]] + 1.*^-9;
+paraxialRaysInsideFit[fit_Association, {thetaTrnsvrs_, thetaThrdDim_}] := Between[thetaTrnsvrs, fit["rangeTrnsvrs"] + {-1.*^-9, 1.*^-9}] && Abs[thetaThrdDim] <= fit["rangeThrdDim"][[2]] + 1.*^-9;
 
 (* 2026-12-28: the message on the extrapolation. thetaPhiParaxialQuartic switches it off (Block) and counts the photons instead *)
 paraxialRaysPrintOutside = True;
 
-(* The matrices from the fit, for any track {thetaY, thetaX} (rad), mirror half ("M", "L" or "H") and emission point; the same names as
+(* The matrices from the fit, for any track {thetaTrnsvrs, thetaThrdDim} (rad), mirror half ("M", "L" or "H") and emission point; the same names as
    paraxialRaysAt. Outside the angles of the fit: a warning is printed, the result is an extrapolation *)
-paraxialRaysFromFit[fits_Association, half_String, fracOfTrackPath_?NumericQ, {thetaY_?NumericQ, thetaX_?NumericQ}] := Module[
+paraxialRaysFromFit[fits_Association, half_String, fracOfTrackPath_?NumericQ, {thetaTrnsvrs_?NumericQ, thetaThrdDim_?NumericQ}] := Module[
   {fit = Lookup[fits, half, Missing["NoFit"]], values, even, odd, path, a, b0, c, d0, second},
   If[! AssociationQ[fit], Return[fit]];
-  If[paraxialRaysPrintOutside && ! paraxialRaysInsideFit[fit, {thetaY, thetaX}],
-    Print[" paraxialRaysFromFit: the track ", {thetaY, thetaX}, " is outside the angles of the fit of the mirror ", half, ", thetaY ", fit["rangeY"], ", thetaX up to ",
-      fit["rangeX"][[2]], ": extrapolation"]];
+  If[paraxialRaysPrintOutside && ! paraxialRaysInsideFit[fit, {thetaTrnsvrs, thetaThrdDim}],
+    Print[" paraxialRaysFromFit: the track ", {thetaTrnsvrs, thetaThrdDim}, " is outside the angles of the fit of the mirror ", half, ", thetaTrnsvrs ", fit["rangeTrnsvrs"], ", thetaThrdDim up to ",
+      fit["rangeThrdDim"][[2]], ": extrapolation"]];
   values[which_, coefficients_, n_] := If[which === {}, ConstantArray[0., n],
-    Map[paraxialRaysPower[thetaY/fit["scale"][[1]], #[[1]]]*paraxialRaysPower[thetaX/fit["scale"][[2]], #[[2]]] &, which] . coefficients];
+    Map[paraxialRaysPower[thetaTrnsvrs/fit["scale"][[1]], #[[1]]]*paraxialRaysPower[thetaThrdDim/fit["scale"][[2]], #[[2]]] &, which] . coefficients];
   even = values[fit["evenPowers"], fit["even"], 8];
   path = First[values[fit["evenPowers"], fit["path"], 1]];
   odd = values[fit["oddPowers"], fit["odd"], 8];
@@ -560,20 +563,20 @@ paraxialRaysFromFit[fits_Association, half_String, fracOfTrackPath_?NumericQ, {t
 (* no fit (too few tracks, another source): no matrices, without error messages *)
 paraxialRaysFromFit[Except[_Association], ___] := Missing["NoFit"];
 
-(* One element against thetaY, a colour for each thetaX, one plot per mirror half: {plot, ...}. element: {"A", 1, 1}, {"B", 2, 2}, ...
+(* One element against thetaTrnsvrs, a colour for each thetaThrdDim, one plot per mirror half: {plot, ...}. element: {"A", 1, 1}, {"B", 2, 2}, ...
    (1: tilt plane, 2: across). With the result of paraxialRaysFit as the last argument, also the fit, as lines *)
 paraxialRaysPlot[results_, element : {_String, _Integer, _Integer}, fracOfTrackPath_ : 0.5, fits_ : None] := Module[{onePlot, units},
   If[! AssociationQ[results], Print[" MATRICES FROM THE RAYS: no results (", results, ")"]; Return[Missing["NoResults"]]];
   units = Switch[element[[1]], "B", " (mm/rad)", "C", " (1/mm)", _, ""];
   onePlot[half_, rows_] := Module[{groups, colors, points, lines, fit},
-    (* the tracks with the same thetaX, to 0.1 mrad *)
-    groups = KeySort[GroupBy[rows, Round[1000.*#["thetaX"], 0.1] &]];
+    (* the tracks with the same thetaThrdDim, to 0.1 mrad *)
+    groups = KeySort[GroupBy[rows, Round[1000.*#["thetaThrdDim"], 0.1] &]];
     colors = Table[ColorData["DarkRainbow"][If[Length[groups] == 1, 0., (i - 1)/(Length[groups] - 1)]], {i, Length[groups]}];
-    points = Map[Function[group, SortBy[Map[{1000.*#["thetaY"], paraxialRaysAt[#, fracOfTrackPath][element[[1]]][[element[[2]], element[[3]]]]} &, group], First]], Values[groups]];
+    points = Map[Function[group, SortBy[Map[{1000.*#["thetaTrnsvrs"], paraxialRaysAt[#, fracOfTrackPath][element[[1]]][[element[[2]], element[[3]]]]} &, group], First]], Values[groups]];
     fit = If[AssociationQ[fits], Lookup[fits, half, None], None];
-    (* the lines of the fit go only between the angles thetaY of the tracks with that thetaX *)
+    (* the lines of the fit go only between the angles thetaTrnsvrs of the tracks with that thetaThrdDim *)
     lines = If[! AssociationQ[fit], {}, MapThread[Function[{group, pts}, Table[
-        {y, paraxialRaysFromFit[fits, half, fracOfTrackPath, {y/1000., Mean[group[[All, "thetaX"]]]}][element[[1]]][[element[[2]], element[[3]]]]},
+        {y, paraxialRaysFromFit[fits, half, fracOfTrackPath, {y/1000., Mean[group[[All, "thetaThrdDim"]]]}][element[[1]]][[element[[2]], element[[3]]]]},
         {y, Subdivide[pts[[1, 1]], Max[pts[[-1, 1]], pts[[1, 1]] + 1.*^-6], 40]}]], {Values[groups], points}]];
     Show[
       ListPlot[points, PlotStyle -> colors, PlotMarkers -> {Automatic, 8}, PlotLegends -> Map[ToString[NumberForm[#, {5, 1}]] <> " mrad" &, Keys[groups]]],
@@ -581,20 +584,20 @@ paraxialRaysPlot[results_, element : {_String, _Integer, _Integer}, fracOfTrackP
       PlotRange -> All, Frame -> True, Axes -> False, ImageSize -> 600, ImagePadding -> All,
       (* without the "N/A" box that the project's default options (RICH.wl) put in every ListPlot *)
       Epilog -> {},
-      FrameLabel -> {"thetaY of the track (mrad)", element[[1]] <> ToString[element[[2]]] <> ToString[element[[3]]] <> units},
-      PlotLabel -> "mirror " <> half <> ", fracOfTrackPath " <> ToString[fracOfTrackPath] <> "\ncolours: thetaX" <> If[lines === {}, "", "; lines: fit of order " <> ToString[fit["order"]]]]];
+      FrameLabel -> {"thetaTrnsvrs of the track (mrad)", element[[1]] <> ToString[element[[2]]] <> ToString[element[[3]]] <> units},
+      PlotLabel -> "mirror " <> half <> ", fracOfTrackPath " <> ToString[fracOfTrackPath] <> "\ncolours: thetaThrdDim" <> If[lines === {}, "", "; lines: fit of order " <> ToString[fit["order"]]]]];
   KeyValueMap[onePlot, KeySort[GroupBy[Select[results["rows"], AssociationQ[#["matrix"]] &], #["half"] &]]]
 ];
 
 (* ==================================================================================================================
    2026-12-27: THE HITS OF A TRACK, EXACT AND PARAXIAL (owner's request): as hitsExactParaxialGeometricalOptics of geometricalOptics.wl, but with the
    real optics. The geometry is the one loaded in optics.nb (myOptics): the edges of the mirrors and of the screens, and the quartz window.
-     hitsExactParaxialFromOPTICA[thetaCher, phiCher, fracOfTrackPath, {thetaY, thetaX}, raysFit]
+     hitsExactParaxialFromOPTICA[thetaCher, phiCher, fracOfTrackPath, {thetaTrnsvrs, thetaThrdDim}, raysFit]
        thetaCher         Cherenkov angle (rad)
        phiCher           azimuth of the photon around the track (rad), a number or a list: 0 in the tilt plane of the mirrors, on the side of
-                         larger thetaY; Pi/2 on the side of larger thetaX. This is not the zero of hitsExactParaxialGeometricalOptics, if thetaX is not 0
+                         larger thetaTrnsvrs; Pi/2 on the side of larger thetaThrdDim. This is not the zero of hitsExactParaxialGeometricalOptics, if thetaThrdDim is not 0
        fracOfTrackPath   emission point, a number or a list: 0 where the track enters the gas, 1 on the primary mirror where the track arrives
-       track             {thetaY, thetaX} of the track (rad), as in the source of optics.nb
+       track             {thetaTrnsvrs, thetaThrdDim} of the track (rad), as in the source of optics.nb
        raysFit           result of paraxialRaysFit: the paraxial matrices of the run (AnalyzeSystem or TurboTrace). Left out, or without this
                          mirror: they come from a ring of 60 photons with the same thetaCher, traced here by Optica for this track
    exact: the photons are traced by Optica. paraxial: hit of the track + B . (tangents of the angles photon-track), first order.
@@ -632,7 +635,7 @@ hitsFromOPTICATrace[rays_List, optics_ : Automatic] := Module[{segments},
     {SourceID, RayStart, RayEnd, ComponentNumber}];
   If[MatchQ[segments, {{_, _List, _List, _} ..}], Values[KeySort[GroupBy[segments, First -> Rest]]], {}]];
 
-hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {thetaY_?NumericQ, thetaX_?NumericQ}, fits_ : None] := Module[
+hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {thetaTrnsvrs_?NumericQ, thetaThrdDim_?NumericQ}, fits_ : None] := Module[
   {phis = Flatten[{phiCher}], fracs = Flatten[{fracOfTrackPath}], halves, pri, fs, halfOf, onScreen, entrance, trackDir, frame, photonDir, traced,
    track, trackHalf, path, photons, ring, ringPhotons, reached, matrices, fromFit, one},
   If[detectorFamily =!= "LHCb", Print[" hitsExactParaxialFromOPTICA: only for the LHCb optics"]; Return[Missing["NotLHCb"]]];
@@ -645,13 +648,13 @@ hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {th
   halfOf[ray_] := First[Select[Keys[pri], pri[#] == Round[ray[[1, 3]]] &], Missing["NoMirror"]];
   onScreen[ray_] := With[{h = halfOf[ray]}, ! MissingQ[h] && Round[ray[[-1, 3]]] == fs[h]];
   (* the track, as in backTraceTracks: from the origin; it is traced as a photon *)
-  trackDir = Normalize[N[{1, Tan[thetaY], Tan[thetaX]}]];
-  entrance = N[zFrstEmission*{1, Tan[thetaY], Tan[thetaX]}];
+  trackDir = Normalize[N[{1, Tan[thetaTrnsvrs], Tan[thetaThrdDim]}]];
+  entrance = N[zFrstEmission*{1, Tan[thetaTrnsvrs], Tan[thetaThrdDim]}];
   frame = paraxialFrame[trackDir];
   photonDir[phi_] := Cos[thetaCher]*trackDir + Sin[thetaCher]*(Cos[phi]*frame[[1]] + Sin[phi]*frame[[2]]);
   traced = hitsFromOPTICATrace[{{entrance, trackDir}}, opticsWithoutMirrorBack[myOptics]];
   If[Length[traced] != 1 || MissingQ[halfOf[First[traced]]],
-    Print[" hitsExactParaxialFromOPTICA: the track ", {thetaY, thetaX}, " does not reach a primary mirror"]; Return[Missing["TrackWithoutMirror"]]];
+    Print[" hitsExactParaxialFromOPTICA: the track ", {thetaTrnsvrs, thetaThrdDim}, " does not reach a primary mirror"]; Return[Missing["TrackWithoutMirror"]]];
   track = First[traced];
   trackHalf = halfOf[track];
   path = Norm[track[[1, 2]] - entrance];
@@ -667,7 +670,7 @@ hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {th
   reached = Select[Keys[pri], MemberQ[Append[Map[halfOf, Take[traced, Length[photons]]], trackHalf], #] &];
   matrices = Association[Map[Function[half, half -> Module[{sel, commonest, m},
       If[fromFit,
-        m = paraxialRaysFromFit[fits, half, 0., {thetaY, thetaX}],
+        m = paraxialRaysFromFit[fits, half, 0., {thetaTrnsvrs, thetaThrdDim}],
         (* the photons of the ring on this mirror and its screen, that follow the commonest path (not beside the window) *)
         sel = Select[Drop[traced, Length[photons]], halfOf[#] === half && onScreen[#] &];
         If[sel =!= {}, commonest = First[Commonest[Map[Round[#[[All, 3]]] &, sel]]]; sel = Select[sel, Round[#[[All, 3]]] === commonest &]];
@@ -684,7 +687,7 @@ hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {th
     flat[r_] := If[ListQ[r] && AssociationQ[m], {Normalize[{-m["normal"][[2]], m["normal"][[1]], 0.}] . (r - m["hit"]), (r - m["hit"])[[3]]}, Missing["NoHit"]];
     <|"fracOfTrackPath" -> f, "phiCher" -> phi, "mirror" -> half, "exact" -> exact, "paraxial" -> paraxial,
       "exactOnScreen" -> flat[exact], "paraxialOnScreen" -> flat[paraxial]|>];
-  <|"photons" -> MapThread[one, {photons, Take[traced, Length[photons]]}], "track" -> {thetaY, thetaX}, "thetaCher" -> thetaCher,
+  <|"photons" -> MapThread[one, {photons, Take[traced, Length[photons]]}], "track" -> {thetaTrnsvrs, thetaThrdDim}, "thetaCher" -> thetaCher,
     "mirrorOfTrack" -> trackHalf, "pathGas" -> path, "matrices" -> matrices, "matricesFrom" -> If[fromFit, "fit over the tracks of the run", "ring of this track"]|>
 ];
 
@@ -715,9 +718,9 @@ hitsExactParaxialFromOPTICAPlot[hits_] := Module[{onePlot, largest},
    Second order (2026-12-28, owner's request; the default): r = B . a + the terms Q0, Q1, Q2 (see paraxialRaysSecondAt). They are small, so
    they are computed with the last a found, subtracted from r, and a is found again, 6 times: each time the error is some 20 times smaller.
 
-     thetaPhiFromHitParaxial[hit, {thetaY, thetaX}, matrices, mirror, fracOfTrackPath, order]
+     thetaPhiFromHitParaxial[hit, {thetaTrnsvrs, thetaThrdDim}, matrices, mirror, fracOfTrackPath, order]
        hit               {z, y, x} in the frame of Optica (mm), or a list of hits
-       {thetaY, thetaX}  the track (rad)
+       {thetaTrnsvrs, thetaThrdDim}  the track (rad)
        matrices          raysFit (any track inside the angles of the fit), or raysResults (only the tracks of the run)
        mirror            "M", or "L", "H" in the split optics: the primary mirror assumed for the photon
        fracOfTrackPath   the assumed emission point: 0 where the track enters the gas, 1 on the primary mirror
@@ -748,14 +751,14 @@ paraxialRaysAngles[m_Association, hit_, order_Integer : 1] := Module[{r, a, q = 
 paraxialRaysAngles[_, _, _ : 1] := Missing["NoMatrix"];
 
 (* the matrices of a track: from the fit, or from the rows of the run (the row with the same angles and mirror) *)
-paraxialRaysMatricesOf[matrices_, half_, fracOfTrackPath_, {thetaY_, thetaX_}] := Module[{rows},
+paraxialRaysMatricesOf[matrices_, half_, fracOfTrackPath_, {thetaTrnsvrs_, thetaThrdDim_}] := Module[{rows},
   If[! AssociationQ[matrices], Return[Missing["NoMatrices"]]];
-  If[! KeyExistsQ[matrices, "rows"], Return[paraxialRaysFromFit[matrices, half, fracOfTrackPath, {thetaY, thetaX}]]];
-  rows = Select[matrices["rows"], #["half"] === half && Abs[#["thetaY"] - thetaY] < 1.*^-6 && Abs[#["thetaX"] - thetaX] < 1.*^-6 &];
+  If[! KeyExistsQ[matrices, "rows"], Return[paraxialRaysFromFit[matrices, half, fracOfTrackPath, {thetaTrnsvrs, thetaThrdDim}]]];
+  rows = Select[matrices["rows"], #["half"] === half && Abs[#["thetaTrnsvrs"] - thetaTrnsvrs] < 1.*^-6 && Abs[#["thetaThrdDim"] - thetaThrdDim] < 1.*^-6 &];
   If[rows === {}, Missing["TrackNotInTheRun"], paraxialRaysAt[First[rows], fracOfTrackPath]]
 ];
 
-thetaPhiFromHitParaxial[hit_, track : {thetaY_?NumericQ, thetaX_?NumericQ}, matrices_, half_String, fracOfTrackPath_?NumericQ, order : (1 | 2) : 2] := Module[
+thetaPhiFromHitParaxial[hit_, track : {thetaTrnsvrs_?NumericQ, thetaThrdDim_?NumericQ}, matrices_, half_String, fracOfTrackPath_?NumericQ, order : (1 | 2) : 2] := Module[
   {m = paraxialRaysMatricesOf[matrices, half, fracOfTrackPath, track]},
   If[MatchQ[hit, {(_List | _Missing) ..}], Map[paraxialRaysAngles[m, #, order] &, hit], paraxialRaysAngles[m, hit, order]]
 ];
@@ -780,7 +783,7 @@ thetaPhiParaxialQuartic[backTrace_, matrices_] := Module[{f, groups, one, wrap, 
     "dThetaQuartic" -> row["dThetaF"], "dPhiQuartic" -> row["dPhiF"]|>;
   (* the matrices once for each track and mirror, not for each photon *)
   groups = GroupBy[backTrace["rows"], {#["track"], #["pri"]} &];
-  angles[number_] := With[{track = backTrace["tracks"][[number]]}, {track["thetaY"], track["thetaX"]}];
+  angles[number_] := With[{track = backTrace["tracks"][[number]]}, {track["thetaTrnsvrs"], track["thetaThrdDim"]}];
   (* 2026-12-28: these photons are counted, for one line in the table, in the place of one message for each track *)
   outside = If[KeyExistsQ[matrices, "rows"], {}, KeyValueMap[Function[{key, rows}, With[{fit = Lookup[matrices, key[[2]]]},
       If[AssociationQ[fit] && ! paraxialRaysInsideFit[fit, angles[key[[1]]]], {key[[1]], key[[2]], Length[rows]}, Nothing]]], KeySort[groups]]];
@@ -811,11 +814,11 @@ thetaPhiParaxialQuarticPrint[compared_] := Module[{line, good, lost, n = paraxia
       Join @@ Map[order[#, {n[Mean[p[#]], 3], n[sd[p[#]], 3]} &] &, {"Paraxial", "Second"}],
       Join @@ Map[order[#, {n[rms[p[#] - q], 3], n[Max[Abs[p[#] - q]], 3]} &] &, {"Paraxial", "Second"}],
       Join @@ Map[order[#, {n[rms[phi[#]], 2]} &] &, {"Paraxial", "Second"}]]];
-  heading = {"track", "thetaY", "thetaX", "mirror", "photons", "quartic\n- true\nmean", "quartic\n- true\nsd",
+  heading = {"track", "thetaTrnsvrs", "thetaThrdDim", "mirror", "photons", "quartic\n- true\nmean", "quartic\n- true\nsd",
     "1st order\n- true\nmean", "1st order\n- true\nsd", "2nd order\n- true\nmean", "2nd order\n- true\nsd",
     "1st order\n- quartic\nRMS", "1st order\n- quartic\nlargest", "2nd order\n- quartic\nRMS", "2nd order\n- quartic\nlargest",
     "phiC, 1st\n- quartic\nRMS", "phiC, 2nd\n- quartic\nRMS"};
-  lines = KeyValueMap[Function[{key, ph}, With[{t = compared["tracks"][[key[[1]]]]}, line[{key[[1]], n[1000*t["thetaY"], 1], n[1000*t["thetaX"], 1]}, ph]]],
+  lines = KeyValueMap[Function[{key, ph}, With[{t = compared["tracks"][[key[[1]]]]}, line[{key[[1]], n[1000*t["thetaTrnsvrs"], 1], n[1000*t["thetaThrdDim"], 1]}, ph]]],
     KeySort[GroupBy[good, {#["track"], #["mirror"]} &]]];
   all = KeyValueMap[Function[{half, ph}, line[{"all", "", ""}, ph]], KeySort[GroupBy[good, #["mirror"] &]]];
   Print[Grid[Join[{heading}, lines, all], Alignment -> Right, Frame -> All, ItemSize -> {{5, 6, 6, 6, 7, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9}}]];

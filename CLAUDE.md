@@ -50,6 +50,9 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   type and definition-file registry is `src/detectors.wl`.
 - Run options (2026-12-23), two names each: `whichOptics`, `opticsType` (was `opticsVersion`); `whichSource` (`gun`, `chr`, ...; was
   `sourceType`), `sourceType` (its kind: `focus`, `chromatic`, ...). The choices are in `src/detectors.wl`.
+- Axes in the optics code (table at the top of `src/optics.wl`): Optica X beam, Y transverse (tilt plane), Z third dimension; LHCb z, y, -x in RICH1 and
+  z, x, y in RICH2. Track angles `thetaTrnsvrs`, `thetaThrdDim`, always in this order (2026-12-30; were `thetaY`, `thetaX`). In the names of the positions
+  (`xPriMir`, `yPriMir`) x is the transverse and y the third dimension, not those of LHCb.
 - Ray trace of `optics.nb` (2026-12-28): `DrawSystem` (`propagateSystemYes`, result `propagatedSystem`) or `TurboPlot` (`turboTraceYes`, result
   `turboTracedSystem`), one of the two; `analyzedSystem` is the one that ran, read by all the later cells. `ScoutTrace->False`: a scout trace drops surfaces. Plot with `showTracedSystem` (`src/optics.wl`), not `ShowSystem`.
   Save results with `Put` of the values, never `Save`: it also writes Optica's internal functions, and reading them back breaks Optica.

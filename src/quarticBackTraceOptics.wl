@@ -18,6 +18,8 @@
      where Move puts it, normal at its angle), the window (normal, thickness, relative index at the wavelength of the
      photon). Check: the reflection points of the run lie on these spheres and planes (printed in the summary). If the
      placement of a flat mirror is not defined, the plane through the reflection points of the run is used.
+   2026-12-30: the axes and the angles of a track, thetaTrnsvrs (tilt plane) and thetaThrdDim (across it), are explained at the top of
+   optics.wl.
    Runs in Global`, as optics.wl, and is read after it: the Optica symbols (ReadRays, RayStart, ...) come from the
    Needs of optics.wl. Globals of the run are only read. Written directly as .wl (no native copy). *)
 
@@ -89,10 +91,10 @@ backTraceConfiguration[] := Module[{split = (whichOptics == "LHCb35Upg2Split"), 
 
 (* the tracks of the run, once each (the chr source calls CherenkovPhotonsXYTrack once per wavelength for one track):
    angles (rad), entrance rEnt at z = zFrstEmission, end rEnd on the primary mirror, direction *)
-backTraceTracks[] := Map[Function[tr, Module[{thY = tr[[1, 1]], thX = tr[[1, 2]]},
-    <|"thetaY" -> thY, "thetaX" -> thX,
-      "rEnt" -> N[{zFrstEmission, zFrstEmission*Tan[thY], zFrstEmission*Tan[thX]}],
-      "rEnd" -> N[tr[[2]]], "trackDir" -> Normalize[N[{1, Tan[thY], Tan[thX]}]]|>]],
+backTraceTracks[] := Map[Function[tr, Module[{thTrnsvrs = tr[[1, 1]], thThrdDim = tr[[1, 2]]},
+    <|"thetaTrnsvrs" -> thTrnsvrs, "thetaThrdDim" -> thThrdDim,
+      "rEnt" -> N[{zFrstEmission, zFrstEmission*Tan[thTrnsvrs], zFrstEmission*Tan[thThrdDim]}],
+      "rEnd" -> N[tr[[2]]], "trackDir" -> Normalize[N[{1, Tan[thTrnsvrs], Tan[thThrdDim]}]]|>]],
   DeleteDuplicatesBy[Transpose[{trackAngles, allREnd}], First]];
 
 (* the photons of the run that reach a focal surface by a primary mirror; see the header for what is read *)
@@ -158,7 +160,7 @@ backTraceReadPhotons[system_, conf_Association, tracks_List] := Module[
 backTraceAllResultsRows[tr_Association, halves_List] := Module[{rows},
   If[! (ValueQ[allResults] && ListQ[allResults] && Length[allResults] > 1), Return[Missing["NoRows"]]];
   rows = Select[Rest[allResults], ListQ[#] && Length[#] >= 20 && NumericQ[#[[3]]] && NumericQ[#[[4]]] &&
-      Abs[#[[3]] - 1000*tr["thetaY"]] < 0.5 && Abs[#[[4]] - 1000*tr["thetaX"]] < 0.5 &];
+      Abs[#[[3]] - 1000*tr["thetaTrnsvrs"]] < 0.5 && Abs[#[[4]] - 1000*tr["thetaThrdDim"]] < 0.5 &];
   If[Length[rows] != Length[halves], Missing["NoRows"], rows]
 ];
 backTraceExistingErrors[tr_Association, halves_List] := With[{rows = backTraceAllResultsRows[tr, halves]},
@@ -293,7 +295,7 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
    2026-12-21: the headings spelled out (owner's request: the short ones were hard to remember); "thetaC error" is dTheta.
    The columns, by heading:
      track number        the number of the track (the option "TrackNumbers" of backTracePrint)
-     track thetaY, track thetaX (mrad)   the angles of the track
+     track thetaTrnsvrs, track thetaThrdDim (mrad)   the angles of the track
      photons back-traced, photons by primary mirror   (split optics: by primary mirror, H and L)
      true thetaC: mean   Mean of the true thetaC
      true thetaC: sd = chromatic spread   sd of the true thetaC (0 with one wavelength)
@@ -339,7 +341,7 @@ backTraceByMirror[c_Association] := If[Keys[c] === {"M"}, ToString[c["M"]], Stri
                          split optics: Min over the photons of |dTheta| with the other primary mirror (E at fracOfTrackPath, hit D)
      split: photons closer with the other primary mirror
                          split optics: the photons for which that |dTheta| is smaller than |dThetaF| *)
-backTraceTrackHeader = {"track number", "track thetaY (mrad)", "track thetaX (mrad)", "photons back-traced",
+backTraceTrackHeader = {"track number", "track thetaTrnsvrs (mrad)", "track thetaThrdDim (mrad)", "photons back-traced",
   "photons by primary mirror", "true thetaC: mean (mrad)", "true thetaC: sd = chromatic spread (mrad)",
   "check, true emission point and hit: max |thetaC error| (mrad)",
   "emission-point error, fracOfTrackPath assumed: mean (mrad)", "emission-point error, fracOfTrackPath assumed: sd over the photons of the run (mrad)",
@@ -348,7 +350,7 @@ backTraceTrackHeader = {"track number", "track thetaY (mrad)", "track thetaX (mr
   "emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run (mrad)",
   "split: other primary mirror, min |thetaC error| (mrad)", "split: photons closer with the other primary mirror"};
 backTraceTrackRows[res_Association] := Map[Function[t, {
-    t["track"], Round[1000*t["thetaY"]], Round[1000*t["thetaX"]], t["photons"], backTraceByMirror[t["byMirror"]],
+    t["track"], Round[1000*t["thetaTrnsvrs"]], Round[1000*t["thetaThrdDim"]], t["photons"], backTraceByMirror[t["byMirror"]],
     backTraceMrad[t["thetaCTrueMean"]], backTraceMrad[t["thetaCTrueSD"]], backTraceMrad[t["exactMaxAbs"]],
     backTraceMrad[t["emissionMean"]], backTraceMrad[t["emissionSD"]],
     (* emission uniform, then focusing error (doEval) *)
@@ -635,7 +637,7 @@ backTracePrint[res_, opts : OptionsPattern[]] := Module[{given, tables, numbers,
     Return[Null]];
   Print[" by azimuth", If[tables === "TracksAzimuthsAndPhotons", " and by photon", ""], ", track by track"];
   Scan[Function[t,
-      Print["---- track number ", t["track"], ": thetaY ", Round[1000*t["thetaY"]], ", thetaX ", Round[1000*t["thetaX"]], " mrad; ",
+      Print["---- track number ", t["track"], ": thetaTrnsvrs ", Round[1000*t["thetaTrnsvrs"]], ", thetaThrdDim ", Round[1000*t["thetaThrdDim"]], " mrad; ",
         t["photons"], " photons (", backTraceByMirror[t["byMirror"]], ")"];
       Print[TableForm[backTraceAzimuthRows[res, t["track"]], TableHeadings -> {None, backTraceWrapHeading[#, 16] & /@ backTraceAzimuthHeader},
         TableAlignments -> Right]];

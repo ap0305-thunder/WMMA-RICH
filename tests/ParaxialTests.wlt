@@ -137,11 +137,11 @@ VerificationTest[
 ]
 
 (* the fit over the tracks: rows built from known polynomials of order 2 must come back, also for a track not in the fit and for
-   the opposite thetaX (the elements 12, 21 and x of the hit change sign). One row is a track that arrives on the other mirror half (no
+   the opposite thetaThrdDim (the elements 12, 21 and x of the hit change sign). One row is a track that arrives on the other mirror half (no
    hit, another path): it must not change the path of the fit. Too few tracks: no fit *)
 VerificationTest[
   Module[{rowOf, rows, fit, few, at, exact},
-    rowOf[ty_, tx_] := <|"track" -> 1, "half" -> "H", "thetaY" -> ty, "thetaX" -> tx, "photons" -> 60,
+    rowOf[ty_, tx_] := <|"track" -> 1, "half" -> "H", "thetaTrnsvrs" -> ty, "thetaThrdDim" -> tx, "photons" -> 60,
       "pathGas" -> 900. + 50*ty - 30*tx^2, "hit" -> {1500. + 100*ty, 1300. - 200*tx^2, 1700.*tx + 90*tx*ty},
       "matrix" -> <|"A" -> {{0.1 + ty, 0.2*tx}, {0.3*tx, 0.2 - tx^2}}, "B0" -> {{1700. + 300*ty^2, 50*tx*ty}, {40*tx, 1800. - 200*ty}},
         "C" -> {{-0.0005, 0.0001*tx}, {0., -0.0006 + 0.0001*ty}}, "D0" -> {{0.7, tx}, {-tx, 0.8 + ty^2}},
@@ -210,7 +210,7 @@ VerificationTest[
   Module[{ty = 0.15, tx = 0.2, u, r, row, results, at, phis, hits, angles, backTrace, compared, sign},
     u = Normalize[{1., Tan[ty], Tan[tx]}];
     r = prRays[u, 0.05];
-    row = <|"track" -> 1, "half" -> "M", "thetaY" -> ty, "thetaX" -> tx, "pathGas" -> r[[3]], "hit" -> ptTrace[{{r[[1]], u}}][[1, -1, 2]],
+    row = <|"track" -> 1, "half" -> "M", "thetaTrnsvrs" -> ty, "thetaThrdDim" -> tx, "pathGas" -> r[[3]], "hit" -> ptTrace[{{r[[1]], u}}][[1, -1, 2]],
       "matrix" -> paraxialRaysMatrix[r[[4]], u, r[[1]]]|>;
     results = <|"rows" -> {row}|>;
     at = paraxialRaysAt[row, 0.3];
@@ -218,7 +218,7 @@ VerificationTest[
     (* paraxialFrame: its first axis is opposite to the one of the quartic *)
     hits = Map[paraxialRaysHit[at, u, Cos[0.05]*u + Sin[0.05]*{-Cos[#], Sin[#]} . paraxialFrame[u]] &, phis];
     angles = thetaPhiFromHitParaxial[hits, {ty, tx}, results, "M", 0.3, 1];
-    backTrace = <|"f" -> 0.3, "tracks" -> {<|"thetaY" -> ty, "thetaX" -> tx|>},
+    backTrace = <|"f" -> 0.3, "tracks" -> {<|"thetaTrnsvrs" -> ty, "thetaThrdDim" -> tx|>},
       "rows" -> MapThread[<|"track" -> 1, "pri" -> "M", "fTrue" -> 0.3, "phiCTrue" -> #2, "thetaCTrue" -> 0.05, "window" -> False, "hit" -> #1,
           "dThetaF" -> 0.001, "dPhiF" -> 0.|> &, {hits, phis}]|>;
     compared = thetaPhiParaxialQuartic[backTrace, results];
@@ -235,7 +235,7 @@ VerificationTest[
    tilted mirror, with the screen turned by 0.3 rad. The true emission point is assumed, so each error is an error of the expansion.
    ptLargest: the largest error on thetaC (rad), first and second order, for a track with photons at the angle half *)
 ptRow[ty_, tx_] := Module[{r = prRays[{1., Tan[ty], Tan[tx]}, 0.051]},
-  <|"track" -> 1, "half" -> "M", "thetaY" -> ty, "thetaX" -> tx, "photons" -> 60, "pathGas" -> r[[3]],
+  <|"track" -> 1, "half" -> "M", "thetaTrnsvrs" -> ty, "thetaThrdDim" -> tx, "photons" -> 60, "pathGas" -> r[[3]],
     "hit" -> ptTrace[{{r[[1]], r[[2]]}}][[1, -1, 2]], "matrix" -> paraxialRaysMatrix[r[[4]], r[[2]], r[[1]]]|>];
 ptLargest[ty_, tx_, half_, matrices_] := Module[{u = Normalize[{1., Tan[ty], Tan[tx]}], r, ePerp, eThird, errors},
   r = prRays[{1., Tan[ty], Tan[tx]}, half];
@@ -264,26 +264,26 @@ VerificationTest[
   TestID -> "paraxial-angles-second-order"
 ]
 
-(* 2026-12-29: the order of the fit over the tracks. 20 tracks as those of a split mirror (4 thetaY, 5 thetaX). With order 3 the element 22 of A
-   has no term thetaX^4, and each thetaX is off by the same amount at all thetaY; order 4 has it.
-   Then the order that Automatic takes: 4 for the 20 tracks; 3 with only 2 thetaX (not 0); 2 with 3 thetaY; 2 if only 6 of the 20 tracks have
+(* 2026-12-29: the order of the fit over the tracks. 20 tracks as those of a split mirror (4 thetaTrnsvrs, 5 thetaThrdDim). With order 3 the element 22 of A
+   has no term thetaThrdDim^4, and each thetaThrdDim is off by the same amount at all thetaTrnsvrs; order 4 has it.
+   Then the order that Automatic takes: 4 for the 20 tracks; 3 with only 2 thetaThrdDim (not 0); 2 with 3 thetaTrnsvrs; 2 if only 6 of the 20 tracks have
    a hit on the screen (without the hit there is no second order) *)
 VerificationTest[
   Module[{rows, few, fit3, fit4, a22, off, order, middle = ptRow[0.19, 0.17], error},
     rows = Map[ptRow @@ # &, Tuples[{{0.12, 0.17, 0.22, 0.27}, {0., 0.07, 0.14, 0.21, 0.28}}]];
-    (* only 6 tracks, with 3 thetaY and 2 thetaX, keep their hit *)
+    (* only 6 tracks, with 3 thetaTrnsvrs and 2 thetaThrdDim, keep their hit *)
     few = MapIndexed[If[MemberQ[{1, 5, 6, 10, 11, 15}, First[#2]], #1, Append[#1, "hit" -> Missing["NoHit"]]] &, rows];
     Block[{Print = Null &},
       {fit3, fit4} = {paraxialRaysFit[<|"rows" -> rows|>, 3], paraxialRaysFit[<|"rows" -> rows|>, 4]};
       order[some_] := paraxialRaysFit[<|"rows" -> some|>, Automatic]["M"]["order"];
-      (* fit - rays for A22: a line for each thetaY, a column for each thetaX *)
-      off[fit_] := Partition[Map[paraxialRaysFromFit[fit, "M", 0.5, {#["thetaY"], #["thetaX"]}]["A"][[2, 2]] - #["matrix"]["A"][[2, 2]] &, rows], 5];
+      (* fit - rays for A22: a line for each thetaTrnsvrs, a column for each thetaThrdDim *)
+      off[fit_] := Partition[Map[paraxialRaysFromFit[fit, "M", 0.5, {#["thetaTrnsvrs"], #["thetaThrdDim"]}]["A"][[2, 2]] - #["matrix"]["A"][[2, 2]] &, rows], 5];
       (* a track that is not in the fit: the error on the element 22 of B (mm/rad) *)
       error[fit_] := Abs[paraxialRaysFromFit[fit, "M", 0.5, {0.19, 0.17}]["B"][[2, 2]] - paraxialRaysAt[middle, 0.5]["B"][[2, 2]]];
       {Length[fit3["M"]["evenPowers"]], Length[fit4["M"]["evenPowers"]], Length[fit4["M"]["oddPowers"]], Max[fit4["M"]["evenPowers"][[All, 1]]],
         Max[Abs[off[fit4]]] < 0.2*Max[Abs[off[fit3]]], error[fit4] < 0.2*error[fit3],
         fit4["M"]["largestErrors"]["hit"] < 0.3*fit3["M"]["largestErrors"]["hit"],
-        {order[rows], order[Select[rows, MemberQ[{0.07, 0.14}, #["thetaX"]] &]], order[Take[rows, 15]], order[few]},
+        {order[rows], order[Select[rows, MemberQ[{0.07, 0.14}, #["thetaThrdDim"]] &]], order[Take[rows, 15]], order[few]},
         paraxialRaysFit[<|"rows" -> rows|>, Automatic] === fit4}]],
   {6, 8, 6, 3, True, True, True, {4, 3, 2, 2}, True},
   TestID -> "paraxial-fit-order"
@@ -295,10 +295,10 @@ VerificationTest[
   Module[{fit, tracks, backTrace, compared, lines = {}, record},
     record = Function[Null, AppendTo[lines, StringJoin[ToString /@ {##}]]];
     Block[{Print = Null &}, fit = paraxialRaysFit[<|"rows" -> Map[ptRow @@ # &, Tuples[{{0.12, 0.17, 0.22}, {0., 0.1, 0.2}}]]|>, 2]];
-    tracks = {<|"thetaY" -> 0.2, "thetaX" -> 0.1|>, <|"thetaY" -> 0.23, "thetaX" -> 0.1|>, <|"thetaY" -> 0.2, "thetaX" -> 0.21|>};
+    tracks = {<|"thetaTrnsvrs" -> 0.2, "thetaThrdDim" -> 0.1|>, <|"thetaTrnsvrs" -> 0.23, "thetaThrdDim" -> 0.1|>, <|"thetaTrnsvrs" -> 0.2, "thetaThrdDim" -> 0.21|>};
     backTrace = <|"f" -> 0.5, "tracks" -> tracks,
       "rows" -> Map[<|"track" -> #, "pri" -> "M", "fTrue" -> 0.5, "phiCTrue" -> 0.4, "thetaCTrue" -> 0.05, "window" -> False,
-          "hit" -> ptRow[tracks[[#]]["thetaY"], tracks[[#]]["thetaX"]]["hit"] + {0., 60., 30.}, "dThetaF" -> 0.001, "dPhiF" -> 0.|> &, {1, 2, 2, 3}]|>;
+          "hit" -> ptRow[tracks[[#]]["thetaTrnsvrs"], tracks[[#]]["thetaThrdDim"]]["hit"] + {0., 60., 30.}, "dThetaF" -> 0.001, "dPhiF" -> 0.|> &, {1, 2, 2, 3}]|>;
     Block[{Print = record},
       compared = thetaPhiParaxialQuartic[backTrace, fit];
       thetaPhiParaxialQuarticPrint[compared];

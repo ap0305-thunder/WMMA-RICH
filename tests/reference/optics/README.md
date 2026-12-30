@@ -249,3 +249,6 @@ History:
   - Focusing error, mean (mrad): FTDR RICH1 0.143 -> 0.096, RICH2 0.0440 -> 0.0338; split RICH1 0.138 -> 0.125, RICH2 0.095 -> 0.087. The increase of
     these optics in the point before is gone.
   - LHCb22Upg1 RICH1 and RICH2 run too: ALL AGREE with the stored files, which are kept.
+- 2026-12-30: the stored files are kept, only names change (owner): the angles of a track `thetaY`, `thetaX` are now `thetaTrnsvrs` (tilt plane) and
+  `thetaThrdDim` (third dimension), and `theThetas` of the source is {thetaTrnsvrs, thetaThrdDim} (it was the opposite; same tracks, same sequence).
+  `validation/CompareOpticsRuns.wls` translates a run written before. Six runs with the new names: ALL AGREE; differences exactly 0, in LHCb22Upg1 RICH2 at most 6e-17 (rounding).
