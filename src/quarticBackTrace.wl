@@ -34,8 +34,8 @@ qbtDirectionAfterFlats::usage = "qbtDirectionAfterFlats[w, flats] is the directi
 quarticBackTraceWindow::usage = "quarticBackTraceWindow[e, d, mirror, flats, window, trackDir, nIter] back-traces a hit d behind the window {n, t, nRel}, with nIter rounds of the window correction (default 4): the result of quarticBackTrace.";
 qbtFitPlanePoints::usage = "qbtFitPlanePoints[points] is the plane through the points (least squares): <|\"P\" -> a point, \"n\" -> the normal, \"Flatness\" -> the largest distance of a point from the plane|>, or Missing[\"TooFewPoints\"].";
 qbtSurfaceMap::usage = "qbtSurfaceMap[uv, xyz] is the map from the 2D coordinates uv on a flat surface to the 3D points xyz, fitted from pairs: <|\"O\" -> origin, \"A\" -> 3x2 matrix, \"Residual\" -> largest misfit (mm), \"N\" -> pairs|>, or Missing[\"TooFewPoints\"].";
-qbtSurfacePoint::usage = "qbtSurfacePoint[map, {a, b}] is the 3D point of the 2D surface coordinates {a, b}, with a map of qbtSurfaceMap.";
-qbtPixelCentre::usage = "qbtPixelCentre[{a, b}, pitch] is the centre of the square pixel of side pitch that holds the 2D point {a, b}: pitch Floor[{a, b}/pitch] + pitch/2 (the rule of digitize in src/optics.wl).";
+qbtSurfacePoint::usage = "qbtSurfacePoint[map, {u, v}] is the 3D point of the 2D surface coordinates {u, v}, with a map of qbtSurfaceMap.";
+qbtPixelCentre::usage = "qbtPixelCentre[{u, v}, pitch] is the centre of the square pixel of side pitch that holds the 2D point {u, v}: pitch Floor[{u, v}/pitch] + pitch/2 (the rule of digitize in src/optics.wl).";
 qbtBackTraceHit::usage = "qbtBackTraceHit[e, d, hypothesis, window, trackDir, nIter] back-traces the hit d from e with one mirror hypothesis <|\"mirror\" -> {c, radius}, \"flats\" -> {...}|>, through the window if it is not Missing.";
 qbtAnalysePhotons::usage = "qbtAnalysePhotons[photons, tracks, hypotheses, surfaceMaps, f, pitch, nIter] back-traces each photon of a run: with its true emission point (exact expected), with the emission point at the fraction f (emission-point error), with its pixelized hit (pixel error), both, and with the other mirror hypotheses. One Association per photon (with its hit in the 2D coordinates of the focal surface, \"uv\"). qbtAnalysePhotons[..., nIter, fAssumed] also back-traces each photon from the emission points at the fractions of the list fAssumed (\"dThetaFAssumed\": one error per fraction).";
 qbtTrueFractions::usage = "qbtTrueFractions[photons, tracks] gives, track by track, the true emission fractions f of its photons (sorted, rounded to 10^-6): the emission points of the source along the track.";
@@ -226,7 +226,7 @@ qbtFitPlanePoints[pts_List] := Module[{p0, sv, nrm},
   <|"P" -> p0, "n" -> nrm, "Flatness" -> Max[Abs[(# - p0) . nrm] & /@ pts]|>
 ];
 (* The pixels of a flat focal surface: Optica gives for each hit its 2D coordinates on the surface (SurfaceCoordinates)
-   and its 3D point. On a plane the 3D point is O + a A1 + b A2: O, A1, A2 are fitted from the pairs of the run
+   and its 3D point. On a plane the 3D point is O + u A1 + v A2: O, A1, A2 are fitted from the pairs of the run
    (least squares; exact for a plane, the residual says so). Then a pixel centre in 2D gives its 3D point. *)
 qbtSurfaceMap[uv_List, xyz_List] := Module[{m, coef},
   If[Length[uv] < 3 || Length[uv] != Length[xyz], Return[Missing["TooFewPoints"]]];
@@ -235,10 +235,10 @@ qbtSurfaceMap[uv_List, xyz_List] := Module[{m, coef},
   coef = LeastSquares[m, xyz];                                                     (* rows: O, A1, A2 *)
   <|"O" -> coef[[1]], "A" -> Transpose[coef[[2 ;; 3]]], "Residual" -> Max[Norm /@ (m . coef - xyz)], "N" -> Length[uv]|>
 ];
-qbtSurfacePoint[map_Association, {a_, b_}] := map["O"] + map["A"] . {a, b};
+qbtSurfacePoint[map_Association, {u_, v_}] := map["O"] + map["A"] . {u, v};   (* 2026-12-30: {u, v}, as everywhere (was {a, b}) *)
 (* the centre of the pixel: the rule of digitize in src/optics.wl (offset 0): the pixel grid starts at the origin of
    Optica's surface coordinates *)
-qbtPixelCentre[{a_, b_}, pitch_] := pitch*Floor[{a, b}/pitch] + pitch/2;
+qbtPixelCentre[{u_, v_}, pitch_] := pitch*Floor[{u, v}/pitch] + pitch/2;
 
 (* ------------------------------------------------------------------------------------------------------------
    2026-12-20 (step 4): the analysis of the photons of a run.

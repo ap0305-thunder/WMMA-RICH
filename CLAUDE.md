@@ -55,6 +55,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - Axes in the optics code (table at the top of `src/optics.wl`): Optica X beam, Y transverse (tilt plane), Z third dimension; LHCb z, y, -x in RICH1 and
   z, x, y in RICH2. Track angles `thetaTrnsvrs`, `thetaThrdDim`, always in this order (2026-12-30; were `thetaY`, `thetaX`). In the names of the positions
   (`xPriMir`, `yPriMir`) x is the transverse and y the third dimension, not those of LHCb.
+  On a photodetector plane: `{u, v}` = `SurfaceCoordinates` of Optica (mm, from its centre), u in the tilt plane, v third dimension; swapped, `{v, u}`,
+  in the hits and track points of `doEvalOpticsPerformance` (`allPhotonHitsOnTheFS2D`, `trackFootPrintUV`).
 - Ray trace of `optics.nb` (2026-12-28): `DrawSystem` (`propagateSystemYes`, result `propagatedSystem`) or `TurboPlot` (`turboTraceYes`, result
   `turboTracedSystem`), one of the two; `analyzedSystem` is the one that ran, read by all the later cells. `ScoutTrace->False`: a scout trace drops surfaces. Plot with `showTracedSystem` (`src/optics.wl`), not `ShowSystem`.
   Save results with `Put` of the values, never `Save`: it also writes Optica's internal functions, and reading them back breaks Optica.
@@ -67,6 +69,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   `hitsExactParaxialFromOPTICA` (same file and section): the hits of a track, exact (Optica, the optics of the run) and paraxial; `hitsExactParaxialGeometricalOptics` is the one of `geometricalOptics.wl`.
   `thetaPhiFromHitParaxial` (same file, at the end) is the inverse: thetaC and phiC (axes of the quartic) from a hit and an assumed emission point, second order (first with 1 as the last argument); `thetaPhiParaxialQuartic` compares both with the quartic.
   The source adds k nm to the wavelength of the k-th emission point, as a label: never select photons by wavelength.
+- `thetaPhiFromHit[hit, fracOfTrackPath, {thetaTrnsvrs, thetaThrdDim}]` (`src/thetaPhiFromHit.wl`, loaded last; its own section at the end of SINGLE HIGH MOMENTUM TRACK PERFORMANCE): the easy
+  way from a hit to {thetaC, phiC}, with the optics and the fit (`raysFit`) of the run; options `"Method"` (matrices or exact quartic), `"Matrices"` (`"Fit"` or `"Track"`), `"Mirror"`.
 - Path lengths of an `optics.nb` run: `pathLengthsOptics.wl` (`` Global` ``), loaded last; two sections at the end of OPTICS ANALYSIS: `radiatorPathRun` (useful path of
   each track: from the flat mirror, or from the gas entrance if the track does not cross it) and `timingPathRun` (particle path from the origin + photon path to the
   focal surface; geometric mm, no refractive index). The emission-point (focusing) errors of `doEvalOpticsPerformance`, the back-tracing ("uniform") and
@@ -136,6 +140,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
   the test (flat mirror, quartz plate, pixel map, two mirror hypotheses); no Optica.
 - `ParaxialTests.wlt` (also in `-quick`): the paraxial matrix (displaced rays, and `paraxialRays...`) against the exact formulas of a tilted spherical mirror; no Optica.
 - `PathLengthTests.wlt` (also in `-quick`): the parts of `pathLengthsOptics.wl` that need no Optica.
+- `ThetaPhiFromHitTests.wlt` (also in `-quick`): `thetaPhiFromHit` on an optics made in the test, with known angles; no Optica.
 - `GeometricalOpticsTests.wlt` (also in `-quick`): the formulas of `geometricalOptics.wl` (hit after the mirror, paraxial matrix,
   emission-point error, `bestScreen`, flat mirror, quartz window) against traces written in the test and numerical derivatives; no Optica.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about

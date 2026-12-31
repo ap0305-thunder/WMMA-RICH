@@ -277,7 +277,9 @@ $RICHProjectComponents = <|
        its functions that read the run *)
     "paraxialMatrixOptics.wl",
     (* 2026-12-29: useful radiator path of the tracks, and particle + photon path (timing); after quarticBackTraceOptics.wl *)
-    "pathLengthsOptics.wl"
+    "pathLengthsOptics.wl",
+    (* 2026-12-30: thetaPhiFromHit, thetaC and phiC from a hit, the easy way; last: it uses the functions of the files above *)
+    "thetaPhiFromHit.wl"
   },
   "geometricalOptics" -> {
     "cellStyleDataRules.wl",

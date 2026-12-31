@@ -1209,6 +1209,7 @@ position and tilt of the screen & \code{bestScreen} & \ref{sec:bestscreen} \\
 two curved mirrors, first design & the matrix \eqref{eq:two} & \ref{sec:two} \\
 the Cherenkov angle from a hit & \code{quarticBackTrace}; in \code{optics.nb} \code{backTraceOpticsRun} & \ref{sec:back} \\
 the same, first or second order, with the matrix only & \code{thetaPhiFromHitParaxial}, in \code{optics.nb} & \ref{sec:matrixerror} \\
+the same, the easy way: one function for the matrices and for the exact method & \code{thetaPhiFromHit}, in \code{optics.nb} & \ref{sec:easy} \\
 the kind of the aberrations, small angles & the series \eqref{eq:mseries}; for numbers \eqref{eq:six}, only if $\theta\lesssim20^\circ$ & \ref{sec:series} \\
 \bottomrule
 \end{tabularx}
@@ -1269,6 +1270,44 @@ Other cells there are for the back-tracing. Their parameters: the assumed emissi
 \paragraph{How to read the paraxial results.} Two foci on the same side of the screen: a move of the screen helps. On opposite sides: the screen is between them and the
 astigmatism dominates, so reduce the angle of incidence. First and second order very different: aberrations matter, trust the second. The best move is for one
 track and mirror; it makes $A+s\,C$ small, not the error itself.
+
+\subsection{From a hit to the Cherenkov angles, the easy way}
+\label{sec:easy}
+
+\code{thetaPhiFromHit} (2026-12-30, \code{src/thetaPhiFromHit.wl}) needs three things only: the hit, the assumed emission point and the angles of the track. The optics and
+the fitted matrices \code{raysFit} are those of the run of \code{optics.nb}. It returns $\{\theta_C,\varphi_C\}$ in rad, with the azimuth of the quartic:
+\begin{wl}
+thetaPhiFromHit[{z, y, x}, 0.5, {0.180, 0.100}]                          (* hit in space *)
+thetaPhiFromHit[{u, v}, 0.5, {0.180, 0.100}]                             (* hit on the plane *)
+thetaPhiFromHit[{u, v}, 0.5, {0.180, 0.100}, "Mirror" -> "H"]            (* split optics *)
+thetaPhiFromHit[{z, y, x}, 0.5, {0.180, 0.100}, "Matrices" -> "Track"]   (* no fit needed *)
+thetaPhiFromHit[{z, y, x}, 0.5, {0.180, 0.100}, "Method" -> "Exact"]     (* the quartic *)
+\end{wl}
+The hits are in mm and 0.5 is the middle of the track. On the photodetector plane, $u$ and $v$ are measured from its centre: $u$ in the tilt plane of the mirrors, $v$ across it, as the two angles of the track (here $u$ is a coordinate, not the direction $\vu$ of the photon). They are the \code{SurfaceCoordinates} of Optica; the hits kept by \code{doEvalOpticsPerformance} (\code{allPhotonHitsOnTheFS2D}) have them swapped. With \code{"Matrices" -> "Track"} Optica traces 60 photons around the track, from points near the assumed one, and the matrices come from them (about 5~s). The default is the second order \eqref{eq:invertsecond}; \code{"Method" -> "FirstOrder"} is
+\eqref{eq:invert}. The exact method (section~\ref{sec:back}) needs a primary mirror that is the only curved one; with a quartz window it uses the index at the default
+wavelength. A list of hits gives a list of results. If there is no result, a printed line says why.
+
+Table~\ref{tab:easy} compares the results with the exact method, for the same hits and the same assumed point, the middle of the track.
+
+\begin{table}[ht!]
+\centering\small
+\begin{tabular}{@{}l r c c c c@{}}
+\toprule
+ & & \multicolumn{2}{c}{default} & \code{"Track"} & \code{"FirstOrder"} \\
+Optics & photons & RMS & max & max & max \\
+\midrule
+RICH1 2022 & 840 & 0.025 & 0.053 & 0.004 & 0.33 \\
+RICH2 2022 & 832 & 0.006 & 0.012 & 0.001 & 0.18 \\
+RICH1 FTDR & 504 & 0.005 & 0.017 & 0.002 & 0.27 \\
+RICH2 FTDR & 608 & 0.000 & 0.001 & 0.000 & 0.10 \\
+RICH1 split & 627 & 0.008 & 0.066 & 0.003 & 0.23 \\
+RICH2 split & 667 & 0.003 & 0.032 & 0.001 & 0.19 \\
+\bottomrule
+\end{tabular}
+\caption{\code{thetaPhiFromHit}: difference of $\theta_C$ from \code{"Exact"} (mrad), 14 tracks of each run with \code{manyTracks}. In the split optics the largest values of the
+default are for tracks outside the angles of the fit of that mirror.}
+\label{tab:easy}
+\end{table}
 
 \subsection{Small functions of the package}
 \label{sec:tools}

@@ -369,6 +369,12 @@ bigBanner[" loading optica "];
 
    A photon around its track: the Cherenkov angle thetaC and the azimuth phiC, from the axes of localTrackUnitVectors:
    for a track along the beam phiC = 0 is towards -Y (smaller thetaTrnsvrs), phiC = 90 degrees towards +Z (larger thetaThrdDim).
+
+   A point on a photodetector plane: {u, v} in mm, from the centre of the plane: the SurfaceCoordinates of Optica. u is in the tilt
+   plane, v along the third dimension: the same order as thetaTrnsvrs, thetaThrdDim. In the split optics each half, L and H, has its
+   own plane, so its own {u, v}.
+   Take care: doEvalOpticsPerformance (optics.nb) swaps them with swapTheXYCoords, to have the tilt plane vertical in the plots:
+   allPhotonHitsOnTheFS2D (photons), trackFootPrintUV, ...UVL, ...UVH (track) and meanXY are {v, u}.
    ================================================================================================================== *)
 
 
@@ -1821,6 +1827,17 @@ Print[" rOnTheFSH2D (FS point)       = ",uvH=ReadRays[tracedTrack,SurfaceCoordin
 Print[" rOnTheFS2D (FS point)       = ",rOnTheFS2D];
 ];
 
+(* 2026-12-30 (owner's request): what uvL and uvH are. They are about the TRACK, not about the photons, and they are on the two
+   photodetector planes (focal surfaces), not on the mirrors.
+   The track is traced as if it were a photon: from the origin to the primary mirror, reflected, then to a photodetector plane.
+   The point where it arrives is the centre of the ring (high-momentum tracks).
+     uvL: where the reflected track meets the plane L (onTheFSL);     uvH: the same for the plane H (onTheFSH)
+   Each one is a LIST OF POINTS, not one pair: {{u, v}} if the track arrives on that plane, {} if it does not. Only one of the two is
+   filled, because the track is reflected by one mirror, L or H: hence First@Join[uvL,uvH].
+   {u, v}: SurfaceCoordinates of Optica, in mm (table at the top of this file).
+   Use: only the check below: the point must be rOnTheFS2D, the one returned ("pronti" if it is, "guai" if not).
+   The same points are in rOnTheFS (in space) and, with u and v swapped, in trackFootPrintUVL and trackFootPrintUVH of
+   doEvalOpticsPerformance (optics.nb). *)
 (*FIX 2026-11-07: the L/H check below exists only for the split optics (onTheFSL/onTheFSH are not defined otherwise)*)
 If[whichOptics=="LHCb35Upg2Split",
 Print[" rOnTheFSL2D (FS point)       = ",uvL=ReadRays[tracedTrack,SurfaceCoordinates,onTheFSL]];
