@@ -6,7 +6,7 @@
    This project folder is the master: files go one way only, project -> test environment.
 
    What is aligned: myStyle.nb, src\ and notebooks\ (with their subfolders), which is all the code needs to run.
-   Never copied: the _save folders and the *-save.* copies. Never touched: output\, backups\ and any other folder of the
+   Never copied: the _save folders, the *-save.* copies and the files of ignoredFiles (below). Never touched: output\, backups\ and any other folder of the
    test environment.
 
    For each file of the project:
@@ -70,9 +70,12 @@ If[insideQ[testRoot, projectRoot] || insideQ[projectRoot, testRoot],
 (*=========================================================================*)
 (* HELPERS                                                                 *)
 (*=========================================================================*)
-(* skippedQ[relativePath]: True for the files that are never copied: anything inside a _save folder, and the
-   *-save.* copies *)
-skippedQ[relativePath_] := MemberQ[FileNameSplit[relativePath], "_save"] ||
+(* skippedQ[relativePath]: True for the files that are never copied: anything inside a _save folder, the
+   *-save.* copies, and the ignored files *)
+(* 2026-12-30 (owner's request): files to ignore, neither copied nor moved nor reported. tests.nb: a temporary work notebook of the
+   owner in the test environment, to be deleted later *)
+ignoredFiles = {"notebooks\\tests.nb"};
+skippedQ[relativePath_] := MemberQ[ignoredFiles, relativePath] || MemberQ[FileNameSplit[relativePath], "_save"] ||
   StringMatchQ[FileNameTake[relativePath], "*-save.*"];
 
 (* mirroredFiles[root]: the files to align under root, as paths relative to root, e.g. "src\\RICH.wl" *)
