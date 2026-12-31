@@ -269,7 +269,9 @@ elementaryChargeSI=QuantityMagnitude@N[Entity["PhysicalConstant","ElementaryChar
 PlanckConstantSI=QuantityMagnitude@N[Entity["PhysicalConstant","PlanckConstant"]["Value"]];
 PlanckConstantBarSI=QuantityMagnitude@N[Entity["PhysicalConstant","PlanckConstant"]["Value"]/(2\[Pi])];
 (*speedOfLight=0.300 ;(* mm/ps *)*)
-speedOfLight=QuantityMagnitude[N[UnitConvert[Entity["PhysicalConstant","SpeedOfLight"]["Value"],"Millimeters/Picoseconds"]]];
+(* 2026-12-31: the unit is written as "Millimeters"/"Picoseconds", a ratio of two units that Wolfram knows. As one string,
+   "Millimeters/Picoseconds", it was sent to the Wolfram server at each load: without an answer speedOfLight was not a number *)
+speedOfLight=QuantityMagnitude[N[UnitConvert[Entity["PhysicalConstant","SpeedOfLight"]["Value"],"Millimeters"/"Picoseconds"]]];
 hBar=                   QuantityMagnitude[N[UnitConvert[Quantity[1,"PlanckConstant"]]/(2\[Pi])]];
 theConstantWavLenFromToEnergy=((2*\[Pi]*speedOfLightSI*PlanckConstantBarSI)/((elementaryChargeSI)))*10^9;
 (**)
