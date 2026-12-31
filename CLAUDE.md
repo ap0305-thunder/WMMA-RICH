@@ -62,7 +62,7 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   Save results with `Put` of the values, never `Save`: it also writes Optica's internal functions, and reading them back breaks Optica.
 - Quartic back-tracing (`docs/optics/optics.pdf`, section 8): `quarticBackTrace.wl` (package, functions of their arguments, no
   Optica) and `quarticBackTraceOptics.wl` (`` Global` ``: reads the rays and geometry of an `optics.nb` run), both in
-  the optics case; `optics.nb` calls `backTraceOpticsRun` in SINGLE HIGH-MOMENTUM TRACK PERFORMANCE > QUARTIC BACK-TRACING.
+  the optics case; `optics.nb` calls `backTraceOpticsRun` in SINGLE HIGH MOMENTUM TRACK PERFORMANCE > QUARTIC BACKTRACING.
 - Paraxial matrix (`docs/optics/optics.pdf`, sections 5 and 9): `paraxialMatrixOptics.wl` (`` Global` ``), loaded after them; `optics.nb` calls
   `paraxialOpticsRun` in the next section, PARAXIAL MATRIX. The functions `paraxialRays...` of the same file (section MATRICES FROM THE RAYS)
   take the matrices from the photons already traced (AnalyzeSystem or TurboTrace) and fit them over the tracks: gun type `manyTracks`.
