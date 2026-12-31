@@ -284,8 +284,9 @@ RICHOpticsDefinedQ[key_] := Switch[RICHDetectorFamily[key],
    the code reads (rich` and base` come before Global` in $ContextPath, so the short names in the notebook mean them).
    Before, they went to Global`theSensor and Global`debugPrintEnabledFlag, which nothing reads: the panel's sensor and
    debug choices were ignored, and loading this file raised theSensor::shdw and debugPrintEnabledFlag::shdw. *)
-RICHApplyRunPanelOptions[] := Module[{opt, det, notes},
+RICHApplyRunPanelOptions[] := Module[{opt, opt0, det, notes},
   opt = Quiet @ CurrentValue[EvaluationNotebook[], {TaggingRules, "RICHRunOptions"}];
+  opt0 = opt;   (* 2026-12-30: the choices as they are in the notebook, before the change of old names below *)
   If[(AssociationQ[opt] || MatchQ[opt, {___Rule}]) && TrueQ[Lookup[opt, "usePanel", False]],
     opt = RICHConvertRunOptions[opt];(* 2026-12-23: options saved with the old names *)
     Unprotect[Global`addTag, Global`iRICH, Global`numQuantiles, Global`propagateSystemYes, Global`resonate,
@@ -322,6 +323,18 @@ RICHApplyRunPanelOptions[] := Module[{opt, det, notes},
     "   debug = ", base`debugPrintEnabledFlag, "   numQuantiles = ", Global`numQuantiles,
     "   recalculate yield = ", TrueQ[Global`forceCalcRICHYield]];
   Print[" tagString = ", Global`tagString];
+  (* 2026-12-30 (owner: Apply must show that it worked): what was applied, for the line "applied" of the run control panel. It is
+     kept by the front end until it is closed ($FrontEndSession), not in the notebook file. "options": the choices of the panel
+     as they were now, to see later if they were changed; "session": this kernel, a new one starts without them *)
+  If[$FrontEnd =!= Null,
+    Quiet[CurrentValue[$FrontEndSession, {TaggingRules, "RICHRunOptionsApplied"}] = <|
+      "session" -> $SessionID,
+      "time" -> DateString[{"Hour24", ":", "Minute"}],
+      "options" -> ToString[KeySort[Association[Replace[opt0, Except[_Association | {___Rule}] -> <||>]]], InputForm],
+      "text" -> StringJoin[RICHDetectorLabel[Global`whichDetector], ", ", ToString[Global`whichOptics], " ", ToString[Global`opticsType], ", ",
+        ToString[Global`whichSource], " ", ToString[Global`sourceType], ", ",
+        Which[TrueQ[Global`propagateSystemYes], "propagate system", TrueQ[Global`turboTraceYes], "turbo trace", True, "no ray trace"],
+        If[Global`runOptionsFrom === "RUN CONTROL PANEL", "", "   (values written in the cell: \"use panel values\" is not ticked)"]]|>]];
   notes = RICHRunNotes[Global`whichDetector, Global`whichOptics, Global`opticsType, Global`whichSource, Global`sourceType];
   Print[" optics file = ", notes["File"]];
   Scan[Print[Style[" \[WarningSign] " <> #, Red]] &, notes["Warnings"]];

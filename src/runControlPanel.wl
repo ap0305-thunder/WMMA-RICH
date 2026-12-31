@@ -26,13 +26,17 @@
     - Close: closes the window; "Open run panel" (in the summary printed by the RUN CONTROL PANEL cell) or
       evaluating that cell opens it again
    The panel:
-    - the choices are saved in the notebook (notebook option TaggingRules -> "RICHRunOptions")
+    - the choices are saved in the notebook (notebook option TaggingRules -> "RICHRunOptions"): each click writes them
+      there at once; they are the defaults of the next session only if the notebook is saved
     - "use panel values" ticked: the cells of *** DEFINE RUN OPTIONS use the values chosen here
       (RICHApplyRunPanelOptions[], src/detectors.wl); unticked: the values written in the cell are used
     - detector -> optics -> optics type and source -> source type: only the choices of the detector list are offered
     - recalculate yield: forceCalcRICHYield; unticked, calcRICHYield is calculated again only when its
       inputs change (RICHYieldOnce, src/detectors.wl)
-    - Apply options: evaluates only the DEFINE RUN OPTIONS cells (cell tag "RICHDefineRunOptions")
+    - Apply options: evaluates only the DEFINE RUN OPTIONS cells (input cells with the tag "RICHDefineRunOptions"): the
+      kernel then has the choices. It does not write them in the text of those cells
+    - applied (2026-12-30): what the kernel has now, and when it got it; or that the choices were changed after that. It is
+      written by RICHApplyRunPanelOptions[] (src/detectors.wl), so it says what was really applied, by Apply options or Run
     - propagate system / turbo trace: one of the two (2026-12-28); with both ticked a warning is shown and
       Apply options and Run do nothing
     - Run: evaluates the chapters OPTICAL SYSTEM DESIGN and OPTICS ANALYSIS (Title cells tagged "RICHRunChapter")
@@ -197,7 +201,19 @@ panelTemplate[] := With[{
               Lookup[rpO, "opticsType", None], Lookup[rpO, "whichSource", None], Lookup[rpO, "sourceType", None], rpDir];
             Column[Join[{Style[If[StringQ[rpN["File"]], rpN["File"], "-"], "Program"]},
               If[rpN["Warnings"] === {}, {Style["ok", Darker[Green]]}, Style["\[WarningSign] " <> #, Red] & /@ rpN["Warnings"]],
-              Style[#, Darker[Orange]] & /@ rpN["Info"]]]]]}
+              Style[#, Darker[Orange]] & /@ rpN["Info"]]]]]},
+          (*2026-12-30: what was applied last, and when (written by RICHApplyRunPanelOptions[], src/detectors.wl). Three cases: nothing yet
+            in this kernel; choices changed since then; applied*)
+          {"applied", Dynamic[Module[{rpO, rpA},
+            rpO = Replace[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions"}], Except[_Association | {___Rule}] -> <||>];
+            rpA = Replace[CurrentValue[$FrontEndSession, {TaggingRules, "RICHRunOptionsApplied"}], Except[_Association | {___Rule}] -> <||>];
+            Which[
+              Lookup[rpA, "session", None] =!= $SessionID,
+                Style["not yet in this kernel: press Apply options or Run", Darker[Orange]],
+              Lookup[rpA, "options", ""] =!= ToString[KeySort[Association[rpO]], InputForm],
+                Style["choices changed after the last Apply or Run (" <> Lookup[rpA, "time", "?"] <> "): press Apply options or Run", Bold, Darker[Orange]],
+              True,
+                Style["at " <> Lookup[rpA, "time", "?"] <> ": " <> Lookup[rpA, "text", "?"], Bold, Darker[Green]]]]]}
         }, Alignment -> {Left, Center}, Spacings -> {2, 0.7}],
         Row[{
           Button["Apply options",
@@ -207,7 +223,8 @@ panelTemplate[] := With[{
                 TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
                   TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]], MessageDialog["propagate system and turbo trace are both ticked: untick one of them"],
                 True,
-                rpCells = Cells[rpNb, CellTags -> "RICHDefineRunOptions"];
+                (*2026-12-30: CellStyle -> "Input": the printed cells below have the same tag*)
+                rpCells = Cells[rpNb, CellTags -> "RICHDefineRunOptions", CellStyle -> "Input"];
                 If[rpCells === {}, MessageDialog["no cell with the cell tag RICHDefineRunOptions"],
                   Do[SelectionMove[rpC, All, Cell]; SelectionEvaluate[rpNb], {rpC, rpCells}]]]],
             Method -> "Queued"],
@@ -238,6 +255,7 @@ panelTemplate[] := With[{
               Global`exportRunSummary[]],
             Method -> "Queued"]
         }],
+        Style["The choices are kept in the notebook: save it (Ctrl+S) to find them again the next time", Gray, 10],
         Style["Run = evaluate the chapters OPTICAL SYSTEM DESIGN and OPTICS ANALYSIS (Title cells tagged RICHRunChapter); the SETUP cell must have been evaluated", Gray, 10],
         Style["detectors, optics, versions and files: src/detectors.wl (rebuild this panel after changing it)", Gray, 10]
       }, Spacings -> 1.2]]]];

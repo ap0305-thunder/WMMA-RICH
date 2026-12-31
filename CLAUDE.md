@@ -50,6 +50,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   type and definition-file registry is `src/detectors.wl`.
 - Run options (2026-12-23), two names each: `whichOptics`, `opticsType` (was `opticsVersion`); `whichSource` (`gun`, `chr`, ...; was
   `sourceType`), `sourceType` (its kind: `focus`, `chromatic`, ...). The choices are in `src/detectors.wl`.
+  Run control panel: a click writes the choice in the notebook (`TaggingRules`), Apply options or Run gives the choices to the kernel, and the line
+  "applied" shows what the kernel has (2026-12-30); saving the notebook keeps them for the next session.
 - Axes in the optics code (table at the top of `src/optics.wl`): Optica X beam, Y transverse (tilt plane), Z third dimension; LHCb z, y, -x in RICH1 and
   z, x, y in RICH2. Track angles `thetaTrnsvrs`, `thetaThrdDim`, always in this order (2026-12-30; were `thetaY`, `thetaX`). In the names of the positions
   (`xPriMir`, `yPriMir`) x is the transverse and y the third dimension, not those of LHCb.
@@ -89,6 +91,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - Edit `.wl` sources, not notebooks, unless asked. `.nb` files are edited by the owner in the front end.
   When a notebook is delivered, it takes the working name and the previous one is moved to
   `notebooks/_save/<name>--yyyy-mm-dd--HHMM-save.nb`.
+- When the owner's `optics.nb` is merged into the project, take the choices of the run control panel too, not only the cells:
+  they are in the notebook option `TaggingRules` -> `"RICHRunOptions"`.
 - To change a notebook from a script: `Get` its expression, replace the boxes, `Put` it, and check that
   only the intended cells differ (as `validation/InstallUniversalBootstrap.wls` does). Do not save it
   through a headless front end: `NotebookSave` stores the `Visible -> False` used to open it.
