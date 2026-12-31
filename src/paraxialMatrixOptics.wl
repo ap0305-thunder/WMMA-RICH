@@ -40,7 +40,7 @@
    (backTraceConfiguration, backTraceTracks, backTraceReadPhotons). Written directly as .wl (no native copy). *)
 
 ClearAll[paraxialFrame, paraxialTrace, paraxialMatrix, paraxialFocus, paraxialErrorMrad, paraxialSystem, paraxialOpticsRun,
-  paraxialPrint, paraxialNumber,
+  paraxialPrint, paraxialNumber, paraxialDigits,
   paraxialSecondOrder, paraxialErrorSecondOrderMrad];
 
 paraxialStepMm = 1.;       (* sideways displacement of the rays (mm) *)
@@ -199,8 +199,16 @@ paraxialOpticsRun[system_] := Module[{t0 = AbsoluteTime[], tracks, photons, grou
   <|"rows" -> rows, "seconds" -> AbsoluteTime[] - t0|>
 ];
 
-(* a number with d decimals, or "-" *)
-paraxialNumber[x_, d_Integer] := If[NumericQ[x], ToString[NumberForm[N[x], {12, d}, NumberPadding -> {"", "0"}]], "-"];
+(* a number with d decimals, or "-".
+   2026-12-31: DecimalForm, it was NumberForm: a number below about 10^-5 was written with a power of 10, whose exponent went on a line of its own
+   (seen in the line "FIT OF THE MATRICES"). A number too small for d decimals is written as 0, without a minus sign *)
+paraxialNumber[x_, d_Integer] := If[NumericQ[x], ToString[DecimalForm[If[Abs[x] < 0.5*10.^-d, 0., N[x]], {12, d}, NumberPadding -> {"", "0"}]], "-"];
+
+(* 2026-12-31: a number with n significant digits, or "-": 4.89*10^-7 with 2 digits is 0.00000049. For small numbers whose size is not known before *)
+paraxialDigits[x_, n_Integer] := Which[
+  ! NumericQ[x], "-",
+  x == 0, "0",
+  True, paraxialNumber[x, Max[0, n - 1 - Floor[Log10[Abs[x]]]]]];
 
 (* the table of the run: one column per track and half *)
 paraxialPrint[results_] := Module[{rows, cell, lines, get},
@@ -509,9 +517,11 @@ paraxialRaysFit[results_, order_Integer : 2] := Module[{fitHalf},
     errors["path"] = Max[Map[Abs[paraxialRaysFromFit[<|half -> fit|>, half, 0., {#["thetaTrnsvrs"], #["thetaThrdDim"]}]["pathGas"] - #["pathGas"]] &, pathRows]];
     errors["hit"] = If[withHit === {}, Missing["NoHits"], diff["hit", withHit, {0.}]];
     fit["largestErrors"] = errors;
+    (* 2026-12-31 (owner): printed results are rounded: the elements to 2 significant digits, the lengths in mm to 0.1 (0.0: smaller than 0.05 mm).
+       largestErrors has all the digits *)
     Print[" FIT OF THE MATRICES, mirror ", half, ": order ", order, ", ", Length[rows], " tracks, ", Length[even],
-      " coefficients for the elements 11 and 22. Largest errors: A ", paraxialNumber[errors["A"], 5], ", B ", paraxialNumber[errors["B"], 3], " mm/rad, C ",
-      paraxialNumber[10^6*errors["C"], 3], " 10^-6/mm, D ", paraxialNumber[errors["D"], 5], ", path in the gas ", paraxialNumber[errors["path"], 2], " mm, hit ", paraxialNumber[errors["hit"], 3], " mm (",
+      " coefficients for the elements 11 and 22. Largest errors: A ", paraxialDigits[errors["A"], 2], ", B ", paraxialDigits[errors["B"], 2], " mm/rad, C ",
+      paraxialDigits[10^6*errors["C"], 2], " 10^-6/mm, D ", paraxialDigits[errors["D"], 2], ", path in the gas ", paraxialNumber[errors["path"], 1], " mm, hit ", paraxialNumber[errors["hit"], 1], " mm (",
       Length[withHit], " tracks)"];
     If[Length[rows] < Length[even] + 2, Print["   few tracks for this order: the errors above are too small to be a check"]];
     fit];

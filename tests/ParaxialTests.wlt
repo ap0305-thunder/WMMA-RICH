@@ -308,3 +308,16 @@ VerificationTest[
   {{{2, "M", 2}, {3, "M", 1}}, True, 1, 1},
   TestID -> "paraxial-angles-extrapolated-photons"
 ]
+
+(* 2026-12-31: the numbers of the printed tables: always decimal and on one line, also the very small ones (they were written with a power
+   of 10, on more lines). The line of the fit has no line breaks *)
+VerificationTest[
+  Module[{lines = {}},
+    Block[{Print = Function[Null, AppendTo[lines, StringJoin[ToString /@ {##}]]]},
+      paraxialRaysFit[<|"rows" -> Map[ptRow @@ # &, Tuples[{{0.12, 0.17, 0.22}, {0., 0.1, 0.2}}]]|>, 2]];
+    {paraxialNumber[4.89514*^-7, 7], paraxialNumber[-1.3*^-6, 3], paraxialNumber[-0.0005693, 7], paraxialNumber[1817.04, 1], paraxialNumber[Missing[], 2],
+      Map[paraxialDigits[#, 2] &, {4.89514*^-7, 0.204, 0.0761, -1234.5, 0., Missing[]}],
+      Length[lines] > 0, AllTrue[lines, StringFreeQ[#, "\n"] &]}],
+  {"0.0000005", "0.000", "-0.0005693", "1817.0", "-", {"0.00000049", "0.20", "0.076", "-1235", "0", "-"}, True, True},
+  TestID -> "paraxial-numbers-on-one-line"
+]
