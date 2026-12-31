@@ -6297,36 +6297,23 @@ halves are not turned", "*)"}], "\n", RowBox[{"(*", RowBox[{RowBox[{"===",
                           RowBox[{"(", RowBox[{"whichOptics", "==", 
                           "\"LHCb35Upg2Split\""}], ")"}]}], 
                           "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{RowBox[{"onTheFSAll", "=", RowBox[{"{", 
-                          RowBox[{RowBox[{"{", RowBox[{RowBox[{
-                          "ComponentNumber", "\[Rule]", "5"}], ",", RowBox[
-                          {"SurfaceNumber", "\[Rule]", "1"}]}], "}"}], ",", 
-                          "   ", RowBox[{"{", RowBox[{RowBox[{
-                          "ComponentNumber", "\[Rule]", "6"}], ",", RowBox[
-                          {"SurfaceNumber", "\[Rule]", "1"}]}], "}"}]}], 
-                          "      ", "}"}]}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"(*", RowBox[{RowBox[{"onTheFS", "=", 
-                          RowBox[{"{", RowBox[{RowBox[{"ComponentNumber", 
-                          "\[Rule]", RowBox[{"{", RowBox[{"5", ",", "6"}], 
-                          "}"}]}], ",", RowBox[{"SurfaceNumber", "\[Rule]", 
-                          "1"}]}], "}"}]}], ";"}], "*)"}], RowBox[{"(*", 
-                          RowBox[{RowBox[{RowBox[{"!", RowBox[{RowBox[{"@", 
-                          "#$"}], "%", " ", "list", " ", "does", " ", "not", 
-                          " ", "work"}]}], "..."}], "."}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {RowBox[{"Unprotect", "[", "onTheFS", "]"}], ";", 
-                          RowBox[{"Remove", "[", "onTheFS", "]"}], ";", 
-                          RowBox[{"Clear", "[", "onTheFS", "]"}], ";"}], 
-                          "*)"}], RowBox[{"(*", RowBox[{"!", RowBox[{RowBox[
-                          {"@", "#$"}], "%"}]}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"iSurf1", "=", 
+                          RowBox[{RowBox[{"(*", " 2026-12-31: onTheFSAll \
+deleted: it was used by nothing, and it had the component numbers of before \
+the absorbing backs (5, 6; now 7, 8). The two screens are onTheFSL and \
+onTheFSH ", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[{RowBox[
+                          {"Unprotect", "[", "onTheFS", "]"}], ";", RowBox[
+                          {"Remove", "[", "onTheFS", "]"}], ";", RowBox[
+                          {"Clear", "[", "onTheFS", "]"}], ";"}], "*)"}], 
+                          RowBox[{"(*", RowBox[{"!", RowBox[{RowBox[{"@", 
+                          "#$"}], "%"}]}], "*)"}], "\[IndentingNewLine]", 
+                          RowBox[{"iSurf1", "=", "False"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"iSurf2", "=", 
                           "False"}], ";", "\[IndentingNewLine]", RowBox[
-                          {"iSurf2", "=", "False"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"If", "[", RowBox[
-                          {RowBox[{RowBox[{"Length", "@", "analyzedSystem"}], 
-                          ">", "0"}], ",", "\[IndentingNewLine]", RowBox[
-                          {RowBox[{"debugPrintD", "@", "onTheFSL"}], ";", 
+                          {"(*", "*)"}], "\[IndentingNewLine]", RowBox[{"If", 
+                          "[", RowBox[{RowBox[{RowBox[{"Length", "@", 
+                          "analyzedSystem"}], ">", "0"}], ",", 
+                          "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"debugPrintD", "@", "onTheFSL"}], ";", 
                           "\[IndentingNewLine]", RowBox[{"debugPrintD", "@", 
                           "onTheFSH"}], ";", "\[IndentingNewLine]", RowBox[
                           {"(*", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
