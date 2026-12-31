@@ -1,10 +1,10 @@
 RICH OPTICS RUN SUMMARY
 notebook                                     optics.nb
-written                                      2026-12-29  18:01:39
+written                                      2026-12-31  08:43:44
 tagString                                    RICH2_gun_focus_LHCb22Upg1_Ale_validation
-run time stamp (thisTimeStamp)               --2026-12-29--173539
+run time stamp (thisTimeStamp)               --2026-12-31--082118
 run options from                             cell *** DEFINE RUN OPTIONS
-output folder                                <project>\validation\results\exports--2026-12-29--173410-30608
+output folder                                <project>\validation\results\exports--2026-12-31--081959-18372
 Wolfram Language                             15.0.1 for Microsoft Windows (64-bit) (July 2, 2026)
 
 ==== RUN OPTIONS =============================================================
@@ -25,18 +25,18 @@ debugPrintEnabledFlag                        False
 ==== OPTICS DEFINITION =======================================================
 optics definition file                       optics-def-LHCb22Upg1-rich2.wl
 path                                         <project>\src\optics-def-LHCb22Upg1-rich2.wl
-file last modified                           2026-12-29  17:32:50
+file last modified                           2026-12-31  08:19:30
 useQuartzPlate                               True
-number of entries of myOptics                4
-priMirrorNumber                              1
-secMirrorNumber                              2
+number of entries of myOptics                5
+priMirrorNumber                              2
+secMirrorNumber                              3
 terMirrorNumber                              0
-quartzPlateNumber                            3
-focalSurfaceNumber                           4
-boxNumber                                    5
+quartzPlateNumber                            4
+focalSurfaceNumber                           5
+boxNumber                                    6
 
 ==== GEOMETRY (full precision; tilts = Optica rotation angles; (not defined) = not used by this optics) ===
-boxNumber                                    5
+boxNumber                                    6
 zFrstEmission                                9450.
 zMin                                         9578.
 zMax                                         11705.
@@ -53,11 +53,11 @@ quartzPlateThick                             8
 tiltScreenAddToQuartzPlateDegrees            0
 zQuartzPlateDist                             10664.099157653089
 xQuartzPlateDist                             3717.042214370269
-priMirrorNumber                              1
-secMirrorNumber                              2
+priMirrorNumber                              2
+secMirrorNumber                              3
 terMirrorNumber                              0
-quartzPlateNumber                            3
-focalSurfaceNumber                           4
+quartzPlateNumber                            4
+focalSurfaceNumber                           5
 radiusPriMir                                 8600
 sizeTrnsvrsPriMir                            1560.391853786904
 sizeThrdDimPriMir                            2500.
@@ -185,7 +185,7 @@ maxWavLenSim                                 0.7000000000000001
 minThetaCSim                                 1.684
 medThetaCSim                                 1.713
 maxThetaCSim                                 1.7650000000000001
-theThetas                                    {{0.0002, 0.0292}, {0.0002, 0.0582}, {0.0002, 0.0872}, {0.0002, 0.11620000000000001}, {0.0492, 0.0002}, {0.0492, 0.0292}, {0.0492, 0.0582}, {0.0492, 0.0872}, {0.0492, 0.11620000000000001}, {0.09820000000000001, 0.0002}, {0.09820000000000001, 0.0292}, {0.09820000000000001, 0.0582}, {0.09820000000000001, 0.0872}, {0.09820000000000001, 0.11620000000000001}}
+theThetas                                    {{0.0292, 0.0002}, {0.0582, 0.0002}, {0.0872, 0.0002}, {0.11620000000000001, 0.0002}, {0.0002, 0.0492}, {0.0292, 0.0492}, {0.0582, 0.0492}, {0.0872, 0.0492}, {0.11620000000000001, 0.0492}, {0.0002, 0.09820000000000001}, {0.0292, 0.09820000000000001}, {0.0582, 0.09820000000000001}, {0.0872, 0.09820000000000001}, {0.11620000000000001, 0.09820000000000001}}
 number of entries of mySource                1
 listOfWavLenSim                              {200., 212.9, 242.8, 283.5, 342., 433., 594.6, 700.}
 listOfThetaCSim                              {30.8, 30.6, 30.3, 30., 29.8, 29.6, 29.5, 29.400000000000002}
@@ -206,12 +206,12 @@ ellipse fit: eccentricity                    N = 12   mean = 0.253834   median =
 ellipse fit: rotation angle (mrad)           N = 12   mean = 55.5702   median = 15.0115   sd = 97.9652   min = -61.6762   max = 261.772
 
 per-track results (numeric columns of doEvalOpticsPerformance; -1 or missing = not available):
-trackId	srcNum	thetaY	thetaX	focalLengthEffective	oneMmToMrad	oneMradToMm	maxSigma2D	meanSigma2D	medianSigma2D	maxEffectivePSFAngle	meanEffectivePSFAngle	medianEffectivePSFAngle	meanFocusingErrorAngleRing	meanAnisotropicAngleToDistanceMagnification	focalLengthNominal
+trackId	srcNum	thetaTrnsvrs	thetaThrdDim	focalLengthEffective	oneMmToMrad	oneMradToMm	maxSigma2D	meanSigma2D	medianSigma2D	maxEffectivePSFAngle	meanEffectivePSFAngle	medianEffectivePSFAngle	meanFocusingErrorAngleRing	meanAnisotropicAngleToDistanceMagnification	focalLengthNominal
 1000000116	0	116	0	4159.931463217777	0.24038857583160356	4.159931463217776	3.1778564642213434	1.6526615956950257	1.8541630872926853	0.763920389631424	0.3972809673207126	0.4457196239138178	0.23969221120500916	3.1978383220966915	4300
-1000000029	0	29	0	4435.027679664395	0.2254777359305391	4.435027679664395	2.370014598904179	1.5067209420604277	1.5565172893540389	0.5343855258832391	0.3397320266949142	0.3509599943402885	0.2036860364926536	3.4099118835292903	4300
+1000000029	0	29	0	4435.027679664395	0.2254777359305391	4.435027679664395	2.370014598904179	1.5067209420604277	1.5565172893540389	0.5343855258832391	0.3397320266949142	0.3509599943402885	0.20368603649265357	3.4099118835292903	4300
 1000000058	0	58	0	4333.935549907117	0.23073716452046258	4.3339355499071175	1.7368906991033404	1.3479950898504012	1.3447239859789148	0.4007652349930687	0.31103256481958774	0.3102777995874291	0.18705491940162425	3.0506199646739423	4300
 1000000087	0	87	0	4240.777701893123	0.23580580504221918	4.240777701893123	1.6140735243267288	1.2902348069501122	1.312008344681749	0.3806079068011962	0.3042448573463635	0.3093791839397892	0.1815428010462026	2.9197779399161377	4300
-1000049029	0	29	49	4439.225460757737	0.22526452166935193	4.439225460757737	2.338201044304161	1.4939149066551496	1.5680796335799883	0.526713739811956	0.3365260268623868	0.35323270859784867	0.20216841544309885	3.380931137361376	4300
+1000049029	0	29	49	4439.225460757737	0.22526452166935193	4.439225460757737	2.338201044304161	1.4939149066551496	1.5680796335799883	0.526713739811956	0.3365260268623868	0.35323270859784867	0.20216841544309883	3.380931137361376	4300
 1000049058	0	58	49	4337.751320275103	0.2305341929874807	4.337751320275103	1.7116498592811107	1.3401557129666728	1.3280965070727349	0.39459381898650575	0.30895171576633373	0.30617165646750494	0.1848295789257912	3.0328803436283636	4300
 1000049087	0	87	49	4244.199289419372	0.23561570317703087	4.244199289419372	1.6496591243398402	1.288021734039938	1.3205549044768676	0.38868559458373647	0.30347814657311867	0.31114347240219403	0.17949686720747104	2.9147733360878725	4300
 1000049116	0	116	49	4157.401342389736	0.24053487206149435	4.157401342389736	2.2482871531880133	1.4147286410797184	1.561423031009783	0.5407914627495801	0.3402915726838418	0.3755766889978089	0.23884087245710328	3.2010101534896958	4300
@@ -230,20 +230,20 @@ photons by primary mirror                                          2448
 counts                                                             hits on the focal surfaces 2448, photons back-traced 2448, hits without a primary-mirror segment 0, hits not on a track 0, hits with an ambiguous key 0, photons through the window 2445, photons through the side of the window 5
 true mirror points on the definition sphere (mm)                   M: 3.64e-12
 flat mirrors: reflection points off the plane (mm)                 zSecMir (definition, 2448 points): 1.12e-12
-focal surfaces, 2D -> 3D map residual (mm)                         4: 7.35e-12
+focal surfaces, 2D -> 3D map residual (mm)                         5: 7.35e-12
 roots in [0, Theta] {number, photons}                              {{1, 2448}}
 true emission point: max |thetaC rec - true|                       1.72e-3 rad (max |phiC| 1.3e-4 rad, max |V| 3.39 mm)
   without the photons through the side of the window               5.24e-13 rad (5 photons: one refraction, at the back face; the plate correction does not apply)
 emission-point error (thetaC rec - true, fracOfTrackPath assumed)  mean 0.005,  sd 0.269,  median of the sd by track 0.246 mrad
-  the same, emission uniform along the track                       median by track 0.197 mrad (as the focusing error of doEvalOpticsPerformance)
+  the same, emission uniform along the useful path                 median by track 0.197 mrad (as the focusing error of doEvalOpticsPerformance)
 pixel error (true emission point, pixel centre)                    sd 0.217,  median of the sd by track 0.206 mrad
 emission-point and pixel error                                     sd 0.334,  median of the sd by track 0.320 mrad
 chromatic spread of the true thetaC (by track)                     median of the sd by track 0.000 mrad
-time (s)                                                           620.4
+time (s)                                                           427.2
 
 by track (each error next to its counterpart in doEvalOpticsPerformance; formulas in src/quarticBackTraceOptics.wl):
   thetaC error = thetaC back-traced - thetaC true; fracOfTrackPath = the fraction of the track path at the emission point (0 at the track entrance, 1 on the primary mirror); split optics: H and L
-track number	track thetaY (mrad)	track thetaX (mrad)	photons back-traced	photons by primary mirror	true thetaC: mean (mrad)	true thetaC: sd = chromatic spread (mrad)	check, true emission point and hit: max |thetaC error| (mrad)	emission-point error, fracOfTrackPath assumed: mean (mrad)	emission-point error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	emission-point error, emission uniform along the track (mrad)	focusing error of doEvalOpticsPerformance (mrad)	pixel error, true emission point: sd (mrad)	pixel error by the formula of doEvalOpticsPerformance, same pitch (mrad)	emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	split: other primary mirror, min |thetaC error| (mrad)	split: photons closer with the other primary mirror
+track number	track thetaTrnsvrs (mrad)	track thetaThrdDim (mrad)	photons back-traced	photons by primary mirror	true thetaC: mean (mrad)	true thetaC: sd = chromatic spread (mrad)	check, true emission point and hit: max |thetaC error| (mrad)	emission-point error, fracOfTrackPath assumed: mean (mrad)	emission-point error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	emission-point error, emission uniform along the useful path (mrad)	focusing error of doEvalOpticsPerformance (mrad)	pixel error, true emission point: sd (mrad)	pixel error by the formula of doEvalOpticsPerformance, same pitch (mrad)	emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	split: other primary mirror, min |thetaC error| (mrad)	split: photons closer with the other primary mirror
 1	29	0	204	204	29.897	0.000	0.000	0.001	0.284	0.210	0.204	0.190	0.195	0.347	-	0
 2	58	0	204	204	29.897	0.000	0.000	0.001	0.223	0.188	0.187	0.202	0.200	0.310	-	0
 3	87	0	204	204	29.897	0.000	0.000	0.001	0.218	0.181	0.182	0.208	0.204	0.299	-	0

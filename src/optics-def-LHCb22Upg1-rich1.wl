@@ -19,6 +19,7 @@ checkNewCreatedSymbols[];
 (*=========================================================================*)
 useQuartzPlate=True;(*the quartz window in front of the photodetector plane is part of this optics*)
 miniBanner["\n",
+"  component #  ==>>  ","SEC-MIR-BACK","\n",
 "  component #  ==>>  ","PRI-MIR","\n",
 "  component #  ==>>  ","SEC-MIR","\n",
 If[useQuartzPlate,Sequence["  component #  ==>>  ","QUA-PLA","\n"],Sequence[]],
@@ -233,6 +234,13 @@ FrontSurface->True
 ],(*FlatSubstrate->False gives errors inside my routines???*)
 {{zSecMirVar,zSecMir},{xSecMirVar,xSecMir}},{tiltSecMirVar,tiltSecMir/Degree}
 ];
+(* 2026-12-31: BACK OF THE FLAT MIRROR, as in the FTDR and split optics (the geometry does not change). Optica follows the order of the
+   list, so the photons that met the back of the flat went on to the primary mirror as if the flat were not there. In RICH1 these are
+   photons of the tracks near the edge of the acceptance (248 mrad in the tilt plane), which pass close under the flat.
+   This absorbing plate, with the position, tilt and size of the flat, is the first component: it stops the photons that hit the back
+   of the flat; those reflected by the primary mirror do not see it. The tracks and the helper rays of the matrices do not see it either
+   (opticsWithoutMirrorBack, optics.wl). Only for resonate == False. *)
+secMirrorBack=Move[Screen[{sizeTrnsvrsSecMir,sizeThrdDimSecMir},"SEC-MIR-BACK",Transmittance->0],{zSecMir,xSecMir},tiltSecMir/Degree];
 (**)
 (*=========================================================================*)
 (* QUARTZ PLATE (only if useQuartzPlate) *)
@@ -313,11 +321,11 @@ onTheBox:={ComponentNumber->boxNumber};
 (**)
 ,
 (*==================================================================================================*)
-(* resonate == False: the same for every non-split optics *)
-priMirrorNumber=1;
-secMirrorNumber=2;
-quartzPlateNumber=If[useQuartzPlate,3,0];
-focalSurfaceNumber=If[useQuartzPlate,4,3];
+(* resonate == False: the same for every non-split optics; the back of the flat mirror is component 1 (2026-12-31: the others are one more) *)
+priMirrorNumber=2;
+secMirrorNumber=3;
+quartzPlateNumber=If[useQuartzPlate,4,0];
+focalSurfaceNumber=If[useQuartzPlate,5,4];
 boxNumber=focalSurfaceNumber+1;
 terMirrorNumber=0;
 priMirrorSurfNumber=1;
@@ -327,7 +335,7 @@ quartzPlateSurfNumberBack=If[useQuartzPlate,2,0];
 focalSurfaceSurfNumber=1;
 terMirrorSurfNumber=0;
 (**)
-myOptics:=Join[{priMirror,secMirror},If[useQuartzPlate,{quartzPlate},{}],{thePDA}];
+myOptics:=Join[{secMirrorBack,priMirror,secMirror},If[useQuartzPlate,{quartzPlate},{}],{thePDA}];
 (**)
 onThePriMirror:={ComponentNumber->priMirrorNumber,SurfaceNumber->priMirrorSurfNumber};
 onTheSecMirror:={ComponentNumber->secMirrorNumber,SurfaceNumber->secMirrorSurfNumber};

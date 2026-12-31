@@ -22,12 +22,12 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 
 The table above is the first version; the history at the end says what changed since. Current baselines
 (2026-12-29, `notebooks/optics.nb` MD5 `40a1b68d2bdece68119473f95be77c1d`, 17 emission points along each gun track; the two LHCb22Upg1 files are
-of the run before, `3f8d44e471ede354b4e3a94499888ee6`, and the present notebook gives the same results):
+of 2026-12-31, `b4451cd9b10df677a86955892ed4a9a5`):
 
 | Configuration | Run | Gun tracks (with hits) | Focal-surface hits | Back-tracing: photons, time |
 |---|---|---|---|---|
-| LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 1224 | 1224, 206 s |
-| LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 620 s |
+| LHCb-RICH1, LHCb22Upg1, Ale | completed | 8 (6) | 1157 | 1157, 182 s |
+| LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 427 s |
 | LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed | 8 (8) | 965 | 965, 43 s |
 | LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 14 (14) | 1992 | 1992, 112 s |
 | LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1226 | 1226, 75 s |
@@ -252,3 +252,14 @@ History:
 - 2026-12-30: the stored files are kept, only names change (owner): the angles of a track `thetaY`, `thetaX` are now `thetaTrnsvrs` (tilt plane) and
   `thetaThrdDim` (third dimension), and `theThetas` of the source is {thetaTrnsvrs, thetaThrdDim} (it was the opposite; same tracks, same sequence).
   `validation/CompareOpticsRuns.wls` translates a run written before. Six runs with the new names: ALL AGREE; differences exactly 0, in LHCb22Upg1 RICH2 at most 6e-17 (rounding).
+- 2026-12-31: the two LHCb22Upg1 baselines regenerated (`notebooks/optics.nb` MD5 `b4451cd9b10df677a86955892ed4a9a5`, `src/` of commit `ac63f2f` with the
+  change below); the other four are kept. The back of the flat mirror now absorbs here too (`secMirrorBack`, first component), so the component numbers are
+  one more. Two kernels, then three, at the same time: RICH1 10 min, RICH2 24 min; peak 1.7 GB.
+  - RICH1: hits 1224 -> 1157. The 67 photons stopped are of the three tracks at thetaTrnsvrs 248 mrad, which pass just under the flat mirror: 21, 23 and 23 of
+    204 each, all from the first 5 of the 17 emission points. The same numbers come from a count with straight lines, made without Optica. Every hit left is
+    identical to one of the old baseline.
+  - RICH1, focusing error (mrad): {248, 0} 0.72 -> 0.71, {248, 149} 0.78 -> 0.77, {248, 298} 0.96 -> 0.95; the tracks at 124 mrad do not change; mean 0.59 -> 0.58.
+    `doEvalOpticsPerformance` scales each azimuth to the whole path; for the photons that arrive it is 0.65, 0.70 and 0.86. Ellipse fits of these tracks: axes by
+    less than 0.4 %.
+  - RICH2: no photon stopped; hits, performance tables, ellipses and emission-point matrix identical. Only the component numbers change.
+  - Both: run options, calcRICHYield and source identical. Back-tracing: exact as before (at most 7e-13 rad; RICH2 without the 5 photons through the side of the window).

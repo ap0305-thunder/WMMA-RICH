@@ -152,6 +152,30 @@ VerificationTest[
   TestID -> "split-optics-component-numbers"
 ]
 
+(* 2026-12-31: the same for the non-split optics (2022 and FTDR; the three -gauss files are for reference only and have no absorbing back):
+   the back of the flat mirror is the first component, and the numbers of the resonate == False branch are the places of the components in
+   the list, with and without the quartz window. Last: the plate has the size, place and tilt of the flat mirror. The names of the list
+   are read as strings: nothing of the optics is defined here *)
+VerificationTest[
+  Map[Function[file, Module[{text, branch, value, list, number, place, check},
+      text = Import[file, "Text"];
+      branch = Last[StringSplit[text, "(* resonate == False"]];
+      value[name_] := First[StringCases[branch, name ~~ "=" ~~ Shortest[e__] ~~ ";" :> e]];
+      check[window_] := (
+        list = ToExpression[StringReplace[StringReplace[value["myOptics:"], "useQuartzPlate" -> window],
+          RegularExpression["\\b[a-z]\\w*"] :> "\"$0\""]];
+        number[name_] := ToExpression[StringReplace[value[name], "useQuartzPlate" -> window]];
+        place[name_] := First[FirstPosition[list, name, {0}]];
+        {First[list] === "secMirrorBack", number["priMirrorNumber"] == place["priMirror"], number["secMirrorNumber"] == place["secMirror"],
+         number["quartzPlateNumber"] == place["quartzPlate"], number["focalSurfaceNumber"] == place["thePDA"],
+         ToExpression[StringReplace[value["boxNumber"], "focalSurfaceNumber" -> ToString[number["focalSurfaceNumber"]]]] == Length[list] + 1});
+      Join[check["True"], check["False"],
+        {StringContainsQ[text, "secMirrorBack=Move[Screen[{sizeTrnsvrsSecMir,sizeThrdDimSecMir},\"SEC-MIR-BACK\",Transmittance->0],{zSecMir,xSecMir},tiltSecMir/Degree];"]}]]],
+    Select[FileNames[{"optics-def-LHCb22Upg1-*.wl", "optics-def-LHCb35Upg2FTDR-*.wl"}, FileNameJoin[{projectRoot, "src"}]], StringFreeQ[FileNameTake[#], "gauss"] &]],
+  ConstantArray[True, {4, 13}],
+  TestID -> "non-split-optics-component-numbers"
+]
+
 (* 2026-12-29: opticsWithoutMirrorBack (optics.wl) moves away every absorbing back of a flat mirror, one (FTDR) or two (split), and leaves
    the other components and their places as they are. Its definition is read from the source and used without Optica: Move stays as written *)
 VerificationTest[
