@@ -4627,13 +4627,13 @@ expCurve and expCurveStep were ff and gg, functions of inputDataForRICH`",
                           "\"intDarkNoisNoTimReject\"", ",", 
                           "\[IndentingNewLine]", "\"thetaChrAsympt\"", ",", 
                           "\[IndentingNewLine]", 
-                          "\"sigmaSnglPhAsymptChrErr\"", ",", 
+                          "\"sigmaSnglPhAsymptChromErr\"", ",", 
                           "\[IndentingNewLine]", 
-                          "\"sigmaSnglPhAsymptFocErr\"", ",", 
+                          "\"sigmaSnglPhAsymptFocusErr\"", ",", 
                           "\[IndentingNewLine]", 
-                          "\"sigmaSnglPhAsymptPixErr\"", ",", 
+                          "\"sigmaSnglPhAsymptPixelErr\"", ",", 
                           "\[IndentingNewLine]", 
-                          "\"sigmaSnglPhAsymptTotErr\"", ",", 
+                          "\"sigmaSnglPhAsymptTotalErr\"", ",", 
                           "\[IndentingNewLine]", "\"sigmaChrRngAsympt\"", 
                           ",", "\[IndentingNewLine]", 
                           "\"numPhoRawAsymptLocal\"", ",", 
@@ -5587,7 +5587,7 @@ gnificance-\"<>\"sbns\"<>ToString[idSBN-10]<>\"-val\"<>ToString[target],\"\",\
                           "single"}], "-", RowBox[{"photon", " ", 
                           "resolution", " ", "versus", " ", 
                           "velocity"}]}]}]}], ",", " ", RowBox[{RowBox[
-                         {"sigmaChr", RowBox[{"(", "beta", ")"}]}], "=", 
+                         {"sigmaChrom", RowBox[{"(", "beta", ")"}]}], "=", 
                         RowBox[{"b", "+", RowBox[{RowBox[{"a", "/", RowBox[
                           {"(", RowBox[{"beta", "-", "betaZero"}], ")"}]}], 
                           " ", RowBox[{"(", "mrad", ")"}]}]}]}], ",", " ", 
@@ -5595,11 +5595,11 @@ gnificance-\"<>\"sbns\"<>ToString[idSBN-10]<>\"-val\"<>ToString[target],\"\",\
                           " ", "section", " ", RowBox[{"(", RowBox[{"RICH1", 
                           ",", " ", RowBox[{"MPPC", " ", "HPK"}]}], ")"}]}], 
                         ";", " ", RowBox[{"only", " ", "the", " ", "ratio", 
-                          " ", "sigmaChr", RowBox[{RowBox[{"(", "gamma", 
-                          ")"}], "/", "sigmaChr"}], RowBox[{"(", "gammaMax", 
-                          ")"}], " ", "is", " ", RowBox[{"used", ".", " ", 
-                          "To"}], " ", RowBox[{"update", ":", " ", RowBox[
-                          {"re", "-", RowBox[{"run", " ", "the", " ", 
+                          " ", "sigmaChrom", RowBox[{RowBox[{"(", "gamma", 
+                          ")"}], "/", "sigmaChrom"}], RowBox[{"(", 
+                          "gammaMax", ")"}], " ", "is", " ", RowBox[{"used", 
+                          ".", " ", "To"}], " ", RowBox[{"update", ":", " ", 
+                          RowBox[{"re", "-", RowBox[{"run", " ", "the", " ", 
                           "CHROMATICA", " ", "cells", " ", "and", " ", 
                           "copy", " ", "here", " ", "their", " ", "fit", " ", 
                           "result", " ", "theFitRes", " ", RowBox[{RowBox[
@@ -7585,13 +7585,13 @@ pTag<>\"-\"<>thisTimeStamp<>\".pdf\"],outputB];\nExport[Global`RICHOutputPath\
                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                           {RowBox[{"===", "==="}], "=", "performance"}], 
                           "*)"}], "\[IndentingNewLine]", 
-                         "\"sigmaSnglPhAsymptChrErr(mrad)\"", ",", 
+                         "\"sigmaSnglPhAsymptChromErr(mrad)\"", ",", 
                          "\[IndentingNewLine]", 
-                         "\"sigmaSnglPhAsymptFocErr(mrad)\"", ",", 
+                         "\"sigmaSnglPhAsymptFocusErr(mrad)\"", ",", 
                          "\[IndentingNewLine]", 
-                         "\"sigmaSnglPhAsymptPixErr(mrad)\"", ",", 
+                         "\"sigmaSnglPhAsymptPixelErr(mrad)\"", ",", 
                          "\[IndentingNewLine]", 
-                         "\"sigmaSnglPhAsymptTotErr(mrad)\"", ",", 
+                         "\"sigmaSnglPhAsymptTotalErr(mrad)\"", ",", 
                          "\[IndentingNewLine]", 
                          "\"sigmaChrRngAsympt(mrad)\"", ",", 
                          "\[IndentingNewLine]", 
@@ -12427,10 +12427,10 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                 "f62a9478-5f5e-3548-9f02-062e81db80b4"], Cell[BoxData[
                 {RowBox[{RowBox[{"(*", "2027-01-01: chromatic error (mrad) at \
 infinite momentum from calcRICHYield, for the RICH (iRICH) and the sensor \
-(thisSensor) of the fit below", "*)"}], "\n", RowBox[{"chromaErrorAsympt", 
-                     "=", RowBox[{"yieldComputedValue", "[", RowBox[
-                        {RowBox[{"StringReplace", "[", RowBox[{RowBox[{"If", 
-                          "[", RowBox[{RowBox[{"iRICH", "==", "1"}], ",", 
+(thisSensor) of the fit below", "*)"}], "\n", RowBox[{"chromErrAsympt", "=", 
+                     RowBox[{"yieldComputedValue", "[", RowBox[{RowBox[
+                          {"StringReplace", "[", RowBox[{RowBox[{"If", "[", 
+                          RowBox[{RowBox[{"iRICH", "==", "1"}], ",", 
                           "yieldTagR1MPPC", ",", "yieldTagR2MPPC"}], "]"}], 
                           ",", RowBox[{"\"MPPCHPK\"", "->", "thisSensor"}]}], 
                           "]"}], ",", "\"chrUncertainty (mrad)\""}], 
@@ -12440,7 +12440,7 @@ has another sensor than the fit, its chromatic error (mrad) is different",
                      "*)"}], "\n", RowBox[{"Print", "[", RowBox[
                       {"\"chromatic error (mrad): sensor of the fit (\"", 
                        ",", "thisSensor", ",", "\") \"", ",", 
-                       "chromaErrorAsympt", ",", "\"   experiment \"", ",", 
+                       "chromErrAsympt", ",", "\"   experiment \"", ",", 
                        RowBox[{"currentExperiment", "[", "\"tag\"", "]"}], 
                        ",", "\" \"", ",", RowBox[{"1000", "*", RowBox[
                           {RowBox[{"chromaSigmaVector", "[", "]"}], "[", 
@@ -12528,7 +12528,7 @@ now it is calculated inside the Block below", "*)"}], StyleBox[
                           {"x", "->", "1"}]}], ")"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{"(*", "2027-01-01: \
 correctionFactor is set here for each experiment: first a fit of the data as \
-they are, then the factor that gives chromaErrorAsympt at beta=1 (infinite \
+they are, then the factor that gives chromErrAsympt at beta=1 (infinite \
 momentum); it cancels in the ratio used by the calculator", "*)"}], 
                           "\[IndentingNewLine]", RowBox[{"theFitResRaw", "=", 
                           RowBox[{"FindFit", "[", RowBox[{"data", ",", 
@@ -12539,21 +12539,20 @@ momentum); it cancels in the ratio used by the calculator", "*)"}],
                           ")"}], "/", "100"}]}]}], "}"}]}], "}"}], ",", 
                           "x"}], "]"}]}], ";", "\[IndentingNewLine]", 
                           RowBox[{"correctionFactor", "=", RowBox[{"If", "[", 
-                          RowBox[{RowBox[{"NumericQ", "[", 
-                          "chromaErrorAsympt", "]"}], ",", RowBox[
-                          {"chromaErrorAsympt", "/", RowBox[{"(", RowBox[
-                          {"sigmaAsympt", "/.", "theFitResRaw"}], ")"}]}], 
-                          ",", "1"}], "]"}]}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"printD", "@", "correctionFactor"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"dataCorrected", 
-                          "=", RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
-                          {"{", RowBox[{RowBox[{"#", "[", RowBox[{"[", "1", 
-                          "]"}], "]"}], ",", RowBox[{"correctionFactor", "*", 
-                          RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
-                          "]"}]}]}], "}"}], "&"}], ",", "data"}], "]"}]}], 
-                          ";", "\[IndentingNewLine]", RowBox[{"theFitRes", 
-                          "=", RowBox[{"FindFit", "[", RowBox[
-                          {"dataCorrected", ",", 
+                          RowBox[{RowBox[{"NumericQ", "[", "chromErrAsympt", 
+                          "]"}], ",", RowBox[{"chromErrAsympt", "/", RowBox[
+                          {"(", RowBox[{"sigmaAsympt", "/.", 
+                          "theFitResRaw"}], ")"}]}], ",", "1"}], "]"}]}], 
+                          ";", "\[IndentingNewLine]", RowBox[{"printD", "@", 
+                          "correctionFactor"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"dataCorrected", "=", RowBox[{"Map", "[", 
+                          RowBox[{RowBox[{RowBox[{"{", RowBox[{RowBox[{"#", 
+                          "[", RowBox[{"[", "1", "]"}], "]"}], ",", RowBox[
+                          {"correctionFactor", "*", RowBox[{"#", "[", RowBox[
+                          {"[", "2", "]"}], "]"}]}]}], "}"}], "&"}], ",", 
+                          "data"}], "]"}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"theFitRes", "=", RowBox[{"FindFit", "[", 
+                          RowBox[{"dataCorrected", ",", 
                           "modelChromaEvolutionWithGamma", ",", RowBox[{"{", 
                           RowBox[{"a", ",", "b", ",", RowBox[{"{", RowBox[
                           {"c", ",", RowBox[{"theBetaMinSafe", "+", RowBox[
@@ -12561,7 +12560,7 @@ momentum); it cancels in the ratio used by the calculator", "*)"}],
                           ")"}], "/", "100"}]}]}], "}"}]}], "}"}], ",", 
                           "x"}], "]"}]}], ";", "\[IndentingNewLine]", 
                           RowBox[{"(*", "2027-01-01: the fit, \
-sigmaChr(beta)=b+a/(beta-betaZero) in mrad, is kept here for the two cells \
+sigmaChrom(beta)=b+a/(beta-betaZero) in mrad, is kept here for the two cells \
 below, that save it in a file", "*)"}], "\[IndentingNewLine]", RowBox[
                           {"theChromaFitResult", "=", RowBox[{"<|", RowBox[
                           {RowBox[{"\"experiment\"", "->", RowBox[
@@ -12575,11 +12574,11 @@ below, that save it in a file", "*)"}], "\[IndentingNewLine]", RowBox[
                           "[", RowBox[{"c", "/.", "theFitRes"}], "]"}]}], 
                           ",", RowBox[{"\"correctionFactor\"", "->", RowBox[
                           {"N", "[", "correctionFactor", "]"}]}], ",", RowBox[
-                          {"\"chromaErrorAsympt\"", "->", 
-                          "chromaErrorAsympt"}], ",", RowBox[{"\"date\"", 
-                          "->", RowBox[{"DateString", "[", RowBox[{"{", 
-                          RowBox[{"\"Year\"", ",", "\"-\"", ",", "\"Month\"", 
-                          ",", "\"-\"", ",", "\"Day\""}], "}"}], "]"}]}]}], 
+                          {"\"chromErrAsympt\"", "->", "chromErrAsympt"}], 
+                          ",", RowBox[{"\"date\"", "->", RowBox[
+                          {"DateString", "[", RowBox[{"{", RowBox[
+                          {"\"Year\"", ",", "\"-\"", ",", "\"Month\"", ",", 
+                          "\"-\"", ",", "\"Day\""}], "}"}], "]"}]}]}], 
                           "|>"}]}], ";", "\[IndentingNewLine]", RowBox[
                           {"Print", "[", RowBox[{"pl", "=", RowBox[{"Show", 
                           "[", RowBox[{RowBox[{"Plot", "[", RowBox[{RowBox[
@@ -12790,7 +12789,7 @@ in the name); to read it: Get[theChromaFitFile]", "*)"}], "\n", RowBox[
                          "\"the chromatic fit has failed: nothing saved\"", 
                          "]"}]}], "]"}]}]}], "Input"], Cell["Fit results \
 until 2027-01-01 (sensor MPPCHPK, correctionFactor=1), \
-sigmaChr(beta)=b+a/(beta-betaZero) in mrad\nRICH1 (R1L-upg1): \
+sigmaChrom(beta)=b+a/(beta-betaZero) in mrad\nRICH1 (R1L-upg1): \
 a=2.25381*10^-4, b=0.265877, betaZero=0.99850128\nRICH2: a=2.78534*10^-5, \
 b=0.118091, betaZero=0.99949195", "Text"]}, Closed]], 
            Cell[CellGroupData[{Cell["check with simulation", "Section", 
@@ -22530,12 +22529,12 @@ distribution. \n", "Text", Background -> RGBColor[0.3686274509803922,
             CellLabel -> "3/22/23 17:46:51 \n\nIn[355]:=", ExpressionUUID -> 
              "5a25c40b-d1e1-438d-b50a-23fe32a97ea4"], 
            Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[
-                {RowBox[{"Sqrt", "[", RowBox[{SuperscriptBox["focErrSig", 
-                      "2"], "+", SuperscriptBox["chrErrSig", "2"], "+", 
-                     SuperscriptBox["pixErrSig", "2"]}], "]"}], 
+                {RowBox[{"Sqrt", "[", RowBox[{SuperscriptBox["focusErrSig", 
+                      "2"], "+", SuperscriptBox["chromErrSig", "2"], "+", 
+                     SuperscriptBox["pixelErrSig", "2"]}], "]"}], 
                  "\[IndentingNewLine]", RowBox[{"errSquarSum", "[", 
-                   RowBox[{"{", RowBox[{"focErrSig", ",", "chrErrSig", ",", 
-                       "pixErrSig"}], "}"}], "]"}]}]}]], "Input", 
+                   RowBox[{"{", RowBox[{"focusErrSig", ",", "chromErrSig", 
+                       ",", "pixelErrSig"}], "}"}], "]"}]}]}]], "Input", 
             Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
             ExpressionUUID -> "866865c4-c10e-4c86-830e-7dccaeef3f2e"], 
            Cell[BoxData[{RowBox[{"params", "=", RowBox[{"{", RowBox[
@@ -23843,18 +23842,18 @@ distribution. \n", "Text", Background -> RGBColor[0.3686274509803922,
                      " ", "single"}], "-", "photon"}], " ", "*)"}], 
                "\[IndentingNewLine]", RowBox[{"(*", " ", RowBox[{"all", " ", 
                    "mrad"}], " ", "*)"}], "\[IndentingNewLine]", RowBox[
-                {RowBox[{RowBox[{"pixErr", "[", RowBox[{"\[Delta]_", ",", 
+                {RowBox[{RowBox[{"pixelErr", "[", RowBox[{"\[Delta]_", ",", 
                        "f_"}], "]"}], ":=", RowBox[{"N", "[", RowBox[
                       {"1000", "*", RowBox[{RowBox[{"(", RowBox[{"\[Delta]", 
                           "/", "f"}], ")"}], "/", RowBox[{"Sqrt", "[", "12", 
                           "]"}]}]}], "]"}]}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"chrErr", "[", "x_", "]"}], ":=", 
+                 RowBox[{RowBox[{"chromErr", "[", "x_", "]"}], ":=", 
                    RowBox[{"N", "[", RowBox[{"1000", "*", "x"}], "]"}]}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"focErr", "[", "x_", 
-                     "]"}], ":=", RowBox[{"N", "[", RowBox[{"1000", "*", 
-                       "x"}], "]"}]}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{"sqrtOfN", "[", RowBox[{"x_", ",", "n_"}], "]"}], 
-                   ":=", RowBox[{"x", "/", RowBox[{"Sqrt", "[", "n", 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{"focusErr", "[", 
+                     "x_", "]"}], ":=", RowBox[{"N", "[", RowBox[{"1000", 
+                       "*", "x"}], "]"}]}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{"sqrtOfN", "[", RowBox[{"x_", ",", "n_"}], 
+                     "]"}], ":=", RowBox[{"x", "/", RowBox[{"Sqrt", "[", "n", 
                        "]"}]}]}], "\[IndentingNewLine]", RowBox[
                   {RowBox[{"sumInQuadr", "[", "x__", "]"}], ":=", 
                    RowBox[{"Sqrt", "[", RowBox[{"Total", "[", RowBox[{"Map", 
@@ -23869,10 +23868,10 @@ distribution. \n", "Text", Background -> RGBColor[0.3686274509803922,
                  "\[IndentingNewLine]"}]}]], "Input", Evaluatable -> False, 
             CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
              "a6e3c0f7-55c6-4809-8c3a-e8ae59c834a3"], 
-           Cell[BoxData[{RowBox[{RowBox[{"chrErrorsList", "=", RowBox[
-                   {"{", RowBox[{RowBox[{"0.35", "/", "1000"}], ",", 
+           Cell[BoxData[{RowBox[{RowBox[{"chromErrorsList", "=", 
+                  RowBox[{"{", RowBox[{RowBox[{"0.35", "/", "1000"}], ",", 
                       RowBox[{"0.15", "/", "1000"}]}], "}"}]}], ";"}], 
-              "\[IndentingNewLine]", RowBox[{RowBox[{"focErrorsList", "=", 
+              "\[IndentingNewLine]", RowBox[{RowBox[{"focusErrorsList", "=", 
                   RowBox[{"{", RowBox[{RowBox[{"0.03", "/", "1000"}], ",", 
                       RowBox[{"0.12", "/", "1000"}]}], "}"}]}], ";"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"numPhotons", "=", 
@@ -23883,33 +23882,33 @@ distribution. \n", "Text", Background -> RGBColor[0.3686274509803922,
               RowBox[{RowBox[{"idxR22", "=", "3"}], ";"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"errorsR1L", "=", 
                   RowBox[{"{", "\[IndentingNewLine]", RowBox[{RowBox[
-                       {"thePixErr", "=", RowBox[{"pixErr", "[", RowBox[
+                       {"thePixelErr", "=", RowBox[{"pixelErr", "[", RowBox[
                           {"1", ",", "5000"}], "]"}]}], ",", 
-                      "\[IndentingNewLine]", RowBox[{"theChrErr", "=", 
-                        RowBox[{"chrErr", "[", RowBox[{"0.35", "/", "1000"}], 
-                          "]"}]}], ",", "\[IndentingNewLine]", RowBox[
-                       {"theFocErr", "=", RowBox[{"focErr", "[", RowBox[
-                          {"0.03", "/", "1000"}], "]"}]}]}], 
+                      "\[IndentingNewLine]", RowBox[{"theChromErr", "=", 
+                        RowBox[{"chromErr", "[", RowBox[{"0.35", "/", 
+                          "1000"}], "]"}]}], ",", "\[IndentingNewLine]", 
+                      RowBox[{"theFocusErr", "=", RowBox[{"focusErr", "[", 
+                          RowBox[{"0.03", "/", "1000"}], "]"}]}]}], 
                     "\[IndentingNewLine]", "}"}]}], ";"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"errorsR1H", "=", 
                   RowBox[{"{", "\[IndentingNewLine]", RowBox[{RowBox[
-                       {"thePixErr", "=", RowBox[{"pixErr", "[", RowBox[
+                       {"thePixelErr", "=", RowBox[{"pixelErr", "[", RowBox[
                           {"2", ",", "3000"}], "]"}]}], ",", 
-                      "\[IndentingNewLine]", RowBox[{"theChrErr", "=", 
-                        RowBox[{"chrErr", "[", RowBox[{"0.35", "/", "1000"}], 
-                          "]"}]}], ",", "\[IndentingNewLine]", RowBox[
-                       {"theFocErr", "=", RowBox[{"focErr", "[", RowBox[
-                          {"0.12", "/", "1000"}], "]"}]}]}], 
+                      "\[IndentingNewLine]", RowBox[{"theChromErr", "=", 
+                        RowBox[{"chromErr", "[", RowBox[{"0.35", "/", 
+                          "1000"}], "]"}]}], ",", "\[IndentingNewLine]", 
+                      RowBox[{"theFocusErr", "=", RowBox[{"focusErr", "[", 
+                          RowBox[{"0.12", "/", "1000"}], "]"}]}]}], 
                     "\[IndentingNewLine]", "}"}]}], ";"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"errorsR22", "=", 
                   RowBox[{"{", "\[IndentingNewLine]", RowBox[{RowBox[
-                       {"thePixErr", "=", RowBox[{"pixErr", "[", RowBox[
+                       {"thePixelErr", "=", RowBox[{"pixelErr", "[", RowBox[
                           {"2", ",", "6000"}], "]"}]}], ",", 
-                      "\[IndentingNewLine]", RowBox[{"theChrErr", "=", 
-                        RowBox[{"chrErr", "[", RowBox[{"0.15", "/", "1000"}], 
-                          "]"}]}], ",", "\[IndentingNewLine]", RowBox[
-                       {"theFocErr", "=", RowBox[{"focErr", "[", RowBox[
-                          {"0.05", "/", "1000"}], "]"}]}]}], 
+                      "\[IndentingNewLine]", RowBox[{"theChromErr", "=", 
+                        RowBox[{"chromErr", "[", RowBox[{"0.15", "/", 
+                          "1000"}], "]"}]}], ",", "\[IndentingNewLine]", 
+                      RowBox[{"theFocusErr", "=", RowBox[{"focusErr", "[", 
+                          RowBox[{"0.05", "/", "1000"}], "]"}]}]}], 
                     "\[IndentingNewLine]", "}"}]}], ";"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"nf1", "@", 
                   RowBox[{"sqrtOfN", "[", RowBox[{"errorsR1L", ",", "35"}], 
