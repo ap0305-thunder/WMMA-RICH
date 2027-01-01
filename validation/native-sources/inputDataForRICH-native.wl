@@ -5,10 +5,6 @@
 (*It needs a substantial cleanup.*)
 
 
-(* ::Input::Initialization:: *)
-(*$NewSymbol=Print["New symbol: ",#2,#1]&*)
-
-
 (* ::Title::Closed:: *)
 (*SETUP*)
 
@@ -115,12 +111,10 @@ Unprotect[LAPPDTMEnergyData,MAPMT22EnergyData,MPPCHPKEnergyData,SIPMFBKEnergyDat
 
 (**)
 If[$Notebooks,
-(*(*Once[*)myNotebookInit`loadMyFile["myDockedCells.wl"(*,$dirSWRoot*)](*,"Notebook"]*);*)
-(*Once[*)myNotebookInit`loadMyFile["cellStyleDataRules.m"(*,$dirSWRoot*)](*,"Notebook"]*);
+myNotebookInit`loadMyFile["cellStyleDataRules.m"(*,$dirSWRoot*)];
 (**)
 (* HERE TO ALLOW CHANGE SPECIFIC OPTIONS BELOW *)
 (**)
-(*SetOptions[EvaluationNotebook[],StyleDefinitions->"myStyle.nb"];*)(*SetOptions[EvaluationNotebook[],StyleDefinitions\[Rule]"StandardReport.nb"]*)(*SetOptions[EvaluationNotebook[],StyleDefinitions\[Rule]"Default.nb"]*)
 (* 2026-12-15: the SetOptions[EvaluationNotebook[], ...] calls that were here are removed. They ran while
    the package loaded, on whatever notebook loaded it (already only with a front end, If[$Notebooks, ...]). The notebook settings are applied by
    RICHNotebookBootstrap (src/LoadProject.wl) and by the If[$Notebooks, ...] block of physicsGeneral.wl. *)
@@ -150,36 +144,24 @@ debugDoVerbose["--->>> might need some specific symbols defined elsewhere!"];
 
 
 (* ::Input::Initialization:: *)
-(*Options[#,Epilog]&/@{Plot,ListPlot,LogPlot,Graphics,Histogram}*)
-(*?thisGraphicsInsetText*)
-(*?thisGraphicsInset*)
-
-
-(* ::Input::Initialization:: *)
 thisGraphicsInsetText:=tagDataPlot;
 
 
 (* ::Input::Initialization:: *)
 tagDataPlot="test";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
-debugDoVerbose@Head@thisDataPlotInset;
 debugDoVerbose@Head@thisGraphicsInset;
-debugDoVerbose@OwnValues@thisDataPlotInset;
 debugDoVerbose@OwnValues@thisGraphicsInset;
 
 
 (* ::Input::Initialization:: *)
 tagDataPlot="testtest";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
-debugDoVerbose@Head@thisDataPlotInset;
 debugDoVerbose@Head@thisGraphicsInset;
-debugDoVerbose@OwnValues@thisDataPlotInset;
 debugDoVerbose@OwnValues@thisGraphicsInset;
 
 
@@ -193,14 +175,6 @@ debugMakePlotsPrint@ListPlot[{2,33,2,3,27},AxesLabel->labelNmVsEv];
 
 (* ::Subsubtitle::Initialization::Closed:: *)
 (*General*)
-
-
-(* ::Input::Initialization:: *)
-(* TEST *)
-superClearSet[LAPPDTMEnergyData];
-superClearSet[MAPMT22EnergyData];
-superClearSet[MPPCHPKEnergyData];
-superClearSet[SIPMFBKEnergyData];
 
 
 (* ::Input::Initialization:: *)
@@ -225,7 +199,6 @@ setNominalDefaultForUndefined[window[sss_,x1_,x2_],UnitBox[sss/(x2-x1)-(x1+x2)/2
 
 (* ::Input::Initialization:: *)
 (**)
-title=" ";
 labelEffVsEv={"\[Epsilon] (eV)"," efficiency "};
 labelEffVsNm={"\[Lambda] (nm)"," efficiency "};
 labelNmVsEv={"\[Epsilon] (eV)","\[Lambda] (nm)"};
@@ -299,7 +272,6 @@ debugMakePlotsPrint@Plot[\[Lambda][x],{x,\[Epsilon]Min,\[Epsilon]Max},AxesLabel-
 
 
 (* ::Input::Initialization:: *)
-(*Off[InterpolatingFunction::dmval];*)
 Clear[doInterpolateFromGraphicsData];
 doInterpolateFromGraphicsData[xPltMin_,xPltMax_,yPltMin_,yPltMax_,
 xLowBrd_(*x pixels LL*),xHghBrd_(*x pixels UP*),yLowBrd_(*x pixels LL*),yHghBrd_(*x pixels UP*),
@@ -316,39 +288,33 @@ dataX=Round[mapX/@x,0.001];
 mapY:=aaa*#1+bbb&/.First@solY;
 dataY=Round[mapY/@y,0.001];
 allDataRaw=Transpose[{dataX,dataY}];
-(*debugDoVerbose[allDataRaw];*)
 xDataMin:=Min[Map[#[[1]]&,allDataRaw]];
 xDataMax:=Max[Map[#[[1]]&,allDataRaw]];
 debugDoVerbose["xDataMin=   ",xDataMin];
 debugDoVerbose["xDataMax=   ",xDataMax];
 debugDoVerbose["xDataPlotRangeMin=   ",xDataPlotRangeMin];
 debugDoVerbose["xDataPlotRangeMax=   ",xDataPlotRangeMax];
-(* predefined here with := *)
-(*func:=Interpolation[allData];*)
 Clear[func];
 If[additionalFakeDataFlag==False
 ,
 debugDoVerbose["additionalFakeData : ",additionalFakeData];
 allDataRaw=DeleteDuplicates[Join[additionalFakeData,allDataRaw]];
 allDataRaw=Sort[allDataRaw,#1[[1]]<#2[[1]]&];
-allDataExport=allData=Round[MovingAverage[allDataRaw,movAverage],0.001];
+allData=Round[MovingAverage[allDataRaw,movAverage],0.001];
 func=Interpolation[allData];
 debugMakePlotsPrint@Plot[func[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},AxesLabel->labelEffVsNm];
 debugMakePlotsPrint@ListPlot[{Style[allDataRaw,Red],Style[allData,Green]},PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},All}];
 debugDoVerbose["False"]
 ,
-(*additionalFakeData=Join[Table[{\[Lambda],func[\[Lambda]]},{\[Lambda],xDataMax+1,xDataMaxPlot,+5}],Table[{\[Lambda],0},{\[Lambda],xDataMin-1,xDataMinPlot,-5}]];*)
 debugDoVerbose["additionalFakeData : ",additionalFakeData];
 allDataRaw=DeleteDuplicates[Join[additionalFakeData,allDataRaw]];
 allDataRaw=Sort[allDataRaw,#1[[1]]<#2[[1]]&];
-allDataExport=allData=Round[MovingAverage[allDataRaw,movAverage],0.001];
+allData=Round[MovingAverage[allDataRaw,movAverage],0.001];
 func=Interpolation[allData];
 debugMakePlotsPrint@Plot[func[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},AxesLabel->labelEffVsNm,PlotRange->{0,1}];
 debugMakePlotsPrint@ListPlot[{Style[allDataRaw,Red],Style[allData,Green],Style[additionalFakeData,Blue]},PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,1}},AxesLabel->labelEffVsNm];
 debugDoVerbose["True"]
 ];
-(*debugDoVerbose[" RAW   DATA \n",TableForm@allDataRaw];
-debugDoVerbose[" CLEAN DATA \n",TableForm@allData];*)
 Return[func]
 ];
 
@@ -365,7 +331,6 @@ Return[func]
 
 tagDataPlot="MAPMT ORIGINAL";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -394,12 +359,6 @@ MaPMTSBAUVGlassEffEnergyData=R11265SBAUVdata;
 MaPMTSBABSGlassEffEnergyData=R11265SBABSdata;
 
 
-(* ::Input::Initialization:: *)
-debugMakePlots@ListPlot[{MaPMTSBAUVGlassEffEnergyDataSE,R11265SBAUVdata},PlotRange->All,GridLines->Automatic,AxesLabel->labelEffVsEv];
-debugMakePlots@ListPlot[{MaPMTSBABSGlassEffEnergyDataSE,R11265SBABSdata},PlotRange->All,GridLines->Automatic,AxesLabel->labelEffVsEv];
-(**)
-
-
 (* ::Subsubtitle::Initialization::Closed:: *)
 (*MAPMT OLD22*)
 
@@ -407,14 +366,12 @@ debugMakePlots@ListPlot[{MaPMTSBABSGlassEffEnergyDataSE,R11265SBABSdata},PlotRan
 (* ::Input::Initialization:: *)
 tagDataPlot="MAPMT OLD22";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
 
 (* ::Input::Initialization:: *)
 rawDatMAPMTOLD22={{1.61445,0.00/100},{1.65750,0.00/100},{1.70291,0.00/100},{1.72656,0.01/100},{1.77589,0.01/100},{1.82813,0.11/100},{1.88352,0.36/100},{1.94238,0.91/100},{2.00504,1.93/100},{2.07188,3.32/100},{2.14332,5.02/100},{2.21987,6.97/100},{2.30208,9.47/100},{2.39063,12.31/100},{2.48625,17.96/100},{2.58984,22.80/100},{2.70245,25.57/100},{2.82528,28.72/100},{2.95982,31.32/100},{3.10781,33.03/100},{3.27138,33.93/100},{3.45313,37.01/100},{3.65625,38.29/100},{3.88477,39.29/100},{4.14375,38.72/100},{4.43973,34.83/100},{4.78125,32.23/100},{5.17969,26.65/100},{5.65057,20.72/100},{6.21563,15.29/100},{6.23000,0.00/100},{6.25000,0.00/100},{6.50000,0.00/100},{6.54276,0.00/100},{6.90625,0.00}};
-debugMakePlots@ListPlot[rawDatMAPMTOLD22,Joined->True,AxesLabel->labelEffVsEv];
 debugDoVerbose[rawDatMAPMTOLD22//TableForm];
 debugDoVerbose[rawDatMAPMTOLD22=Drop[rawDatMAPMTOLD22,-5]];
 debugDoVerbose[rawDatMAPMTOLD22=Drop[rawDatMAPMTOLD22,+5]];
@@ -424,17 +381,10 @@ debugDoVerbose[rawDatMAPMTOLD22//TableForm];
 (* ::Input::Initialization:: *)
 eneMin=Min[Map[#[[1]]&,rawDatMAPMTOLD22]];
 eneMax=Max[Map[#[[1]]&,rawDatMAPMTOLD22]];
-debugDoVerbose@(lamMin=Ceiling@\[Lambda][eneMax]);
-debugDoVerbose@(lamMax=Floor@\[Lambda][eneMin]);
 debugDoVerbose@(minE=\[Epsilon][\[Lambda][eneMin]]);
 debugDoVerbose@(maxE=\[Epsilon][\[Lambda][eneMax]]);
 MAPMTOLD22EnergyFunc=Interpolation[rawDatMAPMTOLD22];
-debugMakePlots@Plot[MAPMTOLD22EnergyFunc[s],{s,minE,maxE},AxesLabel->labelEffVsEv];
 MAPMTOLD22EnergyData=Table[{s,MAPMTOLD22EnergyFunc[s]},{s,minE,maxE,0.01}];
-debugMakePlots@ListPlot[MAPMTOLD22EnergyData,AxesLabel->labelEffVsEv];
-debugDoVerbose[(deltaE=(maxE-minE))];
-debugDoVerbose[(energyAveragedMAPMTOLD22=NIntegrate[MAPMTOLD22EnergyFunc[s],{s,minE,maxE}]/(maxE-minE))];
-debugDoVerbose[(37000*0.05^2*deltaE*energyAveragedMAPMTOLD22)];
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)
@@ -445,7 +395,6 @@ debugDoVerbose[(37000*0.05^2*deltaE*energyAveragedMAPMTOLD22)];
 (*MAPMT EDI22 -  should be similar to MAPMT2022*)
 tagDataPlot="MAPMT2022";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -4005,15 +3954,8 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
 
 (* ::Input::Initialization:: *)
-(*rawDatMAPMT22A={};
-{{221.85906059393105`,12.76062120482213`},{213.5858824487254`,13.236393809662314`},{205.31270430351978`,14.001597926602969`},{197.17741246073425`,15.932006160484278`},{189.59366582762908`,19.241277418566533`},{181.32048768242345`,24.06729800326982`},{173.32308214205798`,30.54795421701423`},{164.77413139201218`,37.02861043075864`},{156.63883954922665`,45.81544748322456`},{148.77932031128128`,55.64326125747134`},{140.36825586365555`,74.94734359628447`},{132.5087366257102`,91.76947249153594`},{124.78710369018495`,99.76687803190137`},{115.96238033529896`,111.76298634244955`},{108.79229260945407`,120.58770969733553`},{99.69179664972786`,127.89568372560052`},{91.97016371420261`,131.89438649578324`},{83.55909926657688`,135.89308926596595`},{75.56169372621144`,139.0644742216281`},{67.6264018834259`,144.0283811087515`},{59.29111004064036`,144.4420400160118`},{43.15841265748938`,129.27454674980146`},{31.30019064936131`,105.9717616408056`},{23.027012504155675`,74.8094572938644`},{35.023120814703844`,117.1784384392533`},{27.0257152743384`,93.97565333025744`},{18.89042343155286`,52.0582173945489`}};*)
 rawDatMAPMT22={{220.98381839766935`,12.554706795254475`},{213.67252581213853`,13.042126300956511`},{204.89897470950157`,14.504384818062675`},{197.10026261826866`,15.2355140766158`},{189.54526027988678`,19.1348701222322`},{181.01541893010082`,24.009065179252758`},{172.72928733316587`,30.34551875337948`},{164.44315573623095`,37.169391833208266`},{157.13186315070013`,45.69923318299422`},{147.13976328380798`,55.20391354418433`},{140.0721804511282`,75.1881132779686`},{132.2734683598953`,91.2729569661364`},{124.71846602151344`,99.55908856307136`},{117.40717343598261`,111.5008664527717`},{106.92765406338842`,121.73667607251487`},{99.12894197215553`,128.3168393994926`},{91.33022988092264`,130.9976466808539`},{82.80038853113666`,136.11555149072552`},{74.75796668705274`,138.55264901923576`},{67.44667410152192`,144.64539284051145`},{58.91683275173595`,144.50168308766044`},{51.11812066050307`,133.92216371506626`},{43.319408569270166`,129.0479686580457`},{35.23327697233523`,117.34990052119637`},{26.74714537540029`,94.19747400034875`},{19.19214303701843`,51.79197700426994`}
 };
-(*(**)
-rawDatMAPMT22=Round[Join[rawDatMAPMT22A,rawDatMAPMT22B],0.01]*)
-(**)
-border=Round[{{17.5`,157.9`},{222.4`,157.9`},{222.4`,12.5`},{17.5`,12.5`}},0.1];
-Graphics[{Point[rawDatMAPMT22],Point@border}];
 (**)
 Off[InterpolatingFunction::dmval];
 WithCleanup[
@@ -4035,7 +3977,6 @@ func=Interpolation[rawDatMAPMT22WavLen];
 debugMakePlotsPrint@Plot[func[x],{x,lambdaMin+1,lambdaMax-1},AxesLabel->labelEffVsNm];
 additionalFakeData=Join[Table[{\[Lambda],0},{\[Lambda],lambdaMax+1,lambdaMaxPlot,+5}],Table[{\[Lambda],0},{\[Lambda],lambdaMin-1,lambdaMinPlot,-5}]];
 debugDoVerbose@additionalFakeData;
-(*additionalFakeData={};*)
 rawDatMAPMT22WavLenRaw=Transpose[{lambdaData,rawDatMAPMT22Data}];
 rawDatMAPMT22WavLenRaw=DeleteDuplicates[Join[additionalFakeData,rawDatMAPMT22WavLenRaw]];
 rawDatMAPMT22WavLenRaw=Sort[rawDatMAPMT22WavLenRaw,#1[[1]]<#2[[1]]&];
@@ -4064,7 +4005,6 @@ pdeMAPMT22WavLen=rawDatMAPMT22WavLen;
 (* ::Input::Initialization:: *)
 tagDataPlot="TB2021A";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -4074,7 +4014,6 @@ R5900WavLenRawData={{200.`,0.`},{210.`,0.`},{220.`,0.`},{230.`,0.`},{240.`,0.`},
 R5900WavLenData=R5900WavLenRawData;
 R5900EnergyData=Transpose[{\[Epsilon][Transpose[R5900WavLenData][[1]]],Transpose[R5900WavLenData][[2]]}];
 R5900EnergyFunc=Interpolation[R5900EnergyData];
-debugMakePlots@Plot[R5900EnergyFunc[\[FormalX]],{\[FormalX],1.8,6.2},AxesLabel->labelEffVsEv];
 
 
 (* ::Input::Initialization:: *)
@@ -4082,16 +4021,13 @@ lensTransWavLen={{800.,0.6496},{799.,0.6516},{798.,0.6505},{797.,0.6506},{796.,0
 lensTransWavLenData=lensTransWavLen;
 lensTransEnergyData=Transpose[{\[Epsilon][Transpose[lensTransWavLenData][[1]]],Transpose[lensTransWavLenData][[2]]}];
 lensTransEnergyFunc=Interpolation[lensTransEnergyData];
-debugMakePlots@Plot[lensTransEnergyFunc[\[FormalX]],{\[FormalX],1.8,6.2}];
 
 
 (* ::Input::Initialization:: *)
 mminE=\[Epsilon][\[Lambda]ThisMaxRef];
 mmaxE=\[Epsilon][\[Lambda]ThisMinRef];
 TB2021AEnergyFunc[s_]=lensTransEnergyFunc[s]*R5900EnergyFunc[s]*window[s,mminE,mmaxE];
-debugMakePlots@Plot[TB2021AEnergyFunc[s],{s,mminE,mmaxE},AxesLabel->labelEffVsEv];
 TB2021AEnergyData=Table[   {s,                TB2021AEnergyFunc[s]},{s,mminE,mmaxE,0.01}];
-debugMakePlots@ListPlot[TB2021AEnergyData,AxesLabel->labelEffVsEv];
 
 
 (* ::Subtitle::Closed:: *)
@@ -4105,7 +4041,6 @@ debugMakePlots@ListPlot[TB2021AEnergyData,AxesLabel->labelEffVsEv];
 (* ::Input::Initialization:: *)
 tagDataPlot="SIPMFBK";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -6575,22 +6510,11 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
 
 (* ::Input::Initialization:: *)
-(*rawDatSIPMFBK={
-{78.06486486486486`,126.0297297297288`},{84.02162162162162`,128.164864864864`},{94.36756756756756`,140.08405405405398`},{104.4`,153.25162162162155`},
-{106.90810810810811`,156.07324324324316`},{110.67027027027027`,156.07324324324316`},{115.37297297297297`,151.68405405405397`},{121.32972972972973`,142.59216216216208`},{126.03243243243242`,136.0083783783783`},
-{146.4108108108108`,110.30027027027022`},{181.2108108108108`,78.32189189189185`},{223.53513513513516`,50.10567567567563`},
-{128.23699421965318`,131.9267493979741`},
-{137.49017341040468`,115.23079564074868`},{139.09942196531796`,113.82270315519955`},{140.10520231213877`,113.21923494710705`},{143.92716763005785`,111.60998639219376`},{149.7606936416185`,107.38570893554636`},{153.1803468208093`,104.5695239644481`},{159.21502890173412`,98.7359979528874`},{165.65202312138734`,92.29900373323423`},{173.6982658959538`,85.25854130548856`},{188.3826589595376`,73.390333213003`},{198.03815028901738`,66.5510268546215`},{215.33757225433533`,55.889755178320925`},
-{61.1927321668907`,34.486594885599686`},{61.54401076715988`,37.82374158815688`},{61.89528936742905`,44.322395693136656`},{62.07092866756364`,49.59157469717432`},{62.597846567967416`,60.481211305518826`},{63.827321668909526`,65.39911170928731`},{63.827321668909526`,69.26317631224826`},{64.70551816958249`,73.65415881561297`},{65.05679676985164`,78.57205921938146`},{65.40807537012083`,85.24635262449583`},{66.28627187079377`,90.5155316285335`},{66.98882907133213`,97.54110363391705`},{67.16446837146671`,102.45900403768552`},{68.21830417227426`,106.67434724091565`},{69.27213997308178`,111.24096904441495`},{70.67725437415848`,114.75375504710674`},{71.37981157469684`,116.68578734858721`},{72.25800807536979`,118.61781965006769`},{73.31184387617733`,121.25240915208651`},{73.8387617765811`,123.18444145356699`},{74.71695827725404`,124.58955585464369`},{83.85020188425264`,127.04850605652798`},{81.74253028263757`,126.6972274562588`},{80.33741588156087`,126.34594885598963`},{78.75666218034957`,125.99467025572045`},{76.29771197846534`,125.64339165545127`}};
-*)
 rawDatSIPMFBK={
 {61.2,34.5},{61.5,37.8},{61.9,44.3},{62.1,49.6},{62.6,60.5},{63.8,69.3},{63.8,65.4},{64.7,73.7},{65.1,78.6},{65.4,85.2},{66.3,90.5},{67.,97.5},{67.2,102.5},{68.2,106.7},{69.3,111.2},{70.7,114.8},{71.4,116.7},{72.3,118.6},{73.3,121.3},{73.8,123.2},{74.7,124.6},{76.3,125.6},{78.1,126.},{78.8,126.},{80.3,126.3},{81.7,126.7},{83.9,127.},{84.,128.2},{94.4,140.1},{104.4,153.3},{106.9,156.1},{110.7,156.1},{115.4,151.7},{121.3,142.6},{126.,136.},{128.2,131.9},{137.5,115.2},{139.1,113.8},{140.1,113.2},{143.9,111.6},{146.4,110.3},{149.8,107.4},{153.2,104.6},{159.2,98.7},{165.7,92.3},{173.7,85.3},{181.2,78.3},{188.4,73.4},{198.,66.6},{215.3,55.9},{223.5,50.1}
 };
 (**)
 rawDatSIPMFBK=Sort[Round[rawDatSIPMFBK,0.01],#1[[1]]<#2[[1]]&];
-(**)
-border={{50.16,197.14},{242.03,198.4},{242.03,32.86},{49.22,31.92}};
-Show[Graphics[{Point[rawDatSIPMFBK],Point@border}],PlotLabel->"raw points",AxesOrigin->{0,0}];
 (**)
 Off[InterpolatingFunction::dmval];
 WithCleanup[
@@ -6624,7 +6548,7 @@ debugMakePlotsPrint@ListPlot[SIPMFBKEnergyData,PlotRange->{{\[Epsilon][lambdaMax
 debugDoVerbose[" RAW DATA \n ",TableForm@nf@rawDatSIPMFBKWavLenRaw];
 debugDoVerbose[" CLEAN DATA \n ",TableForm@nf@pdeSIPMFBKWavLen];
 ,
-ClearAll[x,y,solX,solY,border,mapX,mapY,aaa,bbb]
+ClearAll[x,y,solX,solY,mapX,mapY,aaa,bbb]
 ];
 On[InterpolatingFunction::dmval]
 
@@ -6636,7 +6560,6 @@ On[InterpolatingFunction::dmval]
 (* ::Input::Initialization:: *)
 tagDataPlot="HPK S14160-S14161";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -7481,8 +7404,6 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
 
 (* ::Input::Initialization:: *)
-border=
-{{69.62990268357444`,415.5770665533149`},{375.9702152757313`,414.95188224190235`},{376.28280743143756`,109.54934611686443`},{68.37953406074931`,109.54934611686443`}};
 data={
 {101.22118470965898`,109.05004362891941`},{85.6`,109.05`},{76.24`,108.9`},{78.18`,108.9`},{80.96`,109.05`},{375.84`,129.05`},{376.69`,127.97`},{365.78299776286497`,135.23815762561242`},{367.32953992802396`,134.46488654303292`},{368.876082093183`,133.6916154604534`},{370.1133158253102`,132.60903594484208`},{371.96916642350106`,131.68111064574663`},{373.3610543721442`,130.7531853466512`},{376.3`,128.59`},{68.74379924131921`,108.79228660139289`},{70.13568718996234`,108.94694081790881`},{71.52757513860547`,108.94694081790881`},{73.15`,108.95`},{75.01`,108.87`},{77.4`,108.95`},{79.34`,109.02`},{82.82`,109.1`},{84.21`,109.1`},{87.14765100671173`,108.94694081790881`},{89.31281003793438`,108.94694081790881`},{91.4`,109.1`},{94.03`,109.1`},{96.27224978115007`,109.25624925094061`},{97.97`,109.18`},{99.95`,109.22`},{109.17`,136.59`},{101.83`,110.33`},{102.29`,112.13`},{102.6`,113.53`},{103.14`,114.87`},{103.54`,116.19`},{104.01`,117.6`},{107.60984960188776`,125.96043429144423`},{145.2772043644948`,320.2364590628987`},{139.49424948392857`,313.0468394816542`},{138.40017693895658`,311.4838787031228`},{182.63196697139554`,368.06305888595995`},{176.3801238572699`,368.5319471195194`},{178.09938071365445`,368.6882431973725`},{104.64022412267806`,119.1355055585237`},{105.57800058979691`,121.94883495988023`},{106.82836921262205`,123.82438789411796`},{107.76614567974087`,128.20067807400588`},{108.39132999115347`,131.32659963106872`},{109.64169861397858`,142.2673250807886`},{109.95429076968489`,155.39619562045246`},{110.57947508109746`,168.8376583158226`},{110.26688292539114`,191.9694778380875`},{111.51725154821631`,211.35019149187704`},{112.76762017104141`,231.6686816127854`},{113.39280448245398`,247.9234737095121`},{116.8313181952231`,267.3041873633016`},{119.33205544087335`,279.4952814358466`},{123.70834562076129`,290.12341472986026`},{127.77204364494298`,298.2508107782236`},{131.37`,303.41`},{134.02388675906863`,307.9411676051184`},{137.14980831613147`,310.12931269506237`},{141.21350634031313`,314.50560287495034`},{144.33942789737597`,317.6315244320131`},{145.75`,322.32`},{147.1527572987325`,327.0092891032016`},{148.87`,331.85`},{151.21645532291416`,338.2626067086278`},{154.0297847242707`,343.88926551134085`},{157.15570628133352`,350.76629293687904`},{159.81`,354.99`},{162.7823650840466`,357.95591251812357`},{165.59569448540316`,360.7692419194801`},{169.03420819817225`,364.8329399436618`},{174.97345915659162`,368.2714536564309`},{180.6001179593047`,368.58404581213716`},{184.3512238277801`,367.333677189312`},{187.16455322913666`,364.8329399436618`},{191.5408434090246`,361.0818340751864`},{193.72898849896856`,357.0181360510047`},{198.10527867885654`,347.64037137981626`},{206.54526688292617`,329.51002634885185`},{216.86080802123348`,310.4419048507686`},{228.7393099380722`,287.62267748421`},{238.11707460926067`,270.11751676465815`},{249.99557652609946`,251.98717173369377`},{265.9377764671198`,225.1042463429535`},{288.7570038336785`,196.65836017368179`},{323.76732527278205`,164.14877598022838`},{336.5836036567397`,153.83323484192107`},{357.2146859333543`,140.07917999084464`},{375.03243880861237`,129.76363885253733`}
 };
@@ -7490,10 +7411,6 @@ debugDoVerbose[Length[data]];
 debugDoVerbose[Length[DeleteDuplicates@data]];
 data=Round[Sort[Sort[data,#1[[2]]<#2[[2]]&],#1[[1]]<#2[[1]]&],0.001];
 debugDoVerbose[data];
-TableForm[data];
-debugMakePlots@ListPlot[data,PlotLabel->"raw points",AxesLabel->{"",""}];
-Length[data];
-Length[DeleteDuplicates@data];
 
 
 (* ::Input::Initialization:: *)
@@ -7503,13 +7420,10 @@ xDataMaxPlot=\[Lambda]ThisMaxRef;
 xDataPlotRangeMin=xDataMinPlot-5;
 xDataPlotRangeMax=xDataMaxPlot+5;
 typicalHPKMPPCPDE=window[x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef]*doInterpolateFromGraphicsData[200,900,0,60,69.5,375.6,109.,414.6,data,False];
-debugMakePlots@ListPlot[data,PlotLabel->"raw points",AxesLabel->{"",""}];
 debugMakePlotsPrint@Plot[typicalHPKMPPCPDE[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},
 PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,100}},AxesLabel->labelEffVsNm];
 pdeMPPCHPKWavLen=Table[ {x,   Max[0,typicalHPKMPPCPDE[x]]},{x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef,5}];
-debugMakePlots@ListPlot[pdeMPPCHPKWavLen];
 MPPCHPKEnergyData=Map[{\[Epsilon][#[[1]]],#[[2]]/100}&,pdeMPPCHPKWavLen];
-debugMakePlots@ListPlot[MPPCHPKEnergyData];
 On[InterpolatingFunction::dmval];
 
 
@@ -46685,22 +46599,16 @@ On[InterpolatingFunction::dmval];
 (* ::Input::Initialization:: *)
 tagDataPlot="LAPPD126";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
 
 (* ::Input::Initialization:: *)
-border={{620,2749},{3536,2749},{3541,453},{615,451}};
 data={{2633,1273},{2604,1310},{2531,1390},{2492,1448},{2427,1557},{2401,1599},{2331,1690},{2315,1750},{2240,1872},{2216,1932},{2201,1966},{2130,2119},{2102,2169},{2057,2302},{2011,2421},{2037,2364},{1985,2473},{1914,2549},{1828,2557},{1735,2533},{1641,2528},{1545,2531},{1427,2518},{1037,2153},{1079,2169},{3533,662},{3497,672},{3450,683},{3398,698},{3344,722},{3252,755},{3161,823},{3047,896},{2966,961},{2854,1042},{2758,1135},{2664,1224},{2568,1354},{2466,1495},{2367,1646},{2276,1810},{2175,2010},{2083,2239},{1956,2520},{1883,2567},{1792,2546},{1690,2533},{1586,2528},{1485,2536},{1378,2505},{1347,2481},{1305,2481},{1279,2455},{1256,2403},{1237,2364},{1219,2335},{1198,2309},{1170,2268},{1154,2239},{1115,2200},{1102,2177}};
 debugDoVerbose[Length[data]];
 debugDoVerbose[Length[DeleteDuplicates@data]];
 data=Round[Sort[Sort[data,#1[[2]]<#2[[2]]&],#1[[1]]<#2[[1]]&],0.001];
 debugDoVerbose[data];
-TableForm[data];
-debugMakePlots@ListPlot[data,PlotLabel->"raw points",AxesLabel->{"",""}];
-debugMakePlots@Length[data];
-debugMakePlots@Length[DeleteDuplicates@data];
 
 
 (* ::Input::Initialization:: *)
@@ -46711,14 +46619,11 @@ xDataMaxPlot=\[Lambda]ThisMaxRef;
 xDataPlotRangeMin=xDataMinPlot-5;
 xDataPlotRangeMax=xDataMaxPlot+5;
 typicalLAPPDTMPDE=window[x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef]*doInterpolateFromGraphicsData[100,700,0,0.4,618,3539,452,2749,data,False];
-debugMakePlots@ListPlot[data,PlotLabel->"raw points",AxesLabel->{"",""}];
 debugMakePlotsPrint@Plot[typicalLAPPDTMPDE[x],{x,xDataPlotRangeMin,xDataPlotRangeMax},
 PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,1}},AxesLabel->labelEffVsNm];
 (*MUST INSERT LAPPDTMCE: IN DEFINITION OF typicalLAPPDTMPDE DOES NOT WORK*)
 pdeLAPPDTMWavLen=Table[ {x,   Max[0,LAPPDTMCE*typicalLAPPDTMPDE[x]]},{x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef,5}];
-debugMakePlots@ListPlot[pdeLAPPDTMWavLen];
 LAPPDTMEnergyData=Map[{\[Epsilon][#[[1]]],#[[2]]}&,pdeLAPPDTMWavLen];
-debugMakePlots@ListPlot[LAPPDTMEnergyData];
 On[InterpolatingFunction::dmval];
 
 
@@ -46729,7 +46634,6 @@ On[InterpolatingFunction::dmval];
 (* ::Input::Initialization:: *)
 tagDataPlot="Mirror reflectivity RICH1 2022 sample";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107114,8 +107018,6 @@ data={
 {038.559,193.894},{042.917,196.241},(*{046.270,198.588},*){051.970,212.335},{053.647,222.729},{055.659,238.153},{061.024,266.318},{062.029,270.677},{066.053,281.406},{069.071,287.441},{074.100,293.812},{078.794,297.500},{086.506,300.853},{093.547,303.536},{103.941,306.218},{113.665,306.889},{124.395,306.218},{135.124,305.883},{143.842,303.200},{155.912,302.530},{161.948,300.853},{173.683,299.512},{178.713,298.506},{190.113,295.824},{201.513,292.136},{211.236,289.453},{218.948,287.441},{226.660,282.077},{234.372,281.071},{242.084,278.053},{250.466,274.030},{258.178,270.006},{267.566,267.324},{273.937,266.318},{279.972,265.312},{288.019,262.965},{295.396,261.288},{305.790,257.600},{310.484,255.588},{316.184,253.912},{319.873,253.576},{325.573,251.229},{333.955,248.212},{339.990,245.529},{347.367,244.859},{352.732,242.176},{362.791,238.488},{375.197,232.453}
 };
 data=Sort[Sort[data,#1[[2]]<#2[[2]]&],#1[[1]]<#2[[1]]&];
-TableForm[data];
-debugMakePlots@ListPlot[data,PlotLabel->"raw points",AxesLabel->{"",""}];
 
 
 (* ::Input::Initialization::Closed:: *)
@@ -107140,28 +107042,12 @@ debugDoVerbose[plotRefl=debugMakePlots@Plot[averageMirrorReflectivityFunctionWav
 
 (* ::Input::Initialization:: *)
 
-(*patch: change to Report.nb and goes back after // messes-up grouping? *)
-(*newStyleSheet["Report.nb"];*)
-
-
-
-
-
 If[TrueQ[inputDataForRICH$MakePlots],exportGraphicsToPDF[plotRefl,"mirror-reflectivity","",""]](*2026-12-01: only with the plots on (inputDataForRICH$MakePlots): it printed an export button at each SETUP*)
-
-
-
-(*newStyleSheet["myStyle.nb"];*)
 
 
 (* ::Input::Initialization:: *)
 averageMirrorReflectivityFunctionEnergy[\[Epsilon]_]=averageMirrorReflectivityFunctionWavLen[x]/.x->\[Lambda][\[Epsilon]];
 debugMakePlotsPrint@Plot[averageMirrorReflectivityFunctionEnergy[x],{x,\[Epsilon][xDataMinPlot],\[Epsilon][xDataMaxPlot]},AxesLabel->{"\[Lambda] (nm)","reflectivity"},PlotRange->{0,1}];
-
-
-(* ::Input::Initialization:: *)
-debugMakePlots@\[Epsilon][xDataMinPlot];
-debugMakePlots@\[Epsilon][xDataMaxPlot];
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -107171,20 +107057,8 @@ debugMakePlots@\[Epsilon][xDataMaxPlot];
 (* ::Input::Initialization:: *)
 tagDataPlot="AEROGEL radiator";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
-
-
-(* ::Section::Closed:: *)
-(*OLD*)
-
-
-(* ::Input::Initialization:: *)
-(*nRefrAerglDat={
-{0.18`,1.0310229783854632`},{0.2`,1.0308706786392787`},{0.22`,1.0307589532854349`},{0.24`,1.0306745170777567`},{0.26`,1.0306091260056796`},{0.28`,1.030557438274302`},{0.3`,1.0305158663268024`},{0.32`,1.03048192682945`},{0.34`,1.030453855775805`},{0.36`,1.0304303717552123`},{0.38`,1.0304105255135798`},{0.4`,1.0303936015933821`},{0.405`,1.0303897600770604`},{0.42`,1.030379052396211`},{0.44`,1.030366452990163`},{0.46`,1.0303554695166923`},{0.48`,1.0303458367084932`},{0.5`,1.0303373416318722`},{0.52`,1.0303298117574788`},{0.54`,1.03032310608971`},{0.56`,1.0303171084895593`},{0.58`,1.030311722591812`},{0.6`,1.0303068678955958`},{0.62`,1.030302476728433`},{0.64`,1.0302984918675266`},{0.66`,1.0302948646604657`},{0.68`,1.0302915535289543`},{0.7`,1.030288522768825`}
-};
-Map[{#[[1]],nf@#[[2]]}&,nRefrAerglDat]//TableForm*)
 
 
 (* ::Section::Closed:: *)
@@ -107203,11 +107077,6 @@ nRefrAergl[\[Lambda]_]:= Sqrt[1 +((  0.05639+0.005)*(\[Lambda]/1000)^2)/((\[Lamb
 nRefrAerglDat={
 {1.77114`,1.03054`},{1.79681`,1.03054`},{1.82324`,1.03055`},{1.85045`,1.03055`},{1.87848`,1.03056`},{1.90738`,1.03057`},{1.93719`,1.03057`},{1.96794`,1.03058`},{1.99968`,1.03059`},{2.03246`,1.0306`},{2.06633`,1.03061`},{2.10136`,1.03062`},{2.13759`,1.03063`},{2.17509`,1.03064`},{2.21393`,1.03065`},{2.25418`,1.03066`},{2.29593`,1.03067`},{2.33925`,1.03068`},{2.38423`,1.0307`},{2.43098`,1.03071`},{2.4796`,1.03073`},{2.5302`,1.03074`},{2.58292`,1.03076`},{2.63787`,1.03078`},{2.69522`,1.0308`},{2.75511`,1.03082`},{2.81773`,1.03084`},{2.88326`,1.03086`},{2.9519`,1.03089`},{3.0239`,1.03092`},{3.0995`,1.03095`},{3.17897`,1.03098`},{3.26263`,1.03102`},{3.35081`,1.03105`},{3.44389`,1.03109`},{3.54229`,1.03114`},{3.64647`,1.03119`},{3.75697`,1.03124`},{3.87437`,1.0313`},{3.99935`,1.03137`},{4.13267`,1.03144`},{4.27517`,1.03152`},{4.42786`,1.03161`},{4.59185`,1.03171`},{4.76846`,1.03182`},{4.9592`,1.03195`},{5.16583`,1.03209`},{5.39043`,1.03226`},{5.63545`,1.03245`},{5.90381`,1.03267`},{6.199`,1.03293`}
 };
-debugMakePlots[TableForm@Map[{#[[1]],nf@#[[2]]}&,nRefrAerglDat]];
-
-
-(* ::Input::Initialization:: *)
-debugMakePlots@Plot[{nRefrAergl[\[Lambda]]},{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},AxesLabel->{"\[Lambda] (nm)","refractive index"}];
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -107217,7 +107086,6 @@ debugMakePlots@Plot[{nRefrAergl[\[Lambda]]},{\[Lambda],\[Lambda]ThisMinRef,\[Lam
 (* ::Input::Initialization:: *)
 tagDataPlot="QUARTZ";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107229,10 +107097,6 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 (*https://refractiveindex.info/?shelf=glass&book=fused_silica&page=Malitson*)
 (*n_absolute:false//wavelength_vacuum:false//temperature:20 \[Degree]C*)
 nRefrFQrtz[\[Lambda]_]:=Sqrt[1+0.6961663/(1-(0.0684043/(\[Lambda]/1000))^2)+0.4079426/(1-(0.1162414/(\[Lambda]/1000))^2)+0.8974794/(1-(9.896161/(\[Lambda]/1000))^2)];
-
-
-(* ::Input::Initialization:: *)
-debugMakePlots@Plot[{nRefrFQrtz[\[Lambda]]},{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},PlotRange->{0.999,All}];
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -107251,7 +107115,6 @@ debugMakePlots@Plot[{nRefrFQrtz[\[Lambda]]},{\[Lambda],\[Lambda]ThisMinRef,\[Lam
 (* ::Input::Initialization:: *)
 tagDataPlot="Gas Radiators";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107268,8 +107131,6 @@ Note that this \[Lambda] is the vacuum wavelength, not that in the material itse
 *)
 (**)
 (**)
-(*superClearSet[theRealCf];
-superClearSet[theFullCf];*)
 Unprotect[theRealCf,theFullCf,cfFromSTPToReferenceCavern,referenceCavernTemp,referenceCavernPres];
 ClearAll[theRealCf,theFullCf,cfFromSTPToReferenceCavern,referenceCavernTemp,referenceCavernPres];
 (**)
@@ -107309,18 +107170,6 @@ Protect[theRealCf,theFullCf,cfFromSTPToReferenceCavern,referenceCavernTemp,refer
 (*,theRealGasTempKelv,theRealGasPresMbar*)(*DO NOT PROTECT theRealGas ... can  be changed later*)];
 
 
-(* ::Input::Initialization:: *)
-cfToReferenceCavernTest={
-gasRefrIndexCorrectionFactorFunction[referenceCavernPres+15,referenceCavernTemp+25],
-gasRefrIndexCorrectionFactorFunction[referenceCavernPres+00,referenceCavernTemp+25],
-gasRefrIndexCorrectionFactorFunction[referenceCavernPres-15,referenceCavernTemp+25],
-gasRefrIndexCorrectionFactorFunction[referenceCavernPres+15,referenceCavernTemp+25],
-gasRefrIndexCorrectionFactorFunction[referenceCavernPres+00,referenceCavernTemp+25],
-gasRefrIndexCorrectionFactorFunction[referenceCavernPres-15,referenceCavernTemp+25]
-};
-debugDoVerbose[(Max@cfToReferenceCavernTest-Min@cfToReferenceCavernTest)/Mean@cfToReferenceCavernTest];
-
-
 (* ::Section::Closed:: *)
 (*Helium*)
 
@@ -107328,7 +107177,6 @@ debugDoVerbose[(Max@cfToReferenceCavernTest-Min@cfToReferenceCavernTest)/Mean@cf
 (* ::Input::Initialization:: *)
 tagDataPlot="Helium";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107342,12 +107190,7 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 (*https://refractiveindex.info/?shelf=main&book=He&page=Borzsonyi*)
 (*He*)
 ClearAll[nRefrHe0];
-(*theRealGasPresMbarHe= 1*theRealGasPresMbar;*)(*real Pres, specific gas variable*)
-(*theRealGasTempKelvHe= 1*theRealGasTempKelv;*)(*real Temp, specific gas variable*)
 nRefrHe0[\[Lambda]_]:=precisionify[1+((0.01470091)/((423.98)-(\[Lambda]/1000)^-2))*theFullCf];(*use =, not := if you change cfHe later!*)
-nf[nRefrHe0[\[Lambda]ThisMinRef],11,8];
-nf[nRefrHe0[\[Lambda]ThisMaxRef],11,8];
-debugMakePlots@Plot[nRefrHe0[\[Lambda]]-1,{\[Lambda],400,999},Ticks->Automatic];
 
 
 (* ::Input::Initialization:: *)
@@ -107393,16 +107236,8 @@ debugDoVerbose[ff[600/1000]//NumberForm[#,16]&];
 debugDoVerbose[gg[600]//NumberForm[#,16]&];
 debugDoVerbose[ff[800/1000]//NumberForm[#,16]&];
 debugDoVerbose[gg[800]//NumberForm[#,16]&];
-debugMakePlots@Plot[gg[\[Lambda]]-1,{\[Lambda],400,999},Ticks->Automatic];
 debugDoVerbose[nf[gg[\[Lambda]ThisMinRef],11,8]];
 debugDoVerbose[nf[gg[\[Lambda]ThisMaxRef],11,8]];
-
-
-(* ::Input::Initialization:: *)
-(*=============================================================================================================*)
-(*compare*)
-(*=============================================================================================================*)
-Table[(gg[\[Lambda]]-1)/(nRefrHe0[\[Lambda]]-1),{\[Lambda],400,999,50}];
 
 
 (* ::Input::Initialization:: *)
@@ -107411,12 +107246,6 @@ Table[(gg[\[Lambda]]-1)/(nRefrHe0[\[Lambda]]-1),{\[Lambda],400,999,50}];
 (*=============================================================================================================*)
 ClearAll[nRefrHe];
 nRefrHe[\[Lambda]_]:=precisionify[gg[\[Lambda]]];
-nf[nRefrHe[\[Lambda]ThisMinRef],11,8];
-nf[nRefrHe[\[Lambda]ThisMaxRef],11,8];
-(*printD@theRealGasPresMbarHe;
-printD@theRealGasTempKelvHe;
-printD@cfHe;*)
-debugMakePlots@Plot[nRefrHe[\[Lambda]]-1,{\[Lambda],400,999},Ticks->Automatic];
 
 
 (* ::Section::Closed:: *)
@@ -107426,7 +107255,6 @@ debugMakePlots@Plot[nRefrHe[\[Lambda]]-1,{\[Lambda],400,999},Ticks->Automatic];
 (* ::Input::Initialization:: *)
 tagDataPlot="Neon";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107438,17 +107266,8 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 (*=============================================================================================================*)
 (*https://refractiveindex.info/?shelf=main&book=Ne&page=Bideau-Mehu*)
 (*Ne*)
-(*theRealGasPresMbarNe= 1*theRealGasPresMbar;*)(*real Pres, specific gas variable*)
-(*theRealGasTempKelvNe= 1*theRealGasTempKelv;*)(*real Temp, specific gas variable*)
-(*cfNe=gasRefrIndexCorrectionFactorFunction[theRealGasPresMbarNe,theRealGasTempKelvNe];*)
 ClearAll[nRefrNe];
 nRefrNe[\[Lambda]_]:=precisionify[1+((0.00128145)/((184.661)-(\[Lambda]/1000)^-2)+(0.0220486)/((376.840)-(\[Lambda]/1000)^-2))*theFullCf];
-nf[nRefrNe[\[Lambda]ThisMinRef],11,8];
-nf[nRefrNe[\[Lambda]ThisMaxRef],11,8];
-(*printD@theRealGasPresMbarNe;
-printD@theRealGasTempKelvNe;
-printD@cfNe;*)
-debugMakePlots@Plot[nRefrNe[\[Lambda]]-1,{\[Lambda],140,546},Ticks->Automatic];
 
 
 (* ::Section::Closed:: *)
@@ -107458,7 +107277,6 @@ debugMakePlots@Plot[nRefrNe[\[Lambda]]-1,{\[Lambda],140,546},Ticks->Automatic];
 (* ::Input::Initialization:: *)
 tagDataPlot="AIR";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107474,7 +107292,6 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 (* ::Input::Initialization:: *)
 tagDataPlot=" \!\(\*SubscriptBox[\(C\), \(2\)]\)\!\(\*SubscriptBox[\(F\), \(6\)]\) ";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107485,7 +107302,6 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 (*OK formula con \[Lambda] in nm!!!*)
 ClearAll[nRefrC2F06];
 nRefrC2F06[\[Lambda]_]:=precisionify[1+((0.18994*10^-6)/((65.47)^-2-(\[Lambda])^-2))*theFullCf];
-debugMakePlots@Plot[nRefrC2F06[\[Lambda]],{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef}];
 
 
 (* ::Section::Closed:: *)
@@ -107495,7 +107311,6 @@ debugMakePlots@Plot[nRefrC2F06[\[Lambda]],{\[Lambda],\[Lambda]ThisMinRef,\[Lambd
 (* ::Input::Initialization:: *)
 tagDataPlot=" \!\(\*SubscriptBox[\(CO\), \(2\)]\) ";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107515,7 +107330,6 @@ w[[1]]*6.99100*10^-2/(166.175-(\[Lambda]/1000)^-2)+w[[2]]*1.44720*10^-3/(79.609-
 (* ONLY USE THE FIRST TWO TERMS.... // OTHERWISE NEED TO GO TO NUMERICAL INTEGRATIONS *)
 w[[3]]*6.42941*10^-5/(56.3064-(\[Lambda]/1000)^-2)+w[[4]]*5.21306*10^-5/(46.0196-(\[Lambda]/1000)^-2)+w[[5]]*1.46847*10^-6/(0.0584738-(\[Lambda]/1000)^-2)
 )*theFullCf];
-Simplify[FunctionDomain[nRefrC1O02All[\[Lambda]],\[Lambda]],\[Lambda]>0];
 Do[
 w={0,0,0,0,0};
 w[[k]]=1;
@@ -107526,13 +107340,9 @@ debugMakePlotsPrint@Plot[nRefrC1O02All[\[Lambda]],{\[Lambda],\[Lambda]ThisMinRef
 ];
 w={1,1,0,0,0};(* ONLY USE THE FIRST TWO TERMS.... // OTHERWISE NEED TO GO TO NUMERICAL INTEGRATIONS *)
 nRefrC1O02[\[Lambda]_]=nRefrC1O02All[\[Lambda]];
-(*debugDoVerbose[nRefrC1O02All[\[Lambda]]];*)
-(*debugDoVerbose[nRefrC1O02[\[Lambda]]];*)
 ,
 ClearAll[w]
 ];
-nf[nRefrC1O02[\[Lambda]ThisMinRef],11,8];
-nf[nRefrC1O02[\[Lambda]ThisMaxRef],11,8];
 
 
 (* ::Section::Closed:: *)
@@ -107542,7 +107352,6 @@ nf[nRefrC1O02[\[Lambda]ThisMaxRef],11,8];
 (* ::Input::Initialization:: *)
 tagDataPlot=" \!\(\*SubscriptBox[\(C\), \(4\)]\)\!\(\*SubscriptBox[\(F\), \(10\)]\) ";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107554,8 +107363,6 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 (*=============================================================================================================*)(*vacuum wavelength*)
 ClearAll[nRefrC4F10];
 nRefrC4F10[\[Lambda]_]:=precisionify[1+((0.25324*10^-6)/((73.7)^-2-(\[Lambda])^-2))*theFullCf];
-nf[nRefrC4F10[\[Lambda]ThisMinRef],11,8];
-nf[nRefrC4F10[\[Lambda]ThisMaxRef],11,8];
 
 
 (* ::Section::Closed:: *)
@@ -107565,7 +107372,6 @@ nf[nRefrC4F10[\[Lambda]ThisMaxRef],11,8];
 (* ::Input::Initialization:: *)
 tagDataPlot=" \!\(\*SubscriptBox[\(CF\), \(4\)]\) ";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107577,8 +107383,6 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 (*=============================================================================================================*)(*vacuum wavelength*)
 ClearAll[nRefrC1F04];
 nRefrC1F04[\[Lambda]_]:=precisionify[1+((0.12489*10^-6)/((61.8)^-2-(\[Lambda])^-2))*theFullCf];
-nf[nRefrC1F04[\[Lambda]ThisMinRef],11,8];
-nf[nRefrC1F04[\[Lambda]ThisMaxRef],11,8];
 
 
 (* ::Section::Closed:: *)
@@ -107588,7 +107392,6 @@ nf[nRefrC1F04[\[Lambda]ThisMaxRef],11,8];
 (* ::Input::Initialization:: *)
 tagDataPlot="Gas Radiators";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107608,19 +107411,12 @@ PlotRange->{0.999,All},PlotLegends->{Placed["Expressions",After]},Filling->None]
 debugDoVerbose[debugMakePlots@Plot[{nRefrC4F10[\[Lambda]]},{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},
 PlotRange->{nRefrC4F10[\[Lambda]ThisMaxRef],nRefrC4F10[\[Lambda]ThisMinRef]},PlotLegends->{Placed["Expressions",After]},Filling->None]];
 debugDoVerbose[debugMakePlots@Plot[ArcCos[1/x],{x,nRefrC4F10[\[Lambda]ThisMinRef],nRefrC4F10[\[Lambda]ThisMaxRef]},GridLines->Automatic]];
-(**)
-coeffDeltaThetaPerRefrIndex=(nRefrC4F10[\[Lambda]ThisMinRef]-nRefrC4F10[\[Lambda]ThisMaxRef])/(nRefrC4F10[\[Lambda]ThisMinRef]+nRefrC4F10[\[Lambda]ThisMaxRef]);
-debugDoVerbose@coeffDeltaThetaPerRefrIndex;
 
 
 (* ::Input::Initialization:: *)
-debugMakePlots@Plot[{nRefrC1F04[\[Lambda]]},{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},PlotRange->{nRefrC1F04[\[Lambda]ThisMaxRef],nRefrC1F04[\[Lambda]ThisMinRef]},PlotLegends->{Placed["Expressions",After]},Filling->None];
 debugDoVerbose[debugMakePlots@Plot[{nRefrC1F04[\[Lambda]]},{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},
 PlotRange->{nRefrC1F04[\[Lambda]ThisMaxRef],nRefrC1F04[\[Lambda]ThisMinRef]},PlotLegends->{Placed["Expressions",After]},Filling->None]];
 debugDoVerbose[debugMakePlots@Plot[ArcCos[1/x],{x,nRefrC1F04[\[Lambda]ThisMinRef],nRefrC1F04[\[Lambda]ThisMaxRef]},GridLines->Automatic]];
-(**)
-coeffDeltaThetaPerRefrIndex=(nRefrC1F04[\[Lambda]ThisMinRef]-nRefrC1F04[\[Lambda]ThisMaxRef])/(nRefrC1F04[\[Lambda]ThisMinRef]+nRefrC1F04[\[Lambda]ThisMaxRef]);
-debugDoVerbose@coeffDeltaThetaPerRefrIndex;
 
 
 (* ::Section::Closed:: *)
@@ -107630,7 +107426,6 @@ debugDoVerbose@coeffDeltaThetaPerRefrIndex;
 (* ::Input::Initialization:: *)
 tagDataPlot="Gas Radiators - velocities";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107667,21 +107462,6 @@ vgHe[\[Lambda]_]:=Evaluate[1/(nRefrHe[\[Lambda]]-\[Lambda]*D[nRefrHe[\[Lambda]],
 vgNe[\[Lambda]_]:=Evaluate[1/(nRefrNe[\[Lambda]]-\[Lambda]*D[nRefrNe[\[Lambda]],\[Lambda]])](*Evaluate to avoid problems later with Plot || := -->> =*);
 
 
-(* ::Subsection::Closed:: *)
-(*plots*)
-
-
-(* ::Input::Initialization:: *)
-(**)
-debugMakePlots@Plot[{1000000*(vpC4F10[\[Lambda]]-vgC4F10[\[Lambda]])/(vpC4F10[\[Lambda]]+vgC4F10[\[Lambda]])/2},{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},PlotRange->All,PlotLegends->{Placed["Expressions",After]},Filling->None];
-debugMakePlots@Plot[{1000000*(vpFQrtz[\[Lambda]]-vgFQrtz[\[Lambda]])/(vpFQrtz[\[Lambda]]+vgFQrtz[\[Lambda]])/2},{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},PlotRange->All,PlotLegends->{Placed["Expressions",After]},Filling->None];
-
-
-(* ::Input::Initialization:: *)
-debugMakePlots@Plot[{vpC1O02[\[Lambda]],vpC4F10[\[Lambda]],vpC1F04[\[Lambda]],vgC1O02[\[Lambda]],vgC4F10[\[Lambda]],vgC1F04[\[Lambda]]},{\[Lambda],\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef},PlotRange->{0.997,1},PlotLegends->{Placed["Expressions",After]},Filling->None];
-(**)
-
-
 (* ::Section::Closed:: *)
 (*plot yields*)
 
@@ -107689,7 +107469,6 @@ debugMakePlots@Plot[{vpC1O02[\[Lambda]],vpC4F10[\[Lambda]],vpC1F04[\[Lambda]],vg
 (* ::Input::Initialization:: *)
 tagDataPlot="Gas Radiators - yields";
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
@@ -107716,20 +107495,8 @@ debugDoVerbose[theChrYieldConstant*theConstantWavLenFromToEnergy*NIntegrate[(1-(
 (* ::Input::Initialization:: *)
 debugDoVerbose[tagDataPlot="PDE"];
 debugDoVerbose[" tagDataPlot           = ",tagDataPlot];
-debugDoVerbose[" thisDataPlotInset     = ",thisDataPlotInset];
 debugDoVerbose[" thisGraphicsInsetText = ",thisGraphicsInsetText];
 debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
-
-
-(* ::Input::Initialization:: *)
-
-
-(* ::Input::Initialization:: *)
-LAPPDTMEnergyDataSave=LAPPDTMEnergyData;
-MAPMT22EnergyDataSave=MAPMT22EnergyData;
-MPPCHPKEnergyDataSave=MPPCHPKEnergyData;
-SIPMFBKEnergyDataSave=SIPMFBKEnergyData;
-
 
 
 (* ::Input::Initialization::Closed:: *)
@@ -107783,9 +107550,6 @@ SIPMFBKEnergyDataToWavLenInterpolFix[\[FormalX]]
 },{\[FormalX],\[Lambda]MinRef,\[Lambda]MaxRef,1}]
 ];
 (**)
-resExport=Join[{{"\[Lambda] (nm)","LAPPDTM","MAPMT22","MPPCHPK","SIPMFBK"}},
-Transpose@Join[{theLambda},Transpose[Round[data[[;;,2;;]],0.00001]]]];
-(**)
 
 
 (* ::Input::Initialization:: *)
@@ -107808,12 +107572,6 @@ SIPMFBKEnergyData=SIPMFBKEnergyDataNew;
 Protect[LAPPDTMEnergyData,MAPMT22EnergyData,MPPCHPKEnergyData,SIPMFBKEnergyData];
 
 
-(* ::Input::Initialization:: *)
-(* DEBUG *)
-(*Print@TableForm[Short@resExport,TableAlignments->Center];*)
-(*Print@Iconize[TableForm@resExport];*)
-
-
 (* ::Subtitle::Initialization::Closed:: *)
 (*post-eval checks*)
 
@@ -107823,7 +107581,7 @@ debugDoVerbose["post-eval checks"];
 
 
 (* ::Input::Initialization:: *)
-Clear[tagDataPlot,thisDataPlotInset];
+Clear[tagDataPlot];
 
 
 (* ::Input::Initialization:: *)

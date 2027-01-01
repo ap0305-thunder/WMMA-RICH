@@ -54,8 +54,6 @@ expr];
 
 (* ::Input::Initialization:: *)
 ClearLoadLog[]
-(* $LoadLog *)
-(* Dataset[$LoadLog]*)
 SummarizeLoads[]
 
 
@@ -64,30 +62,9 @@ SummarizeLoads[]
 
 
 (* ::Input::Initialization:: *)
-(*TO FIX*)
-(*SetDirectory[NotebookDirectory[]];Needs["packageLoadDebugger`"];installPackageLoadDebugger[];clearPackageLoadLog[]*)
-
-
-(* ::Input::Initialization:: *)
-(*TO FIX*)
-(*Needs["myNotebookInit`"];*)(*check with loadMyFile: with package can use Needs instead; with notebook need to Get*)
-(*Needs["base`"];*)(*check with loadMyFile: with package can use Needs instead; with notebook need to Get*)
-(*Needs["statDataAnal`"];*)(*check with loadMyFile: with package can use Needs instead; with notebook need to Get*)
-(**)
-
-
-(* ::Input::Initialization:: *)
-(*Off[Unset::norep];*)(*for superClearSet complaints...*)
-
-
-(* ::Input::Initialization:: *)
 (* ::Section::Initialization::*)
 (*Notebook bootstrap (WL 14.3)*)
 (* The common notebook bootstrap is owned by LoadProject.wl. *)
-
-
-(* ::Input::Initialization:: *)
-(*cellStylesScannerPalette*)
 
 
 (* ::Input::Initialization:: *)
@@ -128,9 +105,6 @@ If[TrueQ[Global`$RICHVerboseLoad],myNotebookInit`prettyPrintedCellStyleNumber];
 
 (* ::Subsubtitle::Closed:: *)
 (*END*)
-
-
-(* ::Input::Initialization:: *)
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -194,38 +168,12 @@ SetOptions[TableForm,TableAlignments->Center](*works?????*);
 (*authorTools*)
 
 
-(* ::Input::Initialization:: *)
-(*<<AuthorTools`OpenAuthorTool[]*)
-
-
 (* ::Subtitle::Initialization::Closed:: *)
 (*END ALL SETUP*)
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)
 (*END*)
-
-
-(* ::Input::Initialization:: *)
-(**)
-(*NotebookDelete[Cells[nb,CellStyle\[Rule]{"Output"}]];*)
-(*NotebookDelete[Cells[nb,GeneratedCell\[Rule]True]];*)
-(*FrontEndExecute[FrontEndToken["DeleteGeneratedCells"]]*)
-(**)
-(**)
-(*FrontEndExecute[FrontEndToken[nb,"SelectAll"]];*)
-(*FrontEndTokenExecute["SelectionCloseAllGroups"];*)
-(*FrontEndTokenExecute["SelectionOpenAllGroups"]*)
-(**)
-
-
-(* ::Input::Initialization:: *)
-Cells[CellStyle->{"MSG","Message"}]
-(*Cells[CellStyle\[Rule]{"Print","Output"}]*)
-
-
-(* ::Input::Initialization:: *)
-(*bigBanner[" killStop "];killStop*)
 
 
 (* ::Title::Initialization::Closed:: *)
@@ -270,7 +218,6 @@ EndPackage[];
 checkNewCreatedSymbols[]
 (**)
 Notation`AutoLoadNotationPalette=False;(*BEFORE LOADING Notations!*)
-(*Notation`AutoLoadNotationPalette=True;*)(*BEFORE LOADING Notations!*)
 Needs["Notation`"];
 Off[Symbolize::bsymbexs];(*FIX 2026-10-28: only after Needs["Notation`"]; before it, this line created Global`Symbolize and Notation` printed a shadowing message*)
 (**)
@@ -289,29 +236,6 @@ Symbolize[ParsedBoxWrapper[SubscriptBox["\[ScriptCapitalD]", "\[Lambda]"]]]
 Symbolize[ParsedBoxWrapper[SubscriptBox["\[ScriptCapitalF]", "\[Theta]"]]]
 Symbolize[ParsedBoxWrapper[SubscriptBox["\[ScriptCapitalD]", "\[Theta]"]]]
 (**)
-FullForm[NotationTemplateTag[Subscript[n, s]]]
-FullForm[NotationTemplateTag[Subscript[n, \[Sigma]]]]
-FullForm[NotationTemplateTag[Subscript[f, \[Sigma]]]]
-FullForm[NotationTemplateTag[Subscript[\[Lambda], 1]]]
-FullForm[NotationTemplateTag[Subscript[\[Lambda], 2]]]
-FullForm[NotationTemplateTag[Subscript[\[Delta]\[Theta], R]]]
-FullForm[NotationTemplateTag[\!\(\*SubsuperscriptBox[\(\[Sigma]\), \(R\), \(\[Infinity]\)]\)]]
-FullForm[NotationTemplateTag[Subscript[\[ScriptCapitalF], \[Lambda]]]]
-FullForm[NotationTemplateTag[Subscript[\[ScriptCapitalD], \[Lambda]]]]
-FullForm[NotationTemplateTag[Subscript[\[ScriptCapitalF], \[Theta]]]]
-FullForm[NotationTemplateTag[Subscript[\[ScriptCapitalD], \[Theta]]]]
-(**)
-FullForm[Subscript[n, s]]
-FullForm[Subscript[n, \[Sigma]]]
-FullForm[Subscript[f, \[Sigma]]]
-FullForm[Subscript[\[Lambda], 1]]
-FullForm[Subscript[\[Lambda], 2]]
-FullForm[Subscript[\[Delta]\[Theta], R]]
-FullForm[\!\(\*SubsuperscriptBox[\(\[Sigma]\), \(R\), \(\[Infinity]\)]\)]
-FullForm[Subscript[\[ScriptCapitalF], \[Lambda]]]
-FullForm[Subscript[\[ScriptCapitalD], \[Lambda]]]
-FullForm[Subscript[\[ScriptCapitalF], \[Theta]]]
-FullForm[Subscript[\[ScriptCapitalD], \[Theta]]]
 (*2026-12-01: the test prints of the symbolized subscripts are removed*)
 (**)
 On[Symbolize::bsymbexs];
@@ -328,11 +252,6 @@ checkNewCreatedSymbols[]
 
 (* ::Input::Initialization:: *)
 fullRationalize=Rationalize[#,0]&;
-
-
-(* ::Input::Initialization:: *)
-(*ClearAll[thisDataPlotInset];*)
-(**)
 
 
 (* ::Subtitle::Initialization:: *)
@@ -361,22 +280,12 @@ fullRationalize=Rationalize[#,0]&;
 
 
 (* ::Input::Initialization:: *)
-Names["*EnergyData*"]//TableForm
-Names["*label*"]//TableForm
-Names["*nRefr*"]//TableForm
-Names["*theRef*"]//TableForm
-Names["*refrI*"]//TableForm
-
-
-(* ::Input::Initialization:: *)
-allSensorsPDEEnergyData={LAPPDTMEnergyData,MAPMT22EnergyData,MPPCHPKEnergyData,SIPMFBKEnergyData};
 allSensorsPDEWavLenData={
 Map[{\[Lambda][#[[1]]],#[[2]]}&,LAPPDTMEnergyData],
 Map[{\[Lambda][#[[1]]],#[[2]]}&,MAPMT22EnergyData],
 Map[{\[Lambda][#[[1]]],#[[2]]}&,MPPCHPKEnergyData],
 Map[{\[Lambda][#[[1]]],#[[2]]}&,SIPMFBKEnergyData]
 };
-Interpolation/@allSensorsPDEEnergyData
 
 
 (* ::Input::Initialization:: *)
@@ -412,38 +321,17 @@ exportGraphicsToPDF[plot,"allSensorsPDEWavLenData","","",False];
 (* ::Input::Initialization:: *)
 (*fixed data calculated by calcAllRadiators*)
 (**)
-theWavLen1={200.0,200.0,200.0,200.0,200.0};
-theWavLen2={700.0,700.0,700.0,700.0,700.0};
-theWavLenMean={346.3,347.7,345.4,347.4,350.2};
-theWavLenMedian={305.4,307.2,304.4,306.9,310.3};
 nRefrAtTheWavLen1={1.0015657,1.0005187,1.0005132,1.5505055,1.0308707};
 nRefrAtTheWavLenMedian={1.0014367,1.0004890,1.0004633,1.4859271,1.0304975};
-nRefrAtTheWavLenMean={1.0014173,1.0004845,1.0004558,1.4773295,1.0304414};
 nRefrAtTheWavLen2={1.0013682,1.0004729,1.0004373,1.4552925,1.0302885};
 (**)
 (*===================================================================================*)
 (*DETECTOR SETUP // TO BE CHECKED LATER FOR SPECIFIC APPLICATIONS*)
 (*===================================================================================*)
-debugPrintD@theWavLen1;
-debugPrintD@theWavLen2;
-debugPrintD@theWavLenMean;
-debugPrintD@theWavLenMedian;
 debugPrintD@nRefrAtTheWavLen1;
 debugPrintD@nRefrAtTheWavLen2;
-debugPrintD@nRefrAtTheWavLenMean;
 debugPrintD@nRefrAtTheWavLenMedian;
 (**)
-
-
-(* ::Section::Closed:: *)
-(*momentum related things*)
-
-
-(* ::Input::Initialization:: *)
-(* momentum thr and asymptotic number of photons *)
-debugPrintD@momentumCherenkovThreshold[m,n];
-Plot[{Sin[thetaChrTheMax[n]]^2},{n,1.0001,1.0027},PlotRange->All,PlotLegends->"Expressions",GridLines->Automatic]
-Plot[{momentumCherenkovThreshold[m,n]/m},{n,1.0001,1.0027},PlotRange->All,PlotLegends->"Expressions",GridLines->Automatic]
 
 
 (* ::Subtitle:: *)

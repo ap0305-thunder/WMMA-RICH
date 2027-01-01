@@ -107,7 +107,6 @@ $RICHCalculatorOptionDefaults = <|
 (*keys that are switches of the cells (the others belong to the panel)*)
 switchKeys = {"doAllRichCalcFlag", "numSim", "richYieldCacheMode", "richYieldParallel", "yieldInputsLinked",
   "pMinTargetSignificance", "useChromaticRatioOne", "useChromaticRatioOneForRICH2", "experimentTags", "debugPrintEnabledFlag"};
-panelKeys = {"usePanel", "stopAfterSetup", "viewTag", "viewOpen"};
 
 (* ============================== INPUT DATA ============================== *)
 (*unit: the unit of the panel field when the written value is a Quantity (or a list of Quantities); None when the
@@ -312,7 +311,6 @@ RICHCalculatorInput[name_String, written_] := Module[{entry, inputs, x, v},
    f["name", value(*note*)] -> RowBox[{f, "[", RowBox[{"\"name\"", ",", value}], RowBox[{"(*", note, "*)"}], "]"}]:
    callArgs joins them again. Calls inside comments are ignored. *)
 writtenCells = <||>;     (*switch key or input name -> CellObject of the cell that writes it*)
-unreadableCells = <||>;  (*the same, when the value written there is not a plain value*)
 sandboxContext = "RICHCalculatorPanelDefaults`";
 layoutQ[b_] := StringQ[b] && StringMatchQ[b, (WhitespaceCharacter | "\[IndentingNewLine]") ...];
 commentQ[b_] := MatchQ[b, RowBox[{"(*", ___, "*)"}]];
@@ -348,13 +346,13 @@ boxValue[box_] := sandboxValue[box, StandardForm];
 textValue[s_String] := sandboxValue[s, InputForm];
 clearSandbox[] := With[{p = sandboxContext <> "*"}, Quiet[Remove[p]]];
 RICHCalculatorReadDefaults[nb_NotebookObject] := Module[{cells, nSw = 0, nIn = 0},
-  writtenCells = <||>; unreadableCells = <||>;
+  writtenCells = <||>;
   cells = Quiet @ Check[Cells[nb, CellStyle -> "Input"], {}];
   Scan[Function[cell, Scan[Function[call, With[{f = call[[1]], name = call[[2]]},
       If[StringQ[name] && ((f === "RICHCalculatorOption" && MemberQ[switchKeys, name]) ||
           (f === "RICHCalculatorInput" && KeyExistsQ[inputIndex, name])),
         With[{v = boxValue[call[[3]]]}, Which[
-          v === $Failed, unreadableCells[name] = cell,
+          v === $Failed, Null,
           f === "RICHCalculatorOption", writtenCells[name] = cell; $RICHCalculatorCellValues[name] = v; nSw++,
           True, writtenCells[name] = cell; $RICHCalculatorInputWritten[name] = v; nIn++]]]]],
     cellCalls[cellBoxes[Quiet @ NotebookRead[cell]]]]], cells];
