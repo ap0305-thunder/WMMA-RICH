@@ -7466,14 +7466,14 @@ pTag<>\"-\"<>thisTimeStamp<>\".pdf\"],outputB];\nExport[Global`RICHOutputPath\
 True: before the calculation make and save the chromatic fit of each chosen \
 experiment, with its own sensor (makeChromaFit, less than 1 s each). False: \
 the calculation uses the fits already saved in the output \
-folder*)\nmakeAllChromaFits=False;\nIf[makeAllChromaFits,Column[Map[makeChrom\
-aFit,experimentTags]]]", "Input", PageWidth :> Infinity, NumberMarks -> 
-                False, ExpressionUUID -> 
-                "0b0c0566-ed58-44d5-9b94-7c98de2f0c4c"], Cell[BoxData[
-                {RowBox[{RowBox[{RowBox[{"Do", "[", "\[IndentingNewLine]", 
-                       RowBox[{RowBox[{"doCalcAllExperiment", "[", RowBox[
-                          {RowBox[{"experimentTags", "[", RowBox[{"[", "i", 
-                          "]"}], "]"}], ",", RowBox[{"TrueQ", "[", 
+folder*)\nmakeAllChromaFits=True;\nIf[makeAllChromaFits,Column[Map[makeChroma\
+Fit,experimentTags]]]", "Input", PageWidth :> Infinity, NumberMarks -> False, 
+               ExpressionUUID -> "0b0c0566-ed58-44d5-9b94-7c98de2f0c4c"], 
+              Cell[BoxData[{RowBox[{RowBox[{RowBox[{"Do", "[", 
+                       "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"doCalcAllExperiment", "[", RowBox[{RowBox[
+                          {"experimentTags", "[", RowBox[{"[", "i", "]"}], 
+                          "]"}], ",", RowBox[{"TrueQ", "[", 
                           "debugPrintEnabledFlag", "]"}]}], "]"}], 
                          "\[IndentingNewLine]", ",", RowBox[{"{", RowBox[
                           {"i", ",", "1", ",", RowBox[{"Length", "[", 
@@ -8464,8 +8464,10 @@ and pMin, names of rich`", "*)"}]}], "\[IndentingNewLine]", RowBox[{"Plot",
                      " ", "of", " ", "the", " ", "list"}]}], "*)"}], 
                "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"theStudyTag", 
                      "=", "\"R1L-upg1\""}], ";"}], "\n", RowBox[
-                  {RowBox[{"doCalcAllExperiment", "[", RowBox[{"theStudyTag", 
-                       ",", "True", ",", "False"}], "]"}], ";"}], "\n", 
+                  {RowBox[{"thisSensor", "=", "\"MPPCHPK\""}], ";"}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[
+                    {"doCalcAllExperiment", "[", RowBox[{"theStudyTag", ",", 
+                       "True", ",", "False"}], "]"}], ";"}], "\n", 
                  RowBox[{RowBox[{"bigBanner", "[", RowBox[
                       {"\"ACTIVE EXPERIMENT for the cells below: \"", "<>", 
                        RowBox[{"currentExperiment", "[", "\"tag\"", "]"}]}], 
@@ -8511,9 +8513,8 @@ hand (iRICH=2)", "*)"}], "\n", RowBox[{RowBox[{"Print", "[", RowBox[
                    {RowBox[{"pdeWavLen", "=", "pdeMAPMT22WavLen0"}], ";"}], 
                   "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
                    {RowBox[{"pdeWavLen", "=", "pdeLAPPDTMWavLen0"}], ";"}], 
-                  "*)"}], "\[IndentingNewLine]", RowBox[{"(*", "*)"}]}], 
-              "\[IndentingNewLine]", RowBox[{RowBox[{"thisSensor", "=", 
-                  "\"MPPCHPK\""}], ";"}], "\[IndentingNewLine]", 
+                  "*)"}], "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
+                "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
               RowBox[{RowBox[{"pdeWavLen", "=", RowBox[{"Map", "[", 
                     RowBox[{RowBox[{RowBox[{"{", RowBox[{RowBox[{"#", "[", 
                           RowBox[{"[", "1", "]"}], "]"}], ",", RowBox[
@@ -9194,6 +9195,373 @@ SubscriptBox[\(\[CapitalDelta]\[Theta]\), \(chr\)]\)(mrad)\""}], "}"}]}],
                 "\[IndentingNewLine]", "]"}]}], "Input", CellLabel -> 
              "8/22/25 19:14:46 In[465]:=", ExpressionUUID -> 
              "bac02f29-58c3-714f-b68a-57513c15983f"]}, Closed]], 
+        Cell[CellGroupData[{Cell["chroma Evolution With Gamma", 
+            "Subsubtitle", ExpressionUUID -> 
+             "2a3c26fd-b97e-e148-8b4a-ab7b2687b4fc"], Cell[BoxData[""], 
+            "Input", CellLabel -> "In[2067]:=", ExpressionUUID -> 
+             "7619e169-5fe7-5248-9a0b-e800e6598c93"], 
+           Cell[CellGroupData[{Cell["model chromaEvolutionWithGamma", 
+               "Section", CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
+                "f62a9478-5f5e-3548-9f02-062e81db80b4"], Cell["(*2027-01-01: \
+points vel, sig of the fit for the RICH (iRICH) and the sensor (thisSensor) \
+chosen above, in less than 1 s. To repeat the model for another experiment: \
+change theStudyTag and thisSensor in the section which experiment?, then \
+select the bracket of the whole group CHROMATICA and press Shift+Enter; the \
+analytic calculations, now after this section, are not \
+needed*)\n{vel,sig}=chromaFitPoints[iRICH,thisSensor];", "Input", 
+               PageWidth :> Infinity, NumberMarks -> False, ExpressionUUID -> 
+                "93805f65-594a-4323-a9b8-e2a42902cee8"], Cell[BoxData[
+                {RowBox[{RowBox[{"(*", "2027-01-01: chromatic error (mrad) at \
+infinite momentum from calcRICHYield, for the RICH (iRICH) and the sensor \
+(thisSensor) of the fit below", "*)"}], "\n", RowBox[{"chromErrAsympt", "=", 
+                     RowBox[{"yieldComputedValue", "[", RowBox[{RowBox[
+                          {"StringReplace", "[", RowBox[{RowBox[{"If", "[", 
+                          RowBox[{RowBox[{"iRICH", "==", "1"}], ",", 
+                          "yieldTagR1MPPC", ",", "yieldTagR2MPPC"}], "]"}], 
+                          ",", RowBox[{"\"MPPCHPK\"", "->", "thisSensor"}]}], 
+                          "]"}], ",", "\"chrUncertainty (mrad)\""}], 
+                       "]"}]}]}]}], "Input"], Cell[BoxData[
+                {RowBox[{RowBox[{"(*", "2027-01-01: check: if the experiment \
+has another sensor than the fit, its chromatic error (mrad) is different", 
+                     "*)"}], "\n", RowBox[{"Print", "[", RowBox[
+                      {"\"chromatic error (mrad): sensor of the fit (\"", 
+                       ",", "thisSensor", ",", "\") \"", ",", 
+                       "chromErrAsympt", ",", "\"   experiment \"", ",", 
+                       RowBox[{"currentExperiment", "[", "\"tag\"", "]"}], 
+                       ",", "\" \"", ",", RowBox[{"1000", "*", RowBox[
+                          {RowBox[{"chromaSigmaVector", "[", "]"}], "[", 
+                          RowBox[{"[", "1", "]"}], "]"}]}]}], "]"}]}]}], 
+               "Input"], Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"--", 
+                      RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
+}]}]}]}]}]}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[
+                   {"(*", RowBox[{"model", " ", "chromaEvolutionWithGamma"}], 
+                    "*)"}], "\n", RowBox[{"(*", RowBox[{"--", RowBox[
+                       {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
+                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
+                          {"--", RowBox[{"--", RowBox[{"--", 
+                          "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
+}]}]}]}]}]}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", StyleBox[
+                   RowBox[{"(*", " ", RowBox[{RowBox[{"chromatic", " ", 
+                         RowBox[{"only", ":", " ", RowBox[{"for", " ", "HPK", 
+                          " ", "0.38"}]}]}], ";", " ", RowBox[{"for", " ", 
+                         "FBK", " ", RowBox[{"0.42", "."}]}]}], " ", "*)"}], 
+                   FontColor -> RGBColor[0.93, 0.27, 0.27], Background -> 
+                    RGBColor[0.95, 0.43, 0.96, 0.33]], StyleBox[
+                   "\[IndentingNewLine]", FontColor -> RGBColor[0.93, 0.27, 
+                     0.27], Background -> RGBColor[0.95, 0.43, 0.96, 0.33]], 
+                  StyleBox[RowBox[{"(*", RowBox[{RowBox[{"correctionFactor", 
+                         "=", RowBox[{"0.38", "/", "0.40978`"}]}], ";"}], 
+                     StyleBox[RowBox[{"*", ")"}]]}], FontColor -> RGBColor[
+                     0.93, 0.27, 0.27], Background -> RGBColor[0.95, 0.43, 
+                     0.96, 0.33]], StyleBox[RowBox[{"(*", RowBox[{"coherent", 
+                       ":", " ", RowBox[{"HPK", " ", "used", " ", "when", 
+                         " ", "getting", " ", "0.38"}]}], "*)"}], 
+                   FontColor -> RGBColor[0.93, 0.27, 0.27], Background -> 
+                    RGBColor[0.95, 0.43, 0.96, 0.33]], StyleBox[
+                   "\[IndentingNewLine]", FontColor -> RGBColor[0.93, 0.27, 
+                     0.27], Background -> RGBColor[0.95, 0.43, 0.96, 0.33]], 
+                  StyleBox[RowBox[{"(*", RowBox[{RowBox[{"correctionFactor", 
+                         "=", RowBox[{"0.42", "/", "0.40978`"}]}], ";"}], 
+                     "*)"}], FontColor -> RGBColor[0.93, 0.27, 0.27], 
+                   Background -> RGBColor[0.95, 0.43, 0.96, 0.33]], 
+                  StyleBox["\[IndentingNewLine]", FontColor -> RGBColor[0.93, 
+                     0.27, 0.27]], RowBox[{StyleBox[RowBox[{"(*", 
+                       "correctionFactor=1;", "*)"}], FontColor -> RGBColor[
+                       0.93, 0.27, 0.27]], "\[IndentingNewLine]", RowBox[
+                     {"(*", "2027-01-01: correctionFactor was set by hand; \
+now it is calculated inside the Block below", "*)"}], StyleBox[
+                     "\[IndentingNewLine]", FontColor -> RGBColor[0.93, 0.27, 
+                       0.27]], RowBox[{"Block", "[", RowBox[{RowBox[{"{", 
+                          RowBox[{"a", ",", "b", ",", "c", ",", "x", ",", 
+                          "data", ",", "data1", ",", 
+                          "modelChromaEvolutionWithGamma", ",", 
+                          "sigmaAsympt", ",", "sigmaAsymptVal", ",", 
+                          "theFitRes", ",", "theFitResRaw"}], "}"}], ",", 
+                        "\[IndentingNewLine]", RowBox[{RowBox[{"data", "=", 
+                          RowBox[{"Transpose", "@", RowBox[{"{", RowBox[
+                          {"vel", ",", "sig"}], "}"}]}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                          {RowBox[{"Print", "@", RowBox[{"ListPlot", "[", 
+                          "data", "]"}]}], ";"}], "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{"a", "=."}], ";", 
+                          RowBox[{"b", "=."}], ";", RowBox[{"c", "=."}], ";", 
+                          "\[IndentingNewLine]", RowBox[
+                          {"modelChromaEvolutionWithGamma", "=", RowBox[
+                          {"b", "+", RowBox[{"a", "/", RowBox[{"(", RowBox[
+                          {"x", "-", "c"}], ")"}]}]}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"sigmaAsympt", "=", 
+                          RowBox[{"(", RowBox[{
+                          "modelChromaEvolutionWithGamma", "/.", RowBox[
+                          {"x", "->", "1"}]}], ")"}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"(*", "2027-01-01: \
+correctionFactor is set here for each experiment: first a fit of the data as \
+they are, then the factor that gives chromErrAsympt at beta=1 (infinite \
+momentum); it cancels in the ratio used by the calculator", "*)"}], 
+                          "\[IndentingNewLine]", RowBox[{RowBox[{"(*", "2027-\
+01-01: start values of the fit from chromaFitStart (calculator body): with \
+the earlier ones FindFit stopped at a wrong result for the sensors MAPMT22 \
+and LAPPD", "*)"}], "\n", RowBox[{"theFitResRaw", "=", RowBox[{"FindFit", 
+                          "[", RowBox[{"data", ",", 
+                          "modelChromaEvolutionWithGamma", ",", RowBox[
+                          {"Transpose", "[", RowBox[{"{", RowBox[{RowBox[
+                          {"{", RowBox[{"a", ",", "b", ",", "c"}], "}"}], 
+                          ",", RowBox[{"chromaFitStart", "[", "data", 
+                          "]"}]}], "}"}], "]"}], ",", "x"}], "]"}]}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"correctionFactor", 
+                          "=", RowBox[{"If", "[", RowBox[{RowBox[{"NumericQ", 
+                          "[", "chromErrAsympt", "]"}], ",", RowBox[
+                          {"chromErrAsympt", "/", RowBox[{"(", RowBox[
+                          {"sigmaAsympt", "/.", "theFitResRaw"}], ")"}]}], 
+                          ",", "1"}], "]"}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"printD", "@", "correctionFactor"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"dataCorrected", 
+                          "=", RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
+                          {"{", RowBox[{RowBox[{"#", "[", RowBox[{"[", "1", 
+                          "]"}], "]"}], ",", RowBox[{"correctionFactor", "*", 
+                          RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
+                          "]"}]}]}], "}"}], "&"}], ",", "data"}], "]"}]}], 
+                          ";", "\[IndentingNewLine]", RowBox[{"theFitRes", 
+                          "=", RowBox[{"FindFit", "[", RowBox[
+                          {"dataCorrected", ",", 
+                          "modelChromaEvolutionWithGamma", ",", RowBox[
+                          {"Transpose", "[", RowBox[{"{", RowBox[{RowBox[
+                          {"{", RowBox[{"a", ",", "b", ",", "c"}], "}"}], 
+                          ",", RowBox[{"chromaFitStart", "[", "data", 
+                          "]"}]}], "}"}], "]"}], ",", "x"}], "]"}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"(*", "2027-01-01: \
+the fit, sigmaChrom(beta)=b+a/(beta-betaZero) in mrad, is kept here for the \
+two cells below, that save it in a file", "*)"}], "\[IndentingNewLine]", 
+                          RowBox[{"theChromaFitResult", "=", RowBox[{"<|", 
+                          RowBox[{RowBox[{"\"experiment\"", "->", RowBox[
+                          {"currentExperiment", "[", "\"tag\"", "]"}]}], ",", 
+                          RowBox[{"\"detector and sensor\"", "->", 
+                          "thisExperiment"}], ",", RowBox[{"\"a\"", "->", 
+                          RowBox[{"N", "[", RowBox[{"a", "/.", "theFitRes"}], 
+                          "]"}]}], ",", RowBox[{"\"b\"", "->", RowBox[{"N", 
+                          "[", RowBox[{"b", "/.", "theFitRes"}], "]"}]}], 
+                          ",", RowBox[{"\"betaZero\"", "->", RowBox[{"N", 
+                          "[", RowBox[{"c", "/.", "theFitRes"}], "]"}]}], 
+                          ",", RowBox[{"\"correctionFactor\"", "->", RowBox[
+                          {"N", "[", "correctionFactor", "]"}]}], ",", RowBox[
+                          {"\"chromErrAsympt\"", "->", "chromErrAsympt"}], 
+                          ",", RowBox[{"\"date\"", "->", RowBox[
+                          {"DateString", "[", RowBox[{"{", RowBox[
+                          {"\"Year\"", ",", "\"-\"", ",", "\"Month\"", ",", 
+                          "\"-\"", ",", "\"Day\""}], "}"}], "]"}]}]}], 
+                          "|>"}]}], ";", "\[IndentingNewLine]", RowBox[
+                          {"Print", "[", RowBox[{"pl", "=", RowBox[{"Show", 
+                          "[", RowBox[{RowBox[{"Plot", "[", RowBox[{RowBox[
+                          {"Evaluate", "[", RowBox[{
+                          "modelChromaEvolutionWithGamma", "/.", RowBox[{"{", 
+                          "theFitRes", "}"}]}], "]"}], ",", RowBox[{"{", 
+                          RowBox[{"x", ",", RowBox[{"Min", "[", "vel", "]"}], 
+                          ",", "1"}], "}"}], ",", RowBox[{"PlotStyle", 
+                          "\[Rule]", RowBox[{"{", RowBox[{"Red", ",", 
+                          "Green"}], "}"}]}], ",", RowBox[{"PlotRange", 
+                          "\[Rule]", RowBox[{"{", RowBox[{RowBox[{"{", RowBox[
+                          {".99855", ",", "1.00005"}], "}"}], ",", RowBox[
+                          {"{", RowBox[{"0", ",", "3"}], "}"}]}], "}"}]}], 
+                          ",", RowBox[{"AxesLabel", "->", RowBox[{"{", RowBox[
+                          {"\"\[Beta]\"", ",", "\"\!\(\*SubsuperscriptBox[\(\
+\[Sigma]\), \(chr\), \((1)\)]\)\""}], "}"}]}], ",", RowBox[{"LabelStyle", 
+                          "\[Rule]", RowBox[{"Directive", "[", RowBox[
+                          {"Medium", ",", "Black", ",", "Bold"}], "]"}]}]}], 
+                          "]"}], ",", RowBox[{"(*", RowBox[{RowBox[
+                          {"ListPlot", "[", "data", "]"}], ","}], "*)"}], 
+                          RowBox[{"ListPlot", "[", "dataCorrected", "]"}]}], 
+                          "]"}]}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"printD", "@", "theFitRes"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"printD", "@", 
+                          "sigmaAsympt"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"printD", "[", RowBox[{"sigmaAsympt", "/.", 
+                          "theFitRes"}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"printD", "[", RowBox[{"(", RowBox[
+                          {"modelChromaEvolutionWithGamma", "/.", RowBox[
+                          {"x", "->", "1"}]}], ")"}], "]"}], ";", 
+                          "\[IndentingNewLine]", RowBox[{RowBox[
+                          {"chromaEvolutionWithGamma", "[", "\[Gamma]_", 
+                          "]"}], "=", RowBox[{RowBox[{RowBox[{"(", 
+                          "modelChromaEvolutionWithGamma", ")"}], "/.", 
+                          "theFitRes"}], "/.", RowBox[{"x", "->", RowBox[
+                          {"beta", "[", "\[Gamma]", "]"}]}]}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"printD", "[", 
+                          RowBox[{RowBox[{"(", 
+                          "modelChromaEvolutionWithGamma", ")"}], "/.", 
+                          "theFitRes"}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"Print", "@", RowBox[{"Solve", "[", RowBox[
+                          {RowBox[{"sigmaAsymptVal", "==", "sigmaAsympt"}], 
+                          ",", "a"}], "]"}]}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"Print", "@", RowBox[{"Plot", "[", RowBox[
+                          {RowBox[{"chromaEvolutionWithGamma", "[", 
+                          "\[Gamma]", "]"}], ",", RowBox[{"{", RowBox[
+                          {"\[Gamma]", ",", RowBox[{"gamThr", "[", 
+                          "thisRefrIndex", "]"}], ",", "100"}], "}"}], ",", 
+                          RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[
+                          {"0", ",", "All"}], "}"}]}]}], "]"}]}], ";", 
+                          "\[IndentingNewLine]", RowBox[{"printD", "@", 
+                          RowBox[{"chromaEvolutionWithGamma", "[", "999", 
+                          "]"}]}], ";"}]}], "\[IndentingNewLine]", "]"}], 
+                    "\[IndentingNewLine]", RowBox[{"exportGraphicsToPDF", 
+                      "[", RowBox[{"pl", ",", 
+                        "\"chroma-evolution-fit-interpolated\"", ",", 
+                        "thisExperiment", ",", "\"\"", ",", "False"}], 
+                      "]"}]}]}]], "Input", CellTags -> {"i:3", "i:4"}, 
+               CellLabel -> "8/20/25 07:27:35 In[782]:=", ExpressionUUID -> 
+                "5da9dd6d-b0ef-9f4f-9093-ea7e17090ce4"], Cell[BoxData[
+                {RowBox[{RowBox[{"(*", "2027-01-01: file of the fit in the \
+output folder, one for each experiment (tag, detector and sensor in the \
+name); to read it: Get[theChromaFitFile]", "*)"}], "\n", RowBox[
+                    {"theChromaFitFile", "=", RowBox[{"RICHOutputPath", "[", 
+                       RowBox[{"\"chroma-evolution-fit-\"", "<>", RowBox[
+                          {"theChromaFitResult", "[", "\"experiment\"", 
+                          "]"}], "<>", "\"-\"", "<>", "thisExperiment", "<>", 
+                         "\".wl\""}], "]"}]}]}]}], "Input"], Cell[BoxData[
+                {RowBox[{RowBox[{"(*", 
+                     "2027-01-01: save the fit, if it has given numbers", 
+                     "*)"}], "\n", RowBox[{"If", "[", RowBox[{RowBox[
+                        {"NumericQ", "[", RowBox[{"theChromaFitResult", "[", 
+                          "\"a\"", "]"}], "]"}], ",", RowBox[{"Put", "[", 
+                         RowBox[{"theChromaFitResult", ",", 
+                          "theChromaFitFile"}], "]"}], ",", RowBox[
+                        {"bigBanner", "[", 
+                         "\"the chromatic fit has failed: nothing saved\"", 
+                         "]"}]}], "]"}]}]}], "Input"], Cell[BoxData[
+                {RowBox[{RowBox[{"ClearAll", "[", RowBox[
+                      {"sigmaTotSnglPhEvolutionWithGamma", ",", 
+                       "chromaEvolutionWithGammaRatio"}], "]"}], 
+                   "\[IndentingNewLine]", RowBox[{"(*", "2027-01-01: nothing \
+to copy by hand after a new fit: doCalcAllExperiment reads the saved fit of \
+each experiment (setChromaFit, section modelChromaEvolutionWithGamma of the \
+calculator body)", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                      {RowBox[{RowBox[{RowBox[{"FIX", " ", "2026"}], "-", 
+                          "11", "-", "28"}], ":", " ", RowBox[{"the", " ", 
+                          "global", " ", "sigmaSnglPhAsympt", " ", "used", 
+                          " ", "below", " ", "was", " ", "never", " ", 
+                          "defined"}]}], ",", " ", RowBox[{RowBox[{"so", " ", 
+                          "the", " ", "ratio", " ", "could", " ", "not", " ", 
+                          "be", " ", "evaluated", " ", "and", " ", 
+                          "doCalcSignificance", " ", "stopped", " ", "with", 
+                          " ", RowBox[{"ChromaticModelMissing", ".", " ", 
+                          "Use"}], " ", "the", " ", "single"}], "-", RowBox[
+                          {"photon", " ", "resolution", " ", RowBox[{"{", 
+                          RowBox[{"CHR", ",", "FOC", ",", "PIX"}], "}"}], 
+                          " ", RowBox[{"(", "rad", ")"}], " ", "of", " ", 
+                          "the", " ", "current", " ", RowBox[{"experiment", 
+                          ":", " ", RowBox[{"doCalcAllExperiment", " ", 
+                          "sets", " ", "currentExperiment", " ", "before", 
+                          " ", "calling", " ", RowBox[{"doCalcSignificance", 
+                          ".", " ", "NOTE"}]}], ":", " ", RowBox[{"the", " ", 
+                          "chromatic", " ", "fit", " ", "above", " ", "is", 
+                          " ", "the", " ", "RICH1", " ", "one", " ", RowBox[
+                          {"(", RowBox[{"HPK", " ", "correction", " ", 
+                          "factor"}], ")"}], " ", "and", " ", "is", " ", 
+                          "applied", " ", "to", " ", "every", " ", 
+                          "experiment"}]}]}]}], ",", " ", RowBox[{"RICH2", 
+                         " ", RowBox[{"included", "."}]}]}], "*)"}]}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
+                      {"chromaSigmaVector", "[", "]"}], ":=", RowBox[
+                      {"QuantityMagnitude", "[", RowBox[{"UnitConvert", "[", 
+                         RowBox[{RowBox[{"currentExperiment", "[", 
+                          "\"sigmaSnglPhAsympt\"", "]"}], ",", 
+                          "\"Radians\""}], "]"}], "]"}]}], ";"}], 
+                 "\[IndentingNewLine]", RowBox[{"printD", "@", RowBox[
+                    {"nf3", "[", RowBox[{"1000", "*", RowBox[
+                        {"chromaSigmaVector", "[", "]"}]}], "]"}]}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "[", 
+                     RowBox[{"sumInQuadr", "[", RowBox[{"1000", "*", RowBox[
+                          {"chromaSigmaVector", "[", "]"}]}], "]"}], "]"}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
+                    {RowBox[{"chromaEvolutionWithGammaRatio", "[", 
+                       "\[Gamma]_", "]"}], ":=", RowBox[{RowBox[
+                        {"chromaEvolutionWithGamma", "[", "\[Gamma]", "]"}], 
+                       "/", RowBox[{"chromaEvolutionWithGamma", "[", 
+                         "gammaMax", "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{"sigmaTotSnglPhEvolutionWithGamma", "[", 
+                     "\[Gamma]_", "]"}], ":=", RowBox[{"Simplify", "@", 
+                     RowBox[{"sumInQuadr", "[", RowBox[{"MapAt", "[", 
+                         RowBox[{RowBox[{RowBox[{RowBox[
+                          {"chromaEvolutionWithGammaRatio", "[", "\[Gamma]", 
+                          "]"}], "*", "#"}], "&"}], ",", RowBox[
+                          {"chromaSigmaVector", "[", "]"}], ",", "1"}], 
+                         "]"}], "]"}]}]}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{RowBox[
+                      {"sigmaTotSnglPhEvolutionWithGammaRatio", "[", 
+                       "\[Gamma]_", "]"}], ":=", RowBox[{RowBox[
+                        {"sigmaTotSnglPhEvolutionWithGamma", "[", "\[Gamma]", 
+                         "]"}], "/", RowBox[
+                        {"sigmaTotSnglPhEvolutionWithGamma", "[", "9999", 
+                         "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{"pl1", "=", RowBox[{"Plot", "[", RowBox[
+                        {RowBox[{"{", RowBox[{"1000", "*", RowBox[
+                          {"sigmaTotSnglPhEvolutionWithGamma", "[", 
+                          "\[Gamma]", "]"}]}], "}"}], ",", RowBox[{"{", 
+                          RowBox[{"\[Gamma]", ",", RowBox[{"gamThr", "[", 
+                          "thisRefrIndex", "]"}], ",", "99"}], "}"}], ",", 
+                         RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[
+                          {"0.", ",", "3"}], "}"}]}], ",", RowBox[
+                          {"LabelStyle", "\[Rule]", RowBox[{"Directive", "[", 
+                          RowBox[{"Medium", ",", "Black", ",", "Bold"}], 
+                          "]"}]}], ",", RowBox[{"AxesLabel", "->", RowBox[
+                          {"{", RowBox[{"\"\[Gamma]\"", ",", "\"\!\(\*Subsupe\
+rscriptBox[\(\[Sigma]\), \(1\), \(TOT\)]\)(mrad)\""}], "}"}]}]}], "]"}]}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"Print", 
+                     "@", RowBox[{"Show", "[", "pl1", "]"}]}], ";"}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[
+                    {"exportGraphicsToPDF", "[", RowBox[{"pl1", ",", 
+                       "\"SnglPhTotUncertaintyEvolutionWithGamma\"", ",", 
+                       "thisExperiment", ",", "\"\"", ",", "False"}], "]"}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"pl2", "=", 
+                     RowBox[{"LogPlot", "[", RowBox[{RowBox[{"{", RowBox[
+                          {"sigmaTotSnglPhEvolutionWithGammaRatio", "[", 
+                          "\[Gamma]", "]"}], RowBox[{"(*", RowBox[{",", 
+                          RowBox[{"chromaEvolutionWithGammaRatio", "[", 
+                          "\[Gamma]", "]"}]}], "*)"}], "}"}], ",", RowBox[
+                          {"{", RowBox[{"\[Gamma]", ",", RowBox[{"gamThr", 
+                          "[", "thisRefrIndex", "]"}], ",", "99"}], "}"}], 
+                         ",", RowBox[{"GridLines", "->", "Automatic"}], ",", 
+                         RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[
+                          {"1", ",", "2"}], "}"}]}], ",", RowBox[
+                          {"LabelStyle", "\[Rule]", RowBox[{"Directive", "[", 
+                          RowBox[{"Medium", ",", "Black", ",", "Bold"}], 
+                          "]"}]}], ",", RowBox[{"AxesLabel", "->", RowBox[
+                          {"{", RowBox[{"\"\[Gamma]\"", ",", "\"\!\(\*Subsupe\
+rscriptBox[\(\[Sigma]\), \(1\), \
+\(TOT\)]\)/\!\(\*SubsuperscriptBox[\(\[Sigma]\), \(1\), \(TOT\)]\)(asympt)\""}\
+], "}"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", RowBox[
+                  {RowBox[{"Print", "@", RowBox[{"Show", "[", "pl2", "]"}]}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
+                    {"exportGraphicsToPDF", "[", RowBox[{"pl2", ",", 
+                       "\"SnglPhTotUncertaintyEvolutionWithGammaRatio\"", 
+                       ",", "thisExperiment", ",", "\"\"", ",", "False"}], 
+                     "]"}], ";"}]}], "Input", CellTags -> {"i:3", "i:4"}, 
+               ExpressionUUID -> "8009056a-1d62-414e-bf0a-1f003ad886f7"], 
+              Cell["Fit results until 2027-01-01 (sensor MPPCHPK, \
+correctionFactor=1), sigmaChrom(beta)=b+a/(beta-betaZero) in mrad\nRICH1 \
+(R1L-upg1): a=2.25381*10^-4, b=0.265877, betaZero=0.99850128\nRICH2: \
+a=2.78534*10^-5, b=0.118091, betaZero=0.99949195", "Text"]}, Closed]]}, 
+          Closed]]}, Closed]], Cell[CellGroupData[
+       {Cell["CHROMATICA: ANALYTIC CALCULATIONS, only for specific studies \
+(run CHROMATICA first)", "Subtitle", ExpressionUUID -> 
+          "f4555e9b-4b77-461b-bd89-f0cfd1915cd6"], 
         Cell[CellGroupData[{Cell[TextData[
              {"analytic formulas: (emission yield \[Times] ", 
               Cell[BoxData[FormBox[SuperscriptBox["\[Lambda]", "n"], 
@@ -12448,368 +12816,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
             CellTags -> {"i:3", "i:4"}, CellLabel -> 
              "8/20/25 07:27:34 In[780]:=", ExpressionUUID -> 
              "8519414d-ee22-41ec-aad0-2e8496a674e6"]}, Closed]], 
-        Cell[CellGroupData[{Cell["chroma Evolution With Gamma", 
-            "Subsubtitle", ExpressionUUID -> 
-             "2a3c26fd-b97e-e148-8b4a-ab7b2687b4fc"], Cell[BoxData[""], 
-            "Input", CellLabel -> "In[2067]:=", ExpressionUUID -> 
-             "7619e169-5fe7-5248-9a0b-e800e6598c93"], 
-           Cell[CellGroupData[{Cell["model chromaEvolutionWithGamma", 
-               "Section", CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
-                "f62a9478-5f5e-3548-9f02-062e81db80b4"], Cell["(*2027-01-01: \
-points vel, sig of the fit for the RICH (iRICH) and the sensor (thisSensor) \
-chosen above, in less than 1 s: to repeat the model for another experiment, \
-run the cells of the section which experiment? and then this section; the \
-long cells in between are not \
-needed*)\n{vel,sig}=chromaFitPoints[iRICH,thisSensor];", "Input", 
-               PageWidth :> Infinity, NumberMarks -> False, ExpressionUUID -> 
-                "93805f65-594a-4323-a9b8-e2a42902cee8"], Cell[BoxData[
-                {RowBox[{RowBox[{"(*", "2027-01-01: chromatic error (mrad) at \
-infinite momentum from calcRICHYield, for the RICH (iRICH) and the sensor \
-(thisSensor) of the fit below", "*)"}], "\n", RowBox[{"chromErrAsympt", "=", 
-                     RowBox[{"yieldComputedValue", "[", RowBox[{RowBox[
-                          {"StringReplace", "[", RowBox[{RowBox[{"If", "[", 
-                          RowBox[{RowBox[{"iRICH", "==", "1"}], ",", 
-                          "yieldTagR1MPPC", ",", "yieldTagR2MPPC"}], "]"}], 
-                          ",", RowBox[{"\"MPPCHPK\"", "->", "thisSensor"}]}], 
-                          "]"}], ",", "\"chrUncertainty (mrad)\""}], 
-                       "]"}]}]}]}], "Input"], Cell[BoxData[
-                {RowBox[{RowBox[{"(*", "2027-01-01: check: if the experiment \
-has another sensor than the fit, its chromatic error (mrad) is different", 
-                     "*)"}], "\n", RowBox[{"Print", "[", RowBox[
-                      {"\"chromatic error (mrad): sensor of the fit (\"", 
-                       ",", "thisSensor", ",", "\") \"", ",", 
-                       "chromErrAsympt", ",", "\"   experiment \"", ",", 
-                       RowBox[{"currentExperiment", "[", "\"tag\"", "]"}], 
-                       ",", "\" \"", ",", RowBox[{"1000", "*", RowBox[
-                          {RowBox[{"chromaSigmaVector", "[", "]"}], "[", 
-                          RowBox[{"[", "1", "]"}], "]"}]}]}], "]"}]}]}], 
-               "Input"], Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"--", 
-                      RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[
-                   {"(*", RowBox[{"model", " ", "chromaEvolutionWithGamma"}], 
-                    "*)"}], "\n", RowBox[{"(*", RowBox[{"--", RowBox[
-                       {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
-                          RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
-                          {"--", RowBox[{"--", RowBox[{"--", 
-                          "--"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]\
-}]}]}]}]}]}]}]}]}]}]}]}]}]}]}], "*)"}], "\[IndentingNewLine]", StyleBox[
-                   RowBox[{"(*", " ", RowBox[{RowBox[{"chromatic", " ", 
-                         RowBox[{"only", ":", " ", RowBox[{"for", " ", "HPK", 
-                          " ", "0.38"}]}]}], ";", " ", RowBox[{"for", " ", 
-                         "FBK", " ", RowBox[{"0.42", "."}]}]}], " ", "*)"}], 
-                   FontColor -> RGBColor[0.93, 0.27, 0.27], Background -> 
-                    RGBColor[0.95, 0.43, 0.96, 0.33]], StyleBox[
-                   "\[IndentingNewLine]", FontColor -> RGBColor[0.93, 0.27, 
-                     0.27], Background -> RGBColor[0.95, 0.43, 0.96, 0.33]], 
-                  StyleBox[RowBox[{"(*", RowBox[{RowBox[{"correctionFactor", 
-                         "=", RowBox[{"0.38", "/", "0.40978`"}]}], ";"}], 
-                     StyleBox[RowBox[{"*", ")"}]]}], FontColor -> RGBColor[
-                     0.93, 0.27, 0.27], Background -> RGBColor[0.95, 0.43, 
-                     0.96, 0.33]], StyleBox[RowBox[{"(*", RowBox[{"coherent", 
-                       ":", " ", RowBox[{"HPK", " ", "used", " ", "when", 
-                         " ", "getting", " ", "0.38"}]}], "*)"}], 
-                   FontColor -> RGBColor[0.93, 0.27, 0.27], Background -> 
-                    RGBColor[0.95, 0.43, 0.96, 0.33]], StyleBox[
-                   "\[IndentingNewLine]", FontColor -> RGBColor[0.93, 0.27, 
-                     0.27], Background -> RGBColor[0.95, 0.43, 0.96, 0.33]], 
-                  StyleBox[RowBox[{"(*", RowBox[{RowBox[{"correctionFactor", 
-                         "=", RowBox[{"0.42", "/", "0.40978`"}]}], ";"}], 
-                     "*)"}], FontColor -> RGBColor[0.93, 0.27, 0.27], 
-                   Background -> RGBColor[0.95, 0.43, 0.96, 0.33]], 
-                  StyleBox["\[IndentingNewLine]", FontColor -> RGBColor[0.93, 
-                     0.27, 0.27]], RowBox[{StyleBox[RowBox[{"(*", 
-                       "correctionFactor=1;", "*)"}], FontColor -> RGBColor[
-                       0.93, 0.27, 0.27]], "\[IndentingNewLine]", RowBox[
-                     {"(*", "2027-01-01: correctionFactor was set by hand; \
-now it is calculated inside the Block below", "*)"}], StyleBox[
-                     "\[IndentingNewLine]", FontColor -> RGBColor[0.93, 0.27, 
-                       0.27]], RowBox[{"Block", "[", RowBox[{RowBox[{"{", 
-                          RowBox[{"a", ",", "b", ",", "c", ",", "x", ",", 
-                          "data", ",", "data1", ",", 
-                          "modelChromaEvolutionWithGamma", ",", 
-                          "sigmaAsympt", ",", "sigmaAsymptVal", ",", 
-                          "theFitRes", ",", "theFitResRaw"}], "}"}], ",", 
-                        "\[IndentingNewLine]", RowBox[{RowBox[{"data", "=", 
-                          RowBox[{"Transpose", "@", RowBox[{"{", RowBox[
-                          {"vel", ",", "sig"}], "}"}]}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                          {RowBox[{"Print", "@", RowBox[{"ListPlot", "[", 
-                          "data", "]"}]}], ";"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"a", "=."}], ";", 
-                          RowBox[{"b", "=."}], ";", RowBox[{"c", "=."}], ";", 
-                          "\[IndentingNewLine]", RowBox[
-                          {"modelChromaEvolutionWithGamma", "=", RowBox[
-                          {"b", "+", RowBox[{"a", "/", RowBox[{"(", RowBox[
-                          {"x", "-", "c"}], ")"}]}]}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"sigmaAsympt", "=", 
-                          RowBox[{"(", RowBox[{
-                          "modelChromaEvolutionWithGamma", "/.", RowBox[
-                          {"x", "->", "1"}]}], ")"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "2027-01-01: \
-correctionFactor is set here for each experiment: first a fit of the data as \
-they are, then the factor that gives chromErrAsympt at beta=1 (infinite \
-momentum); it cancels in the ratio used by the calculator", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"(*", "2027-\
-01-01: start values of the fit from chromaFitStart (calculator body): with \
-the earlier ones FindFit stopped at a wrong result for the sensors MAPMT22 \
-and LAPPD", "*)"}], "\n", RowBox[{"theFitResRaw", "=", RowBox[{"FindFit", 
-                          "[", RowBox[{"data", ",", 
-                          "modelChromaEvolutionWithGamma", ",", RowBox[
-                          {"Transpose", "[", RowBox[{"{", RowBox[{RowBox[
-                          {"{", RowBox[{"a", ",", "b", ",", "c"}], "}"}], 
-                          ",", RowBox[{"chromaFitStart", "[", "data", 
-                          "]"}]}], "}"}], "]"}], ",", "x"}], "]"}]}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"correctionFactor", 
-                          "=", RowBox[{"If", "[", RowBox[{RowBox[{"NumericQ", 
-                          "[", "chromErrAsympt", "]"}], ",", RowBox[
-                          {"chromErrAsympt", "/", RowBox[{"(", RowBox[
-                          {"sigmaAsympt", "/.", "theFitResRaw"}], ")"}]}], 
-                          ",", "1"}], "]"}]}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"printD", "@", "correctionFactor"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"dataCorrected", 
-                          "=", RowBox[{"Map", "[", RowBox[{RowBox[{RowBox[
-                          {"{", RowBox[{RowBox[{"#", "[", RowBox[{"[", "1", 
-                          "]"}], "]"}], ",", RowBox[{"correctionFactor", "*", 
-                          RowBox[{"#", "[", RowBox[{"[", "2", "]"}], 
-                          "]"}]}]}], "}"}], "&"}], ",", "data"}], "]"}]}], 
-                          ";", "\[IndentingNewLine]", RowBox[{"theFitRes", 
-                          "=", RowBox[{"FindFit", "[", RowBox[
-                          {"dataCorrected", ",", 
-                          "modelChromaEvolutionWithGamma", ",", RowBox[
-                          {"Transpose", "[", RowBox[{"{", RowBox[{RowBox[
-                          {"{", RowBox[{"a", ",", "b", ",", "c"}], "}"}], 
-                          ",", RowBox[{"chromaFitStart", "[", "data", 
-                          "]"}]}], "}"}], "]"}], ",", "x"}], "]"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"(*", "2027-01-01: \
-the fit, sigmaChrom(beta)=b+a/(beta-betaZero) in mrad, is kept here for the \
-two cells below, that save it in a file", "*)"}], "\[IndentingNewLine]", 
-                          RowBox[{"theChromaFitResult", "=", RowBox[{"<|", 
-                          RowBox[{RowBox[{"\"experiment\"", "->", RowBox[
-                          {"currentExperiment", "[", "\"tag\"", "]"}]}], ",", 
-                          RowBox[{"\"detector and sensor\"", "->", 
-                          "thisExperiment"}], ",", RowBox[{"\"a\"", "->", 
-                          RowBox[{"N", "[", RowBox[{"a", "/.", "theFitRes"}], 
-                          "]"}]}], ",", RowBox[{"\"b\"", "->", RowBox[{"N", 
-                          "[", RowBox[{"b", "/.", "theFitRes"}], "]"}]}], 
-                          ",", RowBox[{"\"betaZero\"", "->", RowBox[{"N", 
-                          "[", RowBox[{"c", "/.", "theFitRes"}], "]"}]}], 
-                          ",", RowBox[{"\"correctionFactor\"", "->", RowBox[
-                          {"N", "[", "correctionFactor", "]"}]}], ",", RowBox[
-                          {"\"chromErrAsympt\"", "->", "chromErrAsympt"}], 
-                          ",", RowBox[{"\"date\"", "->", RowBox[
-                          {"DateString", "[", RowBox[{"{", RowBox[
-                          {"\"Year\"", ",", "\"-\"", ",", "\"Month\"", ",", 
-                          "\"-\"", ",", "\"Day\""}], "}"}], "]"}]}]}], 
-                          "|>"}]}], ";", "\[IndentingNewLine]", RowBox[
-                          {"Print", "[", RowBox[{"pl", "=", RowBox[{"Show", 
-                          "[", RowBox[{RowBox[{"Plot", "[", RowBox[{RowBox[
-                          {"Evaluate", "[", RowBox[{
-                          "modelChromaEvolutionWithGamma", "/.", RowBox[{"{", 
-                          "theFitRes", "}"}]}], "]"}], ",", RowBox[{"{", 
-                          RowBox[{"x", ",", RowBox[{"Min", "[", "vel", "]"}], 
-                          ",", "1"}], "}"}], ",", RowBox[{"PlotStyle", 
-                          "\[Rule]", RowBox[{"{", RowBox[{"Red", ",", 
-                          "Green"}], "}"}]}], ",", RowBox[{"PlotRange", 
-                          "\[Rule]", RowBox[{"{", RowBox[{RowBox[{"{", RowBox[
-                          {".99855", ",", "1.00005"}], "}"}], ",", RowBox[
-                          {"{", RowBox[{"0", ",", "3"}], "}"}]}], "}"}]}], 
-                          ",", RowBox[{"AxesLabel", "->", RowBox[{"{", RowBox[
-                          {"\"\[Beta]\"", ",", "\"\!\(\*SubsuperscriptBox[\(\
-\[Sigma]\), \(chr\), \((1)\)]\)\""}], "}"}]}], ",", RowBox[{"LabelStyle", 
-                          "\[Rule]", RowBox[{"Directive", "[", RowBox[
-                          {"Medium", ",", "Black", ",", "Bold"}], "]"}]}]}], 
-                          "]"}], ",", RowBox[{"(*", RowBox[{RowBox[
-                          {"ListPlot", "[", "data", "]"}], ","}], "*)"}], 
-                          RowBox[{"ListPlot", "[", "dataCorrected", "]"}]}], 
-                          "]"}]}], "]"}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"printD", "@", "theFitRes"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"printD", "@", 
-                          "sigmaAsympt"}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"printD", "[", RowBox[{"sigmaAsympt", "/.", 
-                          "theFitRes"}], "]"}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"printD", "[", RowBox[{"(", RowBox[
-                          {"modelChromaEvolutionWithGamma", "/.", RowBox[
-                          {"x", "->", "1"}]}], ")"}], "]"}], ";", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[
-                          {"chromaEvolutionWithGamma", "[", "\[Gamma]_", 
-                          "]"}], "=", RowBox[{RowBox[{RowBox[{"(", 
-                          "modelChromaEvolutionWithGamma", ")"}], "/.", 
-                          "theFitRes"}], "/.", RowBox[{"x", "->", RowBox[
-                          {"beta", "[", "\[Gamma]", "]"}]}]}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"printD", "[", 
-                          RowBox[{RowBox[{"(", 
-                          "modelChromaEvolutionWithGamma", ")"}], "/.", 
-                          "theFitRes"}], "]"}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"Print", "@", RowBox[{"Solve", "[", RowBox[
-                          {RowBox[{"sigmaAsymptVal", "==", "sigmaAsympt"}], 
-                          ",", "a"}], "]"}]}], ";", "\[IndentingNewLine]", 
-                          RowBox[{"Print", "@", RowBox[{"Plot", "[", RowBox[
-                          {RowBox[{"chromaEvolutionWithGamma", "[", 
-                          "\[Gamma]", "]"}], ",", RowBox[{"{", RowBox[
-                          {"\[Gamma]", ",", RowBox[{"gamThr", "[", 
-                          "thisRefrIndex", "]"}], ",", "100"}], "}"}], ",", 
-                          RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[
-                          {"0", ",", "All"}], "}"}]}]}], "]"}]}], ";", 
-                          "\[IndentingNewLine]", RowBox[{"printD", "@", 
-                          RowBox[{"chromaEvolutionWithGamma", "[", "999", 
-                          "]"}]}], ";"}]}], "\[IndentingNewLine]", "]"}], 
-                    "\[IndentingNewLine]", RowBox[{"exportGraphicsToPDF", 
-                      "[", RowBox[{"pl", ",", 
-                        "\"chroma-evolution-fit-interpolated\"", ",", 
-                        "thisExperiment", ",", "\"\"", ",", "False"}], 
-                      "]"}]}]}]], "Input", CellTags -> {"i:3", "i:4"}, 
-               CellLabel -> "8/20/25 07:27:35 In[782]:=", ExpressionUUID -> 
-                "5da9dd6d-b0ef-9f4f-9093-ea7e17090ce4"], Cell[BoxData[
-                {RowBox[{RowBox[{"(*", "2027-01-01: file of the fit in the \
-output folder, one for each experiment (tag, detector and sensor in the \
-name); to read it: Get[theChromaFitFile]", "*)"}], "\n", RowBox[
-                    {"theChromaFitFile", "=", RowBox[{"RICHOutputPath", "[", 
-                       RowBox[{"\"chroma-evolution-fit-\"", "<>", RowBox[
-                          {"theChromaFitResult", "[", "\"experiment\"", 
-                          "]"}], "<>", "\"-\"", "<>", "thisExperiment", "<>", 
-                         "\".wl\""}], "]"}]}]}]}], "Input"], Cell[BoxData[
-                {RowBox[{RowBox[{"(*", 
-                     "2027-01-01: save the fit, if it has given numbers", 
-                     "*)"}], "\n", RowBox[{"If", "[", RowBox[{RowBox[
-                        {"NumericQ", "[", RowBox[{"theChromaFitResult", "[", 
-                          "\"a\"", "]"}], "]"}], ",", RowBox[{"Put", "[", 
-                         RowBox[{"theChromaFitResult", ",", 
-                          "theChromaFitFile"}], "]"}], ",", RowBox[
-                        {"bigBanner", "[", 
-                         "\"the chromatic fit has failed: nothing saved\"", 
-                         "]"}]}], "]"}]}]}], "Input"], Cell[BoxData[
-                {RowBox[{RowBox[{"ClearAll", "[", RowBox[
-                      {"sigmaTotSnglPhEvolutionWithGamma", ",", 
-                       "chromaEvolutionWithGammaRatio"}], "]"}], 
-                   "\[IndentingNewLine]", RowBox[{"(*", "2027-01-01: nothing \
-to copy by hand after a new fit: doCalcAllExperiment reads the saved fit of \
-each experiment (setChromaFit, section modelChromaEvolutionWithGamma of the \
-calculator body)", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", RowBox[
-                      {RowBox[{RowBox[{RowBox[{"FIX", " ", "2026"}], "-", 
-                          "11", "-", "28"}], ":", " ", RowBox[{"the", " ", 
-                          "global", " ", "sigmaSnglPhAsympt", " ", "used", 
-                          " ", "below", " ", "was", " ", "never", " ", 
-                          "defined"}]}], ",", " ", RowBox[{RowBox[{"so", " ", 
-                          "the", " ", "ratio", " ", "could", " ", "not", " ", 
-                          "be", " ", "evaluated", " ", "and", " ", 
-                          "doCalcSignificance", " ", "stopped", " ", "with", 
-                          " ", RowBox[{"ChromaticModelMissing", ".", " ", 
-                          "Use"}], " ", "the", " ", "single"}], "-", RowBox[
-                          {"photon", " ", "resolution", " ", RowBox[{"{", 
-                          RowBox[{"CHR", ",", "FOC", ",", "PIX"}], "}"}], 
-                          " ", RowBox[{"(", "rad", ")"}], " ", "of", " ", 
-                          "the", " ", "current", " ", RowBox[{"experiment", 
-                          ":", " ", RowBox[{"doCalcAllExperiment", " ", 
-                          "sets", " ", "currentExperiment", " ", "before", 
-                          " ", "calling", " ", RowBox[{"doCalcSignificance", 
-                          ".", " ", "NOTE"}]}], ":", " ", RowBox[{"the", " ", 
-                          "chromatic", " ", "fit", " ", "above", " ", "is", 
-                          " ", "the", " ", "RICH1", " ", "one", " ", RowBox[
-                          {"(", RowBox[{"HPK", " ", "correction", " ", 
-                          "factor"}], ")"}], " ", "and", " ", "is", " ", 
-                          "applied", " ", "to", " ", "every", " ", 
-                          "experiment"}]}]}]}], ",", " ", RowBox[{"RICH2", 
-                         " ", RowBox[{"included", "."}]}]}], "*)"}]}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
-                      {"chromaSigmaVector", "[", "]"}], ":=", RowBox[
-                      {"QuantityMagnitude", "[", RowBox[{"UnitConvert", "[", 
-                         RowBox[{RowBox[{"currentExperiment", "[", 
-                          "\"sigmaSnglPhAsympt\"", "]"}], ",", 
-                          "\"Radians\""}], "]"}], "]"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{"printD", "@", RowBox[
-                    {"nf3", "[", RowBox[{"1000", "*", RowBox[
-                        {"chromaSigmaVector", "[", "]"}]}], "]"}]}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "[", 
-                     RowBox[{"sumInQuadr", "[", RowBox[{"1000", "*", RowBox[
-                          {"chromaSigmaVector", "[", "]"}]}], "]"}], "]"}], 
-                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
-                    {RowBox[{"chromaEvolutionWithGammaRatio", "[", 
-                       "\[Gamma]_", "]"}], ":=", RowBox[{RowBox[
-                        {"chromaEvolutionWithGamma", "[", "\[Gamma]", "]"}], 
-                       "/", RowBox[{"chromaEvolutionWithGamma", "[", 
-                         "gammaMax", "]"}]}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"sigmaTotSnglPhEvolutionWithGamma", "[", 
-                     "\[Gamma]_", "]"}], ":=", RowBox[{"Simplify", "@", 
-                     RowBox[{"sumInQuadr", "[", RowBox[{"MapAt", "[", 
-                         RowBox[{RowBox[{RowBox[{RowBox[
-                          {"chromaEvolutionWithGammaRatio", "[", "\[Gamma]", 
-                          "]"}], "*", "#"}], "&"}], ",", RowBox[
-                          {"chromaSigmaVector", "[", "]"}], ",", "1"}], 
-                         "]"}], "]"}]}]}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{RowBox[
-                      {"sigmaTotSnglPhEvolutionWithGammaRatio", "[", 
-                       "\[Gamma]_", "]"}], ":=", RowBox[{RowBox[
-                        {"sigmaTotSnglPhEvolutionWithGamma", "[", "\[Gamma]", 
-                         "]"}], "/", RowBox[
-                        {"sigmaTotSnglPhEvolutionWithGamma", "[", "9999", 
-                         "]"}]}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"pl1", "=", RowBox[{"Plot", "[", RowBox[
-                        {RowBox[{"{", RowBox[{"1000", "*", RowBox[
-                          {"sigmaTotSnglPhEvolutionWithGamma", "[", 
-                          "\[Gamma]", "]"}]}], "}"}], ",", RowBox[{"{", 
-                          RowBox[{"\[Gamma]", ",", RowBox[{"gamThr", "[", 
-                          "thisRefrIndex", "]"}], ",", "99"}], "}"}], ",", 
-                         RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[
-                          {"0.", ",", "3"}], "}"}]}], ",", RowBox[
-                          {"LabelStyle", "\[Rule]", RowBox[{"Directive", "[", 
-                          RowBox[{"Medium", ",", "Black", ",", "Bold"}], 
-                          "]"}]}], ",", RowBox[{"AxesLabel", "->", RowBox[
-                          {"{", RowBox[{"\"\[Gamma]\"", ",", "\"\!\(\*Subsupe\
-rscriptBox[\(\[Sigma]\), \(1\), \(TOT\)]\)(mrad)\""}], "}"}]}]}], "]"}]}], 
-                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"Print", 
-                     "@", RowBox[{"Show", "[", "pl1", "]"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[
-                    {"exportGraphicsToPDF", "[", RowBox[{"pl1", ",", 
-                       "\"SnglPhTotUncertaintyEvolutionWithGamma\"", ",", 
-                       "thisExperiment", ",", "\"\"", ",", "False"}], "]"}], 
-                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"pl2", "=", 
-                     RowBox[{"LogPlot", "[", RowBox[{RowBox[{"{", RowBox[
-                          {"sigmaTotSnglPhEvolutionWithGammaRatio", "[", 
-                          "\[Gamma]", "]"}], RowBox[{"(*", RowBox[{",", 
-                          RowBox[{"chromaEvolutionWithGammaRatio", "[", 
-                          "\[Gamma]", "]"}]}], "*)"}], "}"}], ",", RowBox[
-                          {"{", RowBox[{"\[Gamma]", ",", RowBox[{"gamThr", 
-                          "[", "thisRefrIndex", "]"}], ",", "99"}], "}"}], 
-                         ",", RowBox[{"GridLines", "->", "Automatic"}], ",", 
-                         RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[
-                          {"1", ",", "2"}], "}"}]}], ",", RowBox[
-                          {"LabelStyle", "\[Rule]", RowBox[{"Directive", "[", 
-                          RowBox[{"Medium", ",", "Black", ",", "Bold"}], 
-                          "]"}]}], ",", RowBox[{"AxesLabel", "->", RowBox[
-                          {"{", RowBox[{"\"\[Gamma]\"", ",", "\"\!\(\*Subsupe\
-rscriptBox[\(\[Sigma]\), \(1\), \
-\(TOT\)]\)/\!\(\*SubsuperscriptBox[\(\[Sigma]\), \(1\), \(TOT\)]\)(asympt)\""}\
-], "}"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{"Print", "@", RowBox[{"Show", "[", "pl2", "]"}]}], 
-                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
-                    {"exportGraphicsToPDF", "[", RowBox[{"pl2", ",", 
-                       "\"SnglPhTotUncertaintyEvolutionWithGammaRatio\"", 
-                       ",", "thisExperiment", ",", "\"\"", ",", "False"}], 
-                     "]"}], ";"}]}], "Input", CellTags -> {"i:3", "i:4"}, 
-               ExpressionUUID -> "8009056a-1d62-414e-bf0a-1f003ad886f7"], 
-              Cell["Fit results until 2027-01-01 (sensor MPPCHPK, \
-correctionFactor=1), sigmaChrom(beta)=b+a/(beta-betaZero) in mrad\nRICH1 \
-(R1L-upg1): a=2.25381*10^-4, b=0.265877, betaZero=0.99850128\nRICH2: \
-a=2.78534*10^-5, b=0.118091, betaZero=0.99949195", "Text"]}, Closed]], 
+        Cell[CellGroupData[{Cell["other checks", "Subsubtitle", 
+            ExpressionUUID -> "530fa562-4cec-47c2-9f90-f1e2976f29fb"], 
            Cell[CellGroupData[{Cell["check with simulation", "Section", 
                CellTags -> {"check with \n\nsimulation", "i:3", "i:4"}, 
                ExpressionUUID -> "42a1e644-0b37-438e-a384-e4d7e2d5bc8d"], 
@@ -13044,10 +13052,9 @@ m\"", "]"}], "*)"}], "\n", RowBox[{"(*", RowBox[{"calcRICHYield", "[",
                      "::", "nord"}], "]"}], "\[IndentingNewLine]", 
                  RowBox[{"On", "[", RowBox[{"Min", "::", "nord"}], "]"}]}], 
                "Input", ExpressionUUID -> 
-                "7f54fd21-39f3-fc40-a91c-bd99f9cd1e8d"]}, Closed]]}, 
-          Closed]]}, Closed]], Cell[CellGroupData[
-       {Cell["CalAliMon - Basic calculations", "Subtitle", 
-         Background -> RGBColor[0., 0.6745098039215687, 1.], 
+                "7f54fd21-39f3-fc40-a91c-bd99f9cd1e8d"]}, Closed]]}, Open]]}, 
+       Open]], Cell[CellGroupData[{Cell["CalAliMon - Basic calculations", 
+         "Subtitle", Background -> RGBColor[0., 0.6745098039215687, 1.], 
          ExpressionUUID -> "14a4bc6f-b96b-2449-8f45-689baeba6bc9"], 
         Cell[CellGroupData[{Cell["INIT", "Subsubtitle", ExpressionUUID -> 
              "0536235e-f1a6-cf46-b4bb-3f17f893de36"], Cell["NOTA BENE: I am \
