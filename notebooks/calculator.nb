@@ -7219,7 +7219,10 @@ ength=0;(*cannot clear superClearSet symbols: naive reset (actually \
 useless)*)\nthisEffFocalLength:=resPara[\"effFocalLength\"];\nthisRefrIndex=0\
 ;(*cannot clear superClearSet symbols: naive reset (actually \
 useless)*)\nthisRefrIndex:=resPara[\"radRefractiveIndex\"];\n\nProtect[thisEf\
-fFocalLength,thisRefrIndex];\nWith[{g=theListOfGammas[[1;;3]]},debugPrint[\" \
+fFocalLength,thisRefrIndex];\n(*2026-12-31: iRICH from the tag of the \
+experiment (R1... -> 1, R2... -> 2); CHROMATICA reads it, there it was set by \
+hand*)\nUnprotect[iRICH];\niRICH=Switch[StringTake[theTempTag,2],\"R1\",1,\"R\
+2\",2];\nProtect[iRICH];\nWith[{g=theListOfGammas[[1;;3]]},debugPrint[\" \
 theListOfGammas with thisRefrIndex: \",g]];(*exec to update with \
 thisRefrIndex*)\n(**)\n(*2026-12-01: the results are read by name; of the \
 global this... variables only those used by other cells are \
@@ -7953,8 +7956,23 @@ ficance,idSBN5]&/@experimentTags;\n(**)\n\n(**)", "Input",
              "6e491c91-70cc-2b4f-96ad-400255d0f813"]}, Closed]], 
         Cell[CellGroupData[{Cell["miscellanea", "Subsubtitle", 
             CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
-             "37e05fa3-7e0e-104a-adcb-4a7078f175a6"], Cell["(*PrependTo[x,ele\
-m] is equivalent to \
+             "37e05fa3-7e0e-104a-adcb-4a7078f175a6"], 
+           Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                    {RowBox[{RowBox[{"2026", "-", "12", "-", "31"}], ":", 
+                       RowBox[{"the", " ", "experiment", " ", "used", " ", 
+                         "by", " ", "all", " ", "the", " ", "cells", " ", 
+                         "below"}]}], ";", "before"}], ",", RowBox[
+                    {"it", " ", "was", " ", "the", " ", "last", " ", "tag", 
+                     " ", "of", " ", "the", " ", "list"}]}], "*)"}], 
+               "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"theStudyTag", 
+                     "=", "\"R2H-upg1\""}], ";"}], "\n", RowBox[
+                  {RowBox[{"doCalcAllExperiment", "[", RowBox[{"theStudyTag", 
+                       ",", "False", ",", "False"}], "]"}], ";"}], "\n", 
+                 RowBox[{RowBox[{"bigBanner", "[", RowBox[
+                      {"\"ACTIVE EXPERIMENT for the cells below: \"", "<>", 
+                       RowBox[{"currentExperiment", "[", "\"tag\"", "]"}]}], 
+                     "]"}], ";"}]}]}]], "Input"], Cell["(*PrependTo[x,elem] \
+is equivalent to \
 x=Prepend[x,elem]*)\nwhichParticle=\"Kao\";\nheader={\"which\",\"p \
 (GeV/c)\",\"gamma\",\"signal\",\"ringArea\",\"totBckg\",\"totDark\",\"sbn1\",\
 \"sbn2\",\"sbn3\",\"sbn4\",\"sbn5\",\"sbn6\"};\nTableForm[Prepend[Table[\nFla\
@@ -16829,45 +16847,55 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
               "\[IndentingNewLine]", RowBox[{"Off", "[", RowBox[{"Max", "::", 
                   "nord"}], "]"}], "\[IndentingNewLine]", RowBox[{"Off", "[", 
                 RowBox[{"Min", "::", "nord"}], "]"}]}], "Input", 
-            Evaluatable -> False, CellLabel -> "8/22/25 19:14:36 In[338]:=", 
-            ExpressionUUID -> "a98f6dec-ff9f-7d4f-ab28-168a7dd0b6ce"], 
-           Cell[BoxData[{RowBox[{RowBox[{RowBox[{"Unprotect", "[", "iRICH", 
-                    "]"}], ";"}], "\[IndentingNewLine]", RowBox[
-                 {"(*", RowBox[{RowBox[{"iRICH", "=", "1"}], ";"}], "*)"}]}], 
-              "\[IndentingNewLine]", RowBox[{RowBox[{"iRICH", "=", "2"}], 
-                ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"Protect", "[", 
-                  "iRICH", "]"}], ";"}]}], "Input", Evaluatable -> False, 
-            CellLabel -> "8/22/25 19:14:36 In[342]:=", ExpressionUUID -> 
-             "6ef7ca68-b764-364a-a668-8e03a43e9d03"], 
+            CellLabel -> "8/22/25 19:14:36 In[338]:=", ExpressionUUID -> 
+             "a98f6dec-ff9f-7d4f-ab28-168a7dd0b6ce"], 
+           Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                    {RowBox[{RowBox[{"2026", "-", "12", "-", "31"}], ":", 
+                       RowBox[{"the", " ", "experiment", " ", "used", " ", 
+                         "by", " ", "all", " ", "the", " ", "cells", " ", 
+                         "below"}]}], ";", "before"}], ",", RowBox[
+                    {"it", " ", "was", " ", "the", " ", "last", " ", "tag", 
+                     " ", "of", " ", "the", " ", "list"}]}], "*)"}], 
+               "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"theStudyTag", 
+                     "=", "\"R2L-upg1\""}], ";"}], "\n", RowBox[
+                  {RowBox[{"doCalcAllExperiment", "[", RowBox[{"theStudyTag", 
+                       ",", "True", ",", "False"}], "]"}], ";"}], "\n", 
+                 RowBox[{RowBox[{"bigBanner", "[", RowBox[
+                      {"\"ACTIVE EXPERIMENT for the cells below: \"", "<>", 
+                       RowBox[{"currentExperiment", "[", "\"tag\"", "]"}]}], 
+                     "]"}], ";"}]}]}]], "Input"], 
+           Cell[BoxData[{RowBox[{"(*", "2026-12-31: iRICH is set by \
+doCalcAllExperiment from the tag of the active experiment; here it was set by \
+hand (iRICH=2)", "*)"}], "\n", RowBox[{RowBox[{"Print", "[", RowBox[
+                   {"\"iRICH = \"", ",", "iRICH", ",", 
+                    "\"   active experiment: \"", ",", RowBox[
+                     {"currentExperiment", "[", "\"tag\"", "]"}]}], "]"}], 
+                ";"}]}], "Input", CellLabel -> "8/22/25 19:14:36 In[342]:=", 
+            ExpressionUUID -> "6ef7ca68-b764-364a-a668-8e03a43e9d03"], 
            Cell[BoxData[{RowBox[{RowBox[{"theLambdaMinExtended", "=", 
                   RowBox[{"\[Lambda]MinRef", "-", "10"}]}], ";"}], 
-              "\[IndentingNewLine]", RowBox[{RowBox[{"theLambdaMaxExtended", 
-                  "=", RowBox[{"\[Lambda]MaxRef", "+", "10"}]}], ";"}], 
-              "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "[", 
-                  RowBox[{SubscriptBox["\[Lambda]", "1"], "//.", 
-                    "theRichData"}], "]"}], ";"}], "\[IndentingNewLine]", 
-              RowBox[{RowBox[{RowBox[{"printD", "[", RowBox[{SubscriptBox[
-                       "\[Lambda]", "2"], "//.", "theRichData"}], "]"}], 
-                  ";"}], "\[IndentingNewLine]", RowBox[{"(*", "*)"}]}], 
-              "\[IndentingNewLine]", RowBox[{RowBox[{"pdeSIPMFBKWavLen0", 
-                  "=", "pdeSIPMFBKWavLen"}], ";"}], "\[IndentingNewLine]", 
-              RowBox[{RowBox[{"pdeMPPCHPKWavLen0", "=", "pdeMPPCHPKWavLen"}], 
+              "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
+                   {"theLambdaMaxExtended", "=", RowBox[{"\[Lambda]MaxRef", 
+                      "+", "10"}]}], ";"}], "\[IndentingNewLine]", 
+                RowBox[{"(*", "*)"}]}], "\[IndentingNewLine]", 
+              RowBox[{RowBox[{"pdeSIPMFBKWavLen0", "=", "pdeSIPMFBKWavLen"}], 
                 ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
-                 {"pdeMAPMT22WavLen0", "=", "pdeMAPMT22WavLen"}], ";"}], 
-              "\[IndentingNewLine]", RowBox[{RowBox[{"pdeLAPPDTMWavLen0", 
-                  "=", "pdeLAPPDTMWavLen"}], ";"}], "\[IndentingNewLine]", 
-              RowBox[{RowBox[{"Print", "@", RowBox[{"ListPlot", "[", 
-                    "\[IndentingNewLine]", RowBox[{RowBox[{"{", RowBox[
-                         {"pdeLAPPDTMWavLen", ",", "pdeMAPMT22WavLen", ",", 
-                          "pdeMPPCHPKWavLen", ",", "pdeSIPMFBKWavLen"}], 
-                        "}"}], ",", "\[IndentingNewLine]", RowBox[
-                       {"PlotRange", "->", RowBox[{"{", RowBox[{RowBox[
-                          {"{", RowBox[{"theLambdaMinExtended", ",", 
+                 {"pdeMPPCHPKWavLen0", "=", "pdeMPPCHPKWavLen"}], ";"}], 
+              "\[IndentingNewLine]", RowBox[{RowBox[{"pdeMAPMT22WavLen0", 
+                  "=", "pdeMAPMT22WavLen"}], ";"}], "\[IndentingNewLine]", 
+              RowBox[{RowBox[{"pdeLAPPDTMWavLen0", "=", "pdeLAPPDTMWavLen"}], 
+                ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "@", 
+                  RowBox[{"ListPlot", "[", "\[IndentingNewLine]", RowBox[
+                     {RowBox[{"{", RowBox[{"pdeLAPPDTMWavLen", ",", 
+                          "pdeMAPMT22WavLen", ",", "pdeMPPCHPKWavLen", ",", 
+                          "pdeSIPMFBKWavLen"}], "}"}], ",", 
+                      "\[IndentingNewLine]", RowBox[{"PlotRange", "->", 
+                        RowBox[{"{", RowBox[{RowBox[{"{", RowBox[
+                          {"theLambdaMinExtended", ",", 
                           "theLambdaMaxExtended"}], "}"}], ",", "All"}], 
                           "}"}]}]}], "\[IndentingNewLine]", "]"}]}], ";"}]}], 
-            "Input", Evaluatable -> False, CellLabel -> 
-             "8/22/25 19:14:36 In[345]:=", ExpressionUUID -> 
-             "902497eb-e059-bf41-ac07-2298c970fa73"], 
+            "Input", CellLabel -> "8/22/25 19:14:36 In[345]:=", 
+            ExpressionUUID -> "902497eb-e059-bf41-ac07-2298c970fa73"], 
            Cell[BoxData[{RowBox[{RowBox[{"Column", "@", RowBox[{"Sort", "@", 
                     RowBox[{"Names", "[", "\"pde*\"", "]"}]}]}], 
                 "\[IndentingNewLine]", "\[IndentingNewLine]", RowBox[
@@ -16903,17 +16931,24 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
                           {"theLambdaMinExtended", ",", 
                           "theLambdaMaxExtended"}], "}"}], ",", "All"}], 
                           "}"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
-              RowBox[{RowBox[{"(*", "*)"}]}]}], "Input", Evaluatable -> 
-             False, CellLabel -> "8/22/25 19:14:36 In[354]:=", 
-            ExpressionUUID -> "726aacef-dffb-0444-9a33-5699dd8c0232"], 
-           Cell[BoxData[{RowBox[{RowBox[{"Unprotect", "[", "theRichData", 
-                  "]"}], ";"}], "\[IndentingNewLine]", RowBox[{
-                RowBox[{"ClearAll", "[", "theRichData", "]"}], ";"}], 
-              "\[IndentingNewLine]", RowBox[{RowBox[{"If", "[", RowBox[
-                   {RowBox[{"iRICH", "==", "1"}], ",", "\[IndentingNewLine]", 
-                    RowBox[{RowBox[{"thetaMaxPlot", ":=", "thetaMaxPlot1"}], 
-                      ";", "\[IndentingNewLine]", RowBox[{"thetaMinPlot", 
-                        ":=", "thetaMinPlot1"}], ";", "\[IndentingNewLine]", 
+              RowBox[{RowBox[{"(*", "*)"}]}]}], "Input", CellLabel -> 
+             "8/22/25 19:14:36 In[354]:=", ExpressionUUID -> 
+             "726aacef-dffb-0444-9a33-5699dd8c0232"], 
+           Cell[BoxData[{RowBox[{RowBox[{"thetaMaxPlot1", "=", "0.06"}], 
+                ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
+                 {"thetaMinPlot1", "=", "0.006"}], ";"}], 
+              "\[IndentingNewLine]", RowBox[{RowBox[{"thetaMaxPlot2", "=", 
+                  "0.04"}], ";"}], "\[IndentingNewLine]", 
+              RowBox[{RowBox[{RowBox[{"thetaMinPlot2", "=", "0.004"}], ";"}], 
+                "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+              RowBox[{RowBox[{"Unprotect", "[", "theRichData", "]"}], ";"}], 
+              "\[IndentingNewLine]", RowBox[{RowBox[{"ClearAll", "[", 
+                  "theRichData", "]"}], ";"}], "\[IndentingNewLine]", 
+              RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{"iRICH", "==", 
+                      "1"}], ",", "\[IndentingNewLine]", RowBox[
+                     {RowBox[{"thetaMaxPlot", ":=", "thetaMaxPlot1"}], ";", 
+                      "\[IndentingNewLine]", RowBox[{"thetaMinPlot", ":=", 
+                        "thetaMinPlot1"}], ";", "\[IndentingNewLine]", 
                       RowBox[{"theRichData", ":=", "theRichData1"}], ";", 
                       "\[IndentingNewLine]", RowBox[{"thisDetector", ":=", 
                         "\"LHCbRICH1\""}]}]}], "\[IndentingNewLine]", "]"}], 
@@ -16930,16 +16965,16 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
               "\[IndentingNewLine]", RowBox[{RowBox[{"(*", RowBox[
                    {RowBox[{"Clear", "[", RowBox[{"theRichData1", ",", 
                         "theRichData2"}], "]"}], ";"}], "*)"}]}]}], "Input", 
-            Evaluatable -> False, CellLabel -> "8/22/25 19:14:37 In[360]:=", 
-            ExpressionUUID -> "3200ac86-b058-7c49-9f2a-bd2446ee06a5"], 
+            CellLabel -> "8/22/25 19:14:37 In[360]:=", ExpressionUUID -> 
+             "3200ac86-b058-7c49-9f2a-bd2446ee06a5"], 
            Cell[BoxData[{RowBox[{RowBox[{RowBox[{"thisExperiment", ":=", 
                     RowBox[{"thisDetector", "<>", "\"-\"", "<>", 
                       "thisSensor"}]}], ";"}], "\[IndentingNewLine]"}], 
               "\[IndentingNewLine]", "thisExperiment"}], "Input", 
-            Evaluatable -> False, CellLabel -> "8/22/25 19:14:37 In[365]:=", 
-            ExpressionUUID -> "d3795ddb-cd49-9847-ba2a-d5be41bab929"]}, 
-          Closed]], Cell[CellGroupData[{Cell["INIT", "Subsubtitle", 
-            CellTags -> {"INIT", "i:3", "i:4"}, ExpressionUUID -> 
+            CellLabel -> "8/22/25 19:14:37 In[365]:=", ExpressionUUID -> 
+             "d3795ddb-cd49-9847-ba2a-d5be41bab929"]}, Closed]], 
+        Cell[CellGroupData[{Cell["INIT", "Subsubtitle", CellTags -> 
+             {"INIT", "i:3", "i:4"}, ExpressionUUID -> 
              "a8b2204e-d644-4a9f-8dba-de5dd2161800"], 
            Cell[BoxData[{RowBox[{RowBox[{"Sort", "@", RowBox[
                    {"DeleteDuplicates", "@", RowBox[{"Flatten", "@", 
@@ -16997,9 +17032,8 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
                 "\[IndentingNewLine]", "\[IndentingNewLine]"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"Protect", "[", 
                   RowBox[{"gammaMax", ",", "theBetaForGammaMax"}], "]"}], 
-                ";"}]}], "Input", Evaluatable -> False, CellLabel -> 
-             "8/22/25 19:14:37 In[367]:=", ExpressionUUID -> 
-             "81426a4b-be98-1542-8aea-00c96a5c3e17"], 
+                ";"}]}], "Input", CellLabel -> "8/22/25 19:14:37 In[367]:=", 
+            ExpressionUUID -> "81426a4b-be98-1542-8aea-00c96a5c3e17"], 
            Cell[BoxData[{RowBox[{RowBox[{"SetOptions", "[", RowBox[
                    {RowBox[{"{", RowBox[{"Plot", ",", "ListPlot"}], "}"}], 
                     ",", RowBox[{"GridLines", "->", "Automatic"}]}], "]"}], 
@@ -17010,8 +17044,8 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
               RowBox[{RowBox[{"SetOptions", "[", RowBox[{RowBox[{"{", 
                       RowBox[{"Plot", ",", "ListPlot"}], "}"}], ",", 
                     RowBox[{"Ticks", "->", "True"}]}], "]"}], ";"}]}], 
-            "Input", Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/22/25 19:14:38 In[388]:=", ExpressionUUID -> 
+            "Input", CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/22/25 19:14:38 In[388]:=", ExpressionUUID -> 
              "76623552-df6c-e54d-8ee7-435f13e0ac99"], 
            Cell[BoxData[{RowBox[{RowBox[{"$Assumptions", "=", RowBox[
                    {"{", "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
@@ -17173,8 +17207,8 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
                 ":=", RowBox[{"a", "->", RowBox[{RowBox[{"(", RowBox[
                        {RowBox[{"-", "1"}], "+", SuperscriptBox["c", "2"]}], 
                       ")"}], "/", SuperscriptBox["b", "2"]}]}]}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/22/25 19:14:38 In[391]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/22/25 19:14:38 In[391]:=", ExpressionUUID -> 
              "00c65b48-46da-43fa-a0df-27055c714361"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", " ", RowBox[{"Approximate", 
                    " ", "the", " ", RowBox[{"yield", ":", " ", 
@@ -17208,10 +17242,9 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
                      "Simplify"}]}], "\[IndentingNewLine]", RowBox[
                   {"sinSqTheta", "=", RowBox[{"sinSqTheta", "/.", RowBox[
                       {"\[Beta]", "->", "1"}]}]}], "\[IndentingNewLine]", 
-                 RowBox[{"(*", "*)"}]}]}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/22/25 19:14:38 In[411]:=", ExpressionUUID -> 
-             "4772a2af-1776-4efa-b488-c6330b09d943"], 
+                 RowBox[{"(*", "*)"}]}]}]], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/22/25 19:14:38 In[411]:=", 
+            ExpressionUUID -> "4772a2af-1776-4efa-b488-c6330b09d943"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
                RowBox[{RowBox[{RowBox[{"Unprotect", "[", RowBox[
                       {"interpolatedTotEffLambda", ",", "refrIndx", ",", 
@@ -17251,16 +17284,15 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
                      "poles", RowBox[{"??", RowBox[{"?", " ", RowBox[{"but", 
                           " ", "in", " ", "LHCb", " ", "RICH", " ", "we", 
                           " ", "use", " ", "one", " ", RowBox[{RowBox[
-                          {"pole", "!!"}], "!"}]}]}]}]}], " ", "*)"}], 
-                 "\[IndentingNewLine]", RowBox[{"(*", "*)"}], "\n", 
-                 RowBox[{RowBox[{RowBox[{"theta", "[", RowBox[{"\[Lambda]_", 
-                         ",", "a_", ",", "b_", ",", "\[Beta]_"}], "]"}], 
-                     ":=", RowBox[{"SetPrecision", "[", RowBox[{RowBox[
-                          {"ArcCos", "[", RowBox[{"1", "/", RowBox[{"(", 
-                          RowBox[{RowBox[{"refrIndx", "[", RowBox[
-                          {"\[Lambda]", ",", "a", ",", "b"}], "]"}], "*", 
-                          "\[Beta]"}], ")"}]}], "]"}], ",", 
-                         "theHighPrecision"}], "]"}]}], ";"}], 
+                          {"pole", "!!"}], "!"}]}]}]}]}], " ", "*)"}], "\n", 
+                 RowBox[{"(*", "*)"}], "\[IndentingNewLine]", RowBox[
+                  {RowBox[{RowBox[{"theta", "[", RowBox[{"\[Lambda]_", ",", 
+                         "a_", ",", "b_", ",", "\[Beta]_"}], "]"}], ":=", 
+                     RowBox[{"SetPrecision", "[", RowBox[{RowBox[{"ArcCos", 
+                          "[", RowBox[{"1", "/", RowBox[{"(", RowBox[
+                          {RowBox[{"refrIndx", "[", RowBox[{"\[Lambda]", ",", 
+                          "a", ",", "b"}], "]"}], "*", "\[Beta]"}], ")"}]}], 
+                          "]"}], ",", "theHighPrecision"}], "]"}]}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
                       {"sinSquareTheta", "[", RowBox[{"\[Lambda]_", ",", 
                          "a_", ",", "b_", ",", "\[Beta]_"}], "]"}], "=", 
@@ -17295,23 +17327,17 @@ principle depends on momentum due to chromatics !!!!!!!!!!!!!!!!!!!"}],
                          ")"}], "*", RowBox[{"Max", "[", 
                          "theBetaThrAtExtrema", "]"}]}]}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"thetaMaxPlot1", "=", 
-                     "0.06"}], ";"}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{"thetaMinPlot1", "=", "0.006"}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"thetaMaxPlot2", "=", 
-                     "0.04"}], ";"}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{"thetaMinPlot2", "=", "0.004"}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{"(*", "*)"}], 
-                 "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"be", " ", 
-                     "careful", " ", "with", " ", "numerical", " ", 
-                     "precison", " ", "as", " ", "it", " ", "becomes", " ", 
-                     "later", " ", "the", " ", "range", " ", "boundary"}], 
-                   "*)"}], "\[IndentingNewLine]", RowBox[
-                  {"thetaAtLambdaMinSymb", "=", RowBox[{RowBox[
-                      {"fullRationalize", "@", RowBox[{"theta", "[", RowBox[
-                          {"\[Lambda]", ",", "a", ",", "b", ",", "\[Beta]"}], 
-                         "]"}]}], "/.", RowBox[{"\[Lambda]", "->", 
-                       SubscriptBox["\[Lambda]", "1"]}]}]}], 
+                 "\[IndentingNewLine]", "\[IndentingNewLine]", RowBox[
+                  {"(*", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
+                   RowBox[{"be", " ", "careful", " ", "with", " ", 
+                     "numerical", " ", "precison", " ", "as", " ", "it", " ", 
+                     "becomes", " ", "later", " ", "the", " ", "range", " ", 
+                     "boundary"}], "*)"}], "\[IndentingNewLine]", 
+                 RowBox[{"thetaAtLambdaMinSymb", "=", RowBox[
+                    {RowBox[{"fullRationalize", "@", RowBox[{"theta", "[", 
+                         RowBox[{"\[Lambda]", ",", "a", ",", "b", ",", 
+                          "\[Beta]"}], "]"}]}], "/.", RowBox[{"\[Lambda]", 
+                       "->", SubscriptBox["\[Lambda]", "1"]}]}]}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "[", 
                      "thetaAtLambdaMinSymb", "]"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{"thetaAtLambdaMaxSymb", "=", 
@@ -17514,9 +17540,8 @@ SubscriptBox[\(\[CapitalDelta]\[Theta]\), \(chr\)]\)(mrad)\""}], "}"}]}],
                        ",", "theBetaThrAtExtrema", ",", "thetaAtLambdaMin", 
                        ",", "thetaAtLambdaMax", ",", "yieldLambdaIdeal", ",", 
                        "integratedRelativeYieldLambdaIdeal", ",", "theK"}], 
-                     "]"}], ";"}]}]}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/22/25 19:14:38 In[418]:=", ExpressionUUID -> 
+                     "]"}], ";"}]}]}]], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/22/25 19:14:38 In[418]:=", ExpressionUUID -> 
              "986744ae-79cd-48d7-b13d-ff9af4d2e842"], 
            Cell[BoxData[{RowBox[{RowBox[{"betaMinMinRich1", "=", 
                   RowBox[{RowBox[{"betaCherenkovThreshold", "[", RowBox[
@@ -17560,11 +17585,11 @@ SubscriptBox[\(\[CapitalDelta]\[Theta]\), \(chr\)]\)(mrad)\""}], "}"}]}],
                           "betaMinMin", ",", "1", ",", RowBox[{RowBox[{"(", 
                           RowBox[{"1", "-", "betaMinMin"}], ")"}], "/", 
                           "100"}]}], "}"}]}], "]"}]}]}], "*)"}], 
-                "\[IndentingNewLine]", "]"}]}], "Input", Evaluatable -> 
-             False, CellLabel -> "8/22/25 19:14:46 In[465]:=", 
-            ExpressionUUID -> "bac02f29-58c3-714f-b68a-57513c15983f"]}, 
-          Closed]], Cell[CellGroupData[
-          {Cell[TextData[{"analytic formulas: (emission yield \[Times] ", 
+                "\[IndentingNewLine]", "]"}]}], "Input", CellLabel -> 
+             "8/22/25 19:14:46 In[465]:=", ExpressionUUID -> 
+             "bac02f29-58c3-714f-b68a-57513c15983f"]}, Closed]], 
+        Cell[CellGroupData[{Cell[TextData[
+             {"analytic formulas: (emission yield \[Times] ", 
               Cell[BoxData[FormBox[SuperscriptBox["\[Lambda]", "n"], 
                  TraditionalForm]], ExpressionUUID -> 
                 "9716ae6a-4377-e947-a312-0ec5f738309c"], "); use with \
@@ -17637,8 +17662,8 @@ taOneExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                          "&&", RowBox[{"b", ">", "0"}], "&&", RowBox[{"c", 
                           ">", "1"}], "&&", RowBox[{"\[Lambda]", ">", 
                           "0"}]}]}], "]"}], "]"}]}]}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 18:51:04 In[389]:=", 
-            ExpressionUUID -> "e4ca5972-a8be-3d40-8917-1f861e475380"], 
+            CellLabel -> "8/20/25 18:51:04 In[389]:=", ExpressionUUID -> 
+             "e4ca5972-a8be-3d40-8917-1f861e475380"], 
            Cell[BoxData[{RowBox[{RowBox[{RowBox[{"Integrate", "[", 
                     RowBox[{RowBox[{SuperscriptBox["\[Lambda]", "n"], "*", 
                         "yieldLambdaIdealBetaOneExpandedRationalFunction"}], 
@@ -17648,8 +17673,8 @@ taOneExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                        {SuperscriptBox["\[Lambda]", "n"], "*", 
                         "yieldLambdaIdealBetaOneExpandedRationalFunction"}], 
                       ",", "\[Lambda]"}], "]"}], "/.", "theRuleB"}], "//", 
-                "FullSimplify"}]}], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 18:51:31 In[398]:=", ExpressionUUID -> 
+                "FullSimplify"}]}], "Input", CellLabel -> 
+             "8/20/25 18:51:31 In[398]:=", ExpressionUUID -> 
              "baa32c53-2242-e94c-949c-b2d771fa9864"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"===", "===", 
                      "===", "===", "===", "===", "===", "===", "===", "===", 
@@ -17708,8 +17733,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                          "&&", RowBox[{"b", ">", "0"}], "&&", RowBox[{"c", 
                           ">", "1"}], "&&", RowBox[{"\[Lambda]", ">", 
                           "0"}]}]}], "]"}], "]"}]}]}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 18:52:10 In[400]:=", 
-            ExpressionUUID -> "8dc8ad9f-73f6-bc4d-b22e-754acd554dd1"], 
+            CellLabel -> "8/20/25 18:52:10 In[400]:=", ExpressionUUID -> 
+             "8dc8ad9f-73f6-bc4d-b22e-754acd554dd1"], 
            Cell[BoxData[{RowBox[{RowBox[{RowBox[{"Integrate", "[", 
                     RowBox[{RowBox[{SuperscriptBox["\[Lambda]", "n"], "*", 
                         "yieldLambdaIdealBetaAnyExpandedRationalFunction"}], 
@@ -17719,40 +17744,36 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                        {SuperscriptBox["\[Lambda]", "n"], "*", 
                         "yieldLambdaIdealBetaAnyExpandedRationalFunction"}], 
                       ",", "\[Lambda]"}], "]"}], "/.", "theRuleB"}], "//", 
-                "FullSimplify"}]}], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 18:52:32 In[408]:=", ExpressionUUID -> 
+                "FullSimplify"}]}], "Input", CellLabel -> 
+             "8/20/25 18:52:32 In[408]:=", ExpressionUUID -> 
              "0ba4d417-b23b-d64a-98d6-c1d549b18fe7"], 
            Cell[CellGroupData[{Cell["the mother of all integrals", "Section", 
                ExpressionUUID -> "2cfd6823-351f-8e42-a553-52a579f10241"], 
               Cell[BoxData[RowBox[{RowBox[
                    {"yieldLambdaIdealBetaAnyExpandedRationalFunction", "/.", 
                     "theRuleA"}], "//", "FullSimplify"}]], "Input", 
-               Evaluatable -> False, CellLabel -> 
-                "8/20/25 18:53:13 In[410]:=", ExpressionUUID -> 
+               CellLabel -> "8/20/25 18:53:13 In[410]:=", ExpressionUUID -> 
                 "f9bec697-0bfd-0541-a41e-4c9b665420f5"], Cell[BoxData[
                 RowBox[{RowBox[
                    {"yieldLambdaIdealBetaAnyExpandedRationalFunction", "/.", 
                     "theRuleB"}], "//", "FullSimplify"}]], "Input", 
-               Evaluatable -> False, CellLabel -> 
-                "8/20/25 18:53:13 In[411]:=", ExpressionUUID -> 
+               CellLabel -> "8/20/25 18:53:13 In[411]:=", ExpressionUUID -> 
                 "2ec442b3-15a8-ab4d-b6ae-5b0df6c7167f"], Cell[BoxData[
                 RowBox[{RowBox[{RowBox[{"Integrate", "[", RowBox[
                        {RowBox[{SuperscriptBox["\[Lambda]", "n"], "*", 
                           "yieldLambdaIdealBetaAnyExpandedRationalFunction"}]\
 , ",", "\[Lambda]"}], "]"}], "/.", "theRuleA"}], "//", "FullSimplify"}]], 
-               "Input", Evaluatable -> False, CellLabel -> 
-                "8/20/25 18:53:13 In[412]:=", ExpressionUUID -> 
-                "76db004b-10a3-5b48-8bba-4c1c8eaf50be"], Cell[BoxData[
-                RowBox[{RowBox[{RowBox[{"Integrate", "[", RowBox[
-                       {RowBox[{SuperscriptBox["\[Lambda]", "n"], "*", 
+               "Input", CellLabel -> "8/20/25 18:53:13 In[412]:=", 
+               ExpressionUUID -> "76db004b-10a3-5b48-8bba-4c1c8eaf50be"], 
+              Cell[BoxData[RowBox[{RowBox[{RowBox[{"Integrate", "[", 
+                      RowBox[{RowBox[{SuperscriptBox["\[Lambda]", "n"], "*", 
                           "yieldLambdaIdealBetaAnyExpandedRationalFunction"}]\
 , ",", "\[Lambda]"}], "]"}], "/.", "theRuleB"}], "//", "FullSimplify"}]], 
-               "Input", Evaluatable -> False, CellLabel -> 
-                "8/20/25 18:53:25 In[413]:=", ExpressionUUID -> 
-                "126d8363-2063-7f46-8a27-8627b55257d5"]}, Closed]]}, 
-          Closed]], Cell[CellGroupData[{Cell["THRESHOLD TRANSITION", 
-            "Subsubtitle", CellTags -> {"THRESHOLD \nTRANSITION", "i:3", 
-              "i:4"}, ExpressionUUID -> 
+               "Input", CellLabel -> "8/20/25 18:53:25 In[413]:=", 
+               ExpressionUUID -> "126d8363-2063-7f46-8a27-8627b55257d5"]}, 
+             Closed]]}, Closed]], Cell[CellGroupData[
+          {Cell["THRESHOLD TRANSITION", "Subsubtitle", CellTags -> 
+             {"THRESHOLD \nTRANSITION", "i:3", "i:4"}, ExpressionUUID -> 
              "2e2cafb4-3df4-4b44-ab09-6c765c173674"], 
            Cell[BoxData[{RowBox[{RowBox[{"theBetaMinSafeBis", "=", 
                   RowBox[{RowBox[{"(", RowBox[{"1000001", "/", "1000000"}], 
@@ -17765,14 +17786,14 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                         "theRichData"}], "]"}]}]}], ";"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "[", 
                   "theBetaMinSafeBis", "]"}], ";"}]}], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 18:53:25 In[414]:=", 
-            ExpressionUUID -> "ac7e3971-679b-1745-ab16-fe26bf12e872"], 
+            CellLabel -> "8/20/25 18:53:25 In[414]:=", ExpressionUUID -> 
+             "ac7e3971-679b-1745-ab16-fe26bf12e872"], 
            Cell[BoxData[RowBox[{"printD", "@", RowBox[{"{", RowBox[
                   {"\[Lambda]", ",", RowBox[{SubscriptBox["\[Lambda]", "1"], 
                      "//.", "theRichData"}], ",", RowBox[{SubscriptBox[
                       "\[Lambda]", "2"], "//.", "theRichData"}]}], "}"}]}]], 
-            "Input", Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 18:53:25 In[416]:=", ExpressionUUID -> 
+            "Input", CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 18:53:25 In[416]:=", ExpressionUUID -> 
              "fc3a880f-b5e1-c24a-9cd9-f9d5506d7c7c"], 
            Cell[BoxData[RowBox[{"Plot", "[", RowBox[{RowBox[{"Evaluate", "[", 
                    "\[IndentingNewLine]", RowBox[{"Table", "[", RowBox[
@@ -17789,8 +17810,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                         "\[Lambda]", "1"], "//.", "theRichData1"}], ",", 
                      RowBox[{SubscriptBox["\[Lambda]", "2"], "//.", 
                        "theRichData1"}]}], "}"}], ",", RowBox[{"Axes", "->", 
-                   "True"}]}], "]"}]], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 18:53:25 In[417]:=", ExpressionUUID -> 
+                   "True"}]}], "]"}]], "Input", CellLabel -> 
+             "8/20/25 18:53:25 In[417]:=", ExpressionUUID -> 
              "28af9721-da78-b44c-8b65-9b699c9cabb0"], 
            Cell[BoxData[RowBox[{"Plot", "[", RowBox[{RowBox[{"Evaluate", "[", 
                    "\[IndentingNewLine]", RowBox[{"Table", "[", RowBox[
@@ -17807,8 +17828,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                         "\[Lambda]", "1"], "//.", "theRichData2"}], ",", 
                      RowBox[{SubscriptBox["\[Lambda]", "2"], "//.", 
                        "theRichData2"}]}], "}"}]}], "]"}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 18:53:26 In[418]:=", 
-            ExpressionUUID -> "6c8f5088-f9c4-1643-a9cd-e9e9b7b1f8b1"], 
+            CellLabel -> "8/20/25 18:53:26 In[418]:=", ExpressionUUID -> 
+             "6c8f5088-f9c4-1643-a9cd-e9e9b7b1f8b1"], 
            Cell[BoxData[RowBox[{"Plot", "[", "\[IndentingNewLine]", RowBox[
                 {RowBox[{"Evaluate", "[", RowBox[{"Table", "[", RowBox[
                       {RowBox[{"ArcCos", "[", RowBox[{RowBox[{"1", "/", 
@@ -17827,8 +17848,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                        "thetaMaxPlot1"}], "}"}]}], ",", 
                  "\[IndentingNewLine]", RowBox[{"Ticks", "->", "Automatic"}], 
                  ",", "\[IndentingNewLine]", RowBox[{"PlotLegends", "->", 
-                   "\[Beta]"}]}], "]"}]], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 18:53:26 In[419]:=", ExpressionUUID -> 
+                   "\[Beta]"}]}], "]"}]], "Input", CellLabel -> 
+             "8/20/25 18:53:26 In[419]:=", ExpressionUUID -> 
              "8dd2d598-dc11-c346-9505-fc479b7f3671"], 
            Cell[BoxData[RowBox[{"Plot", "[", "\[IndentingNewLine]", RowBox[
                 {RowBox[{"Evaluate", "[", RowBox[{"Table", "[", RowBox[
@@ -17848,10 +17869,9 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                        "thetaMaxPlot2"}], "}"}]}], ",", 
                  "\[IndentingNewLine]", RowBox[{"Ticks", "->", "Automatic"}], 
                  ",", "\[IndentingNewLine]", RowBox[{"PlotLegends", "->", 
-                   "\[Beta]"}]}], "]"}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:27 In[420]:=", ExpressionUUID -> 
-             "8ccabbe3-33d1-2d41-8779-93002543ea30"], 
+                   "\[Beta]"}]}], "]"}]], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 18:53:27 In[420]:=", 
+            ExpressionUUID -> "8ccabbe3-33d1-2d41-8779-93002543ea30"], 
            Cell[BoxData[{RowBox[{"ArcSin", "[", RowBox[{"1", "-", 
                   RowBox[{"1", "/", SuperscriptBox[RowBox[{"(", RowBox[
                         {"\[Beta]", "*", RowBox[{"n", "[", RowBox[
@@ -17876,8 +17896,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                          {"\[Beta]", "*", RowBox[{"refrIndx", "[", RowBox[
                           {"\[Lambda]", ",", "a", ",", "b"}], "]"}]}], 
                         ")"}]}]}]}], "//", "FullSimplify"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 18:53:27 In[421]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 18:53:27 In[421]:=", ExpressionUUID -> 
              "51a301c1-d0ac-43b7-8161-ffcbb8707724"], 
            Cell[BoxData[{RowBox[{RowBox[{"printD", "[", "theRichData", "]"}], 
                 ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "[", 
@@ -17886,9 +17906,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
               RowBox[{RowBox[{"printD", "[", "theBetaMinSafe", "]"}], ";"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "[", 
                   "theBetaForGammaMax", "]"}], ";"}], 
-              "\[IndentingNewLine]"}], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:28 In[426]:=", ExpressionUUID -> 
+              "\[IndentingNewLine]"}], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 18:53:28 In[426]:=", ExpressionUUID -> 
              "434a8f08-e3d9-40e6-96d4-634916ec1603"], 
            Cell[BoxData[{RowBox[{RowBox[{"numLabels", "=", "11"}], ";"}], 
               "\[IndentingNewLine]", RowBox[{"theBetas", "=", RowBox[
@@ -17904,8 +17923,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                 RowBox[{"theBetas", ",", RowBox[{"Filling", "\[Rule]", 
                     "Axis"}], ",", RowBox[{"Mesh", "\[Rule]", "All"}], ",", 
                   RowBox[{"Joined", "\[Rule]", "True"}]}], "]"}]}], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 18:53:28 In[430]:=", 
-            ExpressionUUID -> "8e8c3450-62b5-d94c-8b76-314824d4e3b6"], 
+            CellLabel -> "8/20/25 18:53:28 In[430]:=", ExpressionUUID -> 
+             "8e8c3450-62b5-d94c-8b76-314824d4e3b6"], 
            Cell[BoxData[{RowBox[{RowBox[{"ClearAll", "[", "testFunc", "]"}], 
                 ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
                  {RowBox[{"testFunc", "[", RowBox[{"\[Lambda]_", ",", 
@@ -17943,17 +17962,15 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
               "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
                 RowBox[{RowBox[{RowBox[{"momentumFromMassAndBeta", "[", 
                       RowBox[{"#", ",", "theBetas"}], "]"}], "&"}], "/@", 
-                  "theHadronMasses"}], "]"}]}], "Input", Evaluatable -> 
-             False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:28 In[433]:=", ExpressionUUID -> 
-             "49bc0f8b-10c3-4a67-a2bf-39da7bd82746"], 
+                  "theHadronMasses"}], "]"}]}], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 18:53:28 In[433]:=", 
+            ExpressionUUID -> "49bc0f8b-10c3-4a67-a2bf-39da7bd82746"], 
            Cell[BoxData[RowBox[{"TableForm", "[", RowBox[
                 {RowBox[{RowBox[{"momentumFromMassAndBeta", "[", RowBox[
                       {"#", ",", "theBetas"}], "]"}], "&"}], "/@", 
-                 "theHadronMasses"}], "]"}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:30 In[441]:=", ExpressionUUID -> 
-             "4ac0e183-3acc-fa4d-92d1-81a69bb21989"], 
+                 "theHadronMasses"}], "]"}]], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 18:53:30 In[441]:=", 
+            ExpressionUUID -> "4ac0e183-3acc-fa4d-92d1-81a69bb21989"], 
            Cell[BoxData[{RowBox[{RowBox[{"ClearAll", "[", "testFunc", "]"}], 
                 ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
                  {RowBox[{RowBox[{"testFunc", "[", RowBox[{"\[Lambda]_", ",", 
@@ -17991,10 +18008,9 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           "5"}], "+", SubscriptBox["\[Lambda]", "2"]}], 
                         "//.", "theRichData"}]}], "}"}], ",", RowBox[
                    {"PlotRange", "->", "All"}], ",", RowBox[{"PlotLegends", 
-                    "->", "lbls"}]}], "]"}]}], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:30 In[442]:=", ExpressionUUID -> 
-             "61a28bd7-09ea-4167-bedd-4c322a7664b7"], 
+                    "->", "lbls"}]}], "]"}]}], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 18:53:30 In[442]:=", 
+            ExpressionUUID -> "61a28bd7-09ea-4167-bedd-4c322a7664b7"], 
            Cell[BoxData[{RowBox[{"sol", "=", RowBox[{"Table", "[", 
                   RowBox[{RowBox[{RowBox[{"Last", "@", RowBox[{"NSolve", "[", 
                           RowBox[{RowBox[{"1", "==", RowBox[{"\[Beta]", "*", 
@@ -18006,10 +18022,9 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                         RowBox[{SubscriptBox["\[Lambda]", "2"], "//.", 
                           "theRichData"}], ",", "50"}], "}"}]}], "]"}]}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"gamma", "[", "\[Beta]", 
-                  "]"}], "/.", "sol"}]}], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:30 In[449]:=", ExpressionUUID -> 
-             "e820a6c5-437e-45e4-8b5c-1aa1fd77ea12"], 
+                  "]"}], "/.", "sol"}]}], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 18:53:30 In[449]:=", 
+            ExpressionUUID -> "e820a6c5-437e-45e4-8b5c-1aa1fd77ea12"], 
            Cell[BoxData[RowBox[{RowBox[{"Table", "[", RowBox[
                   {RowBox[{RowBox[{"Last", "@", RowBox[{"NSolve", "[", 
                          RowBox[{RowBox[{RowBox[{"1", "==", RowBox[
@@ -18019,9 +18034,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           "\[Lambda]"}], "]"}]}], "//.", "theRichData"}], 
                    ",", RowBox[{"{", RowBox[{"k", ",", "0.99945", ",", 
                        "0.99952", ",", "0.00001"}], "}"}]}], "]"}], 
-               "\[IndentingNewLine]"}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:31 In[451]:=", ExpressionUUID -> 
+               "\[IndentingNewLine]"}]], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 18:53:31 In[451]:=", ExpressionUUID -> 
              "28c6ad5f-4f2b-44b3-bcbc-e1f33b14ea92"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"===", "===", 
                      "===", "===", "===", "===", "===", "===", "===", "===", 
@@ -18123,8 +18137,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                        "===", "===", "===", "===", "===", "===", "===", 
                        "===", "===", "===", "===", "===", "===", "===", 
                        "==="}], "="}], "*)"}]}]}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 18:53:31 In[452]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 18:53:31 In[452]:=", ExpressionUUID -> 
              "334ec785-ea31-4a2d-b1b1-7b76e5ad8eaa"], 
            Cell[BoxData[RowBox[{"Plot", "[", RowBox[{RowBox[{"{", 
                    RowBox[{"1", ",", "0", ",", "thetaAtLambdaMin", ",", 
@@ -18136,8 +18150,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           RowBox[{"thetaMinPlot", ",", "thetaMaxPlot"}], 
                           "}"}]}], "}"}]}]}], "*)"}], ",", RowBox[
                   {"GridLines", "->", "Automatic"}]}], "]"}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 18:53:31 In[456]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 18:53:31 In[456]:=", ExpressionUUID -> 
              "29df7c6e-1ddf-4349-b927-8029207e9a47"], 
            Cell[BoxData[{RowBox[{RowBox[{RowBox[{"yieldLambdaIdeal", "[", 
                     RowBox[{"\[Lambda]", ",", "a", ",", "b", ",", 
@@ -18148,9 +18162,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                   "theRuleB"}], "//", "Simplify"}], "\[IndentingNewLine]", 
               RowBox[{RowBox[{"yieldLambdaIdeal", "[", RowBox[{"\[Lambda]", 
                     ",", "a", ",", "b", ",", "\[Beta]"}], "]"}], "//.", 
-                "theRichData"}]}], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:31 In[457]:=", ExpressionUUID -> 
+                "theRichData"}]}], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 18:53:31 In[457]:=", ExpressionUUID -> 
              "838f8fa0-9667-4f6d-ad93-cdcd1d820c43"], 
            Cell[BoxData[RowBox[{"Plot", "[", RowBox[{RowBox[{"{", 
                    RowBox[{RowBox[{RowBox[{"yieldLambdaIdeal", "[", RowBox[
@@ -18163,12 +18176,12 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                         "\[Lambda]", "1"], "//.", "theRichData"}], ",", 
                      RowBox[{SubscriptBox["\[Lambda]", "2"], "//.", 
                        "theRichData"}]}], "}"}], ",", RowBox[{"PlotRange", 
-                   "->", "All"}]}], "]"}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 18:53:31 In[460]:=", ExpressionUUID -> 
-             "b8db584a-0949-4ac3-85ea-a3948e02bf8d"]}, Closed]], 
-        Cell[CellGroupData[{Cell["ok but long calculations", "Subsubtitle", 
-            ExpressionUUID -> "3dae6ab3-0361-cc43-bba1-34e03e114cc1"], 
+                   "->", "All"}]}], "]"}]], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 18:53:31 In[460]:=", 
+            ExpressionUUID -> "b8db584a-0949-4ac3-85ea-a3948e02bf8d"]}, 
+          Closed]], Cell[CellGroupData[{Cell["ok but long calculations", 
+            "Subsubtitle", ExpressionUUID -> 
+             "3dae6ab3-0361-cc43-bba1-34e03e114cc1"], 
            Cell[CellGroupData[{Cell[BoxData[{RowBox[{RowBox[{"Clear", "[", 
                      "\[ScriptCapitalF]", "]"}], ";"}], "\n", RowBox[
                   {"\[ScriptCapitalF]", "=", RowBox[
@@ -18219,48 +18232,46 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           {"\[Lambda]", ",", "a", ",", "b", ",", "\[Beta]"}], 
                           "]"}], "  ", ")"}], "/", " ", "nnn"}], ")"}], "/.", 
                        "theRuleA"}], "    ", ",", RowBox[{"c", ">", "0"}]}], 
-                   "]"}]}], "Input", Evaluatable -> False, 
-               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-               CellTags -> {"i:3", "i:4"}, CellLabel -> 
-                "8/20/25 18:53:32 In[462]:=", ExpressionUUID -> 
-                "3ad71da3-e51d-9044-b7e0-5201b518b877"], Cell[BoxData[
-                {RowBox[{RowBox[{"PDF", "[", RowBox[{"\[ScriptCapitalD]", 
-                       ",", "\[Lambda]"}], "]"}], "//", "FullSimplify"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"PDF", "[", 
-                     RowBox[{"\[ScriptCapitalD]", ",", "\[Lambda]"}], "]"}], 
-                   "/.", "theRichData"}], "\n", RowBox[{"mean", "=", 
-                   RowBox[{RowBox[{"Mean", "[", "\[ScriptCapitalD]", "]"}], 
-                     "//", "FullSimplify"}]}], "\[IndentingNewLine]", 
-                 RowBox[{"Plot", "[", RowBox[{RowBox[{"mean", "/.", 
-                       "theRichData"}], ",", RowBox[{"{", RowBox[{"\[Beta]", 
-                         ",", "theBetaMin", ",", "1"}], "}"}], ",", 
-                     RowBox[{"PlotRange", "->", "All"}]}], "]"}], "\n", 
-                 RowBox[{RowBox[{"Collect", "[", RowBox[{"mean", ",", 
-                       RowBox[{"{", RowBox[{RowBox[{"Log", "[", SubscriptBox[
+                   "]"}]}], "Input", CellGroupingRules -> 
+                {"GroupTogetherGrouping", 10000.}, CellTags -> {"i:3", 
+                 "i:4"}, CellLabel -> "8/20/25 18:53:32 In[462]:=", 
+               ExpressionUUID -> "3ad71da3-e51d-9044-b7e0-5201b518b877"], 
+              Cell[BoxData[{RowBox[{RowBox[{"PDF", "[", RowBox[
+                      {"\[ScriptCapitalD]", ",", "\[Lambda]"}], "]"}], "//", 
+                   "FullSimplify"}], "\[IndentingNewLine]", RowBox[
+                  {RowBox[{"PDF", "[", RowBox[{"\[ScriptCapitalD]", ",", 
+                       "\[Lambda]"}], "]"}], "/.", "theRichData"}], "\n", 
+                 RowBox[{"mean", "=", RowBox[{RowBox[{"Mean", "[", 
+                       "\[ScriptCapitalD]", "]"}], "//", "FullSimplify"}]}], 
+                 "\[IndentingNewLine]", RowBox[{"Plot", "[", RowBox[
+                    {RowBox[{"mean", "/.", "theRichData"}], ",", RowBox[
+                      {"{", RowBox[{"\[Beta]", ",", "theBetaMin", ",", "1"}], 
+                       "}"}], ",", RowBox[{"PlotRange", "->", "All"}]}], 
+                   "]"}], "\n", RowBox[{RowBox[{"Collect", "[", RowBox[
+                      {"mean", ",", RowBox[{"{", RowBox[{RowBox[{"Log", "[", 
+                          SubscriptBox["\[Lambda]", "1"], "]"}], ",", RowBox[
+                          {"Log", "[", SubscriptBox["\[Lambda]", "2"], 
+                          "]"}]}], "}"}]}], "]"}], "/.", RowBox[{"\[Beta]", 
+                     "->", "1"}]}], "\n", RowBox[{RowBox[{RowBox[
+                      {RowBox[{"Collect", "[", RowBox[{RowBox[{"Numerator", 
+                          "@", "mean"}], ",", RowBox[{"{", RowBox[{"a", ",", 
+                          "b", ",", RowBox[{"Log", "[", SubscriptBox[
                           "\[Lambda]", "1"], "]"}], ",", RowBox[{"Log", "[", 
                           SubscriptBox["\[Lambda]", "2"], "]"}]}], "}"}]}], 
-                     "]"}], "/.", RowBox[{"\[Beta]", "->", "1"}]}], "\n", 
-                 RowBox[{RowBox[{RowBox[{RowBox[{"Collect", "[", RowBox[
-                          {RowBox[{"Numerator", "@", "mean"}], ",", RowBox[
-                          {"{", RowBox[{"a", ",", "b", ",", RowBox[{"Log", 
-                          "[", SubscriptBox["\[Lambda]", "1"], "]"}], ",", 
-                          RowBox[{"Log", "[", SubscriptBox["\[Lambda]", "2"], 
-                          "]"}]}], "}"}]}], "]"}], "/.", RowBox[{RowBox[
-                          {"Log", "[", RowBox[{SubsuperscriptBox["\[Lambda]", 
-                          "2", "2"], "+", RowBox[{SuperscriptBox["b", "2"], 
-                          " ", RowBox[{"(", RowBox[{RowBox[{"-", "1"}], "+", 
-                          RowBox[{"a", " ", SubsuperscriptBox["\[Lambda]", 
-                          "2", "2"]}]}], ")"}]}]}], "]"}], "->", 
-                         "\[ScriptH]2"}]}], "/.", RowBox[{RowBox[{"Log", "[", 
-                         RowBox[{SubsuperscriptBox["\[Lambda]", "1", "2"], 
-                          "+", RowBox[{SuperscriptBox["b", "2"], " ", RowBox[
-                          {"(", RowBox[{RowBox[{"-", "1"}], "+", RowBox[
-                          {"a", " ", SubsuperscriptBox["\[Lambda]", "1", 
-                          "2"]}]}], ")"}]}]}], "]"}], "->", 
+                         "]"}], "/.", RowBox[{RowBox[{"Log", "[", RowBox[
+                          {SubsuperscriptBox["\[Lambda]", "2", "2"], "+", 
+                          RowBox[{SuperscriptBox["b", "2"], " ", RowBox[
+                          {"(", RowBox[{RowBox[{"-", "1"}], "+", RowBox[{"a", 
+                          " ", SubsuperscriptBox["\[Lambda]", "2", "2"]}]}], 
+                          ")"}]}]}], "]"}], "->", "\[ScriptH]2"}]}], "/.", 
+                     RowBox[{RowBox[{"Log", "[", RowBox[{SubsuperscriptBox[
+                          "\[Lambda]", "1", "2"], "+", RowBox[{SuperscriptBox[
+                          "b", "2"], " ", RowBox[{"(", RowBox[{RowBox[{"-", 
+                          "1"}], "+", RowBox[{"a", " ", SubsuperscriptBox[
+                          "\[Lambda]", "1", "2"]}]}], ")"}]}]}], "]"}], "->", 
                        "\[ScriptH]1"}]}], "//", "FullSimplify"}]}], "Input", 
-               Evaluatable -> False, CellGroupingRules -> 
-                {"GroupTogetherGrouping", 10000.}, CellTags -> {"i:3", 
-                 "i:4"}, ExpressionUUID -> 
+               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
+               CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
                 "9fd869a5-f02b-a241-abd7-e5e48c813c93"], Cell[BoxData[
                 RowBox[{RowBox[{"(*", RowBox[{"long", " ", "time"}], "*)"}], 
                   "\[IndentingNewLine]", "\[IndentingNewLine]", RowBox[
@@ -18343,12 +18354,12 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           RowBox[{"(", RowBox[{"c", " ", "\[Beta]"}], ")"}], 
                           "2"]}]}]}], "\[IndentingNewLine]", RowBox[
                      {"Expand", "[", "%", "]"}], "\[IndentingNewLine]"}]}]], 
-               "Input", Evaluatable -> False, CellGroupingRules -> 
-                {"GroupTogetherGrouping", 10000.}, CellTags -> {"i:3", 
-                 "i:4"}, CellLabel -> "8/20/25 18:59:57 In[484]:=", 
-               ExpressionUUID -> "41d9d87a-22a5-c74a-bb97-f63e407c025e"], 
-              Cell[BoxData[RowBox[{RowBox[{"integratedYieldLambdaIdealRaw", 
-                    "[", "\[Beta]_", "]"}], "=", RowBox[{"Simplify", "[", 
+               "Input", CellGroupingRules -> {"GroupTogetherGrouping", 
+                 10000.}, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+                "8/20/25 18:59:57 In[484]:=", ExpressionUUID -> 
+                "41d9d87a-22a5-c74a-bb97-f63e407c025e"], Cell[BoxData[
+                RowBox[{RowBox[{"integratedYieldLambdaIdealRaw", "[", 
+                    "\[Beta]_", "]"}], "=", RowBox[{"Simplify", "[", 
                     RowBox[{"Integrate", "[", RowBox[{RowBox[
                          {"yieldLambdaIdeal", "[", RowBox[{"\[Lambda]", ",", 
                           "a", ",", "b", ",", "\[Beta]"}], "]"}], RowBox[
@@ -18357,9 +18368,9 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           {SubscriptBox["\[Lambda]", "1"], "/.", 
                           "theRichData"}], ",", RowBox[{SubscriptBox[
                           "\[Lambda]", "2"], "/.", "theRichData"}]}], 
-                          "}"}]}], "]"}], "]"}]}]], "Input", Evaluatable -> 
-                False, CellGroupingRules -> {"GroupTogetherGrouping", 
-                 10000.}, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+                          "}"}]}], "]"}], "]"}]}]], "Input", 
+               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
+               CellTags -> {"i:3", "i:4"}, CellLabel -> 
                 "8/20/25 19:00:33 In[497]:=", ExpressionUUID -> 
                 "952bd141-b693-554a-ae41-4a3a495e4e40"], Cell[BoxData[
                 {RowBox[{RowBox[{"WithCleanup", "[", "\[IndentingNewLine]", 
@@ -18392,12 +18403,12 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           ",", "None"}], "}"}]}]}], "*)"}], ",", RowBox[
                       {"AxesLabel", "->", RowBox[{"{", RowBox[{"\"\[Beta]\"", 
                           ",", "\"yield\""}], "}"}]}]}], "]"}]}], "Input", 
-               Evaluatable -> False, CellGroupingRules -> 
-                {"GroupTogetherGrouping", 10000.}, CellTags -> {"i:3", 
-                 "i:4"}, CellLabel -> "8/20/25 19:04:37 In[498]:=", 
-               ExpressionUUID -> "0e8e8c43-adaf-4346-b2b7-a995fa4efd65"], 
-              Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[
-                   {RowBox[{"integratedYieldLambdaIdealMin", "=", RowBox[
+               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
+               CellTags -> {"i:3", "i:4"}, CellLabel -> 
+                "8/20/25 19:04:37 In[498]:=", ExpressionUUID -> 
+                "0e8e8c43-adaf-4346-b2b7-a995fa4efd65"], Cell[BoxData[
+                RowBox[{"\[IndentingNewLine]", RowBox[{RowBox[
+                     {"integratedYieldLambdaIdealMin", "=", RowBox[
                        {RowBox[{RowBox[{"Integrate", "[", RowBox[{RowBox[
                           {RowBox[{"yieldLambdaIdeal", "[", RowBox[
                           {"\[Lambda]MinRef", ",", "a", ",", "b", ",", 
@@ -18451,17 +18462,16 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           RowBox[{RowBox[{"integratedYieldLambdaIdealMax", 
                           "/.", RowBox[{"\[Beta]", "->", RowBox[{"1", "/", 
                           "x"}]}]}], ",", "x"}], "]"}]}]}], 
-                    "\[IndentingNewLine]"}]}]], "Input", Evaluatable -> 
-                False, CellGroupingRules -> {"GroupTogetherGrouping", 
-                 10000.}, CellTags -> {"i:3", "i:4"}, CellLabel -> 
-                "8/20/25 19:04:38 In[502]:=", ExpressionUUID -> 
-                "4576be26-17f0-014d-b7e9-8a8ca91a3936"], Cell[BoxData[
-                {RowBox[{RowBox[{"yield", "[", RowBox[{"\[Lambda]", ",", "a", 
-                       ",", "b", ",", "\[Beta]"}], "]"}], "=", TagBox[
-                    GridBox[{{"\[Piecewise]", GridBox[{{FractionBox[RowBox[
-                          {RowBox[{"-", SuperscriptBox["b", "4"]}], "+", 
-                          RowBox[{SuperscriptBox["b", "4"], " ", 
-                          SuperscriptBox["\[Beta]", "2"]}], "+", RowBox[
+                    "\[IndentingNewLine]"}]}]], "Input", CellGroupingRules -> 
+                {"GroupTogetherGrouping", 10000.}, CellTags -> {"i:3", 
+                 "i:4"}, CellLabel -> "8/20/25 19:04:38 In[502]:=", 
+               ExpressionUUID -> "4576be26-17f0-014d-b7e9-8a8ca91a3936"], 
+              Cell[BoxData[{RowBox[{RowBox[{"yield", "[", RowBox[
+                      {"\[Lambda]", ",", "a", ",", "b", ",", "\[Beta]"}], 
+                     "]"}], "=", TagBox[GridBox[{{"\[Piecewise]", GridBox[
+                        {{FractionBox[RowBox[{RowBox[{"-", SuperscriptBox[
+                          "b", "4"]}], "+", RowBox[{SuperscriptBox["b", "4"], 
+                          " ", SuperscriptBox["\[Beta]", "2"]}], "+", RowBox[
                           {"2", " ", SuperscriptBox["b", "2"], " ", 
                           SuperscriptBox["\[Lambda]", "2"]}], "-", RowBox[
                           {"2", " ", SuperscriptBox["b", "2"], " ", 
@@ -18510,39 +18520,37 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           {RowBox[{"yield", "[", RowBox[{"\[Lambda]", ",", 
                           "a", ",", "b", ",", "\[Beta]"}], "]"}], ",", 
                           "\[Lambda]"}], "]"}], "/.", "theRuleA"}], "//", 
-                     "FullSimplify"}]}]}], "Input", Evaluatable -> False, 
-               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-               CellLabel -> "8/20/25 19:04:38 In[511]:=", ExpressionUUID -> 
+                     "FullSimplify"}]}]}], "Input", CellGroupingRules -> 
+                {"GroupTogetherGrouping", 10000.}, CellLabel -> 
+                "8/20/25 19:04:38 In[511]:=", ExpressionUUID -> 
                 "da2fc56d-a672-284e-a781-e05c04074f85"], Cell[BoxData[
                 RowBox[{"FullSimplify", "[", RowBox[{RowBox[{"(", RowBox[
                        {RowBox[{"f", "[", "\[Lambda]1", "]"}], "-", RowBox[
                          {"f", "[", "\[Lambda]2", "]"}]}], ")"}], ",", 
                     RowBox[{"\[Lambda]1", "<", "\[Lambda]2"}]}], "]"}]], 
-               "Input", Evaluatable -> False, CellGroupingRules -> 
+               "Input", CellGroupingRules -> {"GroupTogetherGrouping", 
+                 10000.}, CellLabel -> "8/20/25 19:04:43 In[513]:=", 
+               ExpressionUUID -> "2c63397f-af9e-b644-9706-b79971192285"], 
+              Cell[BoxData[{RowBox[{"c", "=."}], "\[IndentingNewLine]", 
+                 RowBox[{"b", "=."}]}], "Input", CellGroupingRules -> 
                 {"GroupTogetherGrouping", 10000.}, CellLabel -> 
-                "8/20/25 19:04:43 In[513]:=", ExpressionUUID -> 
-                "2c63397f-af9e-b644-9706-b79971192285"], Cell[BoxData[
-                {RowBox[{"c", "=."}], "\[IndentingNewLine]", RowBox[
-                  {"b", "=."}]}], "Input", Evaluatable -> False, 
-               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-               CellLabel -> "8/20/25 19:04:51 In[514]:=", ExpressionUUID -> 
+                "8/20/25 19:04:51 In[514]:=", ExpressionUUID -> 
                 "039dd98d-18e7-0545-bdc4-88fa787b110c"], Cell[BoxData[
                 RowBox[{" ", RowBox[{RowBox[{"ArcTanh", "[", FractionBox[
                        RowBox[{"c", " ", "\[Lambda]1"}], "b"], "]"}], "-", 
                     " ", RowBox[{"ArcTanh", "[", FractionBox[RowBox[{"c", 
                          " ", "\[Lambda]2"}], "b"], "]"}]}]}]], "Input", 
-               Evaluatable -> False, CellGroupingRules -> 
-                {"GroupTogetherGrouping", 10000.}, CellLabel -> 
-                "8/20/25 19:04:51 In[516]:=", ExpressionUUID -> 
+               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
+               CellLabel -> "8/20/25 19:04:51 In[516]:=", ExpressionUUID -> 
                 "ec654d23-4088-7848-baa5-887c23f1fd69"], Cell[BoxData[
                 RowBox[{"x1", "=", RowBox[{"Simplify", "[", RowBox[
                      {"TrigToExp", "[", RowBox[{RowBox[{"ArcTanh", "[", 
                           FractionBox[RowBox[{"c", " ", "\[Lambda]1"}], "b"], 
                           "]"}], "-", RowBox[{"ArcTanh", "[", FractionBox[
                           RowBox[{"c", " ", "\[Lambda]2"}], "b"], "]"}]}], 
-                      "]"}], "]"}]}]], "Input", Evaluatable -> False, 
-               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-               CellLabel -> "8/20/25 19:04:51 In[517]:=", ExpressionUUID -> 
+                      "]"}], "]"}]}]], "Input", CellGroupingRules -> 
+                {"GroupTogetherGrouping", 10000.}, CellLabel -> 
+                "8/20/25 19:04:51 In[517]:=", ExpressionUUID -> 
                 "2d49af01-84f3-e348-8e8b-4df723ecf376"], Cell[BoxData[
                 RowBox[{"x2", "=", RowBox[{"Simplify", "[", RowBox[
                      {"TrigToExp", "[", "               ", RowBox[
@@ -18555,13 +18563,12 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           RowBox[{"(", RowBox[{"b", "+", RowBox[{"c", " ", 
                           "\[Lambda]2"}]}], ")"}]}]], "]"}], "/", "2"}], 
                       "                      ", "]"}], "]"}]}]], "Input", 
-               Evaluatable -> False, CellGroupingRules -> 
-                {"GroupTogetherGrouping", 10000.}, CellLabel -> 
-                "8/20/25 19:04:51 In[518]:=", ExpressionUUID -> 
-                "d7286a87-57f7-e34e-967d-5e854dfcf1b5"], Cell[BoxData[
-                RowBox[{"x1", "-", "x2"}]], "Input", Evaluatable -> False, 
                CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-               CellLabel -> "8/20/25 19:04:51 In[519]:=", ExpressionUUID -> 
+               CellLabel -> "8/20/25 19:04:51 In[518]:=", ExpressionUUID -> 
+                "d7286a87-57f7-e34e-967d-5e854dfcf1b5"], Cell[BoxData[
+                RowBox[{"x1", "-", "x2"}]], "Input", CellGroupingRules -> 
+                {"GroupTogetherGrouping", 10000.}, CellLabel -> 
+                "8/20/25 19:04:51 In[519]:=", ExpressionUUID -> 
                 "80091e1b-a22e-ed4b-a448-69f6028dfd87"], Cell[BoxData[
                 RowBox[{"FullSimplify", "[", RowBox[{RowBox[{RowBox[
                        {RowBox[{"-", FractionBox["1", "2"]}], " ", RowBox[
@@ -18586,25 +18593,25 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                         "0"}], "&&", RowBox[{"\[Lambda]1", ">", "0"}], "&&", 
                       RowBox[{"\[Lambda]2", ">", "0"}], "&&", RowBox[
                        {"\[Lambda]1", "<", "\[Lambda]", "<", 
-                        "\[Lambda]2"}]}]}], "]"}]], "Input", Evaluatable -> 
-                False, CellGroupingRules -> {"GroupTogetherGrouping", 
-                 10000.}, CellLabel -> "8/20/25 19:04:51 In[520]:=", 
-               ExpressionUUID -> "c2a7d187-c6e3-294b-a0fe-51023746a6a9"], 
-              Cell[BoxData[RowBox[{"FullSimplify", "[", RowBox[
-                   {RowBox[{"-", RowBox[{"ArcTanh", "[", "\[Lambda]2", 
-                        "]"}]}], "-", RowBox[{FractionBox["1", "2"], " ", 
-                      RowBox[{"Log", "[", FractionBox[RowBox[{"1", "-", 
-                          "\[Lambda]2"}], RowBox[{"1", "+", "\[Lambda]2"}]], 
-                        "]"}]}]}], "]"}]], "Input", Evaluatable -> False, 
+                        "\[Lambda]2"}]}]}], "]"}]], "Input", 
                CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-               CellLabel -> "8/20/25 19:04:53 In[521]:=", ExpressionUUID -> 
+               CellLabel -> "8/20/25 19:04:51 In[520]:=", ExpressionUUID -> 
+                "c2a7d187-c6e3-294b-a0fe-51023746a6a9"], Cell[BoxData[
+                RowBox[{"FullSimplify", "[", RowBox[{RowBox[{"-", RowBox[
+                       {"ArcTanh", "[", "\[Lambda]2", "]"}]}], "-", 
+                    RowBox[{FractionBox["1", "2"], " ", RowBox[{"Log", "[", 
+                        FractionBox[RowBox[{"1", "-", "\[Lambda]2"}], 
+                         RowBox[{"1", "+", "\[Lambda]2"}]], "]"}]}]}], 
+                  "]"}]], "Input", CellGroupingRules -> 
+                {"GroupTogetherGrouping", 10000.}, CellLabel -> 
+                "8/20/25 19:04:53 In[521]:=", ExpressionUUID -> 
                 "9abb53ac-65fc-0342-a621-7ac0df4dfc5d"], Cell[BoxData[
                 RowBox[{"TrigReduce", "[", RowBox[{RowBox[{"-", RowBox[
                        {"ArcTanh", "[", "\[Lambda]2", "]"}]}], "-", 
                     RowBox[{FractionBox["1", "2"], " ", RowBox[{"Log", "[", 
                         FractionBox[RowBox[{"1", "-", "\[Lambda]2"}], 
                          RowBox[{"1", "+", "\[Lambda]2"}]], "]"}]}]}], 
-                  "]"}]], "Input", Evaluatable -> False, CellGroupingRules -> 
+                  "]"}]], "Input", CellGroupingRules -> 
                 {"GroupTogetherGrouping", 10000.}, CellLabel -> 
                 "8/20/25 19:04:54 In[522]:=", ExpressionUUID -> 
                 "24cc4e0a-af4b-bd48-b6b9-8532f2d36a44"], Cell[BoxData[
@@ -18618,39 +18625,38 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                           "\[Lambda]11"}], "&&", RowBox[{"\[Lambda]22", "<", 
                           "\[Lambda]"}], "&&", RowBox[{"\[Lambda]1", "<", 
                           "\[Lambda]", "<", "\[Lambda]2"}]}]}]}], "]"}]}]], 
-               "Input", Evaluatable -> False, CellGroupingRules -> 
-                {"GroupTogetherGrouping", 10000.}, CellLabel -> 
-                "8/20/25 19:04:54 In[523]:=", ExpressionUUID -> 
-                "804c0335-5117-3b48-b155-dc64a364b300"], Cell[BoxData[
-                RowBox[{"\[IndentingNewLine]", "\[IndentingNewLine]", 
-                  "\[IndentingNewLine]", RowBox[{"(*", " ", RowBox[
-                     {RowBox[{"EXACT", " ", RowBox[{"FORMULAS", ":", " ", 
-                          "OK"}]}], ",", " ", RowBox[{"LONG", " ", "TO", " ", 
-                        "CALCULATE"}]}], " ", "*)"}], "\[IndentingNewLine]", 
-                  "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
-                       {"integratedYieldLambdaIdealRaw", "[", "\[Beta]_", 
-                        "]"}], "=", RowBox[{RowBox[{"Integrate", "[", 
-                          RowBox[{RowBox[{"yieldLambdaIdeal", "[", RowBox[
-                          {"\[Lambda]", ",", "a", ",", "b", ",", "\[Beta]"}], 
-                          "]"}], RowBox[{"(*", RowBox[{"/.", "theRichData"}], 
-                          "*)"}], ",", RowBox[{"{", RowBox[{"\[Lambda]", ",", 
-                          SubscriptBox["\[Lambda]", "1"], ",", SubscriptBox[
-                          "\[Lambda]", "2"]}], "}"}]}], "]"}], "//", 
-                        "Simplify"}]}], "\[IndentingNewLine]", RowBox[
-                     {RowBox[{RowBox[{"integratedYieldLambdaIdealRaw", "[", 
-                          "\[Beta]", "]"}], "/.", "theRuleA"}], "//", 
-                      "FullSimplify"}], "\[IndentingNewLine]", RowBox[
-                     {RowBox[{RowBox[{"integratedYieldLambdaIdealRaw", "[", 
-                          "\[Beta]", "]"}], "/.", "theRuleB"}], "//", 
-                      "FullSimplify"}], "\[IndentingNewLine]"}]}]], "Input", 
-               Evaluatable -> False, CellGroupingRules -> 
+               "Input", CellGroupingRules -> {"GroupTogetherGrouping", 
+                 10000.}, CellLabel -> "8/20/25 19:04:54 In[523]:=", 
+               ExpressionUUID -> "804c0335-5117-3b48-b155-dc64a364b300"], 
+              Cell[BoxData[RowBox[{"\[IndentingNewLine]", 
+                  "\[IndentingNewLine]", "\[IndentingNewLine]", RowBox[
+                   {"(*", " ", RowBox[{RowBox[{"EXACT", " ", RowBox[
+                         {"FORMULAS", ":", " ", "OK"}]}], ",", " ", 
+                      RowBox[{"LONG", " ", "TO", " ", "CALCULATE"}]}], " ", 
+                    "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                  RowBox[{RowBox[{RowBox[{"integratedYieldLambdaIdealRaw", 
+                        "[", "\[Beta]_", "]"}], "=", RowBox[{RowBox[
+                         {"Integrate", "[", RowBox[{RowBox[
+                          {"yieldLambdaIdeal", "[", RowBox[{"\[Lambda]", ",", 
+                          "a", ",", "b", ",", "\[Beta]"}], "]"}], RowBox[
+                          {"(*", RowBox[{"/.", "theRichData"}], "*)"}], ",", 
+                          RowBox[{"{", RowBox[{"\[Lambda]", ",", SubscriptBox[
+                          "\[Lambda]", "1"], ",", SubscriptBox["\[Lambda]", 
+                          "2"]}], "}"}]}], "]"}], "//", "Simplify"}]}], 
+                    "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
+                         {"integratedYieldLambdaIdealRaw", "[", "\[Beta]", 
+                          "]"}], "/.", "theRuleA"}], "//", "FullSimplify"}], 
+                    "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
+                         {"integratedYieldLambdaIdealRaw", "[", "\[Beta]", 
+                          "]"}], "/.", "theRuleB"}], "//", "FullSimplify"}], 
+                    "\[IndentingNewLine]"}]}]], "Input", CellGroupingRules -> 
                 {"GroupTogetherGrouping", 10000.}, CellTags -> {"i:3", 
                  "i:4"}, CellLabel -> "8/20/25 19:05:46 In[524]:=", 
                ExpressionUUID -> "80c5b546-9b2f-6e46-ae8a-de4eee2121b8"], 
               Cell[BoxData[RowBox[{"integratedYieldLambdaIdealRaw", "[", 
-                  "\[Beta]", "]"}]], "Input", Evaluatable -> False, 
-               CellGroupingRules -> {"GroupTogetherGrouping", 10000.}, 
-               CellLabel -> "8/20/25 19:10:24 In[527]:=", ExpressionUUID -> 
+                  "\[Beta]", "]"}]], "Input", CellGroupingRules -> 
+                {"GroupTogetherGrouping", 10000.}, CellLabel -> 
+                "8/20/25 19:10:24 In[527]:=", ExpressionUUID -> 
                 "76a5f66b-9993-7448-88d3-46cb1020cb94"]}, Closed]]}, 
           Closed]], Cell[CellGroupData[{Cell["manipulation refractive index", 
             "Subsubtitle", CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
@@ -18668,28 +18674,28 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                    {RowBox[{RowBox[{"refrIndx", "[", RowBox[{"\[Lambda]", 
                           ",", "a", ",", "b"}], "]"}], "/.", "theRuleA"}], 
                     "/.", "theRuleB"}], "]"}], "//", "Simplify"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:08:37 In[541]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:08:37 In[541]:=", ExpressionUUID -> 
              "2d3817e7-124d-b549-93aa-d438574904af"], 
            Cell[BoxData[RowBox[{RowBox[{"fullRationalize", "@", 
                  RowBox[{"refrIndx", "[", RowBox[{"\[Lambda]", ",", "a", ",", 
                      "b"}], "]"}]}], "//", "TeXForm"}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:08:37 In[545]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:08:37 In[545]:=", ExpressionUUID -> 
              "e4c4d8cb-45eb-4e79-b231-f54e447d96e8"], 
            Cell[BoxData[RowBox[{RowBox[{RowBox[{"fullRationalize", "[", 
                    RowBox[{RowBox[{"refrIndx", "[", RowBox[{"\[Lambda]", ",", 
                          "a", ",", "b"}], "]"}], "/.", "theRuleA"}], "]"}], 
                  "//", "Simplify"}], "//", "TeXForm"}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:08:37 In[546]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:08:37 In[546]:=", ExpressionUUID -> 
              "0788cdca-0b6f-6c4b-8c09-32385813c980"], 
            Cell[BoxData[RowBox[{RowBox[{RowBox[{"fullRationalize", "[", 
                    RowBox[{RowBox[{"refrIndx", "[", RowBox[{"\[Lambda]", ",", 
                          "a", ",", "b"}], "]"}], "/.", "theRuleB"}], "]"}], 
                  "//", "Simplify"}], "//", "TeXForm"}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:08:37 In[547]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:08:37 In[547]:=", ExpressionUUID -> 
              "fc3a4285-4696-5244-a745-e1530c208a3e"]}, Closed]], 
         Cell[CellGroupData[{Cell["lambda versus theta relations ", 
             "Subsubtitle", CellTags -> {"Efficiency Into \n\nChroma", "i:3", 
@@ -18704,9 +18710,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                  "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "[", 
                      RowBox[{"Symbol", "/@", RowBox[{"Names", "[", 
                          "\"*\[Lambda]*\"", "]"}]}], "]"}], ";"}]}]}]], 
-            "Input", Evaluatable -> False, CellLabel -> 
-             "8/20/25 07:08:37 In[548]:=", ExpressionUUID -> 
-             "2e9401c1-8db9-1847-8062-3841c9e14c60"], 
+            "Input", CellLabel -> "8/20/25 07:08:37 In[548]:=", 
+            ExpressionUUID -> "2e9401c1-8db9-1847-8062-3841c9e14c60"], 
            Cell[BoxData[{RowBox[{RowBox[{"Unprotect", "[", RowBox[
                    {"theLambda", ",", "theLambdaDeriv", ",", "the\[Lambda]1", 
                     ",", "the\[Lambda]2"}], "]"}], ";"}], 
@@ -18821,8 +18826,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
               "\[IndentingNewLine]", RowBox[{RowBox[{"Protect", "[", 
                   RowBox[{"theLambda", ",", "theLambdaDeriv", ",", 
                     "the\[Lambda]1", ",", "the\[Lambda]2"}], "]"}], ";"}]}], 
-            "Input", Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:08:38 In[550]:=", ExpressionUUID -> 
+            "Input", CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:08:38 In[550]:=", ExpressionUUID -> 
              "eb76476b-7416-4828-be96-012c91f468c5"], 
            Cell[BoxData[RowBox[{RowBox[{"Print", "@", RowBox[{"Plot", "[", 
                    RowBox[{RowBox[{RowBox[{"yieldLambdaIdeal", "[", RowBox[
@@ -18839,11 +18844,11 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                        RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[{"0", 
                           ",", "Automatic"}], "}"}]}]}], "*)"}], 
                    "\[IndentingNewLine]", "]"}]}], ";"}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:10:35 In[563]:=", 
-            ExpressionUUID -> "18fa1d63-2c13-8641-b05e-27c8f0db5411"]}, 
-          Closed]], Cell[CellGroupData[
-          {Cell["interpolation of PDE and yield", "Subsubtitle", 
-            ExpressionUUID -> "8fab757a-eb5a-4b4e-a05c-d9cf0d995081"], 
+            CellLabel -> "8/20/25 07:10:35 In[563]:=", ExpressionUUID -> 
+             "18fa1d63-2c13-8641-b05e-27c8f0db5411"]}, Closed]], 
+        Cell[CellGroupData[{Cell["interpolation of PDE and yield", 
+            "Subsubtitle", ExpressionUUID -> 
+             "8fab757a-eb5a-4b4e-a05c-d9cf0d995081"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"to", " ", "fix", " ", 
                    "by", " ", "hand", " ", "for", " ", "every", " ", 
                    RowBox[{"pdeWavLen", ":", " ", RowBox[{RowBox[{"could", 
@@ -18864,12 +18869,11 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                  RowBox[{RowBox[{"printD", "@", "\[Lambda]MinInterpol"}], 
                    ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"printD", 
                      "@", "\[Lambda]MaxInterpol"}], ";"}]}]}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:10:35 In[564]:=", 
-            ExpressionUUID -> "cee7141d-767b-9e4b-91e2-beabee8caa23"], 
+            CellLabel -> "8/20/25 07:10:35 In[564]:=", ExpressionUUID -> 
+             "cee7141d-767b-9e4b-91e2-beabee8caa23"], 
            Cell[BoxData[RowBox[{"ListPlot", "[", "pdeWavLen", "]"}]], 
-            "Input", Evaluatable -> False, CellLabel -> 
-             "8/20/25 07:10:35 In[568]:=", ExpressionUUID -> 
-             "6b1ea138-0532-5841-84b8-dd1bbaf48b4f"], 
+            "Input", CellLabel -> "8/20/25 07:10:35 In[568]:=", 
+            ExpressionUUID -> "6b1ea138-0532-5841-84b8-dd1bbaf48b4f"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"--", RowBox[
                     {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
                           {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", 
@@ -18913,8 +18917,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                        "listOfParams", ",", "coeffList", ",", 
                        "ruleInterpolation", ",", "pdeSIPMFBKWavLen0", ",", 
                        "pdeMPPCHPKWavLen0"}], "]"}], ";"}]}]}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:10:35 In[569]:=", 
-            ExpressionUUID -> "dc579eb0-1c72-794d-9df6-445b3fe3a8c1"], 
+            CellLabel -> "8/20/25 07:10:35 In[569]:=", ExpressionUUID -> 
+             "dc579eb0-1c72-794d-9df6-445b3fe3a8c1"], 
            Cell[BoxData[{RowBox[{RowBox[{"Interpolation", "[", RowBox[
                    {"pdeWavLen", ",", RowBox[{"Method", "->", 
                       "\"Hermite\""}]}], "]"}], "[", "\[Lambda]", "]"}], 
@@ -18932,9 +18936,9 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                       "\[Lambda]MinInterpol", ",", "\[Lambda]MaxInterpol"}], 
                     "}"}], ",", RowBox[{"Epilog", "->", RowBox[{"Point", "[", 
                       "pdeWavLen", "]"}]}]}], "]"}]}], "Input", 
-            Evaluatable -> False, NumberMarks -> False, CellTags -> 
-             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:10:35 In[571]:=", 
-            ExpressionUUID -> "cc5ac0e4-e06c-4d8b-89d6-5db238fe7b29"], 
+            NumberMarks -> False, CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 07:10:35 In[571]:=", ExpressionUUID -> 
+             "cc5ac0e4-e06c-4d8b-89d6-5db238fe7b29"], 
            Cell[BoxData[{RowBox[{RowBox[{"Interpolation", "[", RowBox[
                    {"pdeWavLen", ",", RowBox[{"Method", "->", 
                       "\"Spline\""}]}], "]"}], "[", "\[Lambda]", "]"}], 
@@ -18952,8 +18956,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                       "\[Lambda]MinInterpol", ",", "\[Lambda]MaxInterpol"}], 
                     "}"}], ",", RowBox[{"Epilog", "->", RowBox[{"Point", "[", 
                       "pdeWavLen", "]"}]}]}], "]"}]}], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:10:36 In[575]:=", 
-            ExpressionUUID -> "1c46d588-6efc-e949-a957-ed743c2c81b3"], 
+            CellLabel -> "8/20/25 07:10:36 In[575]:=", ExpressionUUID -> 
+             "1c46d588-6efc-e949-a957-ed743c2c81b3"], 
            Cell[BoxData[RowBox[{"Plot", "[", RowBox[{RowBox[
                   {RowBox[{RowBox[{"Interpolation", "[", RowBox[{"pdeWavLen", 
                          ",", RowBox[{"Method", "->", "\"Spline\""}]}], 
@@ -18963,8 +18967,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                      "[", "\[Lambda]", "]"}]}], ",", RowBox[{"{", 
                    RowBox[{"\[Lambda]", ",", "\[Lambda]MinInterpol", ",", 
                      "\[Lambda]MaxInterpol"}], "}"}]}], "]"}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:10:36 In[579]:=", 
-            ExpressionUUID -> "01155d9f-198e-5040-91a1-d7d48fe1d34c"], 
+            CellLabel -> "8/20/25 07:10:36 In[579]:=", ExpressionUUID -> 
+             "01155d9f-198e-5040-91a1-d7d48fe1d34c"], 
            Cell[BoxData[{RowBox[{"Integrate", "[", RowBox[
                  {RowBox[{RowBox[{"Interpolation", "[", RowBox[{"pdeWavLen", 
                         ",", RowBox[{"Method", "->", "\"Hermite\""}]}], 
@@ -18972,8 +18976,8 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                 "]"}], "\[IndentingNewLine]", RowBox[{"Plot", "[", 
                 RowBox[{"%", ",", RowBox[{"{", RowBox[{"\[Lambda]", ",", 
                       "\[Lambda]MinInterpol", ",", "\[Lambda]MaxInterpol"}], 
-                    "}"}]}], "]"}]}], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 07:10:37 In[580]:=", ExpressionUUID -> 
+                    "}"}]}], "]"}]}], "Input", CellLabel -> 
+             "8/20/25 07:10:37 In[580]:=", ExpressionUUID -> 
              "485e79a5-1d74-6049-a3ce-d2094ac0c91b"], 
            Cell[CellGroupData[{Cell["INTERPOLATION TotEffLambda", "Section", 
                NumberMarks -> False, CellTags -> {"i:3", "i:4"}, 
@@ -19160,32 +19164,32 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                        "interpolatedTotEffLambda0Numerical", ",", 
                        "listOfParams", ",", "coeffList", ",", 
                        "ruleInterpolation"}], "]"}], ";"}]}], "Input", 
-               Evaluatable -> False, NumberMarks -> False, CellTags -> 
-                {"i:3", "i:4"}, CellLabel -> "8/20/25 07:10:38 In[582]:=", 
-               ExpressionUUID -> "010d9258-6a62-6c44-8257-2f3122bbaac2"], 
-              Cell[BoxData[{RowBox[{"interpolatedTotEffLambda", "[", 
+               NumberMarks -> False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+                "8/20/25 07:10:38 In[582]:=", ExpressionUUID -> 
+                "010d9258-6a62-6c44-8257-2f3122bbaac2"], Cell[BoxData[
+                {RowBox[{"interpolatedTotEffLambda", "[", 
                    "the\[Lambda]1Extend", "]"}], "\[IndentingNewLine]", 
                  RowBox[{"interpolatedTotEffLambda", "[", 
-                   "the\[Lambda]2Extend", "]"}]}], "Input", Evaluatable -> 
-                False, CellLabel -> "8/20/25 07:10:40 In[611]:=", 
-               ExpressionUUID -> "b78e9d1e-4efa-3f46-9485-a5dd03841954"], 
-              Cell[BoxData[RowBox[{"NSolve", "[", RowBox[{RowBox[{"0.01", 
-                      "==", RowBox[{"interpolatedTotEffLambda", "[", 
-                        "\[Lambda]", "]"}]}], ",", "\[Lambda]", ",", 
-                    "Reals"}], "]"}]], "Input", Evaluatable -> False, 
-               CellLabel -> "8/20/25 07:10:40 In[613]:=", ExpressionUUID -> 
-                "10ccbecb-3b50-2741-80db-fecc611d6184"], Cell[BoxData[
-                {RowBox[{"N", "[", RowBox[{"interpolatedTotEffLambda", "[", 
-                     "\[Lambda]", "]"}], "]"}], "\[IndentingNewLine]", 
-                 RowBox[{"N", "[", RowBox[{RowBox[{RowBox[{RowBox[{"(", 
-                          RowBox[{"interpolatedTotEffLambda", "[", 
-                          "\[Lambda]", "]"}], ")"}], "*", RowBox[{RowBox[
+                   "the\[Lambda]2Extend", "]"}]}], "Input", CellLabel -> 
+                "8/20/25 07:10:40 In[611]:=", ExpressionUUID -> 
+                "b78e9d1e-4efa-3f46-9485-a5dd03841954"], Cell[BoxData[
+                RowBox[{"NSolve", "[", RowBox[{RowBox[{"0.01", "==", 
+                      RowBox[{"interpolatedTotEffLambda", "[", "\[Lambda]", 
+                        "]"}]}], ",", "\[Lambda]", ",", "Reals"}], "]"}]], 
+               "Input", CellLabel -> "8/20/25 07:10:40 In[613]:=", 
+               ExpressionUUID -> "10ccbecb-3b50-2741-80db-fecc611d6184"], 
+              Cell[BoxData[{RowBox[{"N", "[", RowBox[
+                    {"interpolatedTotEffLambda", "[", "\[Lambda]", "]"}], 
+                   "]"}], "\[IndentingNewLine]", RowBox[{"N", "[", 
+                   RowBox[{RowBox[{RowBox[{RowBox[{"(", RowBox[
+                          {"interpolatedTotEffLambda", "[", "\[Lambda]", 
+                          "]"}], ")"}], "*", RowBox[{RowBox[
                           {"fullRationalize", "[", RowBox[{"sinSquareTheta", 
                           "[", RowBox[{"\[Lambda]", ",", "a", ",", "b", ",", 
                           "theBetaMinSafe"}], "]"}], "]"}], "/", 
                           SuperscriptBox["\[Lambda]", "2"]}]}], "//.", 
                        "theRichData"}], "//", "Simplify"}], "]"}]}], "Input", 
-               Evaluatable -> False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+               CellTags -> {"i:3", "i:4"}, CellLabel -> 
                 "8/20/25 07:10:40 In[614]:=", ExpressionUUID -> 
                 "5207278a-54bd-774b-b71f-d76a8be46a33"], Cell[BoxData[
                 RowBox[{"Plot", "[", RowBox[{RowBox[{"{", 
@@ -19211,11 +19215,10 @@ taAnyExpandedRationalFunctionTimesLambdaPower", "[", "n", "]"}], "=",
                   "\[IndentingNewLine]", RowBox[{"(*", RowBox[{",", 
                       RowBox[{"PlotRange", "->", RowBox[{"{", RowBox[{"0", 
                           ",", "Automatic"}], "}"}]}]}], "*)"}], 
-                  "\[IndentingNewLine]", "]"}]], "Input", Evaluatable -> 
-                False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
-                "8/20/25 07:10:40 In[616]:=", ExpressionUUID -> 
-                "644c437b-a5bb-4a39-ab8a-5d8f6c8bbe7a"]}, Closed]], 
-           Cell[CellGroupData[
+                  "\[IndentingNewLine]", "]"}]], "Input", CellTags -> 
+                {"i:3", "i:4"}, CellLabel -> "8/20/25 07:10:40 In[616]:=", 
+               ExpressionUUID -> "644c437b-a5bb-4a39-ab8a-5d8f6c8bbe7a"]}, 
+             Closed]], Cell[CellGroupData[
              {Cell[
                "(TODO) interpolation full photon spectrum yield in \
 wavelength", "Section", Editable -> False, ExpressionUUID -> 
@@ -19271,12 +19274,12 @@ wavelength", "Section", Editable -> False, ExpressionUUID ->
                      "thisExperiment", ",", RowBox[{"\"intDeg\"", "<>", 
                        RowBox[{"ToString", "[", "interpolationDegree", 
                          "]"}]}], ",", "False"}], "]"}]}], "Input", 
-               Editable -> False, Evaluatable -> False, CellTags -> 
-                {"i:3", "i:4"}, CellLabel -> "8/17/25 09:24:37 In[3955]:=", 
-               ExpressionUUID -> "85a749a6-8701-234d-9370-86ac6216f762"], 
-              Cell[BoxData[{RowBox[{"PiecewiseExpand", "[", RowBox[
-                    {RowBox[{"(", RowBox[{"interpolatedTotEffLambda", "[", 
-                         "\[Lambda]", "]"}], RowBox[{"(*", RowBox[{"/.", 
+               Editable -> False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+                "8/17/25 09:24:37 In[3955]:=", ExpressionUUID -> 
+                "85a749a6-8701-234d-9370-86ac6216f762"], Cell[BoxData[
+                {RowBox[{"PiecewiseExpand", "[", RowBox[{RowBox[{"(", 
+                       RowBox[{"interpolatedTotEffLambda", "[", "\[Lambda]", 
+                         "]"}], RowBox[{"(*", RowBox[{"/.", 
                           "ruleInterpolation"}], "*)"}], ")"}], "/.", 
                      RowBox[{"\[Lambda]", "->", RowBox[{"theLambda", "[", 
                          RowBox[{"\[Theta]", ",", "a", ",", "b", ",", 
@@ -19293,18 +19296,17 @@ wavelength", "Section", Editable -> False, ExpressionUUID ->
                      StyleBox["1", FontWeight -> "Plain"]}]}], 
                  "\[IndentingNewLine]", RowBox[{"nf3", "[", RowBox[
                     {"listOfParams", "/.", "ruleInterpolation"}], "]"}]}], 
-               "Input", Editable -> False, Evaluatable -> False, CellTags -> 
-                {"i:3", "i:4"}, CellLabel -> "8/17/25 09:24:37 In[3958]:=", 
-               ExpressionUUID -> "d512f290-ffba-4df8-be3f-0ecd33d61cc0"], 
-              Cell[BoxData[RowBox[{"(*", RowBox[{"TO", " ", "DO"}], "*)"}]], 
-               "Input", Editable -> False, Evaluatable -> False, CellTags -> 
-                {"i:3", "i:4"}, CellLabel -> "8/17/25 09:24:38 In[3961]:=", 
-               ExpressionUUID -> "32ec2e5d-9055-4b3d-87b0-2cfe123b6361"], 
-              Cell[CellGroupData[{Cell["unfinished", "Subsection", 
-                  Editable -> False, CellLabel -> 
-                   "8/17/25 09:24:38 In[3962]:=", ExpressionUUID -> 
-                   "4079e052-bead-544e-b86e-2ff8d6dc4c7a"], Cell[
-                  CellGroupData[{Cell["TEST FIT 1 // NOT USED YET", 
+               "Input", Editable -> False, CellTags -> {"i:3", "i:4"}, 
+               CellLabel -> "8/17/25 09:24:37 In[3958]:=", ExpressionUUID -> 
+                "d512f290-ffba-4df8-be3f-0ecd33d61cc0"], Cell[BoxData[
+                RowBox[{"(*", RowBox[{"TO", " ", "DO"}], "*)"}]], "Input", 
+               Editable -> False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+                "8/17/25 09:24:38 In[3961]:=", ExpressionUUID -> 
+                "32ec2e5d-9055-4b3d-87b0-2cfe123b6361"], Cell[CellGroupData[
+                {Cell["unfinished", "Subsection", Editable -> False, 
+                  CellLabel -> "8/17/25 09:24:38 In[3962]:=", 
+                  ExpressionUUID -> "4079e052-bead-544e-b86e-2ff8d6dc4c7a"], 
+                 Cell[CellGroupData[{Cell["TEST FIT 1 // NOT USED YET", 
                      "Subsubsection", Editable -> False, CellTags -> 
                       {"i:3", "i:4"}, ExpressionUUID -> 
                       "b6abbadc-5af7-3043-b841-5a7e0a291445"], Cell[
@@ -19427,9 +19429,8 @@ wavelength", "Section", Editable -> False, ExpressionUUID ->
                           RowBox[{"AxesOrigin", "->", RowBox[{"{", RowBox[
                           {"0", ",", "0"}], "}"}]}]}], "\[IndentingNewLine]", 
                           "]"}]}], ";"}]}], "Input", Editable -> False, 
-                     Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-                     CellLabel -> "8/17/25 09:24:38 In[3963]:=", 
-                     ExpressionUUID -> 
+                     CellTags -> {"i:3", "i:4"}, CellLabel -> 
+                      "8/17/25 09:24:38 In[3963]:=", ExpressionUUID -> 
                       "98472e86-1490-d344-8cf9-28b3a2f1daf0"]}, Closed]], 
                  Cell[CellGroupData[{Cell["TEST FIT 2 // NOT USED YET", 
                      "Subsubsection", Editable -> False, ExpressionUUID -> 
@@ -19456,8 +19457,8 @@ wavelength", "Section", Editable -> False, ExpressionUUID ->
                           "300.", ",", "700."}], "}"}], ",", RowBox[
                           {"Epilog", "->", RowBox[{"Point", "[", "pdeWavLen", 
                           "]"}]}]}], "]"}]}], "Input", Editable -> False, 
-                     Evaluatable -> False, CellLabel -> 
-                      "8/17/25 09:24:38 In[3978]:=", ExpressionUUID -> 
+                     CellLabel -> "8/17/25 09:24:38 In[3978]:=", 
+                     ExpressionUUID -> 
                       "c080b03c-6abf-074c-b20a-e48ed6516374"]}, Closed]]}, 
                 Closed]]}, Closed]]}, Closed]], 
         Cell[CellGroupData[{Cell["real Cherenkov angle probability density", 
@@ -19488,8 +19489,8 @@ wavelength", "Section", Editable -> False, ExpressionUUID ->
                  {"precisionify", "[", RowBox[{RowBox[{"(", RowBox[
                        {"thetaAtLambdaMin", "/.", RowBox[{"\[Beta]", "->", 
                           "beta"}]}], ")"}], "+", "0.001"}], "]"}]}]}], 
-            "Input", Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:10:40 In[617]:=", ExpressionUUID -> 
+            "Input", CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:10:40 In[617]:=", ExpressionUUID -> 
              "2dd83786-7abf-4e5a-b02a-f22b644a59b6"], 
            Cell[BoxData[{RowBox[{"thetaAtLambdaMax", "/.", RowBox[
                  {"\[Beta]", "->", "1"}]}], "\[IndentingNewLine]", 
@@ -19502,24 +19503,24 @@ wavelength", "Section", Editable -> False, ExpressionUUID ->
                  {RowBox[{"thetaAtLambdaMinSymb", "//.", "theRichData"}], 
                   "/.", RowBox[{"\[Beta]", "->", "1"}]}], "//", "N"}], 
               "\[IndentingNewLine]", RowBox[{"theThetaPlotMax", "[", "1", 
-                "]"}]}], "Input", Evaluatable -> False, CellTags -> 
-             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:10:40 In[621]:=", 
-            ExpressionUUID -> "8d4ebbef-4eb7-9a43-a4a5-3bdf56605d69"], 
+                "]"}]}], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 07:10:40 In[621]:=", ExpressionUUID -> 
+             "8d4ebbef-4eb7-9a43-a4a5-3bdf56605d69"], 
            Cell[BoxData[{"theRichData", "\[IndentingNewLine]", 
               RowBox[{RowBox[{"theLambda", "[", RowBox[{"\[Theta]", ",", "a", 
                     ",", "b", ",", "1"}], "]"}], "//.", "theRichData"}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"theLambdaDeriv", "[", 
                   RowBox[{"\[Theta]", ",", "a", ",", "b", ",", "1"}], "]"}], 
-                "//.", "theRichData"}]}], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 07:10:40 In[627]:=", ExpressionUUID -> 
+                "//.", "theRichData"}]}], "Input", CellLabel -> 
+             "8/20/25 07:10:40 In[627]:=", ExpressionUUID -> 
              "1170cea1-a06a-d947-8c6e-c41f0e65f5ce"], 
            Cell[BoxData[{RowBox[{"theThetaPlotMin", "[", "]"}], 
               "\[IndentingNewLine]", RowBox[{"theThetaPlotMax", "[", "]"}], 
               "\[IndentingNewLine]", RowBox[{"thetaAtLambdaMax", "/.", 
                 RowBox[{"\[Beta]", "->", "1"}]}], "\[IndentingNewLine]", 
               RowBox[{"thetaAtLambdaMin", "/.", RowBox[{"\[Beta]", "->", 
-                  "1"}]}]}], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 07:10:41 In[630]:=", ExpressionUUID -> 
+                  "1"}]}]}], "Input", CellLabel -> 
+             "8/20/25 07:10:41 In[630]:=", ExpressionUUID -> 
              "f961f2fd-4ce2-3740-94e3-d3e2cd44b160"], 
            Cell[BoxData[RowBox[{"pl2", "=", RowBox[{"LogPlot", "[", 
                  RowBox[{RowBox[{RowBox[{"{", RowBox[{RowBox[{"theLambda", 
@@ -19540,8 +19541,8 @@ wavelength", "Section", Editable -> False, ExpressionUUID ->
                           "1"}]}], ",", RowBox[{"thetaAtLambdaMin", "/.", 
                           RowBox[{"\[Beta]", "->", "1"}]}]}], "}"}], ",", 
                          "All"}], "}"}]}]}], "]"}]}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:10:41 In[634]:=", 
-            ExpressionUUID -> "aa570e7f-4ab8-fa4f-b283-913b9bcda95b"], 
+            CellLabel -> "8/20/25 07:10:41 In[634]:=", ExpressionUUID -> 
+             "aa570e7f-4ab8-fa4f-b283-913b9bcda95b"], 
            Cell[BoxData[{RowBox[{"theEffectiveThetaMax", "=", RowBox[
                  {RowBox[{RowBox[{"theta", "[", RowBox[{"200", ",", "a", ",", 
                         "b", ",", "\[Beta]"}], "]"}], "//.", "theRichData"}], 
@@ -19559,14 +19560,14 @@ wavelength", "Section", Editable -> False, ExpressionUUID ->
                 RowBox[{RowBox[{RowBox[{"theta", "[", RowBox[{"700", ",", 
                         "a", ",", "b", ",", "\[Beta]"}], "]"}], "//.", 
                     "theRichData"}], "/.", RowBox[{"\[Beta]", "->", 
-                    "1"}]}]}]}], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 07:10:41 In[635]:=", ExpressionUUID -> 
+                    "1"}]}]}]}], "Input", CellLabel -> 
+             "8/20/25 07:10:41 In[635]:=", ExpressionUUID -> 
              "cdcbbab4-2438-b54c-aa04-5f81df17fa40"], 
            Cell[BoxData[RowBox[{RowBox[{"bigBanner", "[", "\" \nExplanation \
 for rich2: the emission spectrum extends from 0.0310-0.0324 for \
 beta=1;\n\\n\nthe zero pde between 200-265 results in real yield zero between \
-0.0317-0.0324.\n\"", "]"}], ";"}]], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 07:10:41 In[639]:=", ExpressionUUID -> 
+0.0317-0.0324.\n\"", "]"}], ";"}]], "Input", CellLabel -> 
+             "8/20/25 07:10:41 In[639]:=", ExpressionUUID -> 
              "2a23b4ed-625a-dd40-9e80-850cd51f3409"], 
            Cell[BoxData[{RowBox[{RowBox[{RowBox[{"bigBanner", "[", "\" \
 \[IndentingNewLine](*--------------------------------------------------------\
@@ -19636,8 +19637,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                           "\[Theta]", "]"}], "//.", "theRichData"}], "/.", 
                       RowBox[{"\[Beta]", "->", "theBeta"}]}], "]"}], "]"}], 
                 ";"}], "\n", RowBox[{RowBox[{"(*", "*)"}]}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:10:41 In[640]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:10:41 In[640]:=", ExpressionUUID -> 
              "075bb241-8e41-4b7b-8e17-499dbb413cb7"], 
            Cell[BoxData[{RowBox[{RowBox[{"printD", "@", RowBox[
                    {RowBox[{"interpolatedTotEffTheta", "[", "\[Theta]", 
@@ -19645,9 +19646,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
               "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
                   RowBox[{RowBox[{"interpolatedTotEffTheta", "[", "\[Theta]", 
                       "]"}], "[", RowBox[{"[", "2", "]"}], "]"}]}], ";"}]}], 
-            "Input", Evaluatable -> False, CellLabel -> 
-             "8/20/25 07:12:58 In[649]:=", ExpressionUUID -> 
-             "9e974a01-6f25-ca43-9a2e-0561d48073f6"], 
+            "Input", CellLabel -> "8/20/25 07:12:58 In[649]:=", 
+            ExpressionUUID -> "9e974a01-6f25-ca43-9a2e-0561d48073f6"], 
            Cell[BoxData[{RowBox[{"pl1", "=", RowBox[{"Plot", "[", 
                   RowBox[{RowBox[{"Evaluate", "[", "\[IndentingNewLine]", 
                       RowBox[{RowBox[{RowBox[{"interpolatedTotEffTheta", "[", 
@@ -19680,8 +19680,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                          {"\"\!\(\*SubscriptBox[\(\[Theta]\), \(c\)]\) \
 (rad)\"", ",", "None"}], "}"}]}]}], "\[IndentingNewLine]", "]"}]}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"(*", "*)"}]}]}], 
-            "Input", Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:12:58 In[651]:=", ExpressionUUID -> 
+            "Input", CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:12:58 In[651]:=", ExpressionUUID -> 
              "8020a0e7-1ecf-2d4f-bae0-b7dc8c992d70"], 
            Cell[BoxData[RowBox[{"pl2", "=", RowBox[{"Plot", "[", 
                  RowBox[{RowBox[{"Evaluate", "[", "\[IndentingNewLine]", 
@@ -19713,8 +19713,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                      RowBox[{"{", RowBox[
                         {"\"\!\(\*SubscriptBox[\(\[Theta]\), \(c\)]\) \
 (rad)\"", ",", "None"}], "}"}]}]}], "\[IndentingNewLine]", "]"}]}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:12:59 In[652]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:12:59 In[652]:=", ExpressionUUID -> 
              "fdb663b9-4f89-5a4c-9eee-e4e605e7b0f5"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"functions", " ", "of", 
                    " ", "\[Lambda]"}], "*)"}], "\[IndentingNewLine]", 
@@ -19725,9 +19725,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                       {"yieldLambdaIdeal", "[", RowBox[{"\[Lambda]", ",", 
                          "a", ",", "b", ",", "\[Beta]"}], "]"}], "[", 
                      RowBox[{"[", "2", "]"}], "]"}], "//", "Simplify"}]}]}]], 
-            "Input", Evaluatable -> False, CellLabel -> 
-             "8/20/25 07:12:59 In[653]:=", ExpressionUUID -> 
-             "00155bf0-a0e3-df4a-ad07-72029c6256b7"], 
+            "Input", CellLabel -> "8/20/25 07:12:59 In[653]:=", 
+            ExpressionUUID -> "00155bf0-a0e3-df4a-ad07-72029c6256b7"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"functions", " ", "of", 
                    " ", "\[Theta]"}], "*)"}], "\[IndentingNewLine]", 
                "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[{"theLambda", 
@@ -19768,10 +19767,9 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                    "//", "Simplify"}], "\n", RowBox[{RowBox[{RowBox[
                       {"interpolatedTotEffTheta", "[", "\[Theta]", "]"}], 
                      "[", RowBox[{"[", "2", "]"}], "]"}], "//", "Simplify"}], 
-                 "\[IndentingNewLine]"}]}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:12:59 In[655]:=", ExpressionUUID -> 
-             "0c77b9fc-9528-4b46-9d4f-c5a6571a19f4"], 
+                 "\[IndentingNewLine]"}]}]], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:12:59 In[655]:=", 
+            ExpressionUUID -> "0c77b9fc-9528-4b46-9d4f-c5a6571a19f4"], 
            Cell[BoxData[RowBox[{"(*", RowBox[{RowBox[{RowBox[
                     {RowBox[{RowBox[{RowBox[{"theLambda", "[", RowBox[
                           {"\[Theta]", ",", "a", ",", "b", ",", "\[Beta]"}], 
@@ -19793,8 +19791,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                       {"theLambdaDeriv", "[", RowBox[{"\[Theta]", ",", "a", 
                          ",", "b", ",", "\[Beta]"}], "]"}], "[", RowBox[
                       {"[", "2", "]"}], "]"}]}]}], "*)"}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:16:57 In[665]:=", 
-            ExpressionUUID -> "0d07aa5b-203e-9e4c-a2f3-ce8674ba629b"], 
+            CellLabel -> "8/20/25 07:16:57 In[665]:=", ExpressionUUID -> 
+             "0d07aa5b-203e-9e4c-a2f3-ce8674ba629b"], 
            Cell[BoxData[RowBox[{"(*", RowBox[{RowBox[{RowBox[
                     {RowBox[{RowBox[{"theLambda", "[", RowBox[{"\[Theta]", 
                           ",", "a", ",", "b", ",", "\[Beta]"}], "]"}], "//", 
@@ -19807,9 +19805,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                      "\[IndentingNewLine]", RowBox[{"theLambdaDeriv", "[", 
                        RowBox[{"\[Theta]", ",", "a", ",", "b", ",", 
                          "\[Beta]"}], "]"}]}]}], "//", "Head"}], "*)"}]], 
-            "Input", Evaluatable -> False, CellLabel -> 
-             "8/20/25 07:16:57 In[666]:=", ExpressionUUID -> 
-             "90caed17-ad5b-ce44-9393-15efea47b54d"], 
+            "Input", CellLabel -> "8/20/25 07:16:57 In[666]:=", 
+            ExpressionUUID -> "90caed17-ad5b-ce44-9393-15efea47b54d"], 
            Cell[BoxData[{RowBox[{RowBox[{RowBox[{"theK1", "=", "1"}], ";"}], 
                 "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"NO", " ", 
                     "jacobian", " ", "before", " ", "Add", " ", "Jacobian", 
@@ -19865,9 +19862,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                 RowBox[{RowBox[{"Protect", "[", "effectiveYieldTheta", "]"}], 
                   ";"}], RowBox[{"(*", RowBox[{"let", " ", "it", " ", 
                     "disappear", " ", "to", " ", "avoid", " ", "misuse"}], 
-                  "*)"}]}]}], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:16:57 In[667]:=", ExpressionUUID -> 
+                  "*)"}]}]}], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 07:16:57 In[667]:=", ExpressionUUID -> 
              "6a6e505a-d5c2-427b-9ac0-3dc6671e9eaf"], 
            Cell[BoxData[{RowBox[{"Normal", "[", RowBox[{RowBox[{"theLambda", 
                     "[", RowBox[{"\[Theta]", ",", "a", ",", "b", ",", 
@@ -19887,8 +19883,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                       RowBox[{"\[Theta]", ",", "a", ",", "b", ",", 
                         "\[Beta]"}], "]"}], "]"}], ",", 
                   "ConditionalExpression"}], "]"}]}], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:21:11 In[676]:=", 
-            ExpressionUUID -> "d0c5276b-8a0f-3f49-821c-580fda9637c8"], 
+            CellLabel -> "8/20/25 07:21:11 In[676]:=", ExpressionUUID -> 
+             "d0c5276b-8a0f-3f49-821c-580fda9637c8"], 
            Cell[BoxData[{RowBox[{RowBox[{"theLambda", "[", RowBox[
                    {"\[Theta]", ",", "a", ",", "b", ",", "\[Beta]"}], "]"}], 
                 "[", RowBox[{"[", "2", "]"}], "]"}], "\[IndentingNewLine]", 
@@ -19904,9 +19900,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
               RowBox[{RowBox[{"Abs", "[", RowBox[{"theLambdaDeriv", "[", 
                     RowBox[{"\[Theta]", ",", "a", ",", "b", ",", "\[Beta]"}], 
                     "]"}], "]"}], "[", RowBox[{"[", "2", "]"}], "]"}]}], 
-            "Input", Evaluatable -> False, CellLabel -> 
-             "8/20/25 07:21:11 In[680]:=", ExpressionUUID -> 
-             "e33b29cb-27f1-da40-91e8-4f12c35c2603"], 
+            "Input", CellLabel -> "8/20/25 07:21:11 In[680]:=", 
+            ExpressionUUID -> "e33b29cb-27f1-da40-91e8-4f12c35c2603"], 
            Cell[BoxData[RowBox[{"TableForm", "@", RowBox[{"Table", "[", 
                  RowBox[{RowBox[{RowBox[{RowBox[{"nfpm6", "@", RowBox[
                           {"Evaluate", "@", RowBox[{"effectiveYieldTheta", 
@@ -19916,8 +19911,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                    RowBox[{"{", RowBox[{"\[Theta]", ",", 
                        "theEffectiveThetaMin", ",", "theEffectiveThetaMax", 
                        ",", "0.0001"}], "}"}]}], "]"}]}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:21:11 In[684]:=", 
-            ExpressionUUID -> "d4984b5e-4624-824d-be3e-72fea705ae4a"], 
+            CellLabel -> "8/20/25 07:21:11 In[684]:=", ExpressionUUID -> 
+             "d4984b5e-4624-824d-be3e-72fea705ae4a"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"Unprotect", 
                      "[", "interpolatedTotEffTheta", "]"}], ";"}], "*)"}], 
                RowBox[{"(*", RowBox[{"let", " ", "it", " ", "disappear", " ", 
@@ -19933,9 +19928,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                    "NOT", " ", "DO", " ", "or", " ", "you", " ", "need", " ", 
                    "to", " ", "recalculate", " ", "from", " ", 
                    "interpolation"}], "*)"}], "\[IndentingNewLine]", 
-               "Inactivate"}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:21:11 In[685]:=", ExpressionUUID -> 
+               "Inactivate"}]], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 07:21:11 In[685]:=", ExpressionUUID -> 
              "e8078e2b-1a60-b546-8794-7cc9d8b1b556"], 
            Cell[BoxData[{RowBox[{"effectiveYieldTheta", "[", RowBox[
                  {"\[Theta]", ",", "a", ",", "b", ",", "\[Beta]"}], "]"}], 
@@ -19950,17 +19944,16 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                      {"\[Theta]", ",", "a", ",", "b", ",", "\[Beta]"}], 
                     "]"}], "//.", "theRichData"}], "/.", RowBox[{"\[Beta]", 
                   "->", "theBeta"}]}], "\[IndentingNewLine]", 
-              "ruleInterpolation"}], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:21:11 In[686]:=", ExpressionUUID -> 
+              "ruleInterpolation"}], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 07:21:11 In[686]:=", ExpressionUUID -> 
              "d8cb2469-7508-5e4f-a661-3713b623d575"], 
            Cell[BoxData[RowBox[{RowBox[{RowBox[{RowBox[
                     {"effectiveYieldTheta", "[", RowBox[{"\[Theta]", ",", 
                        "a", ",", "b", ",", "\[Beta]"}], "]"}], "//.", 
                    "theRichData"}], "/.", RowBox[{"\[Beta]", "->", 
                    "theBeta"}]}], "//", "Simplify"}]], "Input", 
-            Evaluatable -> False, CellLabel -> "8/20/25 07:21:12 In[691]:=", 
-            ExpressionUUID -> "0915d01c-9794-c74e-89b9-2b4f53c9d556"], 
+            CellLabel -> "8/20/25 07:21:12 In[691]:=", ExpressionUUID -> 
+             "0915d01c-9794-c74e-89b9-2b4f53c9d556"], 
            Cell[BoxData[{RowBox[{RowBox[{"effectiveYieldTheta", "[", 
                   RowBox[{"\[Theta]", ",", "a", ",", "b", ",", "1"}], "]"}], 
                 "//.", "theRichData"}], "\n", RowBox[{
@@ -19987,17 +19980,15 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                       RowBox[{RowBox[{"{", RowBox[{"0", ",", "0.06"}], "}"}], 
                         ",", RowBox[{"{", RowBox[{"0", ",", "All"}], "}"}]}], 
                       "}"}]}]}], "]"}], "\[IndentingNewLine]", 
-              RowBox[{RowBox[{"(*", "*)"}]}]}], "Input", Evaluatable -> 
-             False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:23:21 In[692]:=", ExpressionUUID -> 
-             "61f2ac36-a605-c24b-96d0-dbacded7e83d"], 
+              RowBox[{RowBox[{"(*", "*)"}]}]}], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:23:21 In[692]:=", 
+            ExpressionUUID -> "61f2ac36-a605-c24b-96d0-dbacded7e83d"], 
            Cell[BoxData[{RowBox[{RowBox[{"thetaAtLambdaMax", "-", "0.0001"}], 
                 "/.", RowBox[{"\[Beta]", "->", "theBeta"}]}], 
               "\[IndentingNewLine]", RowBox[{RowBox[{"thetaAtLambdaMin", "+", 
                   "0.0001"}], "/.", RowBox[{"\[Beta]", "->", "theBeta"}]}]}], 
-            "Input", Evaluatable -> False, CellLabel -> 
-             "8/20/25 14:27:39 In[1055]:=", ExpressionUUID -> 
-             "5a08619e-1e40-8949-b932-27d2b85e20f3"], 
+            "Input", CellLabel -> "8/20/25 14:27:39 In[1055]:=", 
+            ExpressionUUID -> "5a08619e-1e40-8949-b932-27d2b85e20f3"], 
            Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[
                 {RowBox[{"ClearAll", "[", RowBox[{"theYieldTheta0", ",", 
                      "theYieldTheta"}], "]"}], "\[IndentingNewLine]", 
@@ -20037,8 +20028,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                  RowBox[{"(*", "]", "*)"}], "\[IndentingNewLine]", 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"theYieldTheta0", 
                      "[", "\[Theta]", "]"}], "//", "Precision"}]}]}]], 
-            "Input", Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:23:23 In[699]:=", ExpressionUUID -> 
+            "Input", CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:23:23 In[699]:=", ExpressionUUID -> 
              "66678c02-6045-4289-b71e-5f999e4a4eed"], 
            Cell[BoxData[RowBox[{"NIntegrate", "[", RowBox[
                 {RowBox[{RowBox[{RowBox[{"theYieldTheta0", "[", "\[Theta]", 
@@ -20048,15 +20039,15 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                        "thetaAtLambdaMax"}], ",", RowBox[{"the", "@", 
                        "thetaAtLambdaMin"}]}], "}"}], ",", RowBox[
                   {"WorkingPrecision", "\[Rule]", "theHighPrecision"}]}], 
-               "]"}]], "Input", Evaluatable -> False, CellTags -> 
-             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:23:23 In[702]:=", 
-            ExpressionUUID -> "e6a9b48f-8e01-4664-8db0-f87a062ef1f8"], 
+               "]"}]], "Input", CellTags -> {"i:3", "i:4"}, 
+            CellLabel -> "8/20/25 07:23:23 In[702]:=", ExpressionUUID -> 
+             "e6a9b48f-8e01-4664-8db0-f87a062ef1f8"], 
            Cell[BoxData[{"thetaAtLambdaMax", "\[IndentingNewLine]", 
               "thetaAtLambdaMin", "\[IndentingNewLine]", RowBox[{"the", "[", 
                 "thetaAtLambdaMax", "]"}], "\[IndentingNewLine]", 
               RowBox[{"the", "[", "thetaAtLambdaMin", "]"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:23:23 In[703]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:23:23 In[703]:=", ExpressionUUID -> 
              "16e9ccbf-ba49-9245-a966-81a742a2c20c"], 
            Cell[BoxData[{RowBox[{RowBox[{RowBox[{"theYieldTheta0", "[", 
                     "\[Theta]", "]"}], "//.", "theRichData"}], "/.", 
@@ -20069,8 +20060,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                         "/.", RowBox[{"\[Beta]", "->", "theBeta"}]}], ",", 
                       RowBox[{"thetaAtLambdaMin", "/.", RowBox[{"\[Beta]", 
                           "->", "theBeta"}]}]}], "}"}]}], "]"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:23:24 In[707]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:23:24 In[707]:=", ExpressionUUID -> 
              "502d6109-1424-4a18-9347-03c400e4a0e9"], 
            Cell[BoxData[{RowBox[{RowBox[{"pl", "=", RowBox[{"Plot", "[", 
                     RowBox[{RowBox[{RowBox[{RowBox[{"theYieldTheta0", "[", 
@@ -20099,8 +20090,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                   "\"typical-chroma-spectrum-asymptotic\"", ",", 
                   "thisExperiment", ",", RowBox[{"\"intDeg\"", "<>", 
                     RowBox[{"ToString", "[", "interpolationDegree", "]"}]}], 
-                  ",", "False"}], "]"}]}], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 14:28:07 In[1057]:=", ExpressionUUID -> 
+                  ",", "False"}], "]"}]}], "Input", CellLabel -> 
+             "8/20/25 14:28:07 In[1057]:=", ExpressionUUID -> 
              "de1bc649-f3b8-4a4e-9222-8c9f919b6a8d"], 
            Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[
                 {RowBox[{RowBox[{"printD", "[", RowBox[{RowBox[{RowBox[
@@ -20149,22 +20140,31 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                           "thetaMinPlot", ",", "thetaMaxPlot"}], "}"}], ",", 
                          RowBox[{"WorkingPrecision", "\[Rule]", 
                           "theHighPrecision"}]}], "]"}]}], ";"}]}]}]], 
-            "Input", Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:23:24 In[710]:=", ExpressionUUID -> 
+            "Input", CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:23:24 In[710]:=", ExpressionUUID -> 
              "451be7b0-c8ca-440a-a19b-ca7341f346e0"]}, Closed]], 
         Cell[CellGroupData[{Cell["Plots", "Subsubtitle", CellTags -> 
              {"Plots", "i:3", "i:4"}, ExpressionUUID -> 
              "fe84bae8-5015-40a4-a1e3-1e2cf8bda599"], 
-           Cell[BoxData[{RowBox[{RowBox[{"theBeta", "=", RowBox[
-                   {"fullRationalize", "[", "0.99999", "]"}]}], ";"}], 
-              "\[IndentingNewLine]", RowBox[{"Plot", "[", RowBox[
-                 {RowBox[{"{", RowBox[{RowBox[{"the", "@", SubscriptBox[
-                         "\[Lambda]", "1"]}], ",", RowBox[{"the", "@", 
-                        SubscriptBox["\[Lambda]", "2"]}], ",", RowBox[
-                       {"the", "@", RowBox[{"theLambda", "[", RowBox[
-                          {"\[Theta]", ",", "a", ",", "b", ",", "\[Beta]"}], 
-                          "]"}]}]}], "}"}], ",", RowBox[{"{", RowBox[
-                     {"\[Theta]", ",", RowBox[{"the", "@", 
+           Cell[BoxData[{RowBox[{RowBox[{"ClearAll", "[", "the", "]"}], 
+                ";"}], "\n", RowBox[{RowBox[{RowBox[{"the", "[", "x_", "]"}], 
+                  ":=", RowBox[{RowBox[{"x", "//.", "theRichData"}], "/.", 
+                    " ", RowBox[{"\[Beta]", "->", "theBeta"}]}]}], ";", " ", 
+                RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2026", "-", "12", "-", 
+                        "31"}], ":", RowBox[{"definition", " ", "was", " ", 
+                        "lost"}]}], ";", RowBox[{"puts", " ", "in", " ", 
+                      "the", " ", "values", " ", "of", " ", "the", " ", 
+                      "chosen", " ", "RICH", " ", "and", " ", "theBeta"}]}], 
+                  "*)"}]}]}], "Input"], Cell[BoxData[
+             {RowBox[{RowBox[{"theBeta", "=", RowBox[{"fullRationalize", "[", 
+                    "0.99999", "]"}]}], ";"}], "\[IndentingNewLine]", 
+              RowBox[{"Plot", "[", RowBox[{RowBox[{"{", RowBox[
+                     {RowBox[{"the", "@", SubscriptBox["\[Lambda]", "1"]}], 
+                      ",", RowBox[{"the", "@", SubscriptBox["\[Lambda]", 
+                         "2"]}], ",", RowBox[{"the", "@", RowBox[
+                         {"theLambda", "[", RowBox[{"\[Theta]", ",", "a", 
+                          ",", "b", ",", "\[Beta]"}], "]"}]}]}], "}"}], ",", 
+                  RowBox[{"{", RowBox[{"\[Theta]", ",", RowBox[{"the", "@", 
                         "thetaAtLambdaMax"}], ",", RowBox[{"the", "@", 
                         "thetaAtLambdaMin"}]}], "}"}], ",", 
                   "\[IndentingNewLine]", RowBox[{"PlotRange", "->", 
@@ -20176,10 +20176,9 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                           "}"}]}], "}"}]}], ",", RowBox[{"PlotLabels", 
                     "\[Rule]", "\"Expressions\""}], ",", RowBox[{"ImageSize", 
                     "->", "Large"}], ",", RowBox[{"GridLines", "->", 
-                    "Automatic"}]}], "]"}]}], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:23:27 In[719]:=", ExpressionUUID -> 
-             "a89887b5-9263-4f6c-8a6e-00b3e671c4bb"], 
+                    "Automatic"}]}], "]"}]}], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:23:27 In[719]:=", 
+            ExpressionUUID -> "a89887b5-9263-4f6c-8a6e-00b3e671c4bb"], 
            Cell[BoxData[{RowBox[{RowBox[{"theBeta", "=", RowBox[
                    {"fullRationalize", "[", "0.9999", "]"}]}], ";"}], 
               "\[IndentingNewLine]", RowBox[{"Plot", "[", RowBox[
@@ -20201,10 +20200,9 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                           "}"}]}], "}"}]}], ",", RowBox[{"PlotLabels", 
                     "\[Rule]", "\"Expressions\""}], ",", RowBox[{"ImageSize", 
                     "->", "Large"}], ",", RowBox[{"GridLines", "->", 
-                    "Automatic"}]}], "]"}]}], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:23:27 In[721]:=", ExpressionUUID -> 
-             "cedc761a-a964-4451-b586-0f0d83b3b50f"], 
+                    "Automatic"}]}], "]"}]}], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:23:27 In[721]:=", 
+            ExpressionUUID -> "cedc761a-a964-4451-b586-0f0d83b3b50f"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", " ", RowBox[
                   {RowBox[{RowBox[{"check", " ", "how", " ", "many", " ", 
                        "*", "\[Lambda]", "*", " ", "variables", " ", 
@@ -20214,8 +20212,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                  "\[IndentingNewLine]", RowBox[{"Print", "[", RowBox[
                     {"Symbol", "/@", RowBox[{"Names", "[", 
                        "\"Global`*\[Lambda]*\"", "]"}]}], "]"}]}]}]], 
-            "Input", Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:23:28 In[723]:=", ExpressionUUID -> 
+            "Input", CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:23:28 In[723]:=", ExpressionUUID -> 
              "4ba207d2-003d-da44-b315-0fb2083f934a"], 
            Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[
                 {RowBox[{RowBox[{"printD", "@", "theBetaMinSafe"}], ";"}], 
@@ -20227,10 +20225,9 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                  RowBox[{RowBox[{"printD", "@", "betaMinMinRich2"}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
                      "betaMinMaxRich2"}], ";"}], "\[IndentingNewLine]", 
-                 "\[IndentingNewLine]"}]}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:23:28 In[725]:=", ExpressionUUID -> 
-             "a4e490be-111d-1e4a-9345-d2a2ba0ad6b4"], 
+                 "\[IndentingNewLine]"}]}]], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:23:28 In[725]:=", 
+            ExpressionUUID -> "a4e490be-111d-1e4a-9345-d2a2ba0ad6b4"], 
            Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[
                 {RowBox[{RowBox[{"theBetaList", ":=", RowBox[{"Table", "[", 
                        RowBox[{"theBeta", ",", RowBox[{"{", RowBox[
@@ -20260,8 +20257,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                           {"(", RowBox[{"theBetaForGammaMax", "-", 
                           "theBetaMinSafe"}], ")"}]}], "/", "numSteps"}]}], 
                        "}"}]}], "]"}], "\[IndentingNewLine]", RowBox[
-                  {"Length", "@", "%"}]}]}]], "Input", Evaluatable -> False, 
-            CellLabel -> "8/20/25 14:05:07 In[1007]:=", ExpressionUUID -> 
+                  {"Length", "@", "%"}]}]}]], "Input", CellLabel -> 
+             "8/20/25 14:05:07 In[1007]:=", ExpressionUUID -> 
              "1912ccd6-370e-9e4f-84aa-6065eb0be77a"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"--", RowBox[
                     {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
@@ -20318,18 +20315,18 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                          RowBox[{"\[Theta]", ",", "0", ",", 
                           "theEffectiveThetaMax"}], "}"}], ",", 
                        "\[IndentingNewLine]", RowBox[{"PlotLegends", "->", 
-                         RowBox[{"SwatchLegend", "[", RowBox[{RowBox[{"fmt", 
-                          "/@", "theBetaList"}], "\[IndentingNewLine]", ",", 
-                          RowBox[{"LegendLabel", "->", 
-                          "\" values of beta\""}], "\[IndentingNewLine]", 
-                          ",", RowBox[{"LegendMarkers", "\[Rule]", RowBox[
-                          {"Graphics", "[", RowBox[{RowBox[{"{", RowBox[
-                          {"Disk", "[", "]"}], "}"}], ",", RowBox[{"Epilog", 
-                          "->", RowBox[{"{", "}"}]}], ",", RowBox[{"Axes", 
-                          "->", "False"}]}], "]"}]}], "\[IndentingNewLine]", 
-                          ",", RowBox[{"LegendFunction", "\[Rule]", RowBox[
-                          {"(", RowBox[{RowBox[{"Framed", "[", RowBox[{"#", 
-                          ",", RowBox[{"RoundingRadius", "\[Rule]", "5"}]}], 
+                         RowBox[{"SwatchLegend", "[", RowBox[{"theBetaList", 
+                          "\[IndentingNewLine]", ",", RowBox[{"LegendLabel", 
+                          "->", "\" values of beta\""}], 
+                          "\[IndentingNewLine]", ",", RowBox[
+                          {"LegendMarkers", "\[Rule]", RowBox[{"Graphics", 
+                          "[", RowBox[{RowBox[{"{", RowBox[{"Disk", "[", 
+                          "]"}], "}"}], ",", RowBox[{"Epilog", "->", RowBox[
+                          {"{", "}"}]}], ",", RowBox[{"Axes", "->", 
+                          "False"}]}], "]"}]}], "\[IndentingNewLine]", ",", 
+                          RowBox[{"LegendFunction", "\[Rule]", RowBox[{"(", 
+                          RowBox[{RowBox[{"Framed", "[", RowBox[{"#", ",", 
+                          RowBox[{"RoundingRadius", "\[Rule]", "5"}]}], 
                           "]"}], "&"}], ")"}]}], "\[IndentingNewLine]", ",", 
                           RowBox[{"LegendMargins", "\[Rule]", "5"}], 
                           "\[IndentingNewLine]", ",", RowBox[{"LabelStyle", 
@@ -20361,8 +20358,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                      "thisExperiment", ",", RowBox[{"\"intDeg\"", "<>", 
                        RowBox[{"ToString", "[", "interpolationDegree", 
                          "]"}]}], ",", "False"}], "]"}]}]}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 14:05:08 In[1018]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 14:05:08 In[1018]:=", ExpressionUUID -> 
              "39548cff-a6b3-2c47-8cce-3edb87a5012c"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"--", RowBox[
                     {"--", RowBox[{"--", RowBox[{"--", RowBox[{"--", RowBox[
@@ -20412,18 +20409,18 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                          RowBox[{"\[Theta]", ",", "0", ",", 
                           "theEffectiveThetaMax"}], "}"}], ",", 
                        "\[IndentingNewLine]", RowBox[{"PlotLegends", "->", 
-                         RowBox[{"SwatchLegend", "[", RowBox[{RowBox[{"fmt", 
-                          "/@", "theBetaList"}], "\[IndentingNewLine]", ",", 
-                          RowBox[{"LegendLabel", "->", 
-                          "\" values of beta\""}], "\[IndentingNewLine]", 
-                          ",", RowBox[{"LegendMarkers", "\[Rule]", RowBox[
-                          {"Graphics", "[", RowBox[{RowBox[{"{", RowBox[
-                          {"Disk", "[", "]"}], "}"}], ",", RowBox[{"Epilog", 
-                          "->", RowBox[{"{", "}"}]}], ",", RowBox[{"Axes", 
-                          "->", "False"}]}], "]"}]}], "\[IndentingNewLine]", 
-                          ",", RowBox[{"LegendFunction", "\[Rule]", RowBox[
-                          {"(", RowBox[{RowBox[{"Framed", "[", RowBox[{"#", 
-                          ",", RowBox[{"RoundingRadius", "\[Rule]", "5"}]}], 
+                         RowBox[{"SwatchLegend", "[", RowBox[{"theBetaList", 
+                          "\[IndentingNewLine]", ",", RowBox[{"LegendLabel", 
+                          "->", "\" values of beta\""}], 
+                          "\[IndentingNewLine]", ",", RowBox[
+                          {"LegendMarkers", "\[Rule]", RowBox[{"Graphics", 
+                          "[", RowBox[{RowBox[{"{", RowBox[{"Disk", "[", 
+                          "]"}], "}"}], ",", RowBox[{"Epilog", "->", RowBox[
+                          {"{", "}"}]}], ",", RowBox[{"Axes", "->", 
+                          "False"}]}], "]"}]}], "\[IndentingNewLine]", ",", 
+                          RowBox[{"LegendFunction", "\[Rule]", RowBox[{"(", 
+                          RowBox[{RowBox[{"Framed", "[", RowBox[{"#", ",", 
+                          RowBox[{"RoundingRadius", "\[Rule]", "5"}]}], 
                           "]"}], "&"}], ")"}]}], "\[IndentingNewLine]", ",", 
                           RowBox[{"LegendMargins", "\[Rule]", "5"}], 
                           "\[IndentingNewLine]", ",", RowBox[{"LabelStyle", 
@@ -20455,8 +20452,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                      ",", "thisExperiment", ",", RowBox[{"\"intDeg\"", "<>", 
                        RowBox[{"ToString", "[", "interpolationDegree", 
                          "]"}]}], ",", "False"}], "]"}]}]}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 14:05:10 In[1023]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 14:05:10 In[1023]:=", ExpressionUUID -> 
              "7ffe5cee-a0d4-3c4f-91b4-79c4cbf1dd3a"], 
            Cell[BoxData[RowBox[{RowBox[{"header", "=", RowBox[{"{", 
                    "\[IndentingNewLine]", RowBox[{"\"range (mrad)\"", ",", 
@@ -20471,8 +20468,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                      "\[IndentingNewLine]", "\"value at max.\"", ",", 
                      "\[IndentingNewLine]", "\"sigma/range\""}], 
                    "\[IndentingNewLine]", "}"}]}], ";"}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 14:05:13 In[1028]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 14:05:13 In[1028]:=", ExpressionUUID -> 
              "b0ad614e-213b-6549-91a5-8d53db352d06"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", " ", RowBox[
                   {RowBox[{"Relative", " ", "normalization", " ", "changes", 
@@ -20540,13 +20537,12 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                           {"MaxIterations", "->", "1000"}]}], 
                           "\[IndentingNewLine]", "]"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"Short", "[", RowBox[
-                          {RowBox[{RowBox[{"fmt", "/@", RowBox[{
-                          "theYieldTheta", "[", "\[Theta]", "]"}]}], "/.", 
-                          "theRichData"}], "/.", RowBox[{"\[Beta]", "->", 
-                          RowBox[{"theBetaList", "[", RowBox[{"[", "i", 
-                          "]"}], "]"}]}]}], "]"}], "\[IndentingNewLine]", 
-                          ",", "\[IndentingNewLine]", RowBox[{"theNorma", 
-                          "=", RowBox[{"NIntegrate", "[", 
+                          {RowBox[{RowBox[{"theYieldTheta", "[", "\[Theta]", 
+                          "]"}], "/.", "theRichData"}], "/.", RowBox[
+                          {"\[Beta]", "->", RowBox[{"theBetaList", "[", 
+                          RowBox[{"[", "i", "]"}], "]"}]}]}], "]"}], 
+                          "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
+                          RowBox[{"theNorma", "=", RowBox[{"NIntegrate", "[", 
                           "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
                           {RowBox[{"theYieldTheta", "[", "\[Theta]", "]"}], 
                           "//.", "theRichData"}], "/.", RowBox[{"\[Beta]", 
@@ -20615,38 +20611,33 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                  "\[IndentingNewLine]", RowBox[{RowBox[{"Print", "@", 
                      RowBox[{"TableForm", "[", "res", "]"}]}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"vel", "=", 
-                     RowBox[{"(*", RowBox[{"fmt", "/@"}], "*)"}], RowBox[
-                      {RowBox[{"Transpose", "[", "res", "]"}], "[", RowBox[
-                        {"[", "1", "]"}], "]"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"min", "=", 
-                     RowBox[{"1000", "*", RowBox[{"fmt", "/@", RowBox[
-                          {RowBox[{"Transpose", "[", "res", "]"}], "[", 
-                          RowBox[{"[", "2", "]"}], "]"}]}]}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"max", "=", 
-                     RowBox[{"1000", "*", RowBox[{"fmt", "/@", RowBox[
-                          {RowBox[{"Transpose", "[", "res", "]"}], "[", 
-                          RowBox[{"[", "3", "]"}], "]"}]}]}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"rng", "=", 
-                     RowBox[{"1000", "*", RowBox[{"fmt", "/@", RowBox[
-                          {RowBox[{"Transpose", "[", "res", "]"}], "[", 
-                          RowBox[{"[", "4", "]"}], "]"}]}]}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"wid", "=", 
-                     RowBox[{RowBox[{"1", "/", RowBox[{"Sqrt", "[", "12", 
-                          "]"}]}], "*", "rng"}]}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"nor", "=", 
-                     RowBox[{"fmt", "/@", RowBox[{RowBox[{"Transpose", "[", 
-                          "res", "]"}], "[", RowBox[{"[", "7", "]"}], 
+                     RowBox[{"(*", "*)"}], RowBox[{RowBox[{"Transpose", "[", 
+                         "res", "]"}], "[", RowBox[{"[", "1", "]"}], "]"}]}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"min", "=", 
+                     RowBox[{"1000", "*", RowBox[{RowBox[{"Transpose", "[", 
+                          "res", "]"}], "[", RowBox[{"[", "2", "]"}], 
                          "]"}]}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"mea", "=", RowBox[{"1000", "*", RowBox[
-                        {"fmt", "/@", RowBox[{RowBox[{"Transpose", "[", 
+                 RowBox[{RowBox[{"max", "=", RowBox[{"1000", "*", RowBox[
+                        {RowBox[{"Transpose", "[", "res", "]"}], "[", 
+                         RowBox[{"[", "3", "]"}], "]"}]}]}], ";"}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{"rng", "=", 
+                     RowBox[{"1000", "*", RowBox[{RowBox[{"Transpose", "[", 
+                          "res", "]"}], "[", RowBox[{"[", "4", "]"}], 
+                         "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{"wid", "=", RowBox[{RowBox[{"1", "/", 
+                         RowBox[{"Sqrt", "[", "12", "]"}]}], "*", "rng"}]}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[{"nor", "=", 
+                     RowBox[{RowBox[{"Transpose", "[", "res", "]"}], "[", 
+                       RowBox[{"[", "7", "]"}], "]"}]}], ";"}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{"mea", "=", 
+                     RowBox[{"1000", "*", RowBox[{RowBox[{"Transpose", "[", 
                           "res", "]"}], "[", RowBox[{"[", "8", "]"}], 
-                          "]"}]}]}]}], ";"}], "\[IndentingNewLine]", 
+                         "]"}]}]}], ";"}], "\[IndentingNewLine]", 
                  RowBox[{RowBox[{"sig", "=", RowBox[{"1000", "*", RowBox[
-                        {"fmt", "/@", RowBox[{RowBox[{"Transpose", "[", 
-                          "res", "]"}], "[", RowBox[{"[", "9", "]"}], 
-                          "]"}]}]}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"ggg", "=", RowBox[{"fmt", "/@", RowBox[
-                        {"gamma", "[", "vel", "]"}]}]}], ";"}], 
+                        {RowBox[{"Transpose", "[", "res", "]"}], "[", 
+                         RowBox[{"[", "9", "]"}], "]"}]}]}], ";"}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{"ggg", "=", 
+                     RowBox[{"gamma", "[", "vel", "]"}]}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"maxval", "=", 
                      RowBox[{RowBox[{RowBox[{"Transpose", "[", RowBox[
                           {RowBox[{"(", RowBox[{"Transpose", "[", "res", 
@@ -20654,14 +20645,14 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                           "]"}], "[", RowBox[{"[", "1", "]"}], "]"}], "/", 
                        "1000"}]}], ";"}], "\[IndentingNewLine]", 
                  RowBox[{RowBox[{"tmx", "=", RowBox[{"1000", "*", RowBox[
-                        {"fmt", "/@", RowBox[{"(", RowBox[{"\[Theta]", "/.", 
-                          RowBox[{RowBox[{"Transpose", "[", RowBox[{RowBox[
-                          {"(", RowBox[{"Transpose", "[", "res", "]"}], 
-                          ")"}], "[", RowBox[{"[", "5", "]"}], "]"}], "]"}], 
-                          "[", RowBox[{"[", "2", "]"}], "]"}]}], ")"}]}]}]}], 
-                   ";"}], "\n", "\n", RowBox[{RowBox[{"thisDataPlotInset", 
-                     "=", RowBox[{"{", "}"}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"tagDataPlot", "=", "\"\""}], ";"}], 
+                        {"(", RowBox[{"\[Theta]", "/.", RowBox[{RowBox[
+                          {"Transpose", "[", RowBox[{RowBox[{"(", RowBox[
+                          {"Transpose", "[", "res", "]"}], ")"}], "[", RowBox[
+                          {"[", "5", "]"}], "]"}], "]"}], "[", RowBox[{"[", 
+                          "2", "]"}], "]"}]}], ")"}]}]}], ";"}], "\n", "\n", 
+                 RowBox[{RowBox[{"thisDataPlotInset", "=", RowBox[{"{", 
+                       "}"}]}], ";"}], "\[IndentingNewLine]", RowBox[
+                  {RowBox[{"tagDataPlot", "=", "\"\""}], ";"}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{"printD", "@", 
                      "thisDataPlotInset"}], ";"}], "\[IndentingNewLine]", 
                  RowBox[{RowBox[{"pl", "=", RowBox[{"ListLogPlot", "[", 
@@ -20725,16 +20716,15 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                      "thisExperiment", ",", RowBox[{"\"intDeg\"", "<>", 
                        RowBox[{"ToString", "[", "interpolationDegree", 
                          "]"}]}], ",", "False"}], "]"}]}]}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 14:05:13 In[1029]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 14:05:13 In[1029]:=", ExpressionUUID -> 
              "480da390-e99f-2c4a-9f49-3a9ac7382cf1"], 
            Cell[BoxData[RowBox[{"ListPlot", "[", RowBox[{"vel", ",", 
                  RowBox[{"Filling", "\[Rule]", "Axis"}], ",", RowBox[
                   {"Mesh", "\[Rule]", "All"}], ",", RowBox[{"Joined", 
                    "\[Rule]", "True"}]}], "]"}]], "Input", 
-            Evaluatable -> False, NumberMarks -> False, CellLabel -> 
-             "8/20/25 13:28:41 In[824]:=", ExpressionUUID -> 
-             "ea851987-11cc-a842-b570-d0b428f672a5"], 
+            NumberMarks -> False, CellLabel -> "8/20/25 13:28:41 In[824]:=", 
+            ExpressionUUID -> "ea851987-11cc-a842-b570-d0b428f672a5"], 
            Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[{"TableForm", 
                  "[", RowBox[{RowBox[{"tab", "=", RowBox[{"Join", "[", 
                        "\[IndentingNewLine]", RowBox[{RowBox[{"{", 
@@ -20755,8 +20745,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                        "\[IndentingNewLine]", "]"}]}], ",", RowBox[
                     {"TableAlignments", "->", "Center"}]}], "]"}], RowBox[
                 {"(*", RowBox[{"//", "TeXForm"}], "*)"}]}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:27:16 In[768]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:27:16 In[768]:=", ExpressionUUID -> 
              "9c4d4cda-41c1-8d4c-a28d-d0f8e0c45798"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"2026", "-", 
                      "11", "-", "30"}], ":", " ", RowBox[{"output", " ", 
@@ -20770,10 +20760,9 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
 , "<>", RowBox[{"ToString", "[", "interpolationDegree", "]"}], "<>", 
                          "\".tex\""}], "]"}], ",", RowBox[{"TeXForm", "[", 
                        "tab", "]"}]}], "]"}], "\[IndentingNewLine]", 
-                 "\[IndentingNewLine]"}]}]], "Input", Evaluatable -> False, 
-            CellTags -> {"i:3", "i:4"}, CellLabel -> 
-             "8/20/25 07:27:16 In[769]:=", ExpressionUUID -> 
-             "42612589-524c-884d-84a4-2ae8ff005ff4"], 
+                 "\[IndentingNewLine]"}]}]], "Input", CellTags -> 
+             {"i:3", "i:4"}, CellLabel -> "8/20/25 07:27:16 In[769]:=", 
+            ExpressionUUID -> "42612589-524c-884d-84a4-2ae8ff005ff4"], 
            Cell[BoxData[RowBox[{RowBox[{"(*", " ", RowBox[{"!", RowBox[
                     {RowBox[{"@", "#$"}], "%", " ", "why", " ", "at", " ", 
                      "low", " ", "angle", " ", "the", " ", "shape", " ", 
@@ -20793,8 +20782,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                      "\[IndentingNewLine]", RowBox[{"PlotRange", "->", 
                        "All"}], ",", RowBox[{"GridLines", "\[Rule]", 
                        "Automatic"}]}], "]"}]}]}]], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:27:29 In[770]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:27:29 In[770]:=", ExpressionUUID -> 
              "db603c0d-db83-4952-a7fd-6b25349d012e"], 
            Cell[BoxData[{RowBox[{RowBox[{"theBeta", "=", RowBox[
                    {"fullRationalize", "[", "0.9999", "]"}]}], ";"}], 
@@ -20804,8 +20793,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                     RowBox[{"\[Beta]", "->", "theBeta"}]}], ",", 
                   RowBox[{"{", RowBox[{"\[Theta]", ",", "thetaMinPlot", ",", 
                       "thetaMaxPlot"}], "}"}]}], "]"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:27:30 In[772]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:27:30 In[772]:=", ExpressionUUID -> 
              "bdbe70b8-33cb-4b3b-83c7-a9c9c45e5634"], 
            Cell[BoxData[{RowBox[{RowBox[{"theBeta", "=", RowBox[
                    {"fullRationalize", "[", "0.99999", "]"}]}], ";"}], 
@@ -20815,8 +20804,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                     RowBox[{"\[Beta]", "->", "theBeta"}]}], ",", 
                   RowBox[{"{", RowBox[{"\[Theta]", ",", "thetaMinPlot", ",", 
                       "thetaMaxPlot"}], "}"}]}], "]"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:27:31 In[774]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:27:31 In[774]:=", ExpressionUUID -> 
              "6ca1911f-53d4-41cf-be59-579253d85e83"], 
            Cell[BoxData[{RowBox[{RowBox[{"theBeta", "=", RowBox[
                    {"fullRationalize", "[", "0.999999", "]"}]}], ";"}], 
@@ -20826,8 +20815,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                     RowBox[{"\[Beta]", "->", "theBeta"}]}], ",", 
                   RowBox[{"{", RowBox[{"\[Theta]", ",", "thetaMinPlot", ",", 
                       "thetaMaxPlot"}], "}"}]}], "]"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:27:32 In[776]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:27:32 In[776]:=", ExpressionUUID -> 
              "69424d5e-1a07-43d4-906b-2f54f339ff94"], 
            Cell[BoxData[{RowBox[{RowBox[{"theBeta", "=", RowBox[
                    {"fullRationalize", "[", "0.9999999", "]"}]}], ";"}], 
@@ -20837,8 +20826,8 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                     RowBox[{"\[Beta]", "->", "theBeta"}]}], ",", 
                   RowBox[{"{", RowBox[{"\[Theta]", ",", "thetaMinPlot", ",", 
                       "thetaMaxPlot"}], "}"}]}], "]"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:27:33 In[778]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:27:33 In[778]:=", ExpressionUUID -> 
              "7425126a-1a7b-4a03-b1ba-5ab67575ec7a"], 
            Cell[BoxData[{RowBox[{"theBeta", "=", "1"}], 
               "\[IndentingNewLine]", RowBox[{"NIntegrate", "[", 
@@ -20847,11 +20836,12 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                     RowBox[{"\[Beta]", "->", "theBeta"}]}], ",", 
                   RowBox[{"{", RowBox[{"\[Theta]", ",", "thetaMinPlot", ",", 
                       "thetaMaxPlot"}], "}"}]}], "]"}]}], "Input", 
-            Evaluatable -> False, CellTags -> {"i:3", "i:4"}, 
-            CellLabel -> "8/20/25 07:27:34 In[780]:=", ExpressionUUID -> 
+            CellTags -> {"i:3", "i:4"}, CellLabel -> 
+             "8/20/25 07:27:34 In[780]:=", ExpressionUUID -> 
              "8519414d-ee22-41ec-aad0-2e8496a674e6"]}, Closed]], 
-        Cell[CellGroupData[{Cell["unfinished", "Subsubtitle", 
-            ExpressionUUID -> "2a3c26fd-b97e-e148-8b4a-ab7b2687b4fc"], 
+        Cell[CellGroupData[{Cell["unfinished - chroma Evolution With Gamma", 
+            "Subsubtitle", ExpressionUUID -> 
+             "2a3c26fd-b97e-e148-8b4a-ab7b2687b4fc"], 
            Cell[CellGroupData[{Cell["model chromaEvolutionWithGamma", 
                "Section", CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
                 "f62a9478-5f5e-3548-9f02-062e81db80b4"], Cell[BoxData[
@@ -20929,8 +20919,10 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                           RowBox[{"FindFit", "[", RowBox[{"dataCorrected", 
                           ",", "modelChromaEvolutionWithGamma", ",", RowBox[
                           {"{", RowBox[{"a", ",", "b", ",", RowBox[{"{", 
-                          RowBox[{"c", ",", "theBetaMinSafe"}], "}"}]}], 
-                          "}"}], ",", "x"}], "]"}]}], ";", 
+                          RowBox[{"c", ",", RowBox[{"theBetaMinSafe", "+", 
+                          RowBox[{RowBox[{"(", RowBox[{"1", "-", 
+                          "theBetaMinSafe"}], ")"}], "/", "100"}]}]}], 
+                          "}"}]}], "}"}], ",", "x"}], "]"}]}], ";", 
                           "\[IndentingNewLine]", RowBox[{"Print", "[", 
                           RowBox[{"pl", "=", RowBox[{"Show", "[", RowBox[
                           {RowBox[{"Plot", "[", RowBox[{RowBox[{"Evaluate", 
@@ -20987,7 +20979,7 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
                       "[", RowBox[{"pl", ",", 
                         "\"chroma-evolution-fit-interpolated\"", ",", 
                         "thisExperiment", ",", "\"\"", ",", "False"}], "]"}], 
-                    "\n", "\[IndentingNewLine]", "\[IndentingNewLine]", 
+                    "\[IndentingNewLine]", "\n", "\[IndentingNewLine]", 
                     "\[IndentingNewLine]", RowBox[{"ClearAll", "[", 
                       RowBox[{"sigmaTotSnglPhEvolutionWithGamma", ",", 
                         "chromaEvolutionWithGammaRatio"}], "]"}], 
@@ -21118,15 +21110,15 @@ rscriptBox[\(\[Sigma]\), \(1\), \
                        {"exportGraphicsToPDF", "[", RowBox[{"pl2", ",", 
                           "\"SnglPhTotUncertaintyEvolutionWithGammaRatio\"", 
                           ",", "thisExperiment", ",", "\"\"", ",", "False"}], 
-                        "]"}], ";"}]}]}]], "Input", Evaluatable -> False, 
-               CellTags -> {"i:3", "i:4"}, CellLabel -> 
-                "8/20/25 07:27:35 In[782]:=", ExpressionUUID -> 
-                "5da9dd6d-b0ef-9f4f-9093-ea7e17090ce4"]}, Closed]], 
-           Cell[CellGroupData[{Cell["check with simulation", "Section", 
-               CellTags -> {"check with \n\nsimulation", "i:3", "i:4"}, 
-               ExpressionUUID -> "42a1e644-0b37-438e-a384-e4d7e2d5bc8d"], 
-              Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"to", " ", "fix", 
-                      " ", "errors", " ", "when", " ", "getting"}], "*)"}], 
+                        "]"}], ";"}]}]}]], "Input", CellTags -> 
+                {"i:3", "i:4"}, CellLabel -> "8/20/25 07:27:35 In[782]:=", 
+               ExpressionUUID -> "5da9dd6d-b0ef-9f4f-9093-ea7e17090ce4"]}, 
+             Closed]], Cell[CellGroupData[{Cell["check with simulation", 
+               "Section", CellTags -> {"check with \n\nsimulation", "i:3", 
+                 "i:4"}, ExpressionUUID -> 
+                "42a1e644-0b37-438e-a384-e4d7e2d5bc8d"], Cell[BoxData[
+                RowBox[{RowBox[{"(*", RowBox[{"to", " ", "fix", " ", 
+                      "errors", " ", "when", " ", "getting"}], "*)"}], 
                   "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"Get", "[", 
                       "\"D:\\\\Users\\\\Ale\\\\LHCb\\\\optics\\\\LHCb-optics.\
 m\"", "]"}], "*)"}], "\n", RowBox[{"(*", RowBox[{"calcRICHYield", "[", 
@@ -21148,7 +21140,7 @@ m\"", "]"}], "*)"}], "\n", RowBox[{"(*", RowBox[{"calcRICHYield", "[",
                           "]"}]}], " ", ")"}]}], "/.", RowBox[{"\[Beta]", 
                           "->", "1"}]}], " ", "]"}], " ", ",", "True", ",", 
                           "0", ",", "30"}], "]"}]}]}], "*)"}]}]], "Input", 
-               Evaluatable -> False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+               CellTags -> {"i:3", "i:4"}, CellLabel -> 
                 "8/20/25 07:27:39 In[797]:=", ExpressionUUID -> 
                 "e6249609-01e3-c64f-8fe6-e2a391b4414c"]}, Closed]], 
            Cell[CellGroupData[{Cell["Chrenkov Density rearranged // casino", 
@@ -21204,28 +21196,27 @@ m\"", "]"}], "*)"}], "\n", RowBox[{"(*", RowBox[{"calcRICHYield", "[",
                  RowBox[{RowBox[{RowBox[{"theYieldTheta", "[", "\[Theta]", 
                        "]"}], "//.", "theRichData"}], "/.", RowBox[
                     {"\[Beta]", "->", "theBeta"}]}]}], "Input", 
-               Evaluatable -> False, NumberMarks -> False, CellTags -> 
-                {"i:3", "i:4"}, CellLabel -> "8/20/25 07:27:39 In[798]:=", 
-               ExpressionUUID -> "9e6dfa2a-1ace-4cb0-b20a-0348cf8214e6"], 
-              Cell[BoxData[{RowBox[{SubscriptBox["\[ScriptCapitalD]", 
-                    "\[Theta]"], "=", RowBox[{RowBox[
-                      {"ProbabilityDistribution", "[", RowBox[{RowBox[
-                          {"theYieldTheta", "[", "\[Theta]", "]"}], ",", 
-                         RowBox[{"{", RowBox[{"\[Theta]", ",", RowBox[{"the", 
-                          "@", "thetaAtLambdaMax"}], ",", RowBox[{"the", "@", 
-                          "thetaAtLambdaMin"}]}], "}"}]}], "]"}], "//", 
-                     "fullRationalize"}]}], "\n", RowBox[{RowBox[
-                    {SubscriptBox["\[ScriptCapitalD]", "\[Theta]"], "//.", 
-                     "theRichData"}], "/.", RowBox[{"\[Beta]", "->", 
-                     "theBeta"}]}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{RowBox[{RowBox[{SubscriptBox["\[ScriptCapitalD]", 
-                          "\[Theta]"], "//.", "theRichData"}], "/.", 
-                       RowBox[{"\[Beta]", "->", "theBeta"}]}], "/.", 
-                     "ruleInterpolation"}], "\[IndentingNewLine]", 
-                   RowBox[{"(*", RowBox[{"Mean", "[", SubscriptBox[
-                        "\[ScriptCapitalD]", "\[Theta]"], "]"}], "*)"}]}], 
-                 "\[IndentingNewLine]", RowBox[{"PDF", "[", RowBox[
-                    {RowBox[{RowBox[{SubscriptBox["\[ScriptCapitalD]", 
+               NumberMarks -> False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+                "8/20/25 07:27:39 In[798]:=", ExpressionUUID -> 
+                "9e6dfa2a-1ace-4cb0-b20a-0348cf8214e6"], Cell[BoxData[
+                {RowBox[{SubscriptBox["\[ScriptCapitalD]", "\[Theta]"], "=", 
+                   RowBox[{RowBox[{"ProbabilityDistribution", "[", RowBox[
+                        {RowBox[{"theYieldTheta", "[", "\[Theta]", "]"}], 
+                         ",", RowBox[{"{", RowBox[{"\[Theta]", ",", RowBox[
+                          {"the", "@", "thetaAtLambdaMax"}], ",", RowBox[
+                          {"the", "@", "thetaAtLambdaMin"}]}], "}"}]}], 
+                       "]"}], "//", "fullRationalize"}]}], "\n", 
+                 RowBox[{RowBox[{SubscriptBox["\[ScriptCapitalD]", 
+                      "\[Theta]"], "//.", "theRichData"}], "/.", RowBox[
+                    {"\[Beta]", "->", "theBeta"}]}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{RowBox[{RowBox[{SubscriptBox[
+                          "\[ScriptCapitalD]", "\[Theta]"], "//.", 
+                         "theRichData"}], "/.", RowBox[{"\[Beta]", "->", 
+                         "theBeta"}]}], "/.", "ruleInterpolation"}], 
+                   "\[IndentingNewLine]", RowBox[{"(*", RowBox[{"Mean", "[", 
+                       SubscriptBox["\[ScriptCapitalD]", "\[Theta]"], "]"}], 
+                     "*)"}]}], "\[IndentingNewLine]", RowBox[{"PDF", "[", 
+                   RowBox[{RowBox[{RowBox[{SubscriptBox["\[ScriptCapitalD]", 
                           "\[Theta]"], "//.", "theRichData"}], "/.", 
                        RowBox[{"\[Beta]", "->", "theBeta"}]}], ",", 
                      "\[Theta]"}], "]"}], "\[IndentingNewLine]", 
@@ -21238,7 +21229,7 @@ m\"", "]"}], "*)"}], "\n", RowBox[{"(*", RowBox[{"calcRICHYield", "[",
                        RowBox[{"\[Theta]", ",", RowBox[{"the", "@", 
                           "thetaAtLambdaMax"}], ",", RowBox[{"the", "@", 
                           "thetaAtLambdaMin"}]}], "}"}]}], "]"}]}], "Input", 
-               Evaluatable -> False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+               CellTags -> {"i:3", "i:4"}, CellLabel -> 
                 "8/20/25 07:27:41 In[804]:=", ExpressionUUID -> 
                 "fe80e1c1-74f6-41fc-96a7-6d3cccb410c1"]}, Closed]], 
            Cell[CellGroupData[{Cell["avanzi", "Section", CellTags -> 
@@ -21345,7 +21336,7 @@ m\"", "]"}], "*)"}], "\n", RowBox[{"(*", RowBox[{"calcRICHYield", "[",
                           "\[Lambda]", "1"], "//.", "theRichData"}], ",", 
                           RowBox[{SubscriptBox["\[Lambda]", "2"], "//.", 
                           "theRichData"}]}], "}"}]}], "]"}]}]}]], "Input", 
-               Evaluatable -> False, CellTags -> {"i:3", "i:4"}, CellLabel -> 
+               CellTags -> {"i:3", "i:4"}, CellLabel -> 
                 "8/20/25 07:27:41 In[809]:=", ExpressionUUID -> 
                 "abf60c4b-ad1f-4f89-8263-b4b432cc6e4c"]}, Closed]], 
            Cell[CellGroupData[{Cell["end: restore messages", "Section", 
@@ -21356,7 +21347,7 @@ m\"", "]"}], "*)"}], "\n", RowBox[{"(*", RowBox[{"calcRICHYield", "[",
                  "\[IndentingNewLine]", RowBox[{"On", "[", RowBox[{"Max", 
                      "::", "nord"}], "]"}], "\[IndentingNewLine]", 
                  RowBox[{"On", "[", RowBox[{"Min", "::", "nord"}], "]"}]}], 
-               "Input", Evaluatable -> False, ExpressionUUID -> 
+               "Input", ExpressionUUID -> 
                 "7f54fd21-39f3-fc40-a91c-bd99f9cd1e8d"]}, Closed]]}, 
           Closed]]}, Closed]], Cell[CellGroupData[
        {Cell["2D pixels", "Subtitle", CellTags -> {"STAT ERR ANA", "i:3", 
@@ -26372,33 +26363,10 @@ Cherenkov angle", "Subsubtitle", CellTags ->
                        "[", "\"No Text cells found \[LongDash] check your \
 cell styles\"", "]"}]}], "]"}]}]}]], "Input", Evaluatable -> False, 
             CellLabel -> "3/15/26 19:03:33 In[156]:=", ExpressionUUID -> 
-             "27b6b293-f5b3-9645-bd31-09bcb2381752"]}, Closed]]}, Closed]], 
-     Cell[CellGroupData[{Cell["prove", "Subtitle", CellOpen -> True, 
-         ExpressionUUID -> "3bb8c1a3-b558-a541-920e-15f496e9d009"], 
-        Cell[BoxData["cellStylesScannerPalette"], "Input", Editable -> False, 
-         Evaluatable -> False, CellOpen -> True, CellLabel -> 
-          "8/11/26 12:04:54 In[94]:=", ExpressionUUID -> 
-          "4bf659c4-ecb1-384b-a25b-9d277debefd0"], 
-        Cell[BoxData[RowBox[{"Names", "[", "\"*`nf\"", "]"}]], "Input", 
-         Evaluatable -> False, CellOpen -> True, CellLabel -> 
-          "8/11/26 19:04:17 In[942]:=", ExpressionUUID -> 
-          "5e2e0f51-3f08-9c43-8e0d-15d5c1f65c74"], 
-        Cell[BoxData[RowBox[{"{", RowBox[{RowBox[{"Context", "[", "nf", 
-                "]"}], ",", RowBox[{"Attributes", "[", "nf", "]"}], ",", 
-              RowBox[{"Length", "[", RowBox[{"DownValues", "[", "nf", "]"}], 
-                "]"}]}], "}"}]], "Input", Evaluatable -> False, 
-         CellOpen -> True, CellLabel -> "8/11/26 19:05:16 In[943]:=", 
-         ExpressionUUID -> "dc2bb920-0aad-f94c-b0ed-0aa52814992d"], 
-        Cell[BoxData[RowBox[{"\[IndentingNewLine]", "\[IndentingNewLine]"}]], 
-         "Input", Evaluatable -> False, ExpressionUUID -> 
-          "e7dbd670-e87b-5d44-81de-f36938a1aeb5"], 
-        Cell[BoxData[{RowBox[{"Print", "[", "\"Print cell test\"", "]"}], 
-           "\n", RowBox[{"2", "+", "2"}]}], "Input", Evaluatable -> False, 
-         CellLabel -> "8/12/26 14:08:40 In[1]:=", ExpressionUUID -> 
-          "482daeab-c926-9047-b7a8-1dd05b8383a1"]}, Closed]]}, Closed]]}, 
- AutoGeneratedPackage -> None, WindowToolbars -> "MultipurposeBar", 
- InitializationCellEvaluation -> False, InitializationCellWarning -> False, 
- WindowSize -> {Scaled[3/4], Scaled[1.]}, 
+             "27b6b293-f5b3-9645-bd31-09bcb2381752"]}, Closed]]}, Closed]]}, 
+    Closed]]}, AutoGeneratedPackage -> None, 
+ WindowToolbars -> "MultipurposeBar", InitializationCellEvaluation -> False, 
+ InitializationCellWarning -> False, WindowSize -> {Scaled[3/4], Scaled[1.]}, 
  WindowMargins -> {{0, Automatic}, {Automatic, 0}}, 
  WindowTitle -> " ------- calculator", WindowStatusArea -> "", 
  DockedCells -> 
