@@ -38,6 +38,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   Get["<project>/src/LoadProject.wl"]; LoadRICHCase["RICH"]
   ```
   This raises one `FrontEndObject::notavail` message (expected).
+- Final results, printed or saved: round them with `roundFinal` (`src/base.wl`; 2027-01-02): 5 significant digits, or a step (0.1 mm, 0.01 mrad).
+  Never inside a calculation; refractive indices and constants are exceptions.
 - Output paths: `RICHOutputPath[...]`, `RICHBackupPath[...]`; per-user choice with `configureRICHPaths[]`.
 - Running SETUP again in a kernel that has the project loaded clears each package's contexts before
   reading it again (myNotebookInit only when its file changed).
@@ -134,6 +136,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
   - the newest `allOutputShrt-*.xlsx` in the output folder against that reference run.
 - `YieldRegression.wlt`: seeded `calcRICHYield` for RICH1 C4F10 + MAPMT22, RICH2 CF4 + MAPMT22 and
   RICH1 C4F10 + MPPCHPK against `tests/reference/yield.wl` (1e-6 relative; σ_chr 7 %).
+- `BaseTests.wlt` (also in `-quick`): `roundFinal` and the general functions corrected on 2027-01-02 (`base.wl`, `statDataAnal.wl`, air index).
 - `SimTests.wlt` (also in `-quick`): the simulation packages; `RICHSimGasMedium` (the radiator index fixed
   from gas, p and T) against the formulas of `inputDataForRICH.wl`; `RICHSimYield` input checks; core, experiment
   registry (against `src/detectors.wl`), run configuration and empty events.

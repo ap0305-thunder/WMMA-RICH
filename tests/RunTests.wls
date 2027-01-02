@@ -25,9 +25,10 @@ quick = MemberQ[args, "-quick"];
 (* 2026-12-29: PathLengthTests.wlt, the path lengths of src/pathLengthsOptics.wl (also in -quick) *)
 (* 2026-12-30: ThetaPhiFromHitTests.wlt, thetaPhiFromHit (src/thetaPhiFromHit.wl) on an optics made in the test (also in -quick) *)
 (* 2027-01-02: ReadResultsTests.wlt, the functions of src/readResults.wl that read the saved results (also in -quick) *)
+(* 2027-01-02: BaseTests.wlt, the rounding of the final results (roundFinal) and the functions corrected on that day (also in -quick) *)
 (* 2026-12-24: GeometricalOpticsTests.wlt, src/geometricalOptics.wl (a few seconds, also in -quick). It is the last one: that package
    has many public short names, so it is loaded after all the other tests *)
-files = Join[{"SmokeTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt", "BackTraceTests.wlt", "ParaxialTests.wlt", "PathLengthTests.wlt", "ThetaPhiFromHitTests.wlt", "ReadResultsTests.wlt"}, If[quick, {}, {"YieldRegression.wlt", "SimYieldTests.wlt"}], {"GeometricalOpticsTests.wlt"}];
+files = Join[{"SmokeTests.wlt", "BaseTests.wlt", "PhysicsRegression.wlt", "SimTests.wlt", "BackTraceTests.wlt", "ParaxialTests.wlt", "PathLengthTests.wlt", "ThetaPhiFromHitTests.wlt", "ReadResultsTests.wlt"}, If[quick, {}, {"YieldRegression.wlt", "SimYieldTests.wlt"}], {"GeometricalOpticsTests.wlt"}];
 
 start = AbsoluteTime[];
 reports = AssociationMap[
@@ -46,8 +47,10 @@ reports = AssociationMap[
     report]],
   files];
 
-failed = Total[#["TestsFailedCount"] & /@ Values[reports]];
-Print["== total: ", Total[#["TestsSucceededCount"] & /@ Values[reports]], " passed, ", failed, " failed  (",
-  Round[AbsoluteTime[] - start], " s)", If[quick, "  [quick: YieldRegression.wlt skipped]", ""]];
+(* FIX 2027-01-02: the full names. After the tests the packages are loaded, and a short name such as start is then the public
+   symbol start of geometricalOptics: the time was printed as a formula *)
+RICHTestRunner`failed = Total[#["TestsFailedCount"] & /@ Values[RICHTestRunner`reports]];
+Print["== total: ", Total[#["TestsSucceededCount"] & /@ Values[RICHTestRunner`reports]], " passed, ", RICHTestRunner`failed, " failed  (",
+  Round[AbsoluteTime[] - RICHTestRunner`start], " s)", If[RICHTestRunner`quick, "  [quick: YieldRegression.wlt skipped]", ""]];
 End[];
 Exit[If[RICHTestRunner`failed == 0, 0, 1]];

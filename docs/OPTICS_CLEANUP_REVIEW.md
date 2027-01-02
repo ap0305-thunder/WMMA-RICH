@@ -157,6 +157,8 @@ Every change in `optics.wl` is made also in `validation/native-sources/optics-na
 
 ## 7. Looks wrong, not corrected
 
+2027-01-02: corrected, except cell 280 (it was not in the list of open items; its TO FIX comment stays); see `docs/TODO.md`, Done.
+
 - Cell 356 (c326e770): it sets `debugPrintEnabledFlag=False`, so the "debug print" choice of the panel is off in all later cells.
 - Cells 433 (07b988a5), 434 (99ebfbee): `a` and `b` already have values from cell 377, so the distribution fit stays unevaluated (seen in a small separate test with the same call).
 - Cell 442 (9ceb80ef) (RAYLEIGH): it uses `mySourceLine`, which is set nowhere, and overwrites `analyzedSystem`.

@@ -575,7 +575,8 @@ SetAttributes[{showItTemp,printTempD,debugPrintTempD},HoldAll];
 (* ::Input::Initialization::"Tags"-><|"UppercaseVariable" -> <||>, "SuspiciousBox" -> <||>|>:: *)
 (**************************************************************************************************)
 Clear[calcRICHYield];
-calcRICHYield[rad_,tmp\[Lambda]1_,tmp\[Lambda]2_,whichRICH_:0,sensor_:"ZERO",length_:0,numToGenerate_:1000,debug$calcRICHYield_:True,thisNumOfQuantiles_:11]:=Module[{refrIndex,velPhase,velGroup,
+calcRICHYield[rad_,tmp\[Lambda]1_,tmp\[Lambda]2_,whichRICH_:0,sensor_:"ZERO",length_:0,numToGenerate_:1000,debug$calcRICHYield_:True,numOfQuantilesIn_:11]:=Module[{refrIndex,velPhase,velGroup,
+thisNumOfQuantiles,(*FIX 2027-01-02: it was the argument, and an argument cannot be set: an even number gave errors*)
 \[ScriptCapitalE],\[CapitalLambda],s,wp,a,b,
 (*wavLenMedian,wavLenMean,integralSpectrum,*)(* keep as general... TBI *)
 theWhichRICH,theRad,theSensor,
@@ -762,9 +763,9 @@ velPhase[\[Lambda]_]:=vpAergl[\[Lambda]];
 velGroup[\[Lambda]_]:=vgAergl[\[Lambda]];
 If[lengthRich==0,lengthRich=10];
 ];
-If[theRad=="AIR",(*TO DO*)
+If[theRad=="AIR",(*2027-01-02: nRefrAir, vpAir, vgAir are now defined in inputDataForRICH.wl*)
 refrIndex[\[Lambda]_]:=precisionify[nRefrAir[\[Lambda]]];
-histoVelLimits=histoVelLimitsGas;
+histoVelLimits={0.9990,1,0.00001};(*2027-01-02: the velocities in air, about 0.9997, are outside histoVelLimitsGas*)
 velPhase[\[Lambda]_]:=vpAir[\[Lambda]];
 velGroup[\[Lambda]_]:=vgAir[\[Lambda]];
 If[lengthRich==0,lengthRich=1000];
@@ -839,7 +840,8 @@ debugPrint["analytic integrated spectrum      ",ScientificForm[analyticIntegrate
 (**)
 integralSpectrum[s_]=Re@Chop[integralSpectrumRaw[s]/analyticIntegratedSpectrum];
 (**)
-(* MUST BE ODD *)
+(* MUST BE ODD: an even number becomes the next odd one *)
+thisNumOfQuantiles=numOfQuantilesIn;
 Print["thisNumOfQuantiles      ",thisNumOfQuantiles];
 If[EvenQ[thisNumOfQuantiles],
 Print["thisNumOfQuantiles   even   ",thisNumOfQuantiles];
@@ -1670,7 +1672,7 @@ Print[TableForm@Transpose[{detectorResultsNames,Map[nf[#,20,6]&,detectorResultsA
 myNotebookInit`bigBanner[" tabular/column print of all the gas data (another) "];
 Print[TableForm@detectorResultsExport];
 (**)
-idx=Flatten@Position[detectorResultsNames,"refrIndex[wavLenMean]"];
+idx=Flatten@Position[detectorResultsNames,"refrIndex[wavLenMean0]"];(*FIX 2027-01-02: was "refrIndex[wavLenMean]", a name that does not exist: the loop below had nothing to do*)
 allRefrIndexAtWavLenMean=Drop[Flatten@detectorResultsExport[[idx]],1];(*get rid of the first element, the name*)
 printTempD@allRefrIndexAtWavLenMean;
 (**)

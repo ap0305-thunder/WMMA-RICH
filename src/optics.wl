@@ -1310,7 +1310,9 @@ segments=ReadRays[tracedTrack,{RayStart,RayEnd,SurfaceCoordinates,ComponentNumbe
 If[Length@segments<1,Print[" ERROR on track geometry - no start point "];Return[]];
 rStrTra=segments[[1,1]];
 If[(* use only \[Equal], not === to avoid difference integer/float (OR something better) *)
-checkEqualRealNumbers[Norm[rStartTrack-rStrTra],0,1000],
+(* 2027-01-02: to within 10^-6 mm. It was 1000*$MachineEpsilon = 2*10^-13 mm, too little for lengths of some metres; it did no
+   harm, because checkEqualRealNumbers gave a text and this If did nothing. Now a track with a wrong start is really skipped *)
+checkEqualRealNumbers[Norm[rStartTrack-rStrTra],0,10.^-6/$MachineEpsilon],
 debugPrint[" OK on track geometry: rStartTrack == rStrTra ",localDebugPrintFlag],
 Print[" ERROR on track geometry : rStartTrack =!= rStrTra "];
 Return[]

@@ -107047,7 +107047,7 @@ If[TrueQ[inputDataForRICH$MakePlots],exportGraphicsToPDF[plotRefl,"mirror-reflec
 
 (* ::Input::Initialization:: *)
 averageMirrorReflectivityFunctionEnergy[\[Epsilon]_]=averageMirrorReflectivityFunctionWavLen[x]/.x->\[Lambda][\[Epsilon]];
-debugMakePlotsPrint@Plot[averageMirrorReflectivityFunctionEnergy[x],{x,\[Epsilon][xDataMinPlot],\[Epsilon][xDataMaxPlot]},AxesLabel->{"\[Lambda] (nm)","reflectivity"},PlotRange->{0,1}];
+debugMakePlotsPrint@Plot[averageMirrorReflectivityFunctionEnergy[x],{x,\[Epsilon][xDataMinPlot],\[Epsilon][xDataMaxPlot]},AxesLabel->{"\[Epsilon] (eV)"(*FIX 2027-01-02: was \[Lambda] (nm)*),"reflectivity"},PlotRange->{0,1}];
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -107283,6 +107283,15 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 
 (* ::Input::Initialization:: *)
 (*AIR*)
+(*=============================================================================================================*)
+(*2027-01-02: dry air, 450 ppm CO2: the radiator "AIR" of calcRICHYield used nRefrAir, vpAir and vgAir, which were not defined*)
+(*P. E. Ciddor, Appl. Opt. 35 (1996) 1566: refractive index at T = 15 degrees Centigrade and p = 101325 Pa; \[Lambda] in nm*)
+(*https://refractiveindex.info/?shelf=other&book=air&page=Ciddor*)
+(*measured from 230 nm to 1690 nm: below 230 nm it is an extrapolation*)
+(*from 15 to 0 degrees Centigrade (STP, as the other gases): n-1 is proportional to the density, factor 288.15/273.15; then theFullCf*)
+(*=============================================================================================================*)
+ClearAll[nRefrAir];
+nRefrAir[\[Lambda]_]:=precisionify[1+((0.05792105)/((238.0185)-(\[Lambda]/1000)^-2)+(0.00167917)/((57.362)-(\[Lambda]/1000)^-2))*(288.15/273.15)*theFullCf];
 
 
 (* ::Section::Closed:: *)
@@ -107444,6 +107453,7 @@ vpAergl[\[Lambda]_]:=1/nRefrAergl[\[Lambda]];
 vpC2F06[\[Lambda]_]:=1/nRefrC2F06[\[Lambda]];
 vpHe[\[Lambda]_]:=1/nRefrHe[\[Lambda]];
 vpNe[\[Lambda]_]:=1/nRefrNe[\[Lambda]];
+vpAir[\[Lambda]_]:=1/nRefrAir[\[Lambda]];(*2027-01-02*)
 
 
 (* ::Subsection::Initialization::Closed:: *)
@@ -107460,6 +107470,7 @@ vgAergl[\[Lambda]_]:=Evaluate[1/(nRefrAergl[\[Lambda]]-\[Lambda]*D[nRefrAergl[\[
 vgC2F06[\[Lambda]_]:=Evaluate[1/(nRefrC2F06[\[Lambda]]-\[Lambda]*D[nRefrC2F06[\[Lambda]],\[Lambda]])](*Evaluate to avoid problems later with Plot || := -->> =*);
 vgHe[\[Lambda]_]:=Evaluate[1/(nRefrHe[\[Lambda]]-\[Lambda]*D[nRefrHe[\[Lambda]],\[Lambda]])](*Evaluate to avoid problems later with Plot || := -->> =*);
 vgNe[\[Lambda]_]:=Evaluate[1/(nRefrNe[\[Lambda]]-\[Lambda]*D[nRefrNe[\[Lambda]],\[Lambda]])](*Evaluate to avoid problems later with Plot || := -->> =*);
+vgAir[\[Lambda]_]:=Evaluate[1/(nRefrAir[\[Lambda]]-\[Lambda]*D[nRefrAir[\[Lambda]],\[Lambda]])](*Evaluate to avoid problems later with Plot || := -->> =*);(*2027-01-02*)
 
 
 (* ::Section::Closed:: *)

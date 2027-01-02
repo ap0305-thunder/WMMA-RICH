@@ -257,12 +257,13 @@ exception[cnt_, cntMax_, messageText_] :=
 
 
 (* ::Input::Initialization:: *)
+(* FIX 2027-01-02: it gave the texts "True" and "False", and an If with a text does nothing. Now it gives True or False *)
 checkEqualRealNumbers[x_, y_, epsFact_:10] :=
   If[Abs[x - y] <= epsFact * $MachineEpsilon,
-    Return["True"]
+    True
     ,
     Print[" NOT Equal to within ", epsFact * $MachineEpsilon];
-    Return["False"]
+    False
   ];
 
 
@@ -412,7 +413,6 @@ roundDigits[z_,d_:0.001]:=MapAt[Round[#,d]&,z,Position[NumericQ[#]&/@z,True]];
 (*SetAttributes[roundDigits,Listable];*)
 
 
-(* ::Input::Initialization::"Tags"-><|"PrefixPlus" -> <||>|>:: *)
 (* ::Input::Initialization:: *)
 (* 2027-01-02: roundFinal, the only rounding of the final results (printed or saved). NEVER use it inside a calculation.
    roundFinal[x]        5 significant digits:  183.69936 -> 183.7,  0.0123456 -> 0.012346,  5.*^-7 -> 5.*^-7
@@ -431,6 +431,7 @@ N[Round[x,exactStep]]
 ];
 
 
+(* ::Input::Initialization::"Tags"-><|"PrefixPlus" -> <||>|>:: *)
 numFormat[x_,n_:10,theExp_:10]:=NumberForm[x,{n,3},
 ExponentFunction->(If[-theExp<#<+theExp,Null,#]&),NumberSigns->(If[TrueQ[x!=0],{"-","+"},{"",""}])];
 SetAttributes[numFormat,Listable];
@@ -544,7 +545,7 @@ rowMatch=Flatten[Position[targetTable[[All,targetCol]],n_/;n==lookupVal]];
 If[
 Length[rowMatch]==0
 ,
-Return[{{"n/a"},0}]
+Return[{{"n/a"},0,{},{}}](*FIX 2027-01-02: four elements, as when something is found*)
 ,
 matchVal=targetTable[[rowMatch,targetCol+pickCol]];
 numMatches=Length[matchVal];

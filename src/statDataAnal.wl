@@ -280,7 +280,8 @@ sigmaMean=-1,sigmaSigm=-1,sigmaStdDev=-1,sigmaMedian=-1,sigmaSkewness=-1,sigmaKu
 nBootstrap=OptionValue["BootstrapSamples"];
 
 miniBanner[" Histogram statistics summary --- !!! Assume at least 5 data elements OR die !!! "];
-nBootstrap=1000;
+(*FIX 2027-01-02: nBootstrap=1000 was set again here, so that the option "BootstrapSamples" had no effect; "RandomSeed" was not used at all*)
+If[OptionValue["RandomSeed"]=!=Automatic,SeedRandom[OptionValue["RandomSeed"]]];
 
 z=N@Flatten[z0];(* Make z float !!! *)
 num=Length[z];
