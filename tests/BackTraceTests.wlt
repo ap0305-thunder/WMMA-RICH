@@ -104,6 +104,34 @@ VerificationTest[
   TestID -> "backtrace-exact-window"
 ]
 
+(* 2027-01-02: the option "Compiled": the compiled version (default) and the previous code give the same result: with and without
+   the plate, without solution, and with E and D on one line from C. The compiled functions must not go back to the
+   normal evaluation (MainEvaluate): the result would be right, but the time gained would be lost without a message. *)
+VerificationTest[
+  If[! btTestReady[], "package not loaded",
+  Module[{g = btTestGeometry, phNo, phYes, previous, compiled, sphere, none, line, difference, names},
+    phNo = btTestPhotons[g, 60, False];
+    phYes = btTestPhotons[g, 60, True];
+    previous = Join[
+      Table[quarticBackTrace[p[[1]], p[[3]], g["mirror"], g["flats"], g["trackDir"], "Compiled" -> False], {p, phNo}],
+      Table[quarticBackTraceWindow[p[[1]], p[[3]], g["mirror"], g["flats"], btTestWindow[g], g["trackDir"], 3, "Compiled" -> False], {p, phYes}]
+    ];
+    compiled = Join[
+      Table[quarticBackTrace[p[[1]], p[[3]], g["mirror"], g["flats"], g["trackDir"]], {p, phNo}],
+      Table[quarticBackTraceWindow[p[[1]], p[[3]], g["mirror"], g["flats"], btTestWindow[g], g["trackDir"], 3, "Compiled" -> True], {p, phYes}]
+    ];
+    difference = Max[Abs[Flatten[previous] - Flatten[compiled]]];
+    sphere = {{0., 0., 0.}, 1000.};
+    none = Table[quarticBackTrace[{1500., 0., 0.}, {0., 500., 0.}, sphere, {}, {1., 0.1, 0.}, "Compiled" -> x], {x, {False, True}}];
+    line = Table[quarticBackTrace[{300., 0., 0.}, {500., 0., 0.}, sphere, {}, {1., 0.1, 0.}, "Compiled" -> x], {x, {False, True}}];
+    Needs["CompiledFunctionTools`"];
+    names = Names["quarticBackTrace`Private`qbtc*"];
+    {difference < 1.*^-9, none, Max[Abs[Flatten[line[[1]]] - Flatten[line[[2]]]]] < 1.*^-9, Length[names],
+     Count[Map[StringContainsQ[CompiledFunctionTools`CompilePrint[ToExpression[#]], "MainEvaluate"] &, names], True]}]],
+  {True, {Missing["NoSolution"], Missing["NoSolution"]}, True, 8, 0},
+  TestID -> "backtrace-compiled-equals-previous"
+]
+
 (* the plane through points, the 2D -> 3D map of a flat surface, the pixel centre (the rule of digitize in optics.wl) *)
 VerificationTest[
   If[! btTestReady[], "package not loaded",

@@ -201,7 +201,10 @@ backTraceExistingAzimuths[tr_Association, halves_List] := Module[{rows, cols},
 (* 2026-12-21: fracOfTrackPath (owner's request) for the fraction of the track path at the emission point, in the printout,
    the run summary and the comments: it was "f". In the code it is still f (the argument of backTraceOpticsRun and of the
    functions of quarticBackTrace.wl) and fTrue, fAssumed, dThetaF, ... (the keys of the results). *)
-backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := Module[
+(* 2027-01-02 (owner): option "Compiled": True (default), the compiled back-trace; False, the previous code (quarticBackTrace.wl).
+   Time of this function, previous -> compiled: RICH1 2022 171 -> 6 s, RICH2 2022 460 -> 16 s, Split RICH1 54 -> 7 s. n1 is not an option rule, so that the option can follow nIter directly. *)
+Options[backTraceOpticsRun] = {"Compiled" -> True};
+backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1 : Except[_Rule | _RuleDelayed] : None, OptionsPattern[]] := Module[
   {t0 = AbsoluteTime[], conf, tracks, read, flatSels, flatPlanes, hyps, maps, rows, table, summary, sphere, trueF, nTrue, fAssumed, matrix, curved},
   If[! (ListQ[trackAngles] && ListQ[allREnd] && trackAngles =!= {} && Length[trackAngles] == Length[allREnd]),
     Print[" QUARTIC BACK-TRACING: no tracks in this run (trackAngles, allREnd: gun and chr sources only): skipped"];
@@ -240,7 +243,7 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := M
     Print[" QUARTIC BACK-TRACING: the extra assumed emission points n1 is None or an integer >= 0, not ", ToString[n1, InputForm],
       ": no emission-point matrix"]];
   fAssumed = If[IntegerQ[n1] && n1 >= 0 && nTrue + n1 >= 2, qbtAssumedFractions[Min[Flatten[trueF]], Max[Flatten[trueF]], nTrue + n1], {}];
-  rows = qbtAnalysePhotons[read["photons"], tracks, hyps, maps, f, pitch, nIter, fAssumed];
+  rows = qbtAnalysePhotons[read["photons"], tracks, hyps, maps, f, pitch, nIter, fAssumed, "Compiled" -> OptionValue["Compiled"]];
   matrix = If[fAssumed === {}, Missing["NotComputed"], With[{ms = qbtEmissionMatrices[rows, trueF, fAssumed]},
     <|"n1" -> n1, "nTrue" -> nTrue, "fAssumed" -> fAssumed, "byAzimuth" -> ms, "byTrack" -> qbtEmissionMatrixRMS[ms]|>]];
   table = MapThread[Join[#1, <|"existing" -> backTraceExistingErrors[#2, If[conf["split"], {"H", "L"}, {"M"}]]|>] &,
@@ -254,7 +257,7 @@ backTraceOpticsRun[system_, f_?NumericQ, pitch_, nIter_Integer, n1_ : None] := M
       If[vs === {}, Missing["NoPhotons"], Max[Abs[(Norm[# - half["mirror"][[1]]] - half["mirror"][[2]]) & /@ vs]]]]],
     conf["halves"]]];
   <|"runStamp" -> thisTimeStamp, "tagString" -> tagString, "optics" -> {whichDetector, whichOptics, opticsType},
-    "f" -> f, "pixelSize" -> pitch, "windowRounds" -> nIter, "configuration" -> conf, "tracks" -> tracks,
+    "f" -> f, "pixelSize" -> pitch, "windowRounds" -> nIter, "compiled" -> TrueQ[OptionValue["Compiled"]], "configuration" -> conf, "tracks" -> tracks,
     "hypotheses" -> hyps, "flatPlanes" -> flatPlanes, "surfaceMaps" -> maps, "sphereCheck" -> sphere,
     "counts" -> read["counts"], "rows" -> rows, "trackTable" -> table, "summary" -> summary,
     "existingAzimuths" -> Map[backTraceExistingAzimuths[#, If[conf["split"], {"H", "L"}, {"M"}]] &, tracks],

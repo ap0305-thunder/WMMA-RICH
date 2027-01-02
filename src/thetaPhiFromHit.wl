@@ -28,6 +28,8 @@
      "Mirror"       Automatic          the primary mirror of the photon. "M" if there is only one. In the split optics, the one of the
                                        plane where the hit is: this needs the hit in space
                     "L", "H"           split optics: you say it. Needed for a hit {u, v}, because each half has its own plane
+     "Compiled"     True               only for "Method" -> "Exact" (2027-01-02): the compiled quartic back-tracing
+                    False              the previous code, slower; the same result to rounding
 
    HOW PRECISE      the largest difference of thetaC from "Exact", for the photons of the six LHCb optics (2026-12-30):
                     default                    0.05 mrad (0.07 for a track outside the angles of the fit: a printed line says it)
@@ -55,10 +57,10 @@ ClearAll[thetaPhiFromHit, thetaPhiWrongInput, thetaPhiMirrors, thetaPhiScreen, t
 
 thetaPhiFromHit::usage = "thetaPhiFromHit[hit, fracOfTrackPath, {thetaTrnsvrs, thetaThrdDim}] gives the Cherenkov angles {thetaC, phiC} (rad) of the photon that made the hit, emitted at fracOfTrackPath (0 gas entrance, 1 primary mirror) by a fast track with these angles (rad).
 hit: {u, v} on the photodetector plane or {z, y, x} in space (mm), or a list of hits.
-Options: \"Method\" -> \"SecondOrder\" (default), \"FirstOrder\", \"Exact\"; \"Matrices\" -> \"Fit\" (default), \"Track\"; \"Mirror\" -> Automatic (default), \"L\", \"H\".
+Options: \"Method\" -> \"SecondOrder\" (default), \"FirstOrder\", \"Exact\"; \"Matrices\" -> \"Fit\" (default), \"Track\"; \"Mirror\" -> Automatic (default), \"L\", \"H\"; \"Compiled\" -> True (default), False (only for \"Exact\").
 Explanations and examples: top of src/thetaPhiFromHit.wl.";
 
-Options[thetaPhiFromHit] = {"Method" -> "SecondOrder", "Matrices" -> "Fit", "Mirror" -> Automatic};
+Options[thetaPhiFromHit] = {"Method" -> "SecondOrder", "Matrices" -> "Fit", "Mirror" -> Automatic, "Compiled" -> True};
 
 (* ==================================================================================================================
    THE FUNCTION
@@ -90,7 +92,7 @@ thetaPhiFromHit[hit_, fracOfTrackPath_, track_List, OptionsPattern[]] := Module[
   angles[point_, m_] := Which[
     MissingQ[point], point,
     MissingQ[prepared[m]], prepared[m],
-    method === "Exact", thetaPhiExact[prepared[m], point],
+    method === "Exact", thetaPhiExact[prepared[m], point, OptionValue["Compiled"]],
     method === "FirstOrder", paraxialRaysAngles[prepared[m], point, 1],
     True, paraxialRaysAngles[prepared[m], point, 2]];
   results = MapThread[angles, {points, mirrors}];
@@ -224,8 +226,10 @@ thetaPhiExactSetup[mirror_, fracOfTrackPath_, track_] := Module[{configuration =
 ];
 
 (* the angles of one hit; 3 rounds for the window are enough (exact to rounding) *)
-thetaPhiExact[setup_, point_] := Module[{result},
-  result = qbtBackTraceHit[setup["emissionPoint"], point, setup["mirrors"], setup["window"], setup["direction"], 3];
+(* 2027-01-02: compiled: True or False, the option "Compiled" of quarticBackTrace.wl *)
+thetaPhiExact[setup_, point_, compiled_] := Module[{result},
+  result = qbtBackTraceHit[setup["emissionPoint"], point, setup["mirrors"], setup["window"], setup["direction"], 3,
+    "Compiled" -> compiled];
   If[ListQ[result], Take[result, 2], Missing["NoSolution"]]
 ];
 

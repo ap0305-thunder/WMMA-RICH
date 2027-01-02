@@ -12,6 +12,36 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - Prefer plain ASCII names in new code; escapes such as `\[Lambda]` are hard to read in `.wl` files
   (existing ones stay).
 
+## Code style (owner, 2027-01-02: always, in all the code of the project)
+1. **Simple Wolfram code, easy to read for the owner**, even if it is longer and slower. `Module` with named variables, `Do` and `Table`
+   loops, `If` and `Which`, explicit indices (`x[[i]]`), one step per line, intermediate results with a name. Avoid nested pure functions
+   (`#`, `&`), `@@@`, long chains of `/@`, `Fold`, `MapThread`. Each function starts with a comment: what it does, inputs (meaning, unit,
+   shape), output, an example.
+2. **It may have to be converted to C/C++ later.** In the numerical parts: functions of their arguments only (no globals, no printing, no
+   files), machine numbers and integers in regular lists, one type for each variable, no symbolic algebra, no patterns that choose by the
+   data. Keep them apart from plots, tables, files and symbolic calculations. Details and C++ terms in plain words:
+   `docs/SIMULATION_DESIGN.md`, sections 2, 10 and 11.
+3. **Compiled parts: "let's see".** Where a slow part can be compiled (`Compile`, `FunctionCompile`), tell the owner, with the measured time,
+   and decide together; never compile unasked. A compiled function has the option `"Compiled"` (owner, 2027-01-02): `True`, the default, runs
+   the compiled version; `False` the previous code, which stays; a test compares the two (first case: `src/quarticBackTrace.wl`). This holds
+   for our Wolfram code and for the work done with OpticaEM (which of its compiled ways to use, e.g. `TurboTrace`; our functions around
+   it); the source of Optica is never changed or copied. Candidates: `docs/TODO.md`, item 56.
+4. **Typesetting** (owner, 2027-01-02).
+   - A new line after every `;`.
+   - `If`, `Do`, `Table`, `While`, `Module` and similar: one part per line, the body indented by 2 spaces, the closing `]` in line with the start.
+   - Missing `;`: two statements without it are read as a product (`a = x` and `b = 2` on two lines: `a = x b = 2`). Check all new code with
+     `CodeInspect` (package ``CodeInspector` ``): it reports `ImplicitTimesAcrossLines`.
+   - Excess `;`: remove it. Two cases matter: after the last expression of a function (the function then gives `Null`), and after a plot or a
+     table to be shown. `CodeInspect` does not report them: check by eye. Never `;;` (it means `Span`).
+   - `Return`: check each one (tested on 2027-01-02). It leaves the function from `If` and `While`; from `Do` and `Scan` it leaves only the
+     loop, and the function goes on; in `Table` and `Map` it does not work (`Return[3]` stays in the list). Better without it: the result in
+     a variable, written as the last line. If needed inside a loop: `Return[value, Module]`.
+5. **`Off[...]`: always check and discuss it with the owner** (owner, 2027-01-02: "general important rule"). Never add one, nor leave one
+   silently in code we work on: say which message it hides, why it appears, and if it can be cured at the source. The same for `Quiet` around
+   more than one step. The list of those in the project: `docs/TODO.md`, item 57.
+
+These rules are for new and changed code; old code is not rewritten only for them, unless the owner asks.
+
 ## Layout
 - `src/` runtime Wolfram sources, `notebooks/` working notebooks, `myStyle.nb` (root) the only stylesheet.
 - `tests/` smoke and physics regression tests; `tests/reference/` their reference values.
@@ -65,6 +95,8 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - Quartic back-tracing (`docs/optics/optics.pdf`, section 8): `quarticBackTrace.wl` (package, functions of their arguments, no
   Optica) and `quarticBackTraceOptics.wl` (`` Global` ``: reads the rays and geometry of an `optics.nb` run), both in
   the optics case; `optics.nb` calls `backTraceOpticsRun` in SINGLE HIGH MOMENTUM TRACK PERFORMANCE > QUARTIC BACKTRACING.
+  Option `"Compiled"` of all its functions (2027-01-02): `True` (default), the functions `qbtc...`, each a `Compile`; `False`, the previous code.
+  In a `Compile` that calls another one, write the `CompilationOptions` in place: given by a variable they are ignored, and the speed is lost.
 - Paraxial matrix (`docs/optics/optics.pdf`, sections 5 and 9): `paraxialMatrixOptics.wl` (`` Global` ``), loaded after them; `optics.nb` calls
   `paraxialOpticsRun` in the next section, PARAXIAL MATRIX. The functions `paraxialRays...` of the same file (section MATRICES FROM THE RAYS)
   take the matrices from the photons already traced (AnalyzeSystem or TurboTrace) and fit them over the tracks: gun type `manyTracks`.
@@ -143,7 +175,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
 - `SimYieldTests.wlt`: one seeded `RICHSimYield` run (RICH1 C4F10 + MAPMT22, about 35 s) against
   `tests/reference/yield.wl`; its detected spectrum rebuilt from n(E), PDE, R² and the constant factors.
 - `BackTraceTests.wlt` (also in `-quick`): the quartic back-tracing package against exact forward traces written in
-  the test (flat mirror, quartz plate, pixel map, two mirror hypotheses); no Optica.
+  the test (flat mirror, quartz plate, pixel map, two mirror hypotheses), and the compiled version against the previous code; no Optica.
 - `ParaxialTests.wlt` (also in `-quick`): the paraxial matrix (displaced rays, and `paraxialRays...`) against the exact formulas of a tilted spherical mirror; no Optica.
 - `PathLengthTests.wlt` (also in `-quick`): the parts of `pathLengthsOptics.wl` that need no Optica.
 - `ThetaPhiFromHitTests.wlt` (also in `-quick`): `thetaPhiFromHit` on an optics made in the test, with known angles; no Optica.

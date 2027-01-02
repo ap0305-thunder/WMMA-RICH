@@ -15,6 +15,8 @@
      dimension (2026-12-30: table at the top of optics.wl); lengths in mm, angles in rad.
    - A spherical mirror is {centre, radius}; a flat mirror is {a point of its plane, its normal}; a window is
      {normal, thickness, relative index n(quartz)/n(radiator gas)}.
+   - 2027-01-02: the back-trace is compiled (option "Compiled" -> True, the default); "Compiled" -> False runs the previous code,
+     kept. The two differ only in rounding.
    - Written directly as .wl (no native copy). Loaded with the optics case (src/LoadProject.wl). No Print at load.
      Tests: tests/BackTraceTests.wlt (no Optica: exact forward traces written in the test). *)
 
@@ -26,18 +28,18 @@ qbtMirrorImage::usage = "qbtMirrorImage[r, {p0, n}] is the mirror image of the p
 qbtTrackAxes::usage = "qbtTrackAxes[trackDir] gives {t, ePerp, eThird}: the track direction, t x {0,0,1} and ePerp x t (unit vectors), the axes of the photon generators of optics.nb.";
 qbtPhotonAngles::usage = "qbtPhotonAngles[e, v, trackDir] gives {thetaC, phiC} of the photon from e to v, around the track: the angles of the photon generators of optics.nb.";
 qbtReflectionPoint::usage = "qbtReflectionPoint[e, d, c, radius] is the reflection point on the spherical mirror {c, radius} of the photon from e to d: {V, alpha, Theta, number of roots in [0, Theta]}, or Missing[\"NoSolution\"].";
-quarticBackTrace::usage = "quarticBackTrace[e, d, {c, radius}, flats, trackDir] back-traces the hit d to the emission point e through the spherical mirror {c, radius} and the flat mirrors flats (in the order the photon hits them): {thetaC, phiC, V, number of roots}, or Missing[\"NoSolution\"].";
-quarticBackTraceSplit::usage = "quarticBackTraceSplit[e, d, mirrorL, flatsL, mirrorH, flatsH, trackDir] back-traces the hit with both mirror hypotheses of the split optics: {result L, result H}.";
+quarticBackTrace::usage = "quarticBackTrace[e, d, {c, radius}, flats, trackDir] back-traces the hit d to the emission point e through the spherical mirror {c, radius} and the flat mirrors flats (in the order the photon hits them): {thetaC, phiC, V, number of roots}, or Missing[\"NoSolution\"]. Option \"Compiled\" -> True (default): the compiled version; False: the previous code.";
+quarticBackTraceSplit::usage = "quarticBackTraceSplit[e, d, mirrorL, flatsL, mirrorH, flatsH, trackDir] back-traces the hit with both mirror hypotheses of the split optics: {result L, result H}. Option \"Compiled\" -> True (default): the compiled version; False: the previous code.";
 qbtRefract::usage = "qbtRefract[u, nn, nRel] is the direction inside a plate of a ray along u (nn: the plate normal oriented along the ray; nRel: the relative index).";
 qbtWindowShift::usage = "qbtWindowShift[u, {n, t, nRel}] is the sideways shift of a ray along u through a flat plate (normal n, thickness t, relative index nRel).";
 qbtDirectionAfterFlats::usage = "qbtDirectionAfterFlats[w, flats] is the direction of the photon after the flat mirrors, from its direction w in the unfolded picture.";
-quarticBackTraceWindow::usage = "quarticBackTraceWindow[e, d, mirror, flats, window, trackDir, nIter] back-traces a hit d behind the window {n, t, nRel}, with nIter rounds of the window correction (default 4): the result of quarticBackTrace.";
+quarticBackTraceWindow::usage = "quarticBackTraceWindow[e, d, mirror, flats, window, trackDir, nIter] back-traces a hit d behind the window {n, t, nRel}, with nIter rounds of the window correction (default 4): the result of quarticBackTrace. Option \"Compiled\" -> True (default): the compiled version; False: the previous code.";
 qbtFitPlanePoints::usage = "qbtFitPlanePoints[points] is the plane through the points (least squares): <|\"P\" -> a point, \"n\" -> the normal, \"Flatness\" -> the largest distance of a point from the plane|>, or Missing[\"TooFewPoints\"].";
 qbtSurfaceMap::usage = "qbtSurfaceMap[uv, xyz] is the map from the 2D coordinates uv on a flat surface to the 3D points xyz, fitted from pairs: <|\"O\" -> origin, \"A\" -> 3x2 matrix, \"Residual\" -> largest misfit (mm), \"N\" -> pairs|>, or Missing[\"TooFewPoints\"].";
 qbtSurfacePoint::usage = "qbtSurfacePoint[map, {u, v}] is the 3D point of the 2D surface coordinates {u, v}, with a map of qbtSurfaceMap.";
 qbtPixelCentre::usage = "qbtPixelCentre[{u, v}, pitch] is the centre of the square pixel of side pitch that holds the 2D point {u, v}: pitch Floor[{u, v}/pitch] + pitch/2 (the rule of digitize in src/optics.wl).";
-qbtBackTraceHit::usage = "qbtBackTraceHit[e, d, hypothesis, window, trackDir, nIter] back-traces the hit d from e with one mirror hypothesis <|\"mirror\" -> {c, radius}, \"flats\" -> {...}|>, through the window if it is not Missing.";
-qbtAnalysePhotons::usage = "qbtAnalysePhotons[photons, tracks, hypotheses, surfaceMaps, f, pitch, nIter] back-traces each photon of a run: with its true emission point (exact expected), with the emission point at the fraction f (emission-point error), with its pixelized hit (pixel error), both, and with the other mirror hypotheses. One Association per photon (with its hit in the 2D coordinates of the focal surface, \"uv\"). qbtAnalysePhotons[..., nIter, fAssumed] also back-traces each photon from the emission points at the fractions of the list fAssumed (\"dThetaFAssumed\": one error per fraction).";
+qbtBackTraceHit::usage = "qbtBackTraceHit[e, d, hypothesis, window, trackDir, nIter] back-traces the hit d from e with one mirror hypothesis <|\"mirror\" -> {c, radius}, \"flats\" -> {...}|>, through the window if it is not Missing. Option \"Compiled\" -> True (default): the compiled version; False: the previous code.";
+qbtAnalysePhotons::usage = "qbtAnalysePhotons[photons, tracks, hypotheses, surfaceMaps, f, pitch, nIter] back-traces each photon of a run: with its true emission point (exact expected), with the emission point at the fraction f (emission-point error), with its pixelized hit (pixel error), both, and with the other mirror hypotheses. One Association per photon (with its hit in the 2D coordinates of the focal surface, \"uv\"). qbtAnalysePhotons[..., nIter, fAssumed] also back-traces each photon from the emission points at the fractions of the list fAssumed (\"dThetaFAssumed\": one error per fraction). Option \"Compiled\" -> True (default): the compiled version; False: the previous code.";
 qbtTrueFractions::usage = "qbtTrueFractions[photons, tracks] gives, track by track, the true emission fractions f of its photons (sorted, rounded to 10^-6): the emission points of the source along the track.";
 qbtAssumedFractions::usage = "qbtAssumedFractions[fFirst, fLast, nPoints] gives nPoints assumed emission fractions, evenly from fFirst to fLast: Subdivide[fFirst, fLast, nPoints - 1].";
 qbtEmissionMatrices::usage = "qbtEmissionMatrices[rows, trueFractions, fAssumed] gives, for each track, primary mirror and azimuth, the matrix of the thetaC error (back-traced - true; rad): rows the true emission fractions of the track, columns the assumed fractions fAssumed (the rows of qbtAnalysePhotons with fAssumed).";
@@ -146,7 +148,19 @@ qbtReflectionPoint[e_, d_, c_, radius_] := Module[
    Returns {thetaC, phiC, V, nRoots}: the photon from e to V, its angles around the track, the point on the
    spherical mirror, and how many roots were in [0, Theta] (1 expected). Missing["NoSolution"] if none.
    ------------------------------------------------------------------------------------------------------------ *)
-quarticBackTrace[e_, d_, {c_, radius_}, flats_List, trackDir_] := Module[
+(* 2027-01-02 (owner): option "Compiled": True (default), the compiled version below; False, the previous code. The same option,
+   handed on, in quarticBackTraceWindow, quarticBackTraceSplit, qbtBackTraceHit, qbtAnalysePhotons, backTraceOpticsRun
+   (quarticBackTraceOptics.wl) and thetaPhiFromHit. tests/BackTraceTests.wlt compares the two versions. *)
+Options[quarticBackTrace] = {"Compiled" -> True};
+quarticBackTrace[e_, d_, {c_, radius_}, flats_List, trackDir_, OptionsPattern[]] := If[TrueQ[OptionValue["Compiled"]],
+  qbtBackTraceCompiled[e, d, {c, radius}, flats, qbtNoWindow, trackDir, 0],
+  qbtBackTraceNotCompiled[e, d, {c, radius}, flats, trackDir]
+];
+(* the window argument of the compiled version when there is no window; its numbers are not used *)
+qbtNoWindow = {{1., 0., 0.}, 0., 1.};
+
+(* the previous code of quarticBackTrace, unchanged ("Compiled" -> False) *)
+qbtBackTraceNotCompiled[e_, d_, {c_, radius_}, flats_List, trackDir_] := Module[
   {dImage, refl, v, u, t, ePerp, eThird, thetaC, phiC},
   (* unfold the flat mirrors: the image through the last one first *)
   dImage = Fold[qbtMirrorImage, d, Reverse[flats]];
@@ -165,9 +179,10 @@ quarticBackTrace[e_, d_, {c_, radius_}, flats_List, trackDir_] := Module[
    mirrorL = {cL, RL}, flatsL = the flat mirrors after the primary L; the same for H.
    Returns {resultL, resultH}, each as quarticBackTrace.
    ------------------------------------------------------------------------------------------------------------ *)
-quarticBackTraceSplit[e_, d_, mirrorL_, flatsL_List, mirrorH_, flatsH_List, trackDir_] := {
-  quarticBackTrace[e, d, mirrorL, flatsL, trackDir],
-  quarticBackTrace[e, d, mirrorH, flatsH, trackDir]
+Options[quarticBackTraceSplit] = {"Compiled" -> True}; (* 2027-01-02: see quarticBackTrace *)
+quarticBackTraceSplit[e_, d_, mirrorL_, flatsL_List, mirrorH_, flatsH_List, trackDir_, OptionsPattern[]] := {
+  quarticBackTrace[e, d, mirrorL, flatsL, trackDir, "Compiled" -> OptionValue["Compiled"]],
+  quarticBackTrace[e, d, mirrorH, flatsH, trackDir, "Compiled" -> OptionValue["Compiled"]]
 };
 
 (* ------------------------------------------------------------------------------------------------------------
@@ -200,16 +215,241 @@ qbtWindowShift[u_, {n_, t_, nRel_}] := Module[{nn, r},
 qbtDirectionAfterFlats[w_, flats_List] := Fold[Function[{dir, flat}, Module[{nn = Normalize[flat[[2]]]}, dir - 2*(dir . nn)*nn]], w, flats];
 (* the back-trace of a hit d behind the window: nIter rounds of the correction (0 rounds: as without the window).
    Returns what quarticBackTrace returns: {thetaC, phiC, V, number of roots}. *)
-quarticBackTraceWindow[e_, d_, mirror_, flats_List, window_, trackDir_, nIter_Integer : 4] := Module[{res, dCorr = d, u, dImage},
-  res = quarticBackTrace[e, d, mirror, flats, trackDir];
+Options[quarticBackTraceWindow] = {"Compiled" -> True}; (* 2027-01-02: see quarticBackTrace *)
+quarticBackTraceWindow[e_, d_, mirror_, flats_List, window_, trackDir_, nIter_Integer : 4, OptionsPattern[]] := If[TrueQ[OptionValue["Compiled"]],
+  qbtBackTraceCompiled[e, d, mirror, flats, window, trackDir, nIter],
+  qbtBackTraceWindowNotCompiled[e, d, mirror, flats, window, trackDir, nIter]
+];
+(* the previous code of quarticBackTraceWindow, unchanged ("Compiled" -> False) *)
+qbtBackTraceWindowNotCompiled[e_, d_, mirror_, flats_List, window_, trackDir_, nIter_Integer] := Module[{res, dCorr = d, u, dImage},
+  res = qbtBackTraceNotCompiled[e, d, mirror, flats, trackDir];
   Do[
     If[MissingQ[res], Break[]];
     dImage = Fold[qbtMirrorImage, dCorr, Reverse[flats]];
     u = qbtDirectionAfterFlats[Normalize[dImage - res[[3]]], flats];
     dCorr = d - qbtWindowShift[u, window];
-    res = quarticBackTrace[e, dCorr, mirror, flats, trackDir],
+    res = qbtBackTraceNotCompiled[e, dCorr, mirror, flats, trackDir],
     {nIter}];
   res
+];
+
+(* ------------------------------------------------------------------------------------------------------------
+   2027-01-02: THE COMPILED VERSION (owner: option "Compiled" -> True, the default; "Compiled" -> False runs the previous
+   code, kept unchanged above in qbtReflectionPoint, qbtBackTraceNotCompiled and qbtBackTraceWindowNotCompiled).
+   The same calculation, with two differences:
+   - the zero of g(alpha) is searched with a loop, because NSolve cannot be compiled;
+   - only numbers and lists of numbers: no Missing (no solution: 0 zeros), the flat mirrors are the rows of a matrix.
+   Each function below is a Compile: the arguments with their type, then the code. {a, _Real, 1} is a list of real numbers,
+   {m, _Real, 2} a matrix of real numbers, {x, _Real} a real number, {n, _Integer} an integer.
+   CompilationOptions, "Inline...": the code of a compiled function is copied into the one that calls it. Without them each
+   call goes back to the normal evaluation, and the time gained is lost. They must be written in each Compile (a variable with
+   the options is not accepted).
+   ------------------------------------------------------------------------------------------------------------ *)
+
+(* scalar product of two vectors of 3 numbers. Example: qbtcDot[{1., 0., 0.}, {2., 5., 0.}] gives 2. *)
+qbtcDot = Compile[{{a, _Real, 1}, {b, _Real, 1}},
+  a[[1]]*b[[1]] + a[[2]]*b[[2]] + a[[3]]*b[[3]]
+];
+
+(* a vector of 3 numbers divided by its length. Example: qbtcUnit[{0., 3., 4.}] gives {0., 0.6, 0.8} *)
+qbtcUnit = Compile[{{a, _Real, 1}},
+  a/Sqrt[a[[1]]*a[[1]] + a[[2]]*a[[2]] + a[[3]]*a[[3]]]
+];
+
+(* g(alpha) of qbtReflectionPoint: zero at the reflection point *)
+qbtcG = Compile[{{a, _Real}, {b, _Real}, {theta, _Real}, {alpha, _Real}},
+  a*Sin[alpha] - b*Cos[alpha] + Sin[theta - 2.*alpha]
+];
+
+(* the angle alpha of the reflection point, between 0 and theta: {alpha, number of zeros}; {0., 0.} if there is none.
+   1. The range 0..theta is cut in 20 steps: g changes sign in a step that holds a zero. The first one is taken, all are counted.
+   2. 8 Newton steps from the middle of that step; if one leaves the interval, the middle of the interval is taken instead.
+   Two zeros inside the same step are not seen, because g has the same sign at its two ends. This needs points far from a RICH
+   geometry (2027-01-02: none in 5000 random photons like RICH1 and RICH2; 4 in 8000 with the points anywhere).
+   Example: qbtcAlpha[3., 0.1, 0.05] gives {0.0499, 1.} *)
+qbtcAlpha = Compile[{{a, _Real}, {b, _Real}, {theta, _Real}},
+  Module[{nSteps, step, low, high, gLow, gOld, gNew, x, xNew, gx, slope, nZeros},
+    nSteps = 20;
+    step = theta/nSteps;
+    nZeros = 0;
+    low = 0.;
+    high = 0.;
+    gLow = 0.;
+    gOld = qbtcG[a, b, theta, 0.];
+    Do[
+      gNew = qbtcG[a, b, theta, k*step];
+      If[(gOld < 0. && gNew >= 0.) || (gOld > 0. && gNew <= 0.),
+        nZeros = nZeros + 1;
+        If[nZeros == 1,
+          low = (k - 1)*step;
+          high = k*step;
+          gLow = gOld
+        ]
+      ];
+      gOld = gNew,
+      {k, 1, nSteps}
+    ];
+    x = 0.;
+    If[nZeros > 0,
+      x = (low + high)/2.;
+      Do[
+        gx = qbtcG[a, b, theta, x];
+        (* the zero is between low and high: move the end where g has the same sign as at x *)
+        If[gx*gLow > 0.,
+          low = x,
+          high = x
+        ];
+        slope = a*Cos[x] + b*Sin[x] - 2.*Cos[theta - 2.*x];
+        xNew = (low + high)/2.;
+        If[slope != 0.,
+          xNew = x - gx/slope
+        ];
+        If[xNew < low || xNew > high,
+          xNew = (low + high)/2.
+        ];
+        x = xNew,
+        {8}
+      ]
+    ];
+    (* as in qbtReflectionPoint: E and D on one line from C, V on that line *)
+    If[theta < 1.*^-12,
+      x = 0.;
+      nZeros = 1
+    ];
+    {x, 1.*nZeros}
+  ],
+  CompilationOptions -> {"InlineExternalDefinitions" -> True, "InlineCompiledFunctions" -> True}
+];
+
+(* the image of the hit d through the flat mirrors, the last mirror first.
+     flats    one row for each flat mirror, in the order the photon hits them: {point x, y, z, normal x, y, z}
+     nFlats   how many rows are used (0: no flat mirror) *)
+qbtcImage = Compile[{{d, _Real, 1}, {flats, _Real, 2}, {nFlats, _Integer}},
+  Module[{dImage, p0, n},
+    dImage = d;
+    Do[
+      p0 = {flats[[k, 1]], flats[[k, 2]], flats[[k, 3]]};
+      n = qbtcUnit[{flats[[k, 4]], flats[[k, 5]], flats[[k, 6]]}];
+      dImage = dImage - 2.*qbtcDot[dImage - p0, n]*n,
+      {k, nFlats, 1, -1}
+    ];
+    dImage
+  ],
+  CompilationOptions -> {"InlineExternalDefinitions" -> True, "InlineCompiledFunctions" -> True}
+];
+
+(* back-trace one hit, without window: the arguments of quarticBackTrace, with flats and nFlats as in qbtcImage.
+   Result: {thetaC, phiC, V x, V y, V z, number of zeros}; the last one is 0. if there is no solution *)
+qbtcBackTrace = Compile[
+  {{e, _Real, 1}, {d, _Real, 1}, {c, _Real, 1}, {radius, _Real}, {flats, _Real, 2}, {nFlats, _Integer}, {trackDir, _Real, 1}},
+  Module[{dImage, q, p, axis1, axis2, w, lengthW, cosPart, theta, a, b, alphaAndZeros, alpha, v, u, t, ePerp, eThird, cosTheta,
+      thetaC, phiC},
+    dImage = qbtcImage[d, flats, nFlats];
+    (* the plane through the centre c, the emission point and the image: axis1 towards e, axis2 perpendicular to it *)
+    q = Sqrt[qbtcDot[e - c, e - c]];
+    p = Sqrt[qbtcDot[dImage - c, dImage - c]];
+    axis1 = (e - c)/q;
+    cosPart = qbtcDot[dImage - c, axis1];
+    w = (dImage - c) - cosPart*axis1;
+    lengthW = Sqrt[qbtcDot[w, w]];
+    theta = ArcTan[cosPart, lengthW];
+    axis2 = 0.*w;
+    If[lengthW > 0.,
+      axis2 = w/lengthW
+    ];
+    a = radius*(1./p + Cos[theta]/q);
+    b = (radius/q)*Sin[theta];
+    alphaAndZeros = qbtcAlpha[a, b, theta];
+    alpha = alphaAndZeros[[1]];
+    (* the reflection point and the direction of the photon from e *)
+    v = c + radius*(Cos[alpha]*axis1 + Sin[alpha]*axis2);
+    u = qbtcUnit[v - e];
+    (* the axes of the track, as in qbtTrackAxes *)
+    t = qbtcUnit[trackDir];
+    ePerp = qbtcUnit[{t[[2]], -t[[1]], 0.}];
+    eThird = qbtcUnit[{
+      ePerp[[2]]*t[[3]] - ePerp[[3]]*t[[2]],
+      ePerp[[3]]*t[[1]] - ePerp[[1]]*t[[3]],
+      ePerp[[1]]*t[[2]] - ePerp[[2]]*t[[1]]
+    }];
+    cosTheta = qbtcDot[u, t];
+    If[cosTheta > 1.,
+      cosTheta = 1.
+    ];
+    If[cosTheta < -1.,
+      cosTheta = -1.
+    ];
+    thetaC = ArcCos[cosTheta];
+    phiC = ArcTan[qbtcDot[u, ePerp], qbtcDot[u, eThird]];
+    {thetaC, phiC, v[[1]], v[[2]], v[[3]], alphaAndZeros[[2]]}
+  ],
+  CompilationOptions -> {"InlineExternalDefinitions" -> True, "InlineCompiledFunctions" -> True}
+];
+
+(* the sideways shift of a photon of direction u in the window {normal x, y, z, thickness, nRel}: as qbtWindowShift *)
+qbtcShift = Compile[{{u, _Real, 1}, {window, _Real, 1}},
+  Module[{normal, cosIn, sin2In, inside},
+    normal = qbtcUnit[{window[[1]], window[[2]], window[[3]]}];
+    If[qbtcDot[u, normal] < 0.,
+      normal = -1.*normal
+    ];
+    cosIn = qbtcDot[u, normal];
+    (* Snell's law: the square of the sine inside the plate, then the direction inside *)
+    sin2In = (1. - cosIn*cosIn)/(window[[5]]*window[[5]]);
+    inside = u/window[[5]] + (Sqrt[1. - sin2In] - cosIn/window[[5]])*normal;
+    window[[4]]*(inside/qbtcDot[inside, normal] - u/cosIn)
+  ],
+  CompilationOptions -> {"InlineExternalDefinitions" -> True, "InlineCompiledFunctions" -> True}
+];
+
+(* back-trace one hit behind the window, with nRounds rounds of the correction: as qbtBackTraceWindowNotCompiled.
+   window as in qbtcShift; nRounds = 0: no window, its numbers are not used. Result as qbtcBackTrace *)
+qbtcBackTraceWindow = Compile[
+  {{e, _Real, 1}, {d, _Real, 1}, {c, _Real, 1}, {radius, _Real}, {flats, _Real, 2}, {nFlats, _Integer}, {window, _Real, 1},
+   {trackDir, _Real, 1}, {nRounds, _Integer}},
+  Module[{result, dCorrected, dImage, n, u},
+    result = qbtcBackTrace[e, d, c, radius, flats, nFlats, trackDir];
+    dCorrected = d;
+    Do[
+      If[result[[6]] > 0.,
+        (* the direction of the photon from the mirror to the image of the hit ... *)
+        dImage = qbtcImage[dCorrected, flats, nFlats];
+        u = qbtcUnit[dImage - {result[[3]], result[[4]], result[[5]]}];
+        (* ... and after the flat mirrors *)
+        Do[
+          n = qbtcUnit[{flats[[k, 4]], flats[[k, 5]], flats[[k, 6]]}];
+          u = u - 2.*qbtcDot[u, n]*n,
+          {k, 1, nFlats}
+        ];
+        dCorrected = d - qbtcShift[u, window];
+        result = qbtcBackTrace[e, dCorrected, c, radius, flats, nFlats, trackDir]
+      ],
+      {nRounds}
+    ];
+    result
+  ],
+  CompilationOptions -> {"InlineExternalDefinitions" -> True, "InlineCompiledFunctions" -> True}
+];
+
+(* the compiled back-trace with the arguments and the result of quarticBackTrace: {thetaC, phiC, V, number of roots}, or
+   Missing["NoSolution"]. window: {normal, thickness, nRel}; nRounds = 0: no window *)
+qbtBackTraceCompiled[e_, d_, mirror_, flats_List, window_, trackDir_, nRounds_Integer] := Module[
+  {nFlats, flatRows, r, result},
+  nFlats = Length[flats];
+  (* a matrix with no rows is not accepted by a compiled function: without flat mirrors, one row that is not used *)
+  flatRows = {{0., 0., 0., 1., 0., 0.}};
+  If[nFlats > 0,
+    flatRows = Table[
+      N[Join[flats[[k, 1]], flats[[k, 2]]]],
+      {k, 1, nFlats}
+    ]
+  ];
+  r = qbtcBackTraceWindow[N[e], N[d], N[mirror[[1]]], N[mirror[[2]]], flatRows, nFlats, N[Flatten[window]], N[trackDir], nRounds];
+  result = Missing["NoSolution"];
+  If[r[[6]] > 0.,
+    result = {r[[1]], r[[2]], {r[[3]], r[[4]], r[[5]]}, Round[r[[6]]]}
+  ];
+  result
 ];
 
 (* ------------------------------------------------------------------------------------------------------------
@@ -245,10 +485,11 @@ qbtPixelCentre[{u_, v_}, pitch_] := pitch*Floor[{u, v}/pitch] + pitch/2;
    A mirror hypothesis is <|"mirror" -> {centre, radius}, "flats" -> {{point, normal}, ...}|> (the flat mirrors in the
    order the photon hits them). The window, if the photon crossed it, is {normal, thickness, nRel}; otherwise Missing.
    ------------------------------------------------------------------------------------------------------------ *)
-qbtBackTraceHit[e_, d_, hyp_Association, window_, trackDir_, nIter_Integer] :=
-  If[MissingQ[window],
-    quarticBackTrace[e, d, hyp["mirror"], hyp["flats"], trackDir],
-    quarticBackTraceWindow[e, d, hyp["mirror"], hyp["flats"], window, trackDir, nIter]];
+Options[qbtBackTraceHit] = {"Compiled" -> True}; (* 2027-01-02: see quarticBackTrace *)
+qbtBackTraceHit[e_, d_, hyp_Association, window_, trackDir_, nIter_Integer, OptionsPattern[]] := If[MissingQ[window],
+  quarticBackTrace[e, d, hyp["mirror"], hyp["flats"], trackDir, "Compiled" -> OptionValue["Compiled"]],
+  quarticBackTraceWindow[e, d, hyp["mirror"], hyp["flats"], window, trackDir, nIter, "Compiled" -> OptionValue["Compiled"]]
+];
 
 (* One photon of the run:
      ph = <|"track" -> index in tracks, "E" -> true emission point, "V" -> true point on the primary mirror,
@@ -268,7 +509,8 @@ qbtBackTraceHit[e_, d_, hyp_Association, window_, trackDir_, nIter_Integer] :=
    point at each of them, with its own primary mirror and its true hit D (the emission-point error alone, no pixel):
      dThetaFAssumed   {thetaC back-traced - thetaC true, for each fraction of fAssumed} ({} when fAssumed is {})
    qbtEmissionMatrices puts them, azimuth by azimuth, into the matrix true fraction x assumed fraction. *)
-qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f_, pitch_, nIter_Integer, fAssumed_List] := Module[
+qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f_, pitch_, nIter_Integer, fAssumed_List,
+  compiled_] := Module[   (* 2027-01-02: compiled: True or False, the option "Compiled" of quarticBackTrace *)
   {tr, tdir, truth, eF, own, win, map, dPix, bt, dTh, dPh, exact, atF},
   tr = tracks[[ph["track"]]];
   tdir = tr["trackDir"];
@@ -279,7 +521,7 @@ qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f
   map = Lookup[maps, ph["fs"], Missing["NoSurfaceMap"]];
   dPix = If[NumericQ[pitch] && pitch > 0 && AssociationQ[map] && VectorQ[ph["uv"], NumericQ],
     qbtSurfacePoint[map, qbtPixelCentre[ph["uv"], pitch]], Missing["NoPixel"]];
-  bt[e_, d_, h_] := If[MissingQ[d] || ! AssociationQ[h], Missing["NoSolution"], qbtBackTraceHit[e, d, h, win, tdir, nIter]];
+  bt[e_, d_, h_] := If[MissingQ[d] || ! AssociationQ[h], Missing["NoSolution"], qbtBackTraceHit[e, d, h, win, tdir, nIter, "Compiled" -> compiled]];
   dTh[r_] := If[MissingQ[r], Missing["NoSolution"], r[[1]] - truth[[1]]];
   dPh[r_] := If[MissingQ[r], Missing["NoSolution"], Mod[r[[2]] - truth[[2]] + Pi, 2*Pi] - Pi];
   exact = bt[ph["E"], ph["D"], own];
@@ -303,8 +545,15 @@ qbtAnalyseOne[ph_Association, tracks_List, hyps_Association, maps_Association, f
     "dThetaOther" -> Association[KeyValueMap[Function[{k, h}, k -> dTh[bt[eF, ph["D"], h]]], KeyDrop[hyps, {ph["pri"]}]]],
     "dThetaFAssumed" -> Map[dTh[bt[qbtEmissionPoint[tr["rEnt"], tr["rEnd"], #], ph["D"], own]] &, fAssumed]|>
 ];
-qbtAnalysePhotons[photons_List, tracks_List, hyps_Association, maps_Association, f_?NumericQ, pitch_, nIter_Integer, fAssumed_List : {}] :=
-  Map[qbtAnalyseOne[#, tracks, hyps, maps, f, pitch, nIter, fAssumed] &, photons];
+Options[qbtAnalysePhotons] = {"Compiled" -> True}; (* 2027-01-02: see quarticBackTrace *)
+qbtAnalysePhotons[photons_List, tracks_List, hyps_Association, maps_Association, f_?NumericQ, pitch_, nIter_Integer, fAssumed_List : {},
+  OptionsPattern[]] := Module[{compiled},
+  compiled = OptionValue["Compiled"];
+  Table[
+    qbtAnalyseOne[photon, tracks, hyps, maps, f, pitch, nIter, fAssumed, compiled],
+    {photon, photons}
+  ]
+];
 
 (* ------------------------------------------------------------------------------------------------------------
    2026-12-21: the emission-point matrix (owner's request). At a fixed azimuth, the photons emitted at the true

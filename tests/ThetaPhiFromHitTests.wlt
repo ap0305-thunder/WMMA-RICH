@@ -10,7 +10,7 @@ VerificationTest[
   Scan[Get[FileNameJoin[{RICHRegression`$ProjectRoot, "src", #}]] &,
     {"quarticBackTrace.wl", "quarticBackTraceOptics.wl", "paraxialMatrixOptics.wl", "thetaPhiFromHit.wl"}];
   {Options[thetaPhiFromHit], StringQ[thetaPhiFromHit::usage]},
-  {{"Method" -> "SecondOrder", "Matrices" -> "Fit", "Mirror" -> Automatic}, True},
+  {{"Method" -> "SecondOrder", "Matrices" -> "Fit", "Mirror" -> Automatic, "Compiled" -> True}, True},
   TestID -> "thetaPhiFromHit-loads"
 ]
 
