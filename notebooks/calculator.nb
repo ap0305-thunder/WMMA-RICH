@@ -11459,6 +11459,19 @@ spectrum yield in wavelength - non editable for preservation", "Section",
                           "beta"}]}], ")"}], "+", "0.001"}], "]"}]}]}], 
             "Input", CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
              "2dd83786-7abf-4e5a-b02a-f22b644a59b6"], 
+           Cell[BoxData[{RowBox[{"(*", "2027-01-01: moved here from the \
+section Plots, because the cells below use it", "*)"}], "\n", 
+              RowBox[{RowBox[{"ClearAll", "[", "the", "]"}], ";"}], "\n", 
+              RowBox[{RowBox[{RowBox[{RowBox[{"the", "[", "x_", "]"}], ":=", 
+                    RowBox[{RowBox[{"x", "//.", "theRichData"}], "/.", " ", 
+                      RowBox[{"\[Beta]", "->", "theBeta"}]}]}], ";"}], " ", 
+                RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2026", "-", "12", "-", 
+                        "31"}], ":", RowBox[{"definition", " ", "was", " ", 
+                        "lost"}]}], ";", RowBox[{"puts", " ", "in", " ", 
+                      "the", " ", "values", " ", "of", " ", "the", " ", 
+                      "chosen", " ", "RICH", " ", "and", " ", "theBeta"}]}], 
+                  "*)"}]}]}], "Input", ExpressionUUID -> 
+             "f1029fca-e381-bd4d-9327-c7fc60d50198"], 
            Cell[BoxData[{RowBox[{"thetaAtLambdaMax", "/.", RowBox[
                  {"\[Beta]", "->", "1"}]}], "\[IndentingNewLine]", 
               RowBox[{RowBox[{RowBox[{"thetaAtLambdaMaxSymb", "//.", 
@@ -12093,18 +12106,6 @@ effectiveYieldTheta // delete after use // no jacobian, no yield \
           Open]], Cell[CellGroupData[{Cell["Plots", "Subsubtitle", 
             CellTags -> {"Plots", "i:3", "i:4"}, ExpressionUUID -> 
              "fe84bae8-5015-40a4-a1e3-1e2cf8bda599"], 
-           Cell[BoxData[{RowBox[{RowBox[{"ClearAll", "[", "the", "]"}], 
-                ";"}], "\n", RowBox[{RowBox[{RowBox[{RowBox[{"the", "[", 
-                      "x_", "]"}], ":=", RowBox[{RowBox[{"x", "//.", 
-                        "theRichData"}], "/.", " ", RowBox[{"\[Beta]", "->", 
-                        "theBeta"}]}]}], ";"}], " ", RowBox[{"(*", 
-                  RowBox[{RowBox[{RowBox[{"2026", "-", "12", "-", "31"}], 
-                      ":", RowBox[{"definition", " ", "was", " ", "lost"}]}], 
-                    ";", RowBox[{"puts", " ", "in", " ", "the", " ", 
-                      "values", " ", "of", " ", "the", " ", "chosen", " ", 
-                      "RICH", " ", "and", " ", "theBeta"}]}], "*)"}]}]}], 
-            "Input", ExpressionUUID -> 
-             "f1029fca-e381-bd4d-9327-c7fc60d50198"], 
            Cell[BoxData[{RowBox[{RowBox[{"theBeta", "=", RowBox[
                    {"fullRationalize", "[", "0.99999", "]"}]}], ";"}], 
               "\[IndentingNewLine]", RowBox[{"Plot", "[", RowBox[
