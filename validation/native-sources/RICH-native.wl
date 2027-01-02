@@ -1241,7 +1241,7 @@ eff0GeoAccFactorInterEleCell=55.4/56.0;(*assume identical to MAPMT22 so far ... 
 eff0InSensorGeomAccInBBRaw=(2.675*2.675*64*4)/55.4^2;(*assume identical to MAPMT22 so far ... *)
 Print["Overall geo. acc. cross-check HERE  = ",eff0GeoAccFactorInterColumns*eff0GeoAccFactorInterEleCell*eff0InSensorGeomAccInBBRaw];(*assume identical to MAPMT22 so far ... *)
 Print["Overall geo. acc. cross-check EXACT = ",(6*4*4*64*(2.875-0.2)^2)/(56.5*(56.0*24))];(*assume identical to MAPMT22 so far ... *)
-effInSensorCollectEff=0.9;(*assume identical to MAPMT22 so far ... *)
+effInSensorCollectEff=1;(*2027-01-02: the 0.9 is already in the efficiency table of the LAPPD (LAPPDTMCE in inputDataForRICH.wl); before, it was counted twice*)
 effInAllTheOverallMarginFactor=0.8(* BY HAND COMPARING THE DREAM DETECTOR WITH MORE REASONABLE MEASUREMENTS BUT STILL OPTIMISTIC *)
 ];
 (*--------------------------------------------------------------------------------*)

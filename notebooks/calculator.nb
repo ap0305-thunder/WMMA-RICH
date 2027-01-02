@@ -390,25 +390,23 @@ ormalizedInterpolatedIntegratedYieldEne\"", ",", " ",
                           ",", " ", "2", ",", " ", "\"SIPMFBK\"", ",", " ", 
                           "nominalLengthRich2", ",", " ", "numSimYield", ",", 
                           " ", "True"}], "}"}], ",", " ", 
-                          "\"RICH2 C1F04 SIPMFBK\""}], "}"}]}], "\n", "   ", 
-                          RowBox[{"(*", RowBox[{",", RowBox[{"{", RowBox[
-                          {RowBox[{"{", RowBox[{"\"C4F10-0980-293\"", ",", 
+                          "\"RICH2 C1F04 SIPMFBK\""}], "}"}], ",", RowBox[
+                          {"{", RowBox[{RowBox[{"{", RowBox[
+                          {"\"C4F10-0980-293\"", ",", "\[Lambda]MinRef", ",", 
+                          "\[Lambda]MaxRef", ",", "1", ",", "\"LAPPDTM\"", 
+                          ",", "nominalLengthRich1", ",", "numSimYield", ",", 
+                          "True"}], "}"}], ",", "\"RICH1 C4F10 LAPPDTM\""}], 
+                          "}"}], ",", RowBox[{"{", RowBox[{RowBox[{"{", 
+                          RowBox[{"\"C1F04-0980-293\"", ",", 
                           "\[Lambda]MinRef", ",", "\[Lambda]MaxRef", ",", 
-                          "1", ",", "\"LAPPDTM\"", ",", "nominalLengthRich1", 
+                          "2", ",", "\"LAPPDTM\"", ",", "nominalLengthRich2", 
                           ",", "numSimYield", ",", "True"}], "}"}], ",", 
-                          "\"RICH1 C4F10 LAPPDTM\""}], "}"}]}], "*)"}], "\n", 
-                          "   ", RowBox[{"(*", RowBox[{",", RowBox[{"{", 
-                          RowBox[{RowBox[{"{", RowBox[{"\"C1F04-0980-293\"", 
-                          ",", "\[Lambda]MinRef", ",", "\[Lambda]MaxRef", 
-                          ",", "2", ",", "\"LAPPDTM\"", ",", 
-                          "nominalLengthRich2", ",", "numSimYield", ",", 
-                          "True"}], "}"}], ",", "\"RICH2 C1F04 LAPPDTM\""}], 
-                          "}"}]}], "*)"}], "\n", "   ", "}"}]}], ";"}], "\n", 
-                    RowBox[{RowBox[{"ClearAll", "[", RowBox[
-                         {"richYieldFingerprint", ",", " ", "richYieldKey", 
-                          ",", " ", "richYieldFile", ",", " ", 
-                          "richYieldSeed", ",", " ", "richYieldValidQ", ",", 
-                          " ", "richYieldDefinitions", ",", " ", 
+                          "\"RICH2 C1F04 LAPPDTM\""}], "}"}]}], "\n", "   ", 
+                          "}"}]}], ";"}], "\n", RowBox[{RowBox[{"ClearAll", 
+                        "[", RowBox[{"richYieldFingerprint", ",", " ", 
+                          "richYieldKey", ",", " ", "richYieldFile", ",", 
+                          " ", "richYieldSeed", ",", " ", "richYieldValidQ", 
+                          ",", " ", "richYieldDefinitions", ",", " ", 
                           "richYieldStateHashes", ",", " ", 
                           "richYieldCompute", ",", " ", 
                           "richYieldMergeRules", ",", " ", 
@@ -1001,13 +999,11 @@ length_ : 0, numToGenerate_ : 10000, debug_ : True, thisNumOfQuantiles_ : 11] \
                        "doCalcAllRadiatorsUpg2", "]"}], ";"}], "\n", 
                    RowBox[{"(*", RowBox[{"the", " ", "configurations", " ", 
                        "are", " ", "listed", " ", "in", " ", 
-                       "richYieldConfigsUpg2", " ", RowBox[{"(", RowBox[
-                          {"INIT", ";", " ", RowBox[{"the", " ", "two", " ", 
-                          "LAPPD", " ", "ones", " ", "commented", " ", 
-                          "out"}]}], ")"}], " ", "and", " ", "run", " ", 
-                       "by", " ", "richYieldRun"}], "*)"}]}], "\n", 
-                 RowBox[{RowBox[{RowBox[{"doCalcAllRadiatorsUpg2", " ", ":=", 
-                       " ", RowBox[{"Module", "[", RowBox[{RowBox[{"{", 
+                       "richYieldConfigsUpg2", " ", RowBox[{"(", "INIT", 
+                         ")"}], " ", "and", " ", "run", " ", "by", " ", 
+                       "richYieldRun"}], "*)"}]}], "\n", RowBox[
+                  {RowBox[{RowBox[{"doCalcAllRadiatorsUpg2", " ", ":=", " ", 
+                       RowBox[{"Module", "[", RowBox[{RowBox[{"{", 
                           "newResults", "}"}], ",", "\n", "   ", RowBox[
                           {"(*", RowBox[{"Prevent", " ", "an", " ", "old", 
                           " ", "successful", " ", "result", " ", "from", " ", 
@@ -2439,20 +2435,18 @@ pmt/Sqrt[numPhoUpg2R2Lf141mapmt];", "Input", CellTags -> "FIX-2026-10-26",
                       RowBox[{RowBox[{"except", " ", "the", " ", "overrides", 
                           " ", "marked", " ", "TO", " ", "CHECK", " ", "and", 
                           " ", "the", " ", "configurations", " ", "not", " ", 
-                          "computed", " ", RowBox[{"(", RowBox[{"e", ".", 
-                          "g", ".", " ", "LAPPD"}], ")"}]}], ";", " ", 
-                        RowBox[{"False", " ", "keeps", " ", "every", " ", 
-                          "typed", " ", RowBox[{"value", ".", " ", "The"}], 
-                          " ", "table", " ", "printed", " ", "below", " ", 
-                          "lists", " ", "typed"}]}], ",", " ", RowBox[
-                       {RowBox[{"computed", " ", "and", " ", "used", " ", 
-                          "values"}], ";", " ", RowBox[{RowBox[{"the", " ", 
-                          "variants", " ", "defined", " ", "with"}], " ", 
-                          ":=", " ", RowBox[{"follow", " ", "their", " ", 
-                          "base", " ", RowBox[{"value", "."}]}]}]}]}], 
-                    "*)"}], "\n", RowBox[{RowBox[{RowBox[
-                       {"yieldInputsLinked", " ", "=", " ", RowBox[
-                         {"RICHCalculatorOption", "[", RowBox[
+                          "computed"}], ";", " ", RowBox[{"False", " ", 
+                          "keeps", " ", "every", " ", "typed", " ", RowBox[
+                          {"value", ".", " ", "The"}], " ", "table", " ", 
+                          "printed", " ", "below", " ", "lists", " ", 
+                          "typed"}]}], ",", " ", RowBox[{RowBox[{"computed", 
+                          " ", "and", " ", "used", " ", "values"}], ";", " ", 
+                        RowBox[{RowBox[{"the", " ", "variants", " ", 
+                          "defined", " ", "with"}], " ", ":=", " ", RowBox[
+                          {"follow", " ", "their", " ", "base", " ", RowBox[
+                          {"value", "."}]}]}]}]}], "*)"}], "\n", 
+                  RowBox[{RowBox[{RowBox[{"yieldInputsLinked", " ", "=", " ", 
+                        RowBox[{"RICHCalculatorOption", "[", RowBox[
                           {"\"yieldInputsLinked\"", ",", "True"}], "]"}]}], 
                       ";"}], "\n", RowBox[{"(*", RowBox[{RowBox[{RowBox[
                           {"2027", "-", "01", "-", "01"}], ":", " ", RowBox[
@@ -2783,31 +2777,29 @@ marked TO CHECK, nor the configurations not computed: see the table below)\""\
                           "\"typed-computed (%)\"", ",", " ", "\"used\"", 
                           ",", " ", "\"\""}], "}"}]}], "}"}]}]}], "]"}], 
                         "]"}], ";"}], "\n", RowBox[{"(*", RowBox[
-                       {RowBox[{RowBox[{RowBox[{"the", " ", "refractive", 
-                          " ", "indices", " ", "radRefractiveIndexRef"}], 
-                          "..."}], " ", "typed", " ", "in", " ", "the", " ", 
-                          "cells", " ", "RICH1", " ", "and", " ", "RICH2", 
-                          " ", "below", " ", "are", " ", "linked", " ", "in", 
-                          " ", "the", " ", "same", " ", "way", " ", RowBox[
-                          {"(", "linkedYieldIndex", ")"}], " ", "to", " ", 
-                          RowBox[{"refrIndex", "[", "wavLenMedian", "]"}], 
-                          " ", "of", " ", "the", " ", "calcRICHYield", " ", 
-                          "result"}], ";", " ", RowBox[{"LAPPD", " ", 
-                          "keeps", " ", "the", " ", "typed", " ", 
-                          "value"}]}], "*)"}], "\n", RowBox[{RowBox[
-                       {"ClearAll", "[", "linkedYieldIndex", "]"}], ";"}], 
-                    "\n", RowBox[{RowBox[{RowBox[{"linkedYieldIndex", "[", 
-                          RowBox[{"tag_String", ",", " ", "typed_"}], "]"}], 
-                        " ", ":=", " ", RowBox[{"Module", "[", RowBox[
-                          {RowBox[{"{", RowBox[{RowBox[{"computed", " ", "=", 
-                          " ", RowBox[{"yieldComputedValue", "[", RowBox[
-                          {"tag", ",", " ", "\"refrIndex[wavLenMedian]\""}], 
-                          "]"}]}], ",", " ", "used"}], "}"}], ",", "\n", 
-                          "   ", RowBox[{RowBox[{"used", " ", "=", " ", 
-                          RowBox[{"If", "[", RowBox[{RowBox[{RowBox[{"TrueQ", 
-                          "[", "yieldInputsLinked", "]"}], " ", "&&", " ", 
-                          RowBox[{"NumericQ", "[", "computed", "]"}]}], ",", 
-                          " ", "computed", ",", " ", "typed"}], "]"}]}], ";", 
+                       {RowBox[{RowBox[{"the", " ", "refractive", " ", 
+                          "indices", " ", "radRefractiveIndexRef"}], "..."}], 
+                        " ", "typed", " ", "in", " ", "the", " ", "cells", 
+                        " ", "RICH1", " ", "and", " ", "RICH2", " ", "below", 
+                        " ", "are", " ", "linked", " ", "in", " ", "the", 
+                        " ", "same", " ", "way", " ", RowBox[{"(", 
+                          "linkedYieldIndex", ")"}], " ", "to", " ", 
+                        RowBox[{"refrIndex", "[", "wavLenMedian", "]"}], " ", 
+                        "of", " ", "the", " ", "calcRICHYield", " ", 
+                        "result"}], "*)"}], "\n", RowBox[{RowBox[{"ClearAll", 
+                        "[", "linkedYieldIndex", "]"}], ";"}], "\n", 
+                    RowBox[{RowBox[{RowBox[{"linkedYieldIndex", "[", RowBox[
+                          {"tag_String", ",", " ", "typed_"}], "]"}], " ", 
+                        ":=", " ", RowBox[{"Module", "[", RowBox[{RowBox[
+                          {"{", RowBox[{RowBox[{"computed", " ", "=", " ", 
+                          RowBox[{"yieldComputedValue", "[", RowBox[{"tag", 
+                          ",", " ", "\"refrIndex[wavLenMedian]\""}], "]"}]}], 
+                          ",", " ", "used"}], "}"}], ",", "\n", "   ", 
+                          RowBox[{RowBox[{"used", " ", "=", " ", RowBox[
+                          {"If", "[", RowBox[{RowBox[{RowBox[{"TrueQ", "[", 
+                          "yieldInputsLinked", "]"}], " ", "&&", " ", RowBox[
+                          {"NumericQ", "[", "computed", "]"}]}], ",", " ", 
+                          "computed", ",", " ", "typed"}], "]"}]}], ";", 
                           "\n", "   ", RowBox[{"AppendTo", "[", RowBox[
                           {"yieldInputLog", ",", " ", RowBox[{"{", RowBox[
                           {"\"refractive index\"", ",", " ", "tag", ",", " ", 
@@ -7393,32 +7385,33 @@ pTag<>\"-\"<>thisTimeStamp<>\".pdf\"],outputB];\nExport[Global`RICHOutputPath\
                           "    ", RowBox[{"(*", RowBox[{
                           "\"R2H-upg2-mapmt-hLumi\"", ","}], "*)"}], "\n", 
                           "    ", RowBox[{"(*", RowBox[{"LAPPD", " ", RowBox[
-                          {"(", "BROKEN", ")"}]}], "*)"}], "\n", "    ", 
-                          RowBox[{"(*", RowBox[{"\"R2H-upg2-lappd\"", ","}], 
+                          {"(", RowBox[{"to", " ", "check"}], ")"}]}], 
                           "*)"}], "\n", "    ", RowBox[{"(*", RowBox[
-                          {"\"R1H-upg2-lappd\"", ","}], "*)"}], "\n", "    ", 
-                          "Nothing"}], RowBox[{"(*", RowBox[{"the", " ", 
-                          "list", " ", "ends", " ", RowBox[{"here", ":", " ", 
-                          "\n", "    ", RowBox[{"comment", " ", "or", " ", 
-                          "uncomment", " ", "whole", " ", "lines"}]}]}], 
-                          "*)"}], "}"}]}], RowBox[{"(*", RowBox[{RowBox[
-                          {RowBox[{RowBox[{"control", " ", "panel", " ", 
-                          "2026"}], "-", "12", "-", "01"}], ":", " ", "\n", 
-                          "   ", RowBox[{RowBox[{"was", " ", "R1L"}], "-", 
-                          "upg1"}]}], ",", " ", RowBox[{"R1H", "-", "upg1"}], 
-                          ",", " ", RowBox[{"R2L", "-", "upg1"}], ",", " ", 
-                          RowBox[{"R2H", "-", "upg1"}], ",", " ", RowBox[
-                          {"R1L", "-", "upg2"}]}], "*)"}], "]"}]}], ";"}], 
-                    "\n", RowBox[{RowBox[{"Protect", "[", "experimentTags", 
-                        "]"}], ";"}], "\n", RowBox[{"(*", "*)"}], "\n", 
-                    RowBox[{"Complement", "[", RowBox[{"experimentTags", ",", 
-                        " ", RowBox[{"Keys", "@", "experimentTable"}]}], 
-                      "]"}], RowBox[{"(*", RowBox[{RowBox[{"must", " ", "be", 
-                          " ", RowBox[{"{", "}"}]}], ":", " ", RowBox[
-                         {"a", " ", "tag", " ", "without", " ", "a", " ", 
-                          "record", " ", "in", " ", "experimentTable", " ", 
-                          "stops", " ", "doCalcAllExperiment"}]}], "*)"}], 
-                    "\n", RowBox[{"(*", "*)"}], "\n", RowBox[{RowBox[
+                          {"\"R2H-upg2-lappd\"", ","}], "*)"}], "\n", "    ", 
+                          RowBox[{"(*", RowBox[{"\"R1H-upg2-lappd\"", ","}], 
+                          "*)"}], "\n", "    ", "Nothing"}], RowBox[{"(*", 
+                          RowBox[{"the", " ", "list", " ", "ends", " ", 
+                          RowBox[{"here", ":", " ", "\n", "    ", RowBox[
+                          {"comment", " ", "or", " ", "uncomment", " ", 
+                          "whole", " ", "lines"}]}]}], "*)"}], "}"}]}], 
+                          RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[
+                          {"control", " ", "panel", " ", "2026"}], "-", "12", 
+                          "-", "01"}], ":", " ", "\n", "   ", RowBox[
+                          {RowBox[{"was", " ", "R1L"}], "-", "upg1"}]}], ",", 
+                          " ", RowBox[{"R1H", "-", "upg1"}], ",", " ", 
+                          RowBox[{"R2L", "-", "upg1"}], ",", " ", RowBox[
+                          {"R2H", "-", "upg1"}], ",", " ", RowBox[{"R1L", 
+                          "-", "upg2"}]}], "*)"}], "]"}]}], ";"}], "\n", 
+                    RowBox[{RowBox[{"Protect", "[", "experimentTags", "]"}], 
+                      ";"}], "\n", RowBox[{"(*", "*)"}], "\n", RowBox[
+                     {"Complement", "[", RowBox[{"experimentTags", ",", " ", 
+                        RowBox[{"Keys", "@", "experimentTable"}]}], "]"}], 
+                    RowBox[{"(*", RowBox[{RowBox[{"must", " ", "be", " ", 
+                          RowBox[{"{", "}"}]}], ":", " ", RowBox[{"a", " ", 
+                          "tag", " ", "without", " ", "a", " ", "record", 
+                          " ", "in", " ", "experimentTable", " ", "stops", 
+                          " ", "doCalcAllExperiment"}]}], "*)"}], "\n", 
+                    RowBox[{"(*", "*)"}], "\n", RowBox[{RowBox[
                        {"allExperimentResultsHeader", " ", "=", " ", 
                         RowBox[{"{", "}"}]}], ";"}], "\n", RowBox[
                      {RowBox[{"allExperimentResultsData", " ", "=", " ", 
@@ -27173,11 +27166,10 @@ FOR RICH 2 - Approx for Cherenkov angle\"" :> NotebookFind[
    "SafeFileOpen" -> "IgnoreCache"}, TaggingRules -> 
   <|"RICHCalculatorOptions" -> <|"usePanel" -> True, 
      "doAllRichCalcFlag" -> True, "numSim" -> 10000, 
-     "richYieldCacheMode" -> "Use", "richYieldParallel" -> True, 
+     "richYieldCacheMode" -> "Refresh", "richYieldParallel" -> True, 
      "yieldInputsLinked" -> True, "pMinTargetSignificance" -> 3, 
      "useChromaticRatioOne" -> False, "useChromaticRatioOneForRICH2" -> True, 
-     "experimentTags" -> {"R1L-upg1", "R1H-upg1", "R2L-upg1", "R2H-upg1", 
-       "R1L-upg2", "R1H-upg2", "R2L-upg2", "R2H-upg2"}, 
+     "experimentTags" -> {"R2H-upg2-lappd", "R1H-upg2-lappd"}, 
      "viewTag" -> "R1L-upg2-f141-p13-DNI05", "viewOpen" -> False, 
      "stopAfterSetup" -> True, "open: background and noise references" -> 
       False, "open: resolution: focusing term and band" -> False, 

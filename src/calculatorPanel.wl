@@ -39,8 +39,8 @@
     - the values used are printed by the cells when they differ from the written ones; RICHCalculatorPrintSettings[]
       (first cell of the CALCULATOR BODY) prints all of them at the start of a run; RICHCalculatorExportSettings[base]
       writes them next to the exported results (<base>--panel-settings.txt)
-   Panel parts: switches, experiment tags (43, by group; the two LAPPD tags cannot be chosen: no calcRICHYield
-   configuration), input data (by group), inputs of one tag (read-only, RICHCalculatorTagInputs), buttons
+   Panel parts: switches, experiment tags (43, by group; 2027-01-02: also the two LAPPD tags can be
+   chosen), input data (by group), inputs of one tag (read-only, RICHCalculatorTagInputs), buttons
    Run CALCULATOR BODY / Stop / Reset switches to cell values / Clear input values.
    Rebuild the panel (button "Open control panel" in the CONTROL PANEL cell output) after changing this file.
 *)
@@ -82,7 +82,7 @@ $RICHCalculatorTagGroups = {
     "R2L-upg2-f122", "R2L-upg2-f122-DNI05", "R2L-upg2-f141", "R2L-upg2-f141-DNI05", "R2L-upg2-f141-mapmt"}, True},
   {"upgrade 2  RICH2 H", {"R2H-upg2", "R2H-upg2-DNI05", "R2H-upg2-p30", "R2H-upg2-p30-DNI05",
     "R2H-upg2-mapmt", "R2H-upg2-mapmt-noTime", "R2H-upg2-mapmt-hLumi"}, True},
-  {"LAPPD (BROKEN)", {"R2H-upg2-lappd", "R1H-upg2-lappd"}, False}
+  {"LAPPD (to check)", {"R2H-upg2-lappd", "R1H-upg2-lappd"}, True}
 };
 $RICHCalculatorAllTags = Join @@ $RICHCalculatorTagGroups[[All, 2]];
 selectableTags = Join @@ Select[$RICHCalculatorTagGroups, Last][[All, 2]];
