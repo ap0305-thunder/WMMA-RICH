@@ -58,6 +58,25 @@ shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,ti
 (*=========================================================================*)
 (* SIZE TRNSVRS DIM *)
 (*=========================================================================*)
+(* 2027-01-02 (owner): WHERE THE BORDER BETWEEN L AND H IS. It is the far edge of PRI-MIR-L: PRI-MIR-H starts at x = 0, behind L.
+   RULE: all the photons of the tracks in the acceptance of RICH2 must fall on PRI-MIR-L. In the vertical plane, where RICH1 is split (the tilt
+   plane), the acceptance of RICH2 is 100 mrad; the 120 mrad are in the horizontal one. Radius of the ring: 55 mrad, that is about 51 mrad and
+   some more for the single photon error.
+   TAKE CARE, two different angles:
+     155 mrad = 100 + 55   is the DIRECTION of the outermost photon, which starts from its emission point and not from the origin;
+     130 mrad              is the POSITION of the edge of PRI-MIR-L seen from the origin: x 265 at z 2023.
+   To compare them, follow the photon in mm:
+     the track of 100 mrad crosses SEC-MIR-L at                      z 1112, x 112   (the light emitted before is lost on the back of the flat mirror)
+     the photon emitted there goes 912 mm in z at 155 mrad:                  x + 142
+     it arrives on PRI-MIR-L at                                      z 2024, x 254   (125 mrad from the origin)
+     edge of PRI-MIR-L                                               z 2023, x 265   (130 mrad from the origin)
+   So the photon is 11 mm inside the edge: the rule is satisfied, up to tracks of about 105 mrad. Also a photon emitted at the entrance of the
+   gas (z 985) would arrive on L, at x 261.
+   If the flat mirror, the primary mirror or the gas entrance move, calculate these numbers again.
+   NO SHADOWING OF THE PRIMARY MIRRORS (owner, 2027-01-02): the upper edge of L must be in front of the lower edge of H (in front: nearer to the
+   origin, smaller z). Tracks and photons go outwards: those that pass just above the edge of L then find H behind it. With H in front, either H
+   makes a shadow on L (if they overlap) or some light passes between the two and is lost (if they do not).
+   Here it is so: the edge of L is at z 2023, and H at the same x is at z 2123, 100 mm behind. *)
 sizeTrnsvrsPriMirL=265.;
 sizeTrnsvrsPriMirH=700.;
 (**)

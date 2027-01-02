@@ -58,6 +58,14 @@ shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,ti
 (*=========================================================================*)
 (* SIZE TRNSVRS DIM *)
 (*=========================================================================*)
+(* 2027-01-02 (owner): the border between L and H, far edge of PRI-MIR-L. RULE: all the photons of the tracks in the acceptance of RICH2
+   (100 mrad in the vertical plane, where RICH1 is split), with a ring of 55 mrad, must fall on PRI-MIR-L. The explanation, with the numbers in mm,
+   is in optics-def-LHCb35Upg2Split-rich1.wl. Here PRI-MIR-L has another radius (3650): the outermost photon arrives at about x 254, z 2021,
+   and the edge is at x 265, z 2020 (131 mrad from the origin). The rule is satisfied here too.
+   NO SHADOWING OF THE PRIMARY MIRRORS (owner, 2027-01-02): the upper edge of L must be in front of the lower edge of H (in front: nearer to the
+   origin, smaller z). Tracks and photons go outwards: those that pass just above the edge of L then find H behind it. With H in front, either H
+   makes a shadow on L (if they overlap) or some light passes between the two and is lost (if they do not).
+   Here it is so: the edge of L is at z 2020, and H at the same x is at z 2123, about 100 mm behind. *)
 sizeTrnsvrsPriMirL=265.;
 sizeTrnsvrsPriMirH=700.;
 (**)

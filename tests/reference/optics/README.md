@@ -22,7 +22,7 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 
 The table above is the first version; the history at the end says what changed since. Current baselines
 (2026-12-29, `notebooks/optics.nb` MD5 `40a1b68d2bdece68119473f95be77c1d`, 17 emission points along each gun track; the two LHCb22Upg1 files are
-of 2026-12-31, `b4451cd9b10df677a86955892ed4a9a5`):
+of 2026-12-31, `b4451cd9b10df677a86955892ed4a9a5`, the two LHCb35Upg2Split files of 2027-01-02, `d8033f1a4945562fa1440645801165d9`):
 
 | Configuration | Run | Gun tracks (with hits) | Focal-surface hits | Back-tracing: photons, time |
 |---|---|---|---|---|
@@ -30,8 +30,8 @@ of 2026-12-31, `b4451cd9b10df677a86955892ed4a9a5`):
 | LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 427 s |
 | LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed | 8 (8) | 965 | 965, 43 s |
 | LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 14 (14) | 1992 | 1992, 112 s |
-| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1226 | 1226, 75 s |
-| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 14 (14) | 2366 | 2366, 139 s |
+| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1226 | 1226, 66 s |
+| LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 14 (14) | 2496 | 2496, 177 s |
 
 Files: `<configuration>.wxf` is the `results.wxf` of the run (run options, optics file, geometry, calcRICHYield
 results, source, hits on the focal surface, per-track performance table `allResults`, focusing error, ellipse fits;
@@ -263,3 +263,11 @@ History:
     less than 0.4 %.
   - RICH2: no photon stopped; hits, performance tables, ellipses and emission-point matrix identical. Only the component numbers change.
   - Both: run options, calcRICHYield and source identical. Back-tracing: exact as before (at most 7e-13 rad; RICH2 without the 5 photons through the side of the window).
+- 2027-01-02: the two split baselines regenerated (`notebooks/optics.nb` MD5 `d8033f1a4945562fa1440645801165d9`, `src/` of commit `d240a09` with the new
+  `src/optics-def-LHCb35Upg2Split-rich2.wl`); the other four are kept. Three kernels at the same time: RICH1 9 min, RICH2 16 min; peak 1.4 GB.
+  - RICH2, new geometry (owner; docs/TODO.md, Done): the border between L and H at 40 mrad (it was 23), L in front of H, PDA-L at the focus of L. Hits
+    2366 -> 2496: the 29 mrad tracks are now on L (component 7), and the 116 mrad tracks do not cross SEC-MIR-H any more. Focusing error, mean (mrad):
+    0.087 -> 0.059; of the tracks on L 0.006 to 0.012 (0.10 before), on H 0.077 to 0.107 (as before). Run options, calcRICHYield and source identical.
+  - RICH2: the tracks at {0, 49} and {0, 98} still give the warning "its reflection reaches no focal surface", as before.
+  - RICH1: only two pairs of numbers of `AllResults` change, the crossing of PDA-H by the tracks at thetaTrnsvrs 0, that have no hits there (the
+    enlarged PRI-MIR-H of the re-tracking in doEvalOpticsPerformance); nobody uses them. All the rest is identical.

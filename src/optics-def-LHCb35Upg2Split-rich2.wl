@@ -49,21 +49,37 @@ shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,ti
 (*=========================================================================*)
 (* SIZE TRNSVRS DIM *)
 (*=========================================================================*)
-sizeTrnsvrsPriMirL=265.;
+(* 2027-01-02 (owner): THE BORDER BETWEEN L AND H AT 1/3 OF THE ACCEPTANCE: 40 mrad of the 120 mrad of the horizontal plane, where RICH2 is split
+   (the tilt plane). It is the angle of the straight track from the origin that arrives on the far edge of PRI-MIR-L: x 462 at z 11527. It was 23 mrad.
+   The rule of RICH1 for the border is another one: see optics-def-LHCb35Upg2Split-rich1.wl.
+   NO SHADOWING OF THE PRIMARY MIRRORS (owner, 2027-01-02): the upper edge of L must be in front of the lower edge of H (in front: nearer to the
+   origin, smaller z). Tracks and photons go outwards: those that pass just above the edge of L then find H behind it. With H in front, either H
+   makes a shadow on L (if they overlap) or some light passes between the two and is lost (if they do not).
+   Here L is in front of H: by 23 mm at y 0, by 7 mm at y 1150 (the top of the acceptance). Before, H was 56 mm in front of L.
+   These values go together, all marked 2027-01-02:
+     PRI-MIR-L  longer, 462 (was 265), and 80 mm nearer to the origin;
+     PRI-MIR-H  starts 25 mm before the end of L, behind it (overlapPriMirLH, below): H is curved and tilted, and with less the two edges would
+                leave a gap far from y 0. Length 1063 (was 1240): its far end stays at x 1496, z 11702;
+     SEC-MIR-L  not changed: it is large enough for the new L light;
+     SEC-MIR-H  185 mm less on the beam side, where no light arrives any more; its beam-side edge is now at 117 mrad (was 99);
+     PDA-L      60 mm more on the upper side, for the L light of 25 to 40 mrad, and 250 mm further along its normal: the focus of L;
+     PDA-H      65 mm less on the lower side, where no light arrives any more.
+   Tilts and radii of the mirrors and tilts of the planes are the same as before; the surface of PRI-MIR-H and the planes of SEC-MIR-H and PDA-H too. *)
+sizeTrnsvrsPriMirL=462.;(* 2027-01-02: was 265 *)
 (* 2026-12-22 (owner): H half extended to the whole acceptance (120 mrad). Before, no light above ~81 mrad: PRI-MIR-H was too short
    (to x 978) and so was SEC-MIR-H, which lost light already from ~55 mrad; the two must grow together, a longer PRI-MIR-H alone
    changes nothing. The changes of 2026-12-22 below go together: PRI-MIR-H, SEC-MIR-H, PDA-H, PDA-L (sizes, positions, tilt of PDA-H);
    tilts and radii of the mirrors as before. Checked in Optica: all the light of the 32, 62 and 92 mrad gun tracks on PDA-H.
-   Still to optimize (docs/TODO.md, item 28): the L/H seam at 20-25 mrad; the beam-side edge of SEC-MIR-H, at 99 mrad *)
-sizeTrnsvrsPriMirH=1240.;(* 2026-12-22: was 700 *)
+   Still to optimize: docs/TODO.md, item 28 *)
+sizeTrnsvrsPriMirH=1063.;(* 2027-01-02: was 1240; 2026-12-22: was 700 *)
 (**)
 sizeTrnsvrsSecMirL=500.;
-sizeTrnsvrsSecMirH=1270.;(* 2026-12-22: was 600; 2026-12-20: was 400 *)
+sizeTrnsvrsSecMirH=1085.;(* 2027-01-02: was 1270; 2026-12-22: was 600; 2026-12-20: was 400 *)
 (**)
 (*sizeTrnsvrsTerMir=500;*)
 (**)
-sizeTrnsvrsScreenL=460.;(* 2026-12-22: was 520; its upper edge stopped H light on its way to PDA-H; the lower edge is where it was *)(* 2026-12-20: back to 520; 800 was temporary (to see nothing lost between the two screens), but at 800 PDA-L stops H light about 160 mm before it reaches PDA-H *)
-sizeTrnsvrsScreenH=680.;(* 2026-12-22: was 900 *)
+sizeTrnsvrsScreenL=520.;(* 2027-01-02: was 460; it does not stop H light, because the H light starts higher now *)(* 2026-12-22: was 520; its upper edge stopped H light on its way to PDA-H; the lower edge is where it was *)(* 2026-12-20: back to 520; 800 was temporary (to see nothing lost between the two screens), but at 800 PDA-L stops H light about 160 mm before it reaches PDA-H *)
+sizeTrnsvrsScreenH=615.;(* 2027-01-02: was 680; 2026-12-22: was 900 *)
 (*sizeTrnsvrsScreenT=430.;*)
 (**)
 (*=========================================================================*)
@@ -115,24 +131,26 @@ tiltScreenT:=tiltScreenTDegree Degree;
 (*positions in physical axes,stored as z,x,y*)
 (*=========================================================================*)
 (**)
-zPriMirL=11609.;
+zPriMirL=11529.;(* 2027-01-02: was 11609; L in front of H *)
 xPriMirL=0.;
 zPriMirH=11440.;(* 2026-12-22: was 11559; moved so that the longer mirror stays inside the gas box (its far end at z 11702) *)
 xPriMirH=0.;
 zSecMirL=9730.;
 xSecMirL=300.;
-(* 2026-12-22: SEC-MIR-H 1270 mm wide, for all the H light from ~30 to 120 mrad; same tilt, upstream end at z 9582, just inside the gas box.
-   It was at {9827.25, 1362.24}, 600 wide (2026-12-20), and at {9750, 1600}, 400 wide, before.
-   Its beam-side edge is at 99 mrad (it was at 109): tracks and photons above it cross the mirror. In reality its back would stop
-   about 20 % of the photons of the 100-110 mrad tracks; Optica does not see that (the primary mirrors come first in the list) *)
-zSecMirH=9778.;(* 2026-12-22: was 9827.25 *)
-xSecMirH=1595.;(* 2026-12-22: was 1362.24 *)
+(* 2026-12-22: SEC-MIR-H for all the H light to 120 mrad, upstream end at z 9582, just inside the gas box. It was at {9827.25, 1362.24}, 600 wide
+   (2026-12-20), and at {9750, 1600}, 400 wide, before.
+   2027-01-02: moved along its own plane and 185 mm shorter: same plane, same upstream end. Its beam-side edge is at z 9917, x 1167, 117 mrad
+   (was 99): the tracks between 99 and 117 mrad do not cross it any more, so their useful path starts at the gas entrance, about 500 mm longer.
+   Of the light of the tracks that pass just under this edge (115 to 117 mrad) a part, up to 10 %, is stopped by its back *)
+zSecMirH=9749.3;(* 2027-01-02: was 9778; 2026-12-22: was 9827.25 *)
+xSecMirH=1682.9;(* 2027-01-02: was 1595; 2026-12-22: was 1362.24 *)
 (**)
-zScreenL0=11366.;(* 2026-12-22: was 11340; moved along its own plane with the new size *)
-xScreenL0=3085.;(* 2026-12-22: was 3100 *)
+zScreenL0=11465.;(* 2027-01-02: was 11366; new size, and 250 mm further along its normal, at the focus of L (it was about 150 mm before the focus,
+   and L moved by 80 mm). 2026-12-22: was 11340 *)
+xScreenL0=3317.;(* 2027-01-02: was 3085; 2026-12-22: was 3100 *)
 yScreenL0=0.;
-zScreenH0=10973.;(* 2026-12-22: was 10820 *)
-xScreenH0=3578.;(* 2026-12-22: was 3610 *)
+zScreenH0=10949.6;(* 2027-01-02: was 10973; moved along its own plane with the new size, the upper edge is where it was. 2026-12-22: was 10820 *)
+xScreenH0=3600.6;(* 2027-01-02: was 3578; 2026-12-22: was 3610 *)
 yScreenH0=0.;
 (**)
 (*=========================================================================*)
@@ -241,20 +259,21 @@ LabelPositions->{{0.,0.,0.}}],
 Print[Plot3D[ellipse3D[a2,b2,c2,radiusPriMirH,rt,r3,zc0H,xc0H,yc0H],
 {rt,-bigBox/10.,+bigBox/10.},{r3,-bigBox/10.,+bigBox/10.},AspectRatio->Automatic,Axes->True,AxesLabel->Automatic]];
 (**)
-(* 2026-12-20: PRI-MIR-H starts in x where PRI-MIR-L ends (split RICH2 check D2).
+(* 2026-12-20: PRI-MIR-H starts in x where PRI-MIR-L ends (split RICH2 check D2); since 2027-01-02, overlapPriMirLH before it, behind L.
    Before, both primaries started at x = 0, so they overlapped for x < 265 mm; Optica gives a ray to the first listed
    component it meets, not to the nearest one, and the L light was lost on H.
    startPriMirH: local transverse coordinate of PRI-MIR-H whose global x is the x of the far end of PRI-MIR-L
-   (local sizeTrnsvrsPriMirL); about 273.2 mm (x 265 mm) with the values above. It follows L and H when they move.
-   H keeps its transverse size: from startPriMirH to startPriMirH+sizeTrnsvrsPriMirH (x 265 to 1496 mm; 2026-12-22, was to 954).
+   (local sizeTrnsvrsPriMirL) minus overlapPriMirLH; about 449.4 mm (x 437 mm) with the values above (2027-01-02). It follows L and H when they move.
+   H keeps its transverse size: from startPriMirH to startPriMirH+sizeTrnsvrsPriMirH (x 437 to 1496 mm; 2027-01-02, was from 265).
    priMirPointZX: global {z, x} of the point of a spherical primary at local transverse coordinate rtLoc (y = 0);
    vertex {zVert, xVert}, tilt, radius rad; as Move places it: the local point {-sag, rtLoc} rotated by the tilt.
    To set the start by hand, replace the FindRoot line with startPriMirH = <value in mm>; *)
 priMirPointZX[zVert_,xVert_,tilt_,rad_,rtLoc_]:=Module[{sag=rad-Sqrt[rad^2-rtLoc^2]},
 {zVert-sag*Cos[tilt]-rtLoc*Sin[tilt],xVert-sag*Sin[tilt]+rtLoc*Cos[tilt]}];
+overlapPriMirLH=25.;(* 2027-01-02: PRI-MIR-H starts this much (mm, in x) before the end of PRI-MIR-L; no gap between the two up to y 1150 *)
 xEndPriMirL=priMirPointZX[zPriMirL,xPriMirL,tiltPriMirL,radiusPriMirL,sizeTrnsvrsPriMirL][[2]];
-startPriMirH=rtH/.FindRoot[priMirPointZX[zPriMirH,xPriMirH,tiltPriMirH,radiusPriMirH,rtH][[2]]==xEndPriMirL,{rtH,sizeTrnsvrsPriMirL}];
-Print["PRI-MIR-H starts where PRI-MIR-L ends: x ",xEndPriMirL," mm; H local start ",startPriMirH," mm, end ",startPriMirH+sizeTrnsvrsPriMirH," mm"];
+startPriMirH=rtH/.FindRoot[priMirPointZX[zPriMirH,xPriMirH,tiltPriMirH,radiusPriMirH,rtH][[2]]==xEndPriMirL-overlapPriMirLH,{rtH,sizeTrnsvrsPriMirL}];
+Print["PRI-MIR-L ends at x ",xEndPriMirL," mm; PRI-MIR-H starts ",overlapPriMirLH," mm before, behind it; H local start ",startPriMirH," mm, end ",startPriMirH+sizeTrnsvrsPriMirH," mm"];
 (**)
 (*BE CAREFUL NOT TO HAVE DUPLICATE POINTS IN THE APERTURE!!!*)
 (*OPTICA joins the first and last point of the aperture*)

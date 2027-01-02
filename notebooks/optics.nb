@@ -2379,13 +2379,14 @@ tepThrdDim}];\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+Table[k,{k,0,1000*maxTrn\
 svrs,stepTrnsvrs}];\n(* manyTracks (2026-12-27): its own angles, 8 along x 5 \
 across, in mrad. The fit needs at least order+1 different angles Trnsvrs for \
 each mirror half. *)\n(* Split optics: L takes the tracks up to about 124 \
-mrad in RICH1 and 21 mrad in RICH2, so 4 angles are for L and 4 for H;\nno \
-angle on the edge between them (23 mrad in RICH2: some of the tracks miss \
-both mirrors) \
+mrad in RICH1 and 38 mrad in RICH2, so 4 angles are for L and 4 for H;\nno \
+angle on the edge between them (40 mrad in RICH2: some of the tracks miss \
+both mirrors).\n2027-01-02: RICH2 was 5, 10, 15, 20, 40, 65, 90, 115, for the \
+edge at 23 mrad; now the edge is at 40 mrad \
 *)\nIf[sourceType==\"manyTracks\",\nIf[iRICH==1,\ntheThetaBaseThrdDim=(1000*m\
 inAcc/100)+{0,70,140,210,280};\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+{30,60,\
 90,115,150,180,210,240}];\nIf[iRICH==2,\ntheThetaBaseThrdDim=(1000*minAcc/100\
-)+{0,25,50,75,95};\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+{5,10,15,20,40,65,9\
+)+{0,25,50,75,95};\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+{5,15,25,35,50,70,9\
 0,115}]\n];\n(* theThetas: the tracks, {thetaTrnsvrs, thetaThrdDim} in rad, \
 the order of CherenkovPhotonsXYTrack (2026-12-30: it was the opposite; the \
 tracks and their sequence are the same) \
@@ -8342,12 +8343,14 @@ Component", "[", RowBox[{"[", "2", "]"}], "]"}]}], ";",
                           RowBox[{"\"number of hits on H : \"", ",", RowBox[
                           {"Length", "@", 
                           "allPhotonHitsOnTheFS2DSingleTrackH"}]}], "]"}], 
-                          ";", "\[IndentingNewLine]", RowBox[{
-                          "apertPriMirHSave", "=", "apertPriMirH"}], ";", 
-                          RowBox[{"apertPriMirH", "=", RowBox[{"1.5", "*", 
-                          "apertPriMirH"}]}], ";", RowBox[{"(*", RowBox[
-                          {"do", " ", "not", " ", "localize"}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"apertSecMirHSave", 
+                          ";", "\[IndentingNewLine]", "apertPriMirHSave=apert\
+PriMirH;(*do not localize*)\n(*2027-01-02: PRI-MIR-H is enlarged around its \
+own middle. Before (1.5*apertPriMirH) it was enlarged from x=0: in split \
+RICH2, where H does not start at 0, the enlarged mirror started too far out, \
+the track missed it and the ring center on PDA-H was \
+wrong*)\napertPriMirH=If[ListQ[apertPriMirHSave],Map[{#[[1]]+0.5*(#[[1]]-Mean\
+[apertPriMirHSave[[All,1]]]),1.5*#[[2]]}&,apertPriMirHSave],1.5*apertPriMirHS\
+ave];(*do not localize*)", "\[IndentingNewLine]", RowBox[{"apertSecMirHSave", 
                           "=", "apertSecMirH"}], ";", RowBox[{"apertSecMirH", 
                           "=", RowBox[{"1.5", "*", "apertSecMirH"}]}], ";", 
                           RowBox[{"(*", RowBox[{"do", " ", "not", " ", 

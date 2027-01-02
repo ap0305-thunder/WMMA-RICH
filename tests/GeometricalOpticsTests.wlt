@@ -456,12 +456,13 @@ VerificationTest[
 ]
 
 (* 2026-12-26: the parameterization, for the eight optics over the angles of their tracks: on 40 tracks that are not in the fit, of both signs of the
-   angle across the plane of the mirrors, B is right within 3 mm/rad (0.15 mm for 50 mrad) with order 2 and 0.4 mm/rad with order 3 *)
+   angle across the plane of the mirrors, B is right within 3 mm/rad (0.15 mm for 50 mrad) with order 2 and 0.4 mm/rad with order 3.
+   2027-01-02: in RICH2 split the border between L and H is at 40 mrad (it was 23) *)
 VerificationTest[
   BlockRandom[
     Module[{cases = {{{"RICH1", "LHCb22Upg1"}, 0., 0.25}, {{"RICH1", "LHCb35Upg2FTDR"}, 0., 0.25}, {{"RICH1", "LHCb35Upg2Split", "L"}, 0., 0.13},
          {{"RICH1", "LHCb35Upg2Split", "H"}, 0.13, 0.25}, {{"RICH2", "LHCb22Upg1"}, 0., 0.12}, {{"RICH2", "LHCb35Upg2FTDR"}, 0., 0.12},
-         {{"RICH2", "LHCb35Upg2Split", "L"}, 0., 0.023}, {{"RICH2", "LHCb35Upg2Split", "H"}, 0.023, 0.12}}, error},
+         {{"RICH2", "LHCb35Upg2Split", "L"}, 0., 0.04}, {{"RICH2", "LHCb35Upg2Split", "H"}, 0.04, 0.12}}, error},
       error[{geometry_, from_, to_}, order_] := Module[{first = geometry[[1]] === "RICH1", grid, some, fit},
         grid = Tuples[{Subdivide[from, to, 7], Subdivide[0., If[first, 0.3, 0.1], 7]}];
         some = Table[{RandomReal[{from, to}], RandomReal[If[first, {-0.3, 0.3}, {-0.1, 0.1}]]}, {40}];

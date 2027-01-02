@@ -1,10 +1,10 @@
 RICH OPTICS RUN SUMMARY
 notebook                                     optics.nb
-written                                      2026-12-29  19:33:07
+written                                      2027-01-02  11:24:16
 tagString                                    RICH1_gun_focus_LHCb35Upg2Split_Ale_validation
-run time stamp (thisTimeStamp)               --2026-12-29--192552
+run time stamp (thisTimeStamp)               --2027-01-02--111648
 run options from                             cell *** DEFINE RUN OPTIONS
-output folder                                <project>\validation\results\exports--2026-12-29--192433-18900
+output folder                                <project>\validation\results\exports--2027-01-02--111542-26148
 Wolfram Language                             15.0.1 for Microsoft Windows (64-bit) (July 2, 2026)
 
 ==== RUN OPTIONS =============================================================
@@ -25,7 +25,7 @@ debugPrintEnabledFlag                        False
 ==== OPTICS DEFINITION =======================================================
 optics definition file                       optics-def-LHCb35Upg2Split-rich1.wl
 path                                         <project>\src\optics-def-LHCb35Upg2Split-rich1.wl
-file last modified                           2026-12-29  15:50:44
+file last modified                           2027-01-02  11:15:29
 useQuartzPlate                               False
 number of entries of myOptics                8
 priMirrorNumber                              3
@@ -178,22 +178,22 @@ emissionYieldEneMeter (#/m)                              433.01
 emissionYieldLamMeter (#/m)                              433.01
 emissionYieldEneTotal (#)                                433.01
 emissionYieldLamTotal (#)                                433.01
-integratedFullYieldPerMeter                              38.480231951900416451372
-integratedFullYield                                      38.480231951900416451372
+integratedFullYieldPerMeter                              38.480231951900424105021
+integratedFullYield                                      38.480231951900424105021
 yield/meter ideal, eff=1, just emission (#/m)            433.01
 yield/meter raw: YieldCnst*Sin^2[<thetaC>]*δE (#/m)      424.852
 overall fixed efficiency factors product                 0.45
-overall energy integrated PhDetEff (PDE*eV)              0.88059042695861135711837
+overall energy integrated PhDetEff (PDE*eV)              0.88059042695861153204565
 overall mean PDE                                         0.0888669
-total real yield in RICH (#)                             38.480231951900416451372
+total real yield in RICH (#)                             38.480231951900424105021
 chrUncertainty (mrad)                                    0.675
 energyMedian @detection fully weighted (eV)              3.889
 wavLenMedian @detection fully weighted (nm)              318.775
 refrIndex[wavLenMedian]                                  1.00131
 nZero                                                    14839.2
-theIntegratedFullYieldEne                                38.480231951900416451372
+theIntegratedFullYieldEne                                38.480231951900424105021
 thisTotEff                                               0.45
-overallIntegratedPDEEne                                  0.88059042695861135711837
+overallIntegratedPDEEne                                  0.88059042695861153204565
 effInGasRadAbsorption                                    1.
 effInMirror1IfNotWavLenDependentReflectivity             1.
 effInMirror2IfNotWavLenDependentReflectivity             1.
@@ -229,7 +229,7 @@ maxWavLenSim                                 0.7000000000000001
 minThetaCSim                                 2.871
 medThetaCSim                                 2.939
 maxThetaCSim                                 3.065
-theThetas                                    {{0.0002, 0.1242}, {0.0002, 0.2482}, {0.1492, 0.0002}, {0.1492, 0.1242}, {0.1492, 0.2482}, {0.2982, 0.0002}, {0.2982, 0.1242}, {0.2982, 0.2482}}
+theThetas                                    {{0.1242, 0.0002}, {0.2482, 0.0002}, {0.0002, 0.1492}, {0.1242, 0.1492}, {0.2482, 0.1492}, {0.0002, 0.2982}, {0.1242, 0.2982}, {0.2482, 0.2982}}
 number of entries of mySource                1
 listOfWavLenSim                              {200., 212.60000000000002, 241.9, 282., 340., 430.8, 593.5, 700.}
 listOfThetaCSim                              {53.5, 53.1, 52.300000000000004, 51.6, 51., 50.5, 50.2, 50.1}
@@ -250,7 +250,7 @@ ellipse fit: eccentricity                    N = 20   mean = 0.129157   median =
 ellipse fit: rotation angle (mrad)           N = 20   mean = 126.55   median = -113.79   sd = 993.88   min = -1547.96   max = 1570.68
 
 per-track results (numeric columns of doEvalOpticsPerformance; -1 or missing = not available):
-trackId	srcNum	thetaY	thetaX	meanAnisotropicAngleToDistanceMagnification	focalLengthNominal
+trackId	srcNum	thetaTrnsvrs	thetaThrdDim	meanAnisotropicAngleToDistanceMagnification	focalLengthNominal
 1000000124	0	124	0	0.28532571215213093	1825.
 1000000124	0	124	0	0.046040354100959996	2580.9397513308986
 1000149000	0	0	149	-1	1825.
@@ -288,11 +288,11 @@ emission-point and pixel error                                     sd 0.457,  me
 chromatic spread of the true thetaC (by track)                     median of the sd by track 0.000 mrad
 other primary mirror (fracOfTrackPath assumed): |thetaC - true|    min 0.565,  median 44.966 mrad
 other primary mirror closer than the true one                      0 of 1226 photons
-time (s)                                                           75.0
+time (s)                                                           65.6
 
 by track (each error next to its counterpart in doEvalOpticsPerformance; formulas in src/quarticBackTraceOptics.wl):
   thetaC error = thetaC back-traced - thetaC true; fracOfTrackPath = the fraction of the track path at the emission point (0 at the track entrance, 1 on the primary mirror); split optics: H and L
-track number	track thetaY (mrad)	track thetaX (mrad)	photons back-traced	photons by primary mirror	true thetaC: mean (mrad)	true thetaC: sd = chromatic spread (mrad)	check, true emission point and hit: max |thetaC error| (mrad)	emission-point error, fracOfTrackPath assumed: mean (mrad)	emission-point error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	emission-point error, emission uniform along the useful path (mrad)	focusing error of doEvalOpticsPerformance (mrad)	pixel error, true emission point: sd (mrad)	pixel error by the formula of doEvalOpticsPerformance, same pitch (mrad)	emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	split: other primary mirror, min |thetaC error| (mrad)	split: photons closer with the other primary mirror
+track number	track thetaTrnsvrs (mrad)	track thetaThrdDim (mrad)	photons back-traced	photons by primary mirror	true thetaC: mean (mrad)	true thetaC: sd = chromatic spread (mrad)	check, true emission point and hit: max |thetaC error| (mrad)	emission-point error, fracOfTrackPath assumed: mean (mrad)	emission-point error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	emission-point error, emission uniform along the useful path (mrad)	focusing error of doEvalOpticsPerformance (mrad)	pixel error, true emission point: sd (mrad)	pixel error by the formula of doEvalOpticsPerformance, same pitch (mrad)	emission-point and pixel error, fracOfTrackPath assumed: sd over the photons of the run (mrad)	split: other primary mirror, min |thetaC error| (mrad)	split: photons closer with the other primary mirror
 1	124	0	160	L 115, H 45	51.295	0.000	0.000	-0.027	0.104	H 0.222, L 0.017	H 0.219, L 0.017	0.411	H 0.465, L 0.336	0.417	17.430	0
 2	248	0	176	H 176	51.295	0.000	0.000	-0.007	0.175	H 0.144	H 0.144, L -	0.490	H 0.477, L -	0.557	1.507	0
 3	0	149	98	L 98	51.295	0.000	0.000	-0.006	0.031	L 0.026	H -, L 0.026	0.342	H -, L 0.338	0.350	21.845	0
