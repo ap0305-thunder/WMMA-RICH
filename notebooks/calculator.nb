@@ -5876,58 +5876,101 @@ extraction!!!\"", "\[IndentingNewLine]", "]"}], ";"}]], "Input",
                           " ", "results"}]}], ",", " ", RowBox[{"ready", " ", 
                           "to", " ", "be", " ", "printed", " ", "or", " ", 
                           RowBox[{"saved", ":", " ", RowBox[{"without", " ", 
-                          "its", " ", "unit"}]}]}], ",", " ", RowBox[
-                          {RowBox[{"and", " ", "rounded", " ", "with", " ", 
-                          "roundFinal", " ", RowBox[{"(", RowBox[{"base", 
-                          ".", "wl"}], ")"}], " ", "to", " ", "5", " ", 
-                          "significant", " ", RowBox[{"digits", ".", " ", 
-                          "The"}], " ", "results", " ", "close", " ", "to", 
-                          " ", "1", " ", "have", " ", "7", " ", "decimals"}], 
-                          ";", " ", RowBox[{"n", "-", RowBox[{"1", " ", "in", 
-                          " ", "ppm", " ", "is", " ", "already", " ", 
-                          "rounded", " ", "by", " ", RowBox[
-                          {"doSetExperiment", ".", " ", "Never"}], " ", 
-                          "used", " ", "inside", " ", "a", " ", 
-                          "calculation"}]}]}]}], "*)"}], "\n", RowBox[
-                       {RowBox[{"ClearAll", "[", "finalResult", "]"}], 
-                        ";"}]}], "\n", RowBox[{RowBox[{RowBox[{"finalResult", 
-                          "[", RowBox[{"name_", ",", " ", "value_"}], "]"}], 
-                        " ", ":=", " ", RowBox[{"Which", "[", RowBox[
+                          "its", " ", "unit"}]}]}], ",", " ", RowBox[{"and", 
+                          " ", "rounded", " ", "with", " ", "roundFinal", 
+                          " ", RowBox[{RowBox[{"(", RowBox[{"base", ".", 
+                          "wl"}], ")"}], ".", "\n", RowBox[{"Input", ":", 
+                          " ", "name"}]}]}], ",", " ", RowBox[{RowBox[{"the", 
+                          " ", "name", " ", "of", " ", "the", " ", "result", 
+                          " ", RowBox[{"(", "text", ")"}]}], ";", " ", 
+                          "value"}], ",", " ", RowBox[{RowBox[{"its", " ", 
+                          "value", " ", RowBox[{RowBox[{"(", RowBox[{RowBox[
+                          {"a", " ", "number"}], ",", " ", RowBox[{"a", " ", 
+                          "Quantity"}], ",", " ", RowBox[{"a", " ", "list", 
+                          " ", "or", " ", "a", " ", "text"}]}], ")"}], ".", 
+                          "\n", RowBox[{"Output", ":", " ", RowBox[{"the", 
+                          " ", "value", " ", "with", " ", "5", " ", 
+                          "significant", " ", "digits"}]}]}]}], ";", " ", 
+                          RowBox[{"the", " ", "results", " ", "close", " ", 
+                          "to", " ", "1", " ", "with", " ", "7", " ", 
+                          "decimals"}], ";", " ", RowBox[{"n", "-", RowBox[
+                          {"1", " ", "in", " ", "ppm", " ", "as", " ", "it", 
+                          " ", "is"}]}]}], ",", " ", RowBox[{"because", " ", 
+                          "doSetExperiment", " ", "has", " ", "already", " ", 
+                          "rounded", " ", RowBox[{"it", ".", "\n", RowBox[
+                          {"Example", ":", " ", RowBox[{RowBox[
+                          {"finalResult", "[", RowBox[{"\"sigmaTot\"", ",", 
+                          " ", "183.69936"}], "]"}], " ", "gives", " ", 
+                          "183.7", "\n", "Never", " ", "used", " ", "inside", 
+                          " ", "a", " ", "calculation"}]}]}]}]}], "*)"}], 
+                      "\n", RowBox[{RowBox[{"ClearAll", "[", "finalResult", 
+                          "]"}], ";"}]}], "\n", RowBox[{RowBox[{RowBox[
+                         {"finalResult", "[", RowBox[{"name_", ",", " ", 
+                          "value_"}], "]"}], " ", ":=", " ", RowBox[
+                         {"Module", "[", RowBox[{RowBox[{"{", RowBox[
+                          {"cleanValue", ",", " ", "result"}], "}"}], ",", 
+                          "\n", "  ", RowBox[{RowBox[{"cleanValue", " ", "=", 
+                          " ", RowBox[{"cleanHeadForOutput", "[", "value", 
+                          "]"}]}], ";", "\n", "  ", RowBox[{"result", " ", 
+                          "=", " ", RowBox[{"roundFinal", "[", "cleanValue", 
+                          "]"}]}], ";", "\n", "  ", RowBox[{"If", "[", RowBox[
                           {RowBox[{"MemberQ", "[", RowBox[{"closeToOneNames", 
-                          ",", " ", "name"}], "]"}], ",", " ", RowBox[
-                          {"roundFinal", "[", RowBox[{RowBox[
-                          {"cleanHeadForOutput", "[", "value", "]"}], ",", 
-                          " ", RowBox[{"10", "^", RowBox[{"-", "7"}]}]}], 
-                          "]"}], ",", " ", RowBox[{"name", " ", "===", " ", 
-                          "\"[radRefractiveIndex-1]*10^6\""}], ",", " ", 
-                          RowBox[{"cleanHeadForOutput", "[", "value", "]"}], 
-                          ",", " ", "True", ",", " ", RowBox[{"roundFinal", 
-                          "[", RowBox[{"cleanHeadForOutput", "[", "value", 
-                          "]"}], "]"}]}], "]"}]}], ";"}]}], "Input", 
-                  ExpressionUUID -> "63571ef2-b2fa-48d2-8c10-ce06200ef2a5"], 
-                 Cell[BoxData[{RowBox[{RowBox[{"(*", RowBox[{RowBox[
-                          {RowBox[{"2027", "-", "01", "-", "02"}], ":", " ", 
-                          RowBox[{"the", " ", "same", " ", "for", " ", "a", 
-                          " ", "whole", " ", "table", " ", "of", " ", 
-                          "final", " ", "results"}]}], ",", " ", RowBox[
-                          {"with", " ", "rows", " ", RowBox[{"{", RowBox[
-                          {"name", ",", " ", "value", ",", " ", "value", ",", 
-                          " ", "..."}], "}"}]}]}], "*)"}], "\n", RowBox[
-                       {RowBox[{"ClearAll", "[", "finalResultsTable", "]"}], 
+                          ",", " ", "name"}], "]"}], ",", "\n", "    ", 
+                          RowBox[{"result", " ", "=", " ", RowBox[
+                          {"roundFinal", "[", RowBox[{"cleanValue", ",", " ", 
+                          RowBox[{"10", "^", RowBox[{"-", "7"}]}]}], 
+                          "]"}]}]}], "\n", "  ", "]"}], ";", "\n", "  ", 
+                          RowBox[{"If", "[", RowBox[{RowBox[{"name", " ", 
+                          "===", " ", "\"[radRefractiveIndex-1]*10^6\""}], 
+                          ",", "\n", "    ", RowBox[{"result", " ", "=", " ", 
+                          "cleanValue"}]}], "\n", "  ", "]"}], ";", "\n", 
+                          "  ", "result"}]}], "\n", "]"}]}], ";"}]}], 
+                  "Input", ExpressionUUID -> 
+                   "63571ef2-b2fa-48d2-8c10-ce06200ef2a5"], Cell[BoxData[
+                   {RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2027", 
+                          "-", "01", "-", "02"}], ":", " ", RowBox[{"the", 
+                          " ", "same", " ", "for", " ", "a", " ", "whole", 
+                          " ", "table", " ", "of", " ", "final", " ", RowBox[
+                          {"results", ".", "\n", "Input"}]}], ":", " ", 
+                          "table"}], ",", " ", RowBox[{"one", " ", "row", 
+                          " ", "for", " ", "each", " ", RowBox[{"result", 
+                          ":", " ", RowBox[{"{", RowBox[{"name", ",", " ", 
+                          "value", ",", " ", "value", ",", " ", "..."}], 
+                          "}"}]}]}], ",", " ", RowBox[{RowBox[{"one", " ", 
+                          "value", " ", "for", " ", "each", " ", RowBox[
+                          {"experiment", ".", "\n", RowBox[{"Output", ":", 
+                          " ", RowBox[{"the", " ", "same", " ", "table", " ", 
+                          "with", " ", "the", " ", "values", " ", 
+                          "rounded"}]}]}]}], ";", " ", RowBox[{"the", " ", 
+                          "names", " ", "do", " ", "not", " ", 
+                          "change"}]}]}], "*)"}], "\n", RowBox[{RowBox[
+                         {"ClearAll", "[", "finalResultsTable", "]"}], 
                         ";"}]}], "\n", RowBox[{RowBox[{RowBox[
                          {"finalResultsTable", "[", "table_", "]"}], " ", 
-                        ":=", " ", RowBox[{"Map", "[", RowBox[{RowBox[
-                          {"Function", "[", RowBox[{"row", ",", " ", RowBox[
-                          {"Prepend", "[", RowBox[{RowBox[{"Map", "[", RowBox[
-                          {RowBox[{"Function", "[", RowBox[{"value", ",", 
-                          " ", RowBox[{"finalResult", "[", RowBox[{RowBox[
-                          {"First", "[", "row", "]"}], ",", " ", "value"}], 
-                          "]"}]}], "]"}], ",", " ", RowBox[{"Rest", "[", 
-                          "row", "]"}]}], "]"}], ",", " ", RowBox[{"First", 
-                          "[", "row", "]"}]}], "]"}]}], "]"}], ",", " ", 
-                          "table"}], "]"}]}], ";"}]}], "Input", 
-                  ExpressionUUID -> "87c4aa9b-ff99-40a7-b9f5-2ff3b19405c0"], 
-                 Cell[BoxData[{RowBox[{RowBox[{"ClearAll", "[", RowBox[
+                        ":=", " ", RowBox[{"Module", "[", RowBox[{RowBox[
+                          {"{", RowBox[{"rounded", ",", " ", "name"}], "}"}], 
+                          ",", "\n", "  ", RowBox[{RowBox[{"rounded", " ", 
+                          "=", " ", "table"}], ";", "\n", "  ", RowBox[{"Do", 
+                          "[", "\n", "    ", RowBox[{RowBox[{RowBox[{"name", 
+                          " ", "=", " ", RowBox[{"table", "[", RowBox[{"[", 
+                          RowBox[{"i", ",", " ", "1"}], "]"}], "]"}]}], ";", 
+                          "\n", "    ", RowBox[{"Do", "[", "\n", "      ", 
+                          RowBox[{RowBox[{RowBox[{"rounded", "[", RowBox[
+                          {"[", RowBox[{"i", ",", " ", "j"}], "]"}], "]"}], 
+                          " ", "=", " ", RowBox[{"finalResult", "[", RowBox[
+                          {"name", ",", " ", RowBox[{"table", "[", RowBox[
+                          {"[", RowBox[{"i", ",", " ", "j"}], "]"}], "]"}]}], 
+                          "]"}]}], ",", "\n", "      ", RowBox[{"{", RowBox[
+                          {"j", ",", " ", "2", ",", " ", RowBox[{"Length", 
+                          "[", RowBox[{"table", "[", RowBox[{"[", "i", "]"}], 
+                          "]"}], "]"}]}], "}"}]}], "\n", "    ", "]"}]}], 
+                          ",", "\n", "    ", RowBox[{"{", RowBox[{"i", ",", 
+                          " ", "1", ",", " ", RowBox[{"Length", "[", "table", 
+                          "]"}]}], "}"}]}], "\n", "  ", "]"}], ";", "\n", 
+                          "  ", "rounded"}]}], "\n", "]"}]}], ";"}]}], 
+                  "Input", ExpressionUUID -> 
+                   "87c4aa9b-ff99-40a7-b9f5-2ff3b19405c0"], Cell[BoxData[
+                   {RowBox[{RowBox[{"ClearAll", "[", RowBox[
                          {"showSelectedOutputEntries0", ",", 
                           "showSelectedOutputEntries", ",", 
                           "showSelectedOutputEntriesByColumn"}], "]"}], 
@@ -6005,25 +6048,37 @@ extraction!!!\"", "\[IndentingNewLine]", "]"}], ";"}]], "Input",
                    "cc5615d3-2378-4349-b4ce-474f501c9ce3"], Cell[BoxData[
                    {RowBox[{RowBox[{"(*", RowBox[{RowBox[{"the", " ", 
                           "results", " ", "of", " ", "row", " ", "x", " ", 
-                          "of", " ", "allOutput"}], ",", " ", RowBox[
-                          {RowBox[{"as", " ", "they", " ", "are", " ", 
-                          "printed", " ", "and", " ", "saved"}], ";", " ", 
-                          RowBox[{RowBox[{"2027", "-", "01", "-", "02"}], 
-                          ":", " ", RowBox[{"rounded", " ", "with", " ", 
-                          "finalResult", " ", RowBox[{"(", RowBox[{RowBox[
-                          {"before", ":", " ", "nf"}], ",", " ", RowBox[{"2", 
-                          " ", "decimals"}]}], ")"}]}]}]}]}], "*)"}], "\n", 
+                          "of", " ", "allOutput"}], ",", " ", RowBox[{"as", 
+                          " ", "they", " ", "are", " ", "printed", " ", 
+                          "and", " ", RowBox[{"saved", ":", " ", RowBox[
+                          {"a", " ", "list", " ", "with", " ", "one", " ", 
+                          "value", " ", "for", " ", "each", " ", 
+                          "experiment"}]}]}], ",", " ", RowBox[{"without", 
+                          " ", "the", " ", RowBox[{"name", ".", "\n", RowBox[
+                          {"Input", ":", " ", "x"}]}]}], ",", " ", RowBox[
+                          {RowBox[{RowBox[{"the", " ", "number", " ", "of", 
+                          " ", "the", " ", RowBox[{"row", ".", " ", 
+                          "2027"}]}], "-", "01", "-", "02"}], ":", " ", 
+                          RowBox[{"rounded", " ", "with", " ", "finalResult", 
+                          " ", RowBox[{"(", RowBox[{RowBox[{"before", ":", 
+                          " ", "nf"}], ",", " ", RowBox[{"2", " ", 
+                          "decimals"}]}], ")"}]}]}]}], "*)"}], "\n", 
                       RowBox[{RowBox[{"ClearAll", "[", 
                           "allOutputExtraStripped", "]"}], ";"}]}], "\n", 
                     RowBox[{RowBox[{RowBox[{"allOutputExtraStripped", "[", 
-                          "x_", "]"}], " ", ":=", " ", RowBox[{"Map", "[", 
-                          RowBox[{RowBox[{"Function", "[", RowBox[{"value", 
-                          ",", " ", RowBox[{"finalResult", "[", RowBox[
-                          {RowBox[{"allOutput", "[", RowBox[{"[", RowBox[
-                          {"x", ",", " ", "1"}], "]"}], "]"}], ",", " ", 
-                          "value"}], "]"}]}], "]"}], ",", " ", RowBox[
+                          "x_", "]"}], " ", ":=", " ", RowBox[{"Module", "[", 
+                          RowBox[{RowBox[{"{", "name", "}"}], ",", "\n", 
+                          "  ", RowBox[{RowBox[{"name", " ", "=", " ", RowBox[
                           {"allOutput", "[", RowBox[{"[", RowBox[{"x", ",", 
-                          " ", RowBox[{"2", " ", ";;"}]}], "]"}], "]"}]}], 
+                          " ", "1"}], "]"}], "]"}]}], ";", "\n", "  ", 
+                          RowBox[{"Table", "[", "\n", "    ", RowBox[
+                          {RowBox[{"finalResult", "[", RowBox[{"name", ",", 
+                          " ", RowBox[{"allOutput", "[", RowBox[{"[", RowBox[
+                          {"x", ",", " ", "j"}], "]"}], "]"}]}], "]"}], ",", 
+                          "\n", "    ", RowBox[{"{", RowBox[{"j", ",", " ", 
+                          "2", ",", " ", RowBox[{"Length", "[", RowBox[
+                          {"allOutput", "[", RowBox[{"[", "x", "]"}], "]"}], 
+                          "]"}]}], "}"}]}], "\n", "  ", "]"}]}]}], "\n", 
                           "]"}]}], ";"}]}], "Input", ExpressionUUID -> 
                    "a45d151f-501c-6645-99bc-9502fd0ed62e"], Cell[BoxData[
                    {RowBox[{RowBox[{"Clear", "[", RowBox[
@@ -27289,11 +27344,11 @@ FOR RICH 2 - Approx for Cherenkov angle\"" :> NotebookFind[
      "richYieldCacheMode" -> "Refresh", "richYieldParallel" -> True, 
      "yieldInputsLinked" -> True, "pMinTargetSignificance" -> 3, 
      "useChromaticRatioOne" -> False, "experimentTags" -> 
-      {"R1L-upg1", "R1H-upg1", "R2L-upg1", "R2H-upg1",
-       "R1L-upg2", "R1L-upg2-f141", "R1L-upg2-f158", "R1H-upg2",
-       "R1H-upg2-p30", "R1H-upg2-mapmt", "R2L-upg2", "R2L-upg2-mapmt",
-       "R2H-upg2", "R2H-upg2-p30", "R2H-upg2-lappd", "R1H-upg2-lappd"}, "viewTag" -> 
-      "R1L-upg2-f141-p13-DNI05", "viewOpen" -> False, 
+      {"R1L-upg1", "R1H-upg1", "R2L-upg1", "R2H-upg1", "R1L-upg2", 
+       "R1L-upg2-f141", "R1L-upg2-f158", "R1H-upg2", "R1H-upg2-p30", 
+       "R1H-upg2-mapmt", "R2L-upg2", "R2L-upg2-mapmt", "R2H-upg2", 
+       "R2H-upg2-p30", "R2H-upg2-lappd", "R1H-upg2-lappd"}, 
+     "viewTag" -> "R1L-upg2-f141-p13-DNI05", "viewOpen" -> False, 
      "stopAfterSetup" -> True, "open: background and noise references" -> 
       False, "open: resolution: focusing term and band" -> False, 
      "open: numerics" -> True, "open: optics and sensor factors" -> False, 
