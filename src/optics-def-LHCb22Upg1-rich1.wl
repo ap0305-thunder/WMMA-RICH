@@ -65,8 +65,6 @@ minAcc=0.025;
 
 
 
-maxYAcc:=trnsvrsAcc;(*X<->Y swapped between the two riches*)
-maxXAcc:=thrdDimAcc;(*X<->Y swapped between the two riches*)
 (*=========================================================================*)
 (*=========================================================================*)
 (**)
@@ -127,8 +125,7 @@ radiusPriMir=3650;
 radiusSecMir=0.0;
 thetaMinPriMir=0.0;
 (**)
-thickSecMir=0;(*ok for rich, zero dielectric substrate*)(*it screams if thickness is in SphericalMirror*)
-thickPriMir=0;(*ok for rich, zero dielectric substrate*)(*it screams if thickness is in SphericalMirror*)
+(*no thickness in SphericalMirror: it screams if it is there; ok for rich, zero dielectric substrate*)
 (**)
 
 
@@ -137,7 +134,6 @@ thickPriMir=0;(*ok for rich, zero dielectric substrate*)(*it screams if thicknes
 (* QUARTZ PLATE PARAMETERS (used only if useQuartzPlate) *)
 (*=========================================================================*)
 testQuartzPlate=False;
-tiltQuartzPlate=0;
 If[testQuartzPlate==True
 ,
 distanceQuartzPlateFromPD=-300;
@@ -181,18 +177,15 @@ PDADepth=300;(* Rough Estimate // Graphics Only *)
 calcSphericalPrimaryMirror[sizeTrnsvrsPriMir,tiltPriMir,radiusPriMir,thetaMinPriMir,p2z];
 (**)
 (*=========================================================================*)
-(* DERIVED GEOMETRY (common block): secondary-mirror edges and normal, paraxial focal surface, reflected points *)
+(* DERIVED GEOMETRY (common block): secondary-mirror edges, paraxial focal surface, reflected centre of the primary mirror *)
 (*=========================================================================*)
 (*replaces execDoCalc (used up to 2026-11-07 by LHCb22Upg1 only), which placed the secondary mirror from p4z and theThetaMinSecMir*)
 centerPriMirRefl={0,0};
 edgeParaFSNear={0,0};
 edgeParaFSAway={0,0};
-edgeParaFSNearRefl={0,0};
-edgeParaFSAwayRefl={0,0};
 (**)
 secMirEdges=doCalcPlaneSidewiseCoords[zSecMir,xSecMir,tiltSecMir,sizeTrnsvrsSecMir,sizeThrdDimSecMir];(*edges ordered by increasing z*)
 {{zSecMirMin,xSecMirMin},{zSecMirCen,xSecMirCen},{zSecMirMax,xSecMirMax}}=secMirEdges[[1]];
-secMirNorm3D=Normalize[{-(xSecMirMax-xSecMirMin),+(zSecMirMax-zSecMirMin),0}];(*secondary-mirror normal, used by the back-tracing*)
 (**)
 (*angle between the primary-mirror axis and the beam line, from the Optica rotation (only printed through betaVrtx)*)
 calcFS[centerPriMir[[1]],centerPriMir[[2]],radiusPriMir,Abs[Mod[tiltPriMir,2\[Pi],-\[Pi]]]];
@@ -200,12 +193,6 @@ calcFS[centerPriMir[[1]],centerPriMir[[2]],radiusPriMir,Abs[Mod[tiltPriMir,2\[Pi
 reflect0[centerPriMir[[1]],centerPriMir[[2]],dirVect[zSecMirMin-zSecMirMax,xSecMirMin-xSecMirMax],zSecMir,xSecMir];
 centerPriMirRefl[[1]]=reflectedPoint[[1]];
 centerPriMirRefl[[2]]=reflectedPoint[[2]];
-reflect0[edgeParaFSNear[[1]],edgeParaFSNear[[2]],dirVect[zSecMirMin-zSecMirMax,xSecMirMin-xSecMirMax],zSecMir,xSecMir];
-edgeParaFSNearRefl[[1]]=reflectedPoint[[1]];
-edgeParaFSNearRefl[[2]]=reflectedPoint[[2]];
-reflect0[edgeParaFSAway[[1]],edgeParaFSAway[[2]],dirVect[zSecMirMin-zSecMirMax,xSecMirMin-xSecMirMax],zSecMir,xSecMir];
-edgeParaFSAwayRefl[[1]]=reflectedPoint[[1]];
-edgeParaFSAwayRefl[[2]]=reflectedPoint[[2]];
 (**)
 (*=========================================================================*)
 (* PRIMARY MIRROR *)
@@ -257,7 +244,6 @@ ModelRefractiveIndex[fusedSilicaMalitson]=Function[nRefrFQrtz[1000.*(WaveLength/
 If[wasProtected,Protect[ModelRefractiveIndex]]
 ];
 Print["Quartz window: fused silica, nRefrFQrtz (Malitson 1965): n(200 nm) = ",nRefrFQrtz[200.],", n(400 nm) = ",nRefrFQrtz[400.],", n(900 nm) = ",nRefrFQrtz[900.]];
-quartzPlateDist:={zQuartzPlateDist,xQuartzPlateDist};
 {zQuartzPlateDist,xQuartzPlateDist}=
 distanceQuartzPlateFromPD*{Cos[tiltScreen],Sin[tiltScreen]}+{zScreen,xScreen};(*set delayed does not work*)
 quartzPlate=Move[PlanoConvexLens[

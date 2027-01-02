@@ -647,7 +647,7 @@ hitsFromOPTICATrace[rays_List, optics_ : Automatic] := Module[{segments},
 
 hitsExactParaxialFromOPTICA[thetaCher_?NumericQ, phiCher_, fracOfTrackPath_, {thetaTrnsvrs_?NumericQ, thetaThrdDim_?NumericQ}, fits_ : None] := Module[
   {phis = Flatten[{phiCher}], fracs = Flatten[{fracOfTrackPath}], halves, pri, fs, halfOf, onScreen, entrance, trackDir, frame, photonDir, traced,
-   track, trackHalf, path, photons, ring, ringPhotons, reached, matrices, fromFit, one},
+   track, trackHalf, path, photons, ring, reached, matrices, fromFit, one},
   If[detectorFamily =!= "LHCb", Print[" hitsExactParaxialFromOPTICA: only for the LHCb optics"]; Return[Missing["NotLHCb"]]];
   RICHCheckGasIndex[]; (* 2026-12-29: the rays traced here use the gas index in the kernel: it must be the one of this run (detectors.wl) *)
   (* the component numbers of the primary mirror and of the screen of each half *)

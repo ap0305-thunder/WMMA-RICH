@@ -36,7 +36,6 @@ miniBanner["\n",
 (**)
 (*=========================================================================*)
 (**)
-(*p4z=1075+50;*) (*needed here ???*)
 (**)
 (*=======================================================================*)
 (*helpers consistent with tuple order {z,x,y}*)
@@ -50,7 +49,6 @@ shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,ti
 (*=========================================================================*)
 (* SIZE TRNSVRS DIM *)
 (*=========================================================================*)
-(*sizeTrnsvrsPriMir=0;*)
 sizeTrnsvrsPriMirL=265.;
 (* 2026-12-22 (owner): H half extended to the whole acceptance (120 mrad). Before, no light above ~81 mrad: PRI-MIR-H was too short
    (to x 978) and so was SEC-MIR-H, which lost light already from ~55 mrad; the two must grow together, a longer PRI-MIR-H alone
@@ -157,8 +155,6 @@ If[ValueQ[zScreenT0]&&ValueQ[xScreenT0],{zScreenT,xScreenT,yScreenT}=shiftAlongT
 (*=========================================================================*)
 edgeParaFSNear={0.,0.};
 edgeParaFSAway={0.,0.};
-edgeParaFSNearRefl={0.,0.};
-edgeParaFSAwayRefl={0.,0.};
 (**)
 (*=========================================================================*)
 (*radii*)
@@ -189,19 +185,10 @@ delta1PriMirHThrdDim:=2.*sizeThrdDimPriMirH/3;
 (*=========================================================================*)
 (*SHIFT THE PDA*)(* ??? WRONG IMPLEMENTATION: TO FIX*)
 (*=========================================================================*)
-(* theShiftOfThePDAL=-20;*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
-(* theShiftOfThePDAH=-1;*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
-(* shiftThePDAL[d_]:={zScreenL=N[zScreenL+d*Cos[tiltScreenL]],xScreenL=N[xScreenL+d*Sin[tiltScreenL]]};*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
-(* shiftThePDAH[d_]:={zScreenH=N[zScreenH+d*Cos[tiltScreenH]],xScreenH=N[xScreenH+d*Sin[tiltScreenH]]};*)(* rubbish!!! to fix to manage PDA perpendicular shifts *)
-(**)
 (* 2026-12-22: nothing is shifted here any more. The PDA shift is set and applied once, above, by shiftAlongTilt (checked: it moves
-   the PDA by d along its own normal, d > 0 towards larger z and x). The lines commented out here set the two shifts back to 0
+   the PDA by d along its own normal, d > 0 towards larger z and x). The old lines (deleted on 2026-12-31) set the two shifts back to 0
    after they had been applied, so the run reported a shift of 0 whatever its value; shiftThePDAL/H did the same as shiftAlongTilt,
    were not used, and would have shifted the PDA a second time. *)
-(*theShiftOfThePDAL=0.;*)
-(*theShiftOfThePDAH=0.;*)
-(*shiftThePDAL[d_]={N[zScreenL+d*Cos[tiltScreenL]],N[xScreenL+d*Sin[tiltScreenL]]};*)
-(*shiftThePDAH[d_]={N[zScreenH+d*Cos[tiltScreenH]],N[xScreenH+d*Sin[tiltScreenH]]};*)
 (**)
 (*=========================================================================*)
 (* TESTING CHANGES : temporary modifying values already defined above *)
@@ -369,8 +356,8 @@ Screen[apertScreenL,
 Transmittance->0.,
 GraphicDesign->Wire
 ],{
-{zScreenLVar,zScreenL(*=shiftThePDAL[theShiftOfThePDAL][[1]]*)},(* rubbish!!! to fix to manage PDA perpendicular shifts *)
-{xScreenLVar,xScreenL(*=shiftThePDAL[theShiftOfThePDAL][[2]]*)}(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+{zScreenLVar,zScreenL},
+{xScreenLVar,xScreenL}
 },
 {tiltScreenLVar,tiltScreenL/Degree}];
 (**)
@@ -382,8 +369,8 @@ Screen[apertScreenH,
 Transmittance->0.,
 GraphicDesign->Wire
 ],{
-{zScreenHVar,zScreenH(*=shiftThePDAH[theShiftOfThePDAH][[1]]*)},(* rubbish!!! to fix to manage PDA perpendicular shifts *)
-{xScreenHVar,xScreenH(*=shiftThePDAH[theShiftOfThePDAH][[2]]*)}(* rubbish!!! to fix to manage PDA perpendicular shifts *)
+{zScreenHVar,zScreenH},
+{xScreenHVar,xScreenH}
 },
 {tiltScreenHVar,tiltScreenH/Degree}];
 (**)
@@ -473,9 +460,6 @@ myOpticsH:={priMirrorH,secMirrorH,thePDAH};
 (**)
 (*=========================================================================*)
 (*=========================================================================*)
-(*radiusPriMir=radiusPriMirL;*)
-(*calcSphericalPrimaryMirror[sizeTrnsvrsPriMirL,tiltPriMirL ,radiusPriMirL,thetaMinPriMirL,p2z];*)
-(*centerPriMir={0,0};*)
 (**)
 centerPriMirL=doCalcSphereCenter[zc0L,xc0L,zPriMirL,xPriMirL,tiltPriMirL];
 (**)
@@ -483,8 +467,6 @@ centerPriMirL=doCalcSphereCenter[zc0L,xc0L,zPriMirL,xPriMirL,tiltPriMirL];
 ecnfL=doCalcPlaneSidewiseCoords[zSecMirL,xSecMirL,tiltSecMirL,sizeTrnsvrsSecMirL,sizeThrdDimSecMirL];
 zSecMirLMin=ecnfL[[1]][[1]][[1]];
 xSecMirLMin=ecnfL[[1]][[1]][[2]];
-zSecMirLCen=ecnfL[[1]][[2]][[1]];
-xSecMirLCen=ecnfL[[1]][[2]][[2]];
 zSecMirLMax=ecnfL[[1]][[3]][[1]];
 xSecMirLMax=ecnfL[[1]][[3]][[2]];
 (**)
@@ -500,14 +482,6 @@ centerPriMirLRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from r
 centerPriMirLRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
 centerPriMirReflL=centerPriMirLRefl;(*2026-12-22: the same point with the name read by the run summary of optics.nb*)
 (**)
-reflect0[edgeParaFSNear[[1]],edgeParaFSNear[[2]],dirVectToReflectOnSecMirL,zSecMirL,xSecMirL];
-edgeParaFSNearRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
-edgeParaFSNearRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
-(**)
-reflect0[edgeParaFSAway[[1]],edgeParaFSAway[[2]],dirVectToReflectOnSecMirL,zSecMirL,xSecMirL];
-edgeParaFSAwayRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
-edgeParaFSAwayRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
-(**)
 doCalcPlaneSidewiseCoords[zScreenL,xScreenL,tiltScreenL,sizeTrnsvrsScreenL,sizeThrdDimScreenL];
 (**)
 centerPriMirH=doCalcSphereCenter[zc0H,xc0H,zPriMirH,xPriMirH,tiltPriMirH];
@@ -516,8 +490,6 @@ centerPriMirH=doCalcSphereCenter[zc0H,xc0H,zPriMirH,xPriMirH,tiltPriMirH];
 ecnfH=doCalcPlaneSidewiseCoords[zSecMirH,xSecMirH,tiltSecMirH,sizeTrnsvrsSecMirH,sizeThrdDimSecMirH];
 zSecMirHMin=ecnfH[[1]][[1]][[1]];
 xSecMirHMin=ecnfH[[1]][[1]][[2]];
-zSecMirHCen=ecnfH[[1]][[2]][[1]];
-xSecMirHCen=ecnfH[[1]][[2]][[2]];
 zSecMirHMax=ecnfH[[1]][[3]][[1]];
 xSecMirHMax=ecnfH[[1]][[3]][[2]];
 (**)
@@ -532,14 +504,6 @@ reflect0[centerPriMirH[[1]],centerPriMirH[[2]],dirVectToReflectOnSecMirH,zSecMir
 centerPriMirHRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
 centerPriMirHRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
 centerPriMirReflH=centerPriMirHRefl;(*2026-12-22: the same point with the name read by the run summary of optics.nb*)
-(**)
-reflect0[edgeParaFSNear[[1]],edgeParaFSNear[[2]],dirVectToReflectOnSecMirH,zSecMirH,xSecMirH];
-edgeParaFSNearRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
-edgeParaFSNearRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
-(**)
-reflect0[edgeParaFSAway[[1]],edgeParaFSAway[[2]],dirVectToReflectOnSecMirH,zSecMirH,xSecMirH];
-edgeParaFSAwayRefl[[1]]=reflectedPoint[[1]];(*bad to fix add as a return[] from reflect0*)
-edgeParaFSAwayRefl[[2]]=reflectedPoint[[2]];(*bad to fix add as a return[] from reflect0*)
 (**)
 doCalcPlaneSidewiseCoords[zScreenH,xScreenH,tiltScreenH,sizeTrnsvrsScreenH,sizeThrdDimScreenH];
 (**)
