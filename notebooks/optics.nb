@@ -2421,27 +2421,36 @@ mrad*)\nmaxTrnsvrs=.120;stepTrnsvrs=29.;(*0, 29, 58, 87, 116 \
 mrad*)\n];\n(*minAcc/100 = 0.2 mrad is added to every \
 angle*)\ntheThetaBaseThrdDim=(1000*minAcc/100)+Table[k,{k,0,1000*maxThrdDim,s\
 tepThrdDim}];\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+Table[k,{k,0,1000*maxTrn\
-svrs,stepTrnsvrs}];\n(* manyTracks (2026-12-27): its own angles, 8 along x 5 \
-across, in mrad. The fit needs at least order+1 different angles Trnsvrs for \
-each mirror half. *)\n(* Split optics: L takes the tracks up to about 124 \
-mrad in RICH1 and 38 mrad in RICH2, so 4 angles are for L and 4 for H;\nno \
-angle on the edge between them (40 mrad in RICH2: some of the tracks miss \
-both mirrors).\n2027-01-02: RICH2 was 5, 10, 15, 20, 40, 65, 90, 115, for the \
-edge at 23 mrad; now the edge is at 40 mrad \
-*)\nIf[sourceType==\"manyTracks\",\nIf[iRICH==1,\ntheThetaBaseThrdDim=(1000*m\
-inAcc/100)+{0,70,140,210,280};\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+{30,60,\
-90,115,150,180,210,240}];\nIf[iRICH==2,\ntheThetaBaseThrdDim=(1000*minAcc/100\
-)+{0,25,50,75,95};\ntheThetaBaseTrnsvrs=(1000*minAcc/100)+{5,15,25,35,50,70,9\
-0,115}]\n];\n(* theThetas: the tracks, {thetaTrnsvrs, thetaThrdDim} in rad, \
-the order of CherenkovPhotonsXYTrack (2026-12-30: it was the opposite; the \
-tracks and their sequence are the same) \
+svrs,stepTrnsvrs}];\n(* manyTracks (2026-12-27): its own angles, in mrad. The \
+fit needs at least 4 different angles Trnsvrs for each mirror half. *)\r\n(* \
+2027-01-02 (owner): new angles, in equal steps, up to 0.9 of the acceptance. \
+In the split optics the nominal border between L and H, for the tracks,\r\nis \
+at 130 mrad in RICH1 and 40 mrad in RICH2. Each half has 4 angles with full \
+rings, checked in Optica: all the photons emitted after the flat \
+mirror\r\narrive on the focal surface of that half. The rings are full in \
+these ranges: RICH1 30 to 101 (L) and 169 to 225 (H), RICH2 12 to 34 (L) and \
+46 to 108 (H).\r\nBefore: RICH1 30,60,90,115,150,180,210,240 and \
+0,70,140,210,280; RICH2 5,15,25,35,50,70,90,115 and 0,25,50,75,95. \
+*)\r\nIf[sourceType==\"manyTracks\",\r\n  If[iRICH==1,\r\n    \
+theThetaBaseThrdDim=(1000*minAcc/100)+{0,67.5,135,202.5,270};\r\n    \
+theThetaBaseTrnsvrs=(1000*minAcc/100)+{30,53,76,99,171,189,207,225}\r\n  \
+];\r\n  If[iRICH==2,\r\n    \
+theThetaBaseThrdDim=(1000*minAcc/100)+{0,22.5,45,67.5,90};\r\n    \
+theThetaBaseTrnsvrs=(1000*minAcc/100)+{12,19,26,33,48,68,88,108}\r\n  \
+]\r\n];\r\n(* theThetas: the tracks, {thetaTrnsvrs, thetaThrdDim} in rad, the \
+order of CherenkovPhotonsXYTrack (2026-12-30: it was the opposite; the tracks \
+and their sequence are the same) \
 *)\ntheThetas=N@Flatten[Outer[{#2,#1}&,theThetaBaseThrdDim/1000,theThetaBaseT\
 rnsvrs/1000],1];\nPrint@ListPlot[Sort@Map[Norm,theThetas],Filling->Axis,Mesh-\
->All,Joined->True];\n(* without the tracks along the beam line (closer than \
-minAcc) and those out of the acceptance \
-*)\ntheThetas=Select[theThetas,(Norm[#]>=(minAcc+1/1000)&&#[[1]]<=maxTrnsvrs&\
-&#[[2]]<=maxThrdDim)&];\ntheThetas=Sort[Sort[theThetas,(#1[[1]]>#2[[1]])&],(#\
-1[[2]]<#2[[2]])&];\nPrint[\" number of tracks of the gun: \
+>All,Joined->True];\n(* only the tracks in the acceptance, and never the \
+track along the beam line, {0, 0}: it is not physical, the colliding protons \
+run there (owner, 2027-01-02).\r\nEvery angle has 0.2 mrad more, so that \
+track is at 0.3 mrad from the beam line: it is below the limit of 1 mrad \
+(0.001 rad).\r\nBefore, all the tracks closer than 21 mrad to the beam line \
+were left out; now only {0, 0} \
+*)\r\ntheThetas=Select[theThetas,(Norm[#]>=0.001&&#[[1]]<=maxTrnsvrs&&#[[2]]<\
+=maxThrdDim)&];\r\ntheThetas=Sort[Sort[theThetas,(#1[[1]]>#2[[1]])&],(#1[[2]]\
+<#2[[2]])&];\nPrint[\" number of tracks of the gun: \
 \",Length[theThetas]];\nplot=Graphics[{PointSize[0.06],Red,Point[Map[Reverse,\
 theThetas]]},\nPlotLabel->\" Grid of track angles (mrad) \\n ascissa: \
 ThrdDim/Ortho == {HOR if RICH1}||{VER if RICH2} \\n ordinate: Trnsvers/Along \
@@ -19433,8 +19442,8 @@ TRACK AND ITS CHERENKOV PHOTONS AT FIXED AZIMUTH\"" :> NotebookFind[
    "PaperSize" -> {Automatic, Automatic}}, PrivateNotebookOptions -> 
   {"FileOutlineCache" -> False, "SafeFileOpen" -> "IgnoreCache"}, 
  TaggingRules -> <|"RICHRunOptions" -> <|"usePanel" -> True, "iRICH" -> 1, 
-     "whichOptics" -> "LHCb22Upg1", "sourceType" -> "manyTracks", 
-     "theSensor" -> "MAPMT22", "resonate" -> False, 
+     "whichOptics" -> "LHCb35Upg2Split", "sourceType" -> "manyTracks", 
+     "theSensor" -> "MPPCHPK", "resonate" -> False, 
      "propagateSystemYes" -> False, "turboTraceYes" -> True, 
      "debugPrintEnabledFlag" -> False, "numQuantiles" -> 7, 
      "addTag" -> "splitCheck", "whichDetector" -> "LHCb-RICH2", 
