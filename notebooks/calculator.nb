@@ -5297,19 +5297,18 @@ formula); they widen sigma1(gamma) and the search band and move the ring \
 centre (docs/calculator-formulas/calculator-formulas.pdf, section \
 7)*)\n(*2027-01-01: the chromatic fit of the experiment is set by \
 setChromaFit, called by doCalcAllExperiment; \
-theExperiment[\"chromaFitSaved\"] is True if it is a fit saved by \
-CHROMATICA*)\n(*RICH2 without a saved fit: the typed fit is the RICH1 one \
-(betaZero=0.9985 is below the RICH2 threshold beta=0.99955), so with \
-useChromaticRatioOneForRICH2=True these experiments (tag R2...) use ratio=1; \
-both switches are set in the useChromaticRatioOne \
-cell*)\nIf[TrueQ[useChromaticRatioOne]||TrueQ[TrueQ[useChromaticRatioOneForRI\
-CH2]&&isRICH2Experiment[theExperiment]&&!TrueQ[theExperiment[\"chromaFitSaved\
-\"]]],\nchromaRatio=(1&),\nIf[\n!NumericQ[N[sigmaTotSnglPhEvolutionWithGammaR\
-atio[theGamma]/.q_Quantity:>QuantityMagnitude[q]]]||\nMemberQ[DownValues[sigm\
-aTotSnglPhEvolutionWithGammaRatio],_:>1],\nPrint[\"doCalcSignificance \
-stopped: the chromatic model sigmaTotSnglPhEvolutionWithGammaRatio is not \
-defined (or is the old ratio=1 fallback): evaluate the CHROMATICA model cell \
-first, or set \
+theExperiment[\"chromaFitSaved\"] is True if it is a saved fit*)\n(*RICH2 \
+without a saved fit: the typed fit is the RICH1 one (betaZero=0.9985 is below \
+the RICH2 threshold beta=0.99955), so these experiments (tag R2...) always \
+use ratio=1 (2027-01-02: before, only with the switch \
+useChromaticRatioOneForRICH2, now \
+removed)*)\nIf[TrueQ[useChromaticRatioOne]||(isRICH2Experiment[theExperiment]\
+&&!TrueQ[theExperiment[\"chromaFitSaved\"]]),\nchromaRatio=(1&),\nIf[\n!Numer\
+icQ[N[sigmaTotSnglPhEvolutionWithGammaRatio[theGamma]/.q_Quantity:>QuantityMa\
+gnitude[q]]]||\nMemberQ[DownValues[sigmaTotSnglPhEvolutionWithGammaRatio],_:>\
+1],\nPrint[\"doCalcSignificance stopped: the chromatic model \
+sigmaTotSnglPhEvolutionWithGammaRatio is not defined (or is the old ratio=1 \
+fallback): evaluate the CHROMATICA model cell first, or set \
 useChromaticRatioOne=True\"];\nReturn[Failure[\"ChromaticModelMissing\",<|\"M\
 essageTemplate\"->\"sigmaTotSnglPhEvolutionWithGammaRatio is not defined: \
 evaluate the CHROMATICA model cell first, or set \
@@ -5587,8 +5586,8 @@ Last[sameSensor],fits=!={},Last[fits],True,None]\n];", "Input", PageWidth :>
                 Infinity, NumberMarks -> False, ExpressionUUID -> 
                 "89f916bc-155c-409f-8412-2929057897c6"], Cell["(*2027-01-01: \
 sets the chromatic fit of an experiment, called by doCalcAllExperiment: the \
-saved fit; without it, the typed one for RICH1, and ratio=1 for RICH2 \
-(useChromaticRatioOneForRICH2). It gives True if a saved fit is \
+saved fit; without it, the typed one for RICH1, and ratio=1 for RICH2. It \
+gives True if a saved fit is \
 used*)\nClearAll[setChromaFit];\nsetChromaFit[tag_String]:=Module[{saved=save\
 dChromaFit[tag]},\ntheChromaFitParameters=If[saved===None,theChromaFitTyped,s\
 aved];\nClearAll[chromaEvolutionWithGamma];(*the fit cell of CHROMATICA \
@@ -5598,11 +5597,9 @@ experiment*)\nchromaEvolutionWithGamma[\[Gamma]_]:=theChromaFitParameters[\"b\
 taZero\"]);\nPrint[\"chromatic fit of \",tag,\": \
 \",Which[\nTrueQ[useChromaticRatioOne],\"not used, ratio=1 \
 (useChromaticRatioOne)\",\nsaved=!=None,\"saved fit \"<>saved[\"file\"]<>\" \
-of \
-\"<>saved[\"date\"],\nTrueQ[useChromaticRatioOneForRICH2]&&StringStartsQ[tag,\
-\"R2\"],\"no saved fit, ratio=1 (useChromaticRatioOneForRICH2)\",\nTrue,\"no \
-saved fit, typed fit (RICH1, MPPC \
-HPK)\"\n]];\nIf[saved=!=None&&!StringEndsQ[saved[\"detector and \
+of \"<>saved[\"date\"],\nStringStartsQ[tag,\"R2\"],\"no saved fit, ratio=1 \
+(RICH2: the typed fit is the one of RICH1)\",\nTrue,\"no saved fit, typed fit \
+(RICH1, MPPC HPK)\"\n]];\nIf[saved=!=None&&!StringEndsQ[saved[\"detector and \
 sensor\"],\"-\"<>experimentTable[tag][\"sensor\"]],\nPrint[\"   NOTE: this \
 fit was made with \",saved[\"detector and sensor\"],\", the sensor of the \
 experiment is \
@@ -5719,27 +5716,23 @@ panel value; otherwise the value written \
 here.*)\nuseChromaticRatioOne=RICHCalculatorOption[\"useChromaticRatioOne\",F\
 alse];\nIf[TrueQ[useChromaticRatioOne],\nbigBanner[\"TEMPORARY: \
 useChromaticRatioOne=True ==>> doCalcSignificance uses ratio=1 (gamma -> \
-infinity approximation)\"]\n];\n(*2027-01-01: RICH2 experiments (tag R2...) \
-without a saved chromatic fit only: the typed fit theChromaFitTyped is the \
-RICH1 one (betaZero=0.9985 is below the RICH2 threshold beta=0.99955); with \
-useChromaticRatioOneForRICH2=True doCalcSignificance uses ratio=1 for them. \
-An experiment with a saved fit uses its \
-fit.*)\nuseChromaticRatioOneForRICH2=RICHCalculatorOption[\"useChromaticRatio\
-OneForRICH2\",True];\nClearAll[isRICH2Experiment];\nisRICH2Experiment[theExpe\
-riment_Association]:=StringQ[Lookup[theExperiment,\"tag\",None]]&&StringStart\
-sQ[theExperiment[\"tag\"],\"R2\"];\nisRICH2Experiment[_]:=False;\nIf[TrueQ[us\
-eChromaticRatioOneForRICH2]&&!TrueQ[useChromaticRatioOne],\nbigBanner[\"TEMPO\
-RARY: useChromaticRatioOneForRICH2=True ==>> doCalcSignificance uses ratio=1 \
-for the RICH2 experiments without a saved chromatic fit\"]\n];", "Input", 
-               PageWidth :> Infinity, NumberMarks -> False, CellTags -> 
-                {"i:3", "i:4"}, ExpressionUUID -> 
-                "91b39adc-476b-4490-8ea1-6a87a8380bb6"]}, Open]], 
-           Cell[CellGroupData[{Cell["significance functions", "Section", 
-               ExpressionUUID -> "61dc43ab-b9ae-184d-9e25-8e83d74393ea"], 
-              Cell["ClearAll[loop];\n\n(*explicit context; does not overwrite \
-the global resSign*)\n(*2026-12-01: doCalcSignificance returns its results by \
-name; loop gives the values as a list, in the same order as before (the \
-columns of sbnScan: \
+infinity approximation)\"]\n];\n(*RICH2 experiments (tag R2...): without a \
+saved chromatic fit they always use ratio=1, because the typed fit \
+theChromaFitTyped is the RICH1 one (betaZero=0.9985 is below the RICH2 \
+threshold beta=0.99955). 2027-01-02: the switch useChromaticRatioOneForRICH2 \
+is \
+removed*)\nClearAll[isRICH2Experiment];\nisRICH2Experiment[theExperiment_Asso\
+ciation]:=StringQ[Lookup[theExperiment,\"tag\",None]]&&StringStartsQ[theExper\
+iment[\"tag\"],\"R2\"];\nisRICH2Experiment[_]:=False;", "Input", PageWidth :> 
+                Infinity, NumberMarks -> False, CellTags -> {"i:3", "i:4"}, 
+               ExpressionUUID -> "91b39adc-476b-4490-8ea1-6a87a8380bb6"]}, 
+             Open]], Cell[CellGroupData[{Cell["significance functions", 
+               "Section", ExpressionUUID -> 
+                "61dc43ab-b9ae-184d-9e25-8e83d74393ea"], Cell["ClearAll[loop]\
+;\n\n(*explicit context; does not overwrite the global \
+resSign*)\n(*2026-12-01: doCalcSignificance returns its results by name; loop \
+gives the values as a list, in the same order as before (the columns of \
+sbnScan: \
 idSBN1..idSBN6)*)\nloop[theExperiment_Association,g_:gammaMax]:=With[{r=doCal\
 cSignificance[theExperiment,False,g]},If[AssociationQ[r],Values[r],r]];", 
                "Input", CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
@@ -27168,9 +27161,9 @@ FOR RICH 2 - Approx for Cherenkov angle\"" :> NotebookFind[
      "doAllRichCalcFlag" -> True, "numSim" -> 10000, 
      "richYieldCacheMode" -> "Refresh", "richYieldParallel" -> True, 
      "yieldInputsLinked" -> True, "pMinTargetSignificance" -> 3, 
-     "useChromaticRatioOne" -> False, "useChromaticRatioOneForRICH2" -> True, 
-     "experimentTags" -> {"R2H-upg2-lappd", "R1H-upg2-lappd"}, 
-     "viewTag" -> "R1L-upg2-f141-p13-DNI05", "viewOpen" -> False, 
+     "useChromaticRatioOne" -> False, "experimentTags" -> 
+      {"R2H-upg2-lappd", "R1H-upg2-lappd"}, "viewTag" -> 
+      "R1L-upg2-f141-p13-DNI05", "viewOpen" -> False, 
      "stopAfterSetup" -> True, "open: background and noise references" -> 
       False, "open: resolution: focusing term and band" -> False, 
      "open: numerics" -> True, "open: optics and sensor factors" -> False, 

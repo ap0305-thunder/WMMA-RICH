@@ -30,7 +30,7 @@
       set in the panel in TaggingRules -> "RICHCalculatorInputs" (only the inputs that are set)
     - switches: each cell that sets one reads it with RICHCalculatorOption[key, value written in the cell]
       (doAllRichCalcFlag, numSim, richYieldCacheMode, richYieldParallel, yieldInputsLinked,
-      pMinTargetSignificance, useChromaticRatioOne, useChromaticRatioOneForRICH2, experimentTags, debugPrintEnabledFlag)
+      pMinTargetSignificance, useChromaticRatioOne, experimentTags, debugPrintEnabledFlag)
     - input data: each typed value listed in $RICHCalculatorInputGroups is read where it is set, with
       RICHCalculatorInput[name, value written in the cell]; an empty field in the panel means "the written value".
       Calculated values are not settable: N, sigma_chr and n come from calcRICHYield (yieldInputsLinked),
@@ -98,7 +98,6 @@ $RICHCalculatorOptionDefaults = <|
   "yieldInputsLinked" -> True,
   "pMinTargetSignificance" -> 5,
   "useChromaticRatioOne" -> False,
-  "useChromaticRatioOneForRICH2" -> True,
   "debugPrintEnabledFlag" -> False,(*2026-12-01: print diagnostics (debugPrint, debugPrintD)*)
   "experimentTags" -> {"R1L-upg1", "R1H-upg1", "R2L-upg1", "R2H-upg1", "R1L-upg2"},
   "viewTag" -> "R1L-upg2",
@@ -106,7 +105,7 @@ $RICHCalculatorOptionDefaults = <|
 |>;
 (*keys that are switches of the cells (the others belong to the panel)*)
 switchKeys = {"doAllRichCalcFlag", "numSim", "richYieldCacheMode", "richYieldParallel", "yieldInputsLinked",
-  "pMinTargetSignificance", "useChromaticRatioOne", "useChromaticRatioOneForRICH2", "experimentTags", "debugPrintEnabledFlag"};
+  "pMinTargetSignificance", "useChromaticRatioOne", "experimentTags", "debugPrintEnabledFlag"};
 
 (* ============================== INPUT DATA ============================== *)
 (*unit: the unit of the panel field when the written value is a Quantity (or a list of Quantities); None when the
@@ -233,7 +232,7 @@ panelInputs[] := With[{nb = calculatorNotebook[]},
 
 (*validation of a switch value: the value, or $Failed*)
 validValue[k : ("doAllRichCalcFlag" | "richYieldParallel" | "yieldInputsLinked" | "useChromaticRatioOne" |
-    "useChromaticRatioOneForRICH2" | "debugPrintEnabledFlag"), v_] := If[BooleanQ[v], v, $Failed];
+    "debugPrintEnabledFlag"), v_] := If[BooleanQ[v], v, $Failed];
 validValue["numSim", v_] := If[NumericQ[v] && v >= 1 && Round[v] == v, Round[v], $Failed];
 validValue["richYieldCacheMode", v_] := If[MemberQ[{"Use", "Refresh", "Off"}, v], v, $Failed];
 validValue["pMinTargetSignificance", v_] := If[NumericQ[v] && v > 0, v, $Failed];
@@ -782,10 +781,8 @@ panelTemplate[] := (With[{
           Style["no printout or files of the configurations", Gray]},
         {"yield inputs", Row[{cpCheck["yieldInputsLinked", "linked to calcRICHYield (yieldInputsLinked)"], cpCellNote["yieldInputsLinked"]}],
           Style["N, \[Sigma]_chr and n; TO CHECK overrides keep the typed value", Gray]},
-        {"chromatic model", Row[{cpSetter["useChromaticRatioOne", {False -> "CHROMATICA fit", True -> "ratio = 1 (\[Gamma] \[Rule] \[Infinity])"}], cpCellNote["useChromaticRatioOne"]}],
-          Style["useChromaticRatioOne", Gray]},
-        {"", Row[{cpCheck["useChromaticRatioOneForRICH2", "RICH2 without a saved fit: ratio = 1 (useChromaticRatioOneForRICH2)"], cpCellNote["useChromaticRatioOneForRICH2"]}],
-          Style["an experiment with a saved CHROMATICA fit uses it", Gray](*2027-01-01: saved fits, see setChromaFit in calculator.nb*)},
+        {"chromatic model", Row[{cpSetter["useChromaticRatioOne", {False -> "saved fit of each experiment", True -> "ratio = 1 (\[Gamma] \[Rule] \[Infinity])"}], cpCellNote["useChromaticRatioOne"]}],
+          Style["useChromaticRatioOne; RICH2 without a saved fit: ratio = 1", Gray](*2027-01-02: the switch of RICH2 is removed, see setChromaFit in calculator.nb*)},
         {"target significance", Row[{cpSetter["pMinTargetSignificance", {3, 5}], "   ", InputField[cpCtl["pMinTargetSignificance"], Number, FieldSize -> 5],
             cpCellNote["pMinTargetSignificance"]}],
           Style["pMinTargetSignificance (pMin thresholds, table and plots)", Gray]},
