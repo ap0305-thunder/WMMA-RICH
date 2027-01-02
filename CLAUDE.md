@@ -70,6 +70,8 @@ These rules are for new and changed code; old code is not rewritten only for the
   This raises one `FrontEndObject::notavail` message (expected).
 - Final results, printed or saved: round them with `roundFinal` (`src/base.wl`; 2027-01-02): 5 significant digits, or a step (0.1 mm, 0.01 mrad).
   Never inside a calculation; refractive indices and constants are exceptions.
+- Tables (sensor efficiencies, ...): read them with `interpolateInRange[func, x]` (`src/base.wl`; 2027-01-02): outside the range of the table, the value
+  at its nearest end, never an extrapolation.
 - Output paths: `RICHOutputPath[...]`, `RICHBackupPath[...]`; per-user choice with `configureRICHPaths[]`.
 - Running SETUP again in a kernel that has the project loaded clears each package's contexts before
   reading it again (myNotebookInit only when its file changed).
@@ -117,8 +119,8 @@ These rules are for new and changed code; old code is not rewritten only for the
   in `` Global` ``, not in `src/`. Ignore its last section, "work - unfinished - to ignore".
 - `calcRICHYield[rad, λ1, λ2, iRICH, sensor, length, nSamples, debug, nQuantiles]` returns the result vector named by
   `detectorResultsNames`, but it also sets globals (`wavLenMean`, ...) and fills `allDetectorResults`.
-  It samples randomly (`SeedRandom` for reproducible runs) and takes about 65 s, or 25–40 s with
-  `Block[{Print = Null &, Export = (#1 &)}, ...]`. `RICHSimYield` (`src/RICHSimYield.wl`) runs it that way, seeded,
+  It samples randomly (`SeedRandom` for reproducible runs) and takes about 10 s with
+  `Block[{Print = Null &, Export = (#1 &)}, ...]` (2027-01-02; 40 to 55 s before). `RICHSimYield` (`src/RICHSimYield.wl`) runs it that way, seeded,
   and returns its results by name and its efficiency tables as data.
 - Simulation (`RICHSim*.wl`, design in `docs/SIMULATION_DESIGN.md`): the core packages (`RICHSimCore`, `RICHSimTrack`,
   `RICHSimEmission`, `RICHSimOptics`, `RICHSimSensor`, the event loop of `RICHSimEvent`) follow the rules of its §2,
@@ -168,7 +170,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
   - the newest `allOutputShrt-*.xlsx` in the output folder against that reference run.
 - `YieldRegression.wlt`: seeded `calcRICHYield` for RICH1 C4F10 + MAPMT22, RICH2 CF4 + MAPMT22 and
   RICH1 C4F10 + MPPCHPK against `tests/reference/yield.wl` (1e-6 relative; σ_chr 7 %).
-- `BaseTests.wlt` (also in `-quick`): `roundFinal` and the general functions corrected on 2027-01-02 (`base.wl`, `statDataAnal.wl`, air index).
+- `BaseTests.wlt` (also in `-quick`): `roundFinal`, `interpolateInRange` and the general functions corrected on 2027-01-02 (`base.wl`, `statDataAnal.wl`, air index).
 - `SimTests.wlt` (also in `-quick`): the simulation packages; `RICHSimGasMedium` (the radiator index fixed
   from gas, p and T) against the formulas of `inputDataForRICH.wl`; `RICHSimYield` input checks; core, experiment
   registry (against `src/detectors.wl`), run configuration and empty events.

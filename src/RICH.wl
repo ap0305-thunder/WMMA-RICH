@@ -492,8 +492,6 @@ Export[Global`RICHOutputPath["chrErrLimitsVersusMomentum-"<>fileNameTagRichRad<>
 generatePhotonEnergy[rich`num_,minEne_:\[Epsilon][\[Lambda]MaxRef],maxEne_:\[Epsilon][\[Lambda]MinRef]]:=Module[{rich`w,photonEnergies,solReNorma,p,q},
 myNotebookInit`bigBanner[" SIMULATION - bad to fix ..... "];
 miniBanner[" USING HERE THE DATA FROM LAST RUN OF calcDetectedPhotons "];
-Off[InterpolatingFunction::dmval];
-Off[FindRoot::lstol];
 rich`Private`debugPrint[" minEne = ",minEne," --- maxEne = ",maxEne];
 If[(normalizedInterpolatedIntegratedYieldEne[maxEne]!=1)||(normalizedInterpolatedIntegratedYieldEne[minEne]!=0)
 ,
@@ -512,8 +510,10 @@ Print[" INFO - renorma - no renorma "];
 reNormaNormalizedInterpolatedIntegratedYieldEne[\[Epsilon]_]=normalizedInterpolatedIntegratedYieldEne[\[Epsilon]]
 ];
 photonEnergies={};
+(*2027-01-02: Method->"Brent", a search between minEne and maxEne. Before, the search started in the middle, and where the yield curve is flat there (sensor TB2021A) it did not move: all the photons had the same energy. The message FindRoot::lstol was switched off*)
 photonEnergies=rich`w/.FindRoot[
-(reNormaNormalizedInterpolatedIntegratedYieldEne[rich`w])==#,{rich`w,(minEne+maxEne)/2,minEne,maxEne}
+(reNormaNormalizedInterpolatedIntegratedYieldEne[rich`w])==#,{rich`w,minEne,maxEne}
+,Method->"Brent"
 ,WorkingPrecision->MachinePrecision
 ,PrecisionGoal->7
 ,AccuracyGoal->7
@@ -521,8 +521,6 @@ photonEnergies=rich`w/.FindRoot[
 debugPrintD@MinMax[photonEnergies];
 debugPrintD@MinMax[\[Lambda][photonEnergies]];
 Print@Histogram@\[Lambda][photonEnergies];
-On[InterpolatingFunction::dmval];
-On[FindRoot::lstol];
 Return[photonEnergies];
 ];
 
@@ -1169,7 +1167,7 @@ plotInterpolatedIntegratedYieldEne,plotInterpolatedIntegratedYieldLam,
 plotNormalizedInterpolatedIntegratedYieldEne,plotNormalizedInterpolatedIntegratedYieldLam,
 deltaEneNIntegration,deltaLamNIntegration,
 thisTotEff,
-numBins,overallIntegratedPDEEne,overallIntegratedPDELam,
+numBins,stepYield,overallIntegratedPDEEne,overallIntegratedPDELam,
 localHisto,wp,tmpRes,
 epsRaw
 },
@@ -1201,9 +1199,6 @@ Print[fileNameTag="RICH"<>ToString[whichRICH]<>"-"<>ToString[rad]<>"-"<>ToString
 If[(maxEne-minEne)<0,Print["ERROR"];Return[]];
 
 miniBanner[" USE ENERGY NOT WavLen TO AVOID JACOBIANS "];
-miniBanner[" Temporarily disable in routine: InterpolatingFunction warnings "];
-Off[InterpolatingFunction::dmval];
-Off[NIntegrate::slwcon];
 (**)
 minEne0=1;(*large range extremum for interpolation*)
 maxEne0=7;(*large range extremum for interpolation*)
@@ -1414,7 +1409,7 @@ AxesLabel->labelEffVsEv,
 PlotRange->{{minEne0,maxEne0},{0,1}}];
 (**)
 pdeEffEnergyFunction=SetPrecision[Interpolation[pdeEffEnergyData],wp];
-plotPdeEffEnergyFunction=Plot[window[rich`z,minEne,maxEne]*pdeEffEnergyFunction[rich`z],{rich`z,minEne0,maxEne0},
+plotPdeEffEnergyFunction=Plot[window[rich`z,minEne,maxEne]*interpolateInRange[pdeEffEnergyFunction,rich`z],{rich`z,minEne0,maxEne0},
 Epilog->{Map[Point,pdeEffEnergyData]},
 PlotLabel->StringJoin[rich`title,"Efficiency versus Energy - function "],
 GridLines->Automatic,
@@ -1437,7 +1432,7 @@ AxesLabel->labelEffVsNm,
 PlotRange->{{minLam0,maxLam0},{0,1}}];
 (**)
 pdeEffWavLenFunction=SetPrecision[Interpolation[pdeEffWavLenData],wp];
-plotPdeEffWavLenFunction=Plot[window[rich`z,minLam,maxLam]*pdeEffWavLenFunction[rich`z],{rich`z,minLam0,maxLam0},
+plotPdeEffWavLenFunction=Plot[window[rich`z,minLam,maxLam]*interpolateInRange[pdeEffWavLenFunction,rich`z],{rich`z,minLam0,maxLam0},
 Epilog->{Map[Point,pdeEffWavLenData]},
 PlotLabel->StringJoin[rich`title,"Efficiency versus WavLen - function "],
 GridLines->Automatic,
@@ -1454,7 +1449,11 @@ rich`Private`debugPrint@plotPdeEffWavLenFunction;
 rich`Private`debugPrint[miniBanner[" Energy // BELOW: SPECTRUM FOR HIGH-MOMENTUM TRACKS ONLY !!! beta=1 "]];
 sinSquaredThetaSatEnergy[sE_]:=Max[0,(1-1/(refrIndex[\[Lambda][sE]])^2)];
 (*energy dependent factors*)
-gE[sE_?NumericQ]:=SetPrecision[Max[0,pdeEffEnergyFunction[sE]*(averageMirrorReflectivityFunctionEnergy[sE])^2],wp];
+(*2027-01-02: outside minEne...maxEne gE is 0 and no table is read. Before, the tables were extrapolated there, and the message InterpolatingFunction::dmval was switched off*)
+gE[sE_?NumericQ]:=If[sE<minEne||sE>maxEne,
+  0,
+  SetPrecision[Max[0,interpolateInRange[pdeEffEnergyFunction,sE]*(averageMirrorReflectivityFunctionEnergy[sE])^2],wp]
+];
 (* Total yield per meter *)
 fE[sE_?NumericQ]:=SetPrecision[window[sE,minEne,maxEne]*theChrYieldConstant*thisTotEff*sinSquaredThetaSatEnergy[sE]*gE[sE],wp];
 (*--------------------------------------------------------------------------------*)
@@ -1476,7 +1475,11 @@ rich`Private`debugPrint[plotSinSquaredThetaSatEnergy];
 rich`Private`debugPrint[miniBanner[" WavLen // BELOW: SPECTRUM FOR HIGH-MOMENTUM TRACKS ONLY !!! beta=1 "]];
 sinSquaredThetaSatWavLen[sL_]:=Max[0,(1-1/(refrIndex[sL])^2)];
 (*energy dependent factors*)
-gL[sL_?NumericQ]:=SetPrecision[Max[0,pdeEffWavLenFunction[sL]*(averageMirrorReflectivityFunctionWavLen[sL])^2],wp];
+(*2027-01-02: as gE: outside minLam...maxLam it is 0 and no table is read*)
+gL[sL_?NumericQ]:=If[sL<minLam||sL>maxLam,
+  0,
+  SetPrecision[Max[0,interpolateInRange[pdeEffWavLenFunction,sL]*(averageMirrorReflectivityFunctionWavLen[sL])^2],wp]
+];
 (* Total yield per meter *)
 (* MULTIPLY BY theConstantWavLenFromToEnergy AND DIVIDE BY WavLen SQUARE *)fL[sL_?NumericQ]:=SetPrecision[window[sL,minLam,maxLam]*theConstantWavLenFromToEnergy*theChrYieldConstant*thisTotEff*sinSquaredThetaSatWavLen[sL]*gL[sL]/sL^2,wp];
 (*--------------------------------------------------------------------------------*)
@@ -1532,10 +1535,15 @@ myNotebookInit`bigBanner[" integral yield function \!\(\*StyleBox[\"per\",Backgr
 (*--------------------------------------------------------------------------------*)
 (* USE TABLE AND THE INTERPOLATE, AS I DID NOT MANAGE WITH FUNCTION DEFINED BY NINTEGRATE... *)
 Print[" slow calc... be patient... "];
-integratedYieldEne=EchoTiming@Table[{rich`Private`s,
-NIntegrate[fE[sE],{sE,minEne,rich`Private`s},MaxRecursion->200,WorkingPrecision->wp,AccuracyGoal->7]
-},
-{rich`Private`s,minEne,maxEne,deltaEneNIntegration}];
+(*2027-01-02: one integral for each step, added to the sum of the steps before. Before, each integral started again from minEne: slower, and some converged badly (message NIntegrate::slwcon, switched off)*)
+integratedYieldEne=Table[{minEne+(k-1)*deltaEneNIntegration,0},{k,1,numBins+1}];
+EchoTiming[
+  Do[
+    stepYield=NIntegrate[fE[sE],{sE,integratedYieldEne[[k-1,1]],integratedYieldEne[[k,1]]},MaxRecursion->200,WorkingPrecision->wp,AccuracyGoal->7];
+    integratedYieldEne[[k,2]]=integratedYieldEne[[k-1,2]]+stepYield,
+    {k,2,numBins+1}
+  ]
+];
 rich`Private`debugPrint[" === Total integrated yield (via ene calculation) {s (eV), \!\(\*SubsuperscriptBox[\(\[Integral]\), \(-\[Infinity]\), \(s\)]\)\[Placeholder]\[DifferentialD]\[Placeholder]}  ",nfPad[TableForm[1.0*integratedYieldEne],10,3,13]];
 interpolatedIntegratedYieldEne=SetPrecision[Interpolation[integratedYieldEne],wp];
 rich`Private`debugPrint[" interpolatedIntegratedYieldEne :         ",interpolatedIntegratedYieldEne];
@@ -1556,9 +1564,15 @@ myNotebookInit`bigBanner[" integral yield function \!\(\*StyleBox[\"per\",Backgr
 (*--------------------------------------------------------------------------------*)
 (* USE TABLE AND THE INTERPOLATE, AS I DID NOT MANAGE WITH FUNCTION DEFINED BY NINTEGRATE... *)
 Print[" slow calc... be patient... "];
-integratedYieldLam=EchoTiming@Table[{rich`Private`s,
-NIntegrate[fL[sL],{sL,minLam,rich`Private`s},MaxRecursion->200,WorkingPrecision->wp,AccuracyGoal->7]},
-{rich`Private`s,minLam,maxLam,deltaLamNIntegration}];
+(*2027-01-02: one integral for each step, added to the sum of the steps before. Before, each integral started again from minLam: slower, and some converged badly (message NIntegrate::slwcon, switched off)*)
+integratedYieldLam=Table[{minLam+(k-1)*deltaLamNIntegration,0},{k,1,numBins+1}];
+EchoTiming[
+  Do[
+    stepYield=NIntegrate[fL[sL],{sL,integratedYieldLam[[k-1,1]],integratedYieldLam[[k,1]]},MaxRecursion->200,WorkingPrecision->wp,AccuracyGoal->7];
+    integratedYieldLam[[k,2]]=integratedYieldLam[[k-1,2]]+stepYield,
+    {k,2,numBins+1}
+  ]
+];
 rich`Private`debugPrint[" === Total integrated yield (via lam calculation) {\[Lambda] (nm), \!\(\*SubsuperscriptBox[\(\[Integral]\), \(-\[Infinity]\), \(\[Lambda]\)]\)\[Placeholder]\[DifferentialD]\[Placeholder]}  ",nfPad[TableForm[1.0*integratedYieldLam],10,3,13]];
 interpolatedIntegratedYieldLam=SetPrecision[Interpolation[integratedYieldLam],wp];
 rich`Private`debugPrint[" interpolatedIntegratedYieldLam :         ",interpolatedIntegratedYieldLam];
@@ -1579,18 +1593,17 @@ myNotebookInit`bigBanner["fully Weighted Mean/Median via both Ene and Lam"];
 (* 2026-12-15: computed whatever the debug flag. It is in the result vector of calcRICHYield
    ("energyMedian @detection fully weighted (eV)"), which held the undefined symbol medianDetEnergy,
    or the value of an earlier debug run, when debug was off. Only the print stays in debug mode. *)
-medianDetEnergy=Round[sE/.FindRoot[normalizedInterpolatedIntegratedYieldEne[sE]==1/2,{sE,(minEne+maxEne)/2,minEne,maxEne}],epsRaw];
+(* 2027-01-02: Method->"Brent", as in generatePhotonEnergy *)
+medianDetEnergy=Round[sE/.FindRoot[normalizedInterpolatedIntegratedYieldEne[sE]==1/2,{sE,minEne,maxEne},Method->"Brent"],epsRaw];
 If[rich`Private`debugPrintEnabledFlag==True,
 printD@nf1@medianDetEnergy
 ];
 (**)
-medianDetWavLen=Round[sL/.FindRoot[normalizedInterpolatedIntegratedYieldLam[sL]==1/2,{sL,(minLam+maxLam)/2,minLam,maxLam}],epsRaw];
+medianDetWavLen=Round[sL/.FindRoot[normalizedInterpolatedIntegratedYieldLam[sL]==1/2,{sL,minLam,maxLam},Method->"Brent"],epsRaw];
 printD@nf1@medianDetWavLen;
 (**)
 printD[nf[refrIndex[medianDetWavLen],12,8]];
 (**)
-On[InterpolatingFunction::dmval];
-On[NIntegrate::slwcon];
 
 (*skip the eff0: in  the summary they jsut make confusion...*)
 allTheEfficiencies[sensor]={

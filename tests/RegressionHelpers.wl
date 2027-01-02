@@ -73,7 +73,7 @@ LoadProjectForTests[] := Module[{},
 
 YieldResult[config : {rad_String, iRICH_Integer, sensor_String}] := YieldResult[config] = Module[
   {res, names, a},
-  (* Print and Export are switched off: the run takes 25-40 s instead of about 65 s and writes no files *)
+  (* Print and Export are switched off: the run takes about 10 s (2027-01-02) and writes no files *)
   res = Quiet @ Block[{Print = Null &, Export = (#1 &)},
     SeedRandom[$YieldSeed];
     rich`calcRICHYield[rad, 200, 700, iRICH, sensor, 0, 1000, False]

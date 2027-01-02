@@ -94,8 +94,9 @@ their Wolfram Save As baselines. Rebuild or check a source with:
   calculator results of a reference run (`tests/reference/calculator-run.wl`) reproduced by
   `tools/calculator-formulas/CalculatorFormulas.wl`, and the newest `allOutputShrt-*.xlsx`
   in the output folder compared with that reference run.
-- `YieldRegression.wlt` (about 2 minutes): `calcRICHYield` for RICH1 C4F10 + MaPMT,
-  RICH2 CF4 + MaPMT and RICH1 C4F10 + MPPC, seeded, against `tests/reference/yield.wl`.
+- `YieldRegression.wlt` (about 1 minute): `calcRICHYield` for RICH1 C4F10 + MaPMT,
+  RICH2 CF4 + MaPMT and RICH1 C4F10 + MPPC, seeded, against `tests/reference/yield.wl`; the photon
+  energies with the sensor of the 2021 test beam.
 
 ```powershell
 wolframscript -file tests\RunTests.wls          # all tests, exit code 1 on failure

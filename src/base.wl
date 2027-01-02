@@ -146,6 +146,7 @@ vLookup::usage="vLookup";
 vSum::usage="vSum";
 valPlusMinus::usage="valPlusMinus";
 variableize::usage="variableize";
+interpolateInRange::usage="interpolateInRange[func,x] gives the value at x of a table func (an InterpolatingFunction); outside the range of the table, the value at its nearest end. No extrapolation.";
 window::usage="window";
 
 
@@ -397,6 +398,19 @@ edge[x_,low_,upp_]:=ResourceFunction["SmoothStep"][x,{low,upp}]
 
 (* ::Input::Initialization:: *)
 window[s_,x1_,x2_]:=UnitBox[s/(x2-x1)-(x1+x2)/2/(x2-x1)]
+
+
+(* ::Input::Initialization:: *)
+(* 2027-01-02: interpolateInRange, to read a table without extrapolation (and without the message InterpolatingFunction::dmval).
+   Input:   func, the table: an InterpolatingFunction of one variable, as made by Interpolation;  x, a number.
+   Output:  the value of the table at x; if x is outside the range of the table, the value at the nearest end.
+   Example: table=Interpolation[{{1,10.},{2,20.},{3,30.},{4,40.}}];  interpolateInRange[table,2.5] -> 25.,  interpolateInRange[table,7] -> 40. *)
+ClearAll[interpolateInRange];
+interpolateInRange[func_,x_]:=Module[{range,xInside},
+  range=First[func["Domain"]];
+  xInside=Clip[x,range];
+  func[xInside]
+];
 
 
 (* ::Input::Initialization:: *)

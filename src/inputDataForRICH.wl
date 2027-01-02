@@ -323,7 +323,8 @@ allDataRaw=DeleteDuplicates[Join[additionalFakeData,allDataRaw]];
 allDataRaw=Sort[allDataRaw,#1[[1]]<#2[[1]]&];
 allData=Round[MovingAverage[allDataRaw,movAverage],0.001];
 func=Interpolation[allData];
-debugMakePlotsPrint@Plot[func[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,xDataPlotRangeMin,xDataPlotRangeMax},AxesLabel->labelEffVsNm];
+(*2027-01-02: the plot only in the range of the table*)
+debugMakePlotsPrint@Plot[func[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,allData[[1,1]],allData[[-1,1]]},AxesLabel->labelEffVsNm];
 debugMakePlotsPrint@ListPlot[{Style[allDataRaw,Red],Style[allData,Green]},PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},All}];
 debugDoVerbose["False"]
 ,
@@ -332,7 +333,8 @@ allDataRaw=DeleteDuplicates[Join[additionalFakeData,allDataRaw]];
 allDataRaw=Sort[allDataRaw,#1[[1]]<#2[[1]]&];
 allData=Round[MovingAverage[allDataRaw,movAverage],0.001];
 func=Interpolation[allData];
-debugMakePlotsPrint@Plot[func[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,xDataPlotRangeMin,xDataPlotRangeMax},AxesLabel->labelEffVsNm,PlotRange->{0,1}];
+(*2027-01-02: the plot only in the range of the table*)
+debugMakePlotsPrint@Plot[func[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,allData[[1,1]],allData[[-1,1]]},AxesLabel->labelEffVsNm,PlotRange->{0,1}];
 debugMakePlotsPrint@ListPlot[{Style[allDataRaw,Red],Style[allData,Green],Style[additionalFakeData,Blue]},PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,1}},AxesLabel->labelEffVsNm];
 debugDoVerbose["True"]
 ];
@@ -423,7 +425,6 @@ debugDoVerbose[" thisGraphicsInset     = ",thisGraphicsInset];
 rawDatMAPMT22={{220.98381839766935`,12.554706795254475`},{213.67252581213853`,13.042126300956511`},{204.89897470950157`,14.504384818062675`},{197.10026261826866`,15.2355140766158`},{189.54526027988678`,19.1348701222322`},{181.01541893010082`,24.009065179252758`},{172.72928733316587`,30.34551875337948`},{164.44315573623095`,37.169391833208266`},{157.13186315070013`,45.69923318299422`},{147.13976328380798`,55.20391354418433`},{140.0721804511282`,75.1881132779686`},{132.2734683598953`,91.2729569661364`},{124.71846602151344`,99.55908856307136`},{117.40717343598261`,111.5008664527717`},{106.92765406338842`,121.73667607251487`},{99.12894197215553`,128.3168393994926`},{91.33022988092264`,130.9976466808539`},{82.80038853113666`,136.11555149072552`},{74.75796668705274`,138.55264901923576`},{67.44667410152192`,144.64539284051145`},{58.91683275173595`,144.50168308766044`},{51.11812066050307`,133.92216371506626`},{43.319408569270166`,129.0479686580457`},{35.23327697233523`,117.34990052119637`},{26.74714537540029`,94.19747400034875`},{19.19214303701843`,51.79197700426994`}
 };
 (**)
-Off[InterpolatingFunction::dmval];
 WithCleanup[
 ClearAll[aaa,bbb];(*2026-12-01: aaa and bbb are the unknowns of Solve below; a value left in the kernel (the CALCULATOR BODY cell "aaa = {...}" writes inputDataForRICH`aaa, which is on $ContextPath) made a second SETUP fail here*)
 inputDataForRICH`Private`x=Map[Round,Transpose[rawDatMAPMT22][[1]]];
@@ -441,7 +442,7 @@ debugDoVerbose[lambdaMin=Min[Map[#[[1]]&,rawDatMAPMT22WavLenRaw]]];
 debugDoVerbose[lambdaMax=Max[Map[#[[1]]&,rawDatMAPMT22WavLenRaw]]];
 rawDatMAPMT22WavLen=Round[MovingAverage[rawDatMAPMT22WavLenRaw,4],0.01];
 func=Interpolation[rawDatMAPMT22WavLen];
-debugMakePlotsPrint@Plot[func[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,lambdaMin+1,lambdaMax-1},AxesLabel->labelEffVsNm];
+debugMakePlotsPrint@Plot[func[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,rawDatMAPMT22WavLen[[1,1]],rawDatMAPMT22WavLen[[-1,1]]},AxesLabel->labelEffVsNm];(*2027-01-02: only the range of the table*)
 additionalFakeData=Join[Table[{\[Lambda],0},{\[Lambda],lambdaMax+1,lambdaMaxPlot,+5}],Table[{\[Lambda],0},{\[Lambda],lambdaMin-1,lambdaMinPlot,-5}]];
 debugDoVerbose@additionalFakeData;
 rawDatMAPMT22WavLenRaw=Transpose[{lambdaData,rawDatMAPMT22Data}];
@@ -456,7 +457,6 @@ debugDoVerbose[" CLEAN DATA \n",TableForm@nf@rawDatMAPMT22WavLen];
 ,
 ClearAll[inputDataForRICH`Private`x,y,solX,solY,mapX,mapY,aaa,bbb]
 ];
-On[InterpolatingFunction::dmval];
 (**)
 
 
@@ -519,7 +519,6 @@ rawDatSIPMFBK={
 (**)
 rawDatSIPMFBK=Sort[Round[rawDatSIPMFBK,0.01],#1[[1]]<#2[[1]]&];
 (**)
-Off[InterpolatingFunction::dmval];
 WithCleanup[
 ClearAll[aaa,bbb];(*2026-12-01: aaa and bbb are the unknowns of Solve below; a value left in the kernel (the CALCULATOR BODY cell "aaa = {...}" writes inputDataForRICH`aaa, which is on $ContextPath) made a second SETUP fail here*)
 inputDataForRICH`Private`x=Map[Round,Transpose[rawDatSIPMFBK][[1]]];
@@ -537,9 +536,11 @@ debugDoVerbose[lambdaMin=Min[Map[#[[1]]&,rawDatSIPMFBKWavLenRaw]]];
 debugDoVerbose[lambdaMax=Max[Map[#[[1]]&,rawDatSIPMFBKWavLenRaw]]];
 pdeSIPMFBKWavLen=Round[MovingAverage[rawDatSIPMFBKWavLenRaw,4],0.01];
 func=Interpolation[pdeSIPMFBKWavLen];
-debugMakePlotsPrint@Plot[func[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,lambdaMin+1,lambdaMax-1}];
+debugMakePlotsPrint@Plot[func[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,pdeSIPMFBKWavLen[[1,1]],pdeSIPMFBKWavLen[[-1,1]]}];(*2027-01-02: only the range of the table*)
 (**)
-additionalFakeData=Join[Table[{\[Lambda],func[\[Lambda]]},{\[Lambda],lambdaMax+1,lambdaMaxPlot,+5}],Table[{\[Lambda],0},{\[Lambda],lambdaMin-1,lambdaMinPlot,-5}]];
+(*2027-01-02: above the last measured wavelength (698.45 nm) the efficiency is the last measured one; before, it was extrapolated. The yield changes by 0.002 %*)
+lastMeasuredEfficiency=Last[rawDatSIPMFBKWavLenRaw][[2]];
+additionalFakeData=Join[Table[{\[Lambda],lastMeasuredEfficiency},{\[Lambda],lambdaMax+1,lambdaMaxPlot,+5}],Table[{\[Lambda],0},{\[Lambda],lambdaMin-1,lambdaMinPlot,-5}]];
 debugDoVerbose@additionalFakeData;
 (**)
 rawDatSIPMFBKWavLenRaw=Transpose[{lambdaData,rawDatSIPMFBKData}];
@@ -554,7 +555,6 @@ debugDoVerbose[" CLEAN DATA \n ",TableForm@nf@pdeSIPMFBKWavLen];
 ,
 ClearAll[inputDataForRICH`Private`x,y,solX,solY,mapX,mapY,aaa,bbb]
 ];
-On[InterpolatingFunction::dmval]
 
 
 (* ::Subsubtitle::Initialization:: *)
@@ -579,17 +579,16 @@ debugDoVerbose[data];
 
 
 (* ::Input::Initialization:: *)
-Off[InterpolatingFunction::dmval];
 xDataMinPlot=\[Lambda]ThisMinRef;
 xDataMaxPlot=\[Lambda]ThisMaxRef;
 xDataPlotRangeMin=xDataMinPlot-5;
 xDataPlotRangeMax=xDataMaxPlot+5;
-typicalHPKMPPCPDE=window[inputDataForRICH`Private`x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef]*doInterpolateFromGraphicsData[200,900,0,60,69.5,375.6,109.,414.6,data,False];
-debugMakePlotsPrint@Plot[typicalHPKMPPCPDE[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,xDataPlotRangeMin,xDataPlotRangeMax},
+(*2027-01-02: typicalHPKMPPCPDE is the table alone; it is read with interpolateInRange (base.wl): outside the measured range the value at its end, not an extrapolation*)
+typicalHPKMPPCPDE=doInterpolateFromGraphicsData[200,900,0,60,69.5,375.6,109.,414.6,data,False];
+debugMakePlotsPrint@Plot[window[inputDataForRICH`Private`x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef]*interpolateInRange[typicalHPKMPPCPDE,inputDataForRICH`Private`x],{inputDataForRICH`Private`x,xDataPlotRangeMin,xDataPlotRangeMax},
 PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,100}},AxesLabel->labelEffVsNm];
-pdeMPPCHPKWavLen=Table[ {inputDataForRICH`Private`x,   Max[0,typicalHPKMPPCPDE[inputDataForRICH`Private`x]]},{inputDataForRICH`Private`x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef,5}];
+pdeMPPCHPKWavLen=Table[ {inputDataForRICH`Private`x,   Max[0,interpolateInRange[typicalHPKMPPCPDE,inputDataForRICH`Private`x]]},{inputDataForRICH`Private`x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef,5}];
 MPPCHPKEnergyData=Map[{\[Epsilon][#[[1]]],#[[2]]/100}&,pdeMPPCHPKWavLen];
-On[InterpolatingFunction::dmval];
 
 
 (* ::Subtitle:: *)
@@ -628,18 +627,17 @@ debugDoVerbose[data];
 
 (* ::Input::Initialization:: *)
 LAPPDTMCE=0.9;
-Off[InterpolatingFunction::dmval];
 xDataMinPlot=\[Lambda]ThisMinRef;
 xDataMaxPlot=\[Lambda]ThisMaxRef;
 xDataPlotRangeMin=xDataMinPlot-5;
 xDataPlotRangeMax=xDataMaxPlot+5;
-typicalLAPPDTMPDE=window[inputDataForRICH`Private`x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef]*doInterpolateFromGraphicsData[100,700,0,0.4,618,3539,452,2749,data,False];
-debugMakePlotsPrint@Plot[typicalLAPPDTMPDE[inputDataForRICH`Private`x],{inputDataForRICH`Private`x,xDataPlotRangeMin,xDataPlotRangeMax},
+(*2027-01-02: as for typicalHPKMPPCPDE: the table alone, read with interpolateInRange. Above 685.7 nm the last value of the table; before, it was extrapolated. The yield changes by 0.001 %*)
+typicalLAPPDTMPDE=doInterpolateFromGraphicsData[100,700,0,0.4,618,3539,452,2749,data,False];
+debugMakePlotsPrint@Plot[window[inputDataForRICH`Private`x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef]*interpolateInRange[typicalLAPPDTMPDE,inputDataForRICH`Private`x],{inputDataForRICH`Private`x,xDataPlotRangeMin,xDataPlotRangeMax},
 PlotRange->{{xDataPlotRangeMin,xDataPlotRangeMax},{0,1}},AxesLabel->labelEffVsNm];
 (*MUST INSERT LAPPDTMCE: IN DEFINITION OF typicalLAPPDTMPDE DOES NOT WORK*)
-pdeLAPPDTMWavLen=Table[ {inputDataForRICH`Private`x,   Max[0,LAPPDTMCE*typicalLAPPDTMPDE[inputDataForRICH`Private`x]]},{inputDataForRICH`Private`x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef,5}];
+pdeLAPPDTMWavLen=Table[ {inputDataForRICH`Private`x,   Max[0,LAPPDTMCE*interpolateInRange[typicalLAPPDTMPDE,inputDataForRICH`Private`x]]},{inputDataForRICH`Private`x,\[Lambda]ThisMinRef,\[Lambda]ThisMaxRef,5}];
 LAPPDTMEnergyData=Map[{\[Epsilon][#[[1]]],#[[2]]}&,pdeLAPPDTMWavLen];
-On[InterpolatingFunction::dmval];
 
 
 (* ::Subtitle::Initialization:: *)

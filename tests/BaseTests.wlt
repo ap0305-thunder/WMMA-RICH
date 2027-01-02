@@ -75,3 +75,17 @@ VerificationTest[
   SameTest -> (Abs[#1[[1]]/#2[[1]] - 1] < 1.*^-4 && Abs[#1[[2]] - 1] < 1.*^-12 && #1[[3]] === #2[[3]] &),
   TestID -> "air-refractive-index"
 ]
+
+(* 2027-01-02: interpolateInRange: inside the range the table itself, outside the value at the nearest end, and no message
+   (a message not expected makes a test fail) *)
+VerificationTest[
+  Module[{table, inside, below, above},
+    table = Interpolation[{{1, 10.}, {2, 20.}, {3, 30.}, {4, 45.}}];
+    inside = base`interpolateInRange[table, 2.5] == table[2.5];
+    below = base`interpolateInRange[table, 0.2];
+    above = base`interpolateInRange[table, 7];
+    {inside, below, above}
+  ],
+  {True, 10., 45.},
+  TestID -> "interpolateInRange"
+]

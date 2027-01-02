@@ -53,6 +53,34 @@ VerificationTest[
     {RICHRegression`YieldResult[{"C4F10-980-293", 1, "MAPMT22"}]["overall mean PDE"] - calc["R1L-upg1", "overall mean PDE"],
      RICHRegression`YieldResult[{"C1F04-980-293", 2, "MAPMT22"}]["overall mean PDE"] - calc["R2L-upg1", "overall mean PDE"]}],
   {0., 0.},
-  SameTest -> (Max[Abs[#1 - #2]] < 1.*^-12 &),
+  (* 2027-01-02: was 10^-12; the yield is now integrated step by step, and agrees with the calculator run of 2026 within 10^-9 *)
+  SameTest -> (Max[Abs[#1 - #2]] < 1.*^-8 &),
   TestID -> "calcRICHYield-feeds-calculator-PDE"
+]
+
+(* 2027-01-02: sensor of the 2021 test beam. Its yield curve is flat in the middle of the energy range, where the search of the
+   photon energies started: all the photons had the same energy, and sigma_chr was 0; the message FindRoot::lstol was switched off.
+   Here no message is switched off: a message of calcRICHYield makes the test fail.
+   difference: the yield curve at the energies found, minus the random numbers they were found from *)
+VerificationTest[
+  Module[{results, names, chrUncertainty, energies, randoms, curve, difference},
+    SeedRandom[RICHRegression`$YieldSeed];
+    results = Block[{Print = Null &, Export = (#1 &)},
+      rich`calcRICHYield["C4F10-980-293", 200, 700, 1, "TB2021A", 0, 1000, False]
+    ];
+    names = rich`detectorResultsNames;
+    chrUncertainty = results[[Position[names, "chrUncertainty (mrad)"][[1, 1]]]];
+    SeedRandom[7];
+    energies = Block[{Print = Null &},
+      rich`generatePhotonEnergy[100, inputDataForRICH`\[Epsilon][700], inputDataForRICH`\[Epsilon][200]]
+    ];
+    SeedRandom[7];
+    randoms = RandomReal[{0, 1}, 100];
+    curve = Table[rich`normalizedInterpolatedIntegratedYieldEne[energies[[i]]], {i, 1, 100}];
+    difference = Max[Abs[curve - randoms]];
+    {chrUncertainty, difference}
+  ],
+  {0.204, 0.},
+  SameTest -> (Abs[#1[[1]]/#2[[1]] - 1] < 0.07 && #1[[2]] < 1.*^-5 &),
+  TestID -> "calcRICHYield-TB2021A-photon-energies"
 ]
