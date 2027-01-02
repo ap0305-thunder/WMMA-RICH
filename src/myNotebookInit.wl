@@ -7,6 +7,7 @@
    Version symbol: myNotebookInit`versionTAG
 *)
 myNotebookInit`versionTAG = "v.08-08-2026";
+(* 2026-12-31: old commented code and an unused variable deleted; the text before is in the tag v-1.20 *)
 
 BeginPackage["myNotebookInit`"];
 
@@ -239,9 +240,7 @@ loadSavedLog[path_String : Automatic] := Module[{p},
 (*\[HorizontalLine]\[HorizontalLine] Summary report \[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]\[HorizontalLine]*)
 summarizeLoads[]:=Module[{ds,byType,rows},If[$LoadLog==={},Print["No loads recorded."];Return[]];
 ds=Dataset[$LoadLog];
-(*Print["\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501"];*)
 Print["  External Load Summary"];
-(*Print["\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501\:2501"];*)
 Print["  Total calls : ",Length[$LoadLog]];
 (*Use Counts directly on raw list\[LongDash]no Dataset keys issues*)byType=Counts[$LoadLog[[All,"Type"]]];
 Print["  By type:"];
@@ -260,9 +259,6 @@ clearLoadLog[]:=($LoadLog={};Print["Log cleared."]);
 (*\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550\:2550*)
 If[! (TrueQ[Global`$RICHProjectManagedLoad] && ! TrueQ[Global`$RICHVerboseLoad]),(*2026-12-01: quiet while LoadProject.wl loads the project*)
 Print["Explicit Load Tracker ready. Functions: loadMyFile[], loadNeeds[], recordExternalLoad[], summarizeLoads[], ","saveLoadLog[], loadSavedLog[], clearLoadLog[]"]];
-(*clearLoadLog[]*)
-(* $LoadLog *)
-(* Dataset[$LoadLog]*)
 
 
 ClearAll[endEvalPrintOut, quietManagedLoadQ, debugRunQ];
@@ -457,11 +453,10 @@ manageMyStyleNotebook[] := Module[{target, source},
 ClearAll[showContextInfo];
 
 showContextInfo[] := Module[
-  {ctx = $Context, path = $ContextPath, allContexts, myContexts,
+  {ctx = $Context, path = $ContextPath, allContexts,
    recent, unreachable, myPackages},
 
   allContexts = DeleteDuplicates[Context /@ Names["*`*"]];
-  myContexts  = Select[allContexts, StringMatchQ[#, RegularExpression["^[a-z].*`$"]] &];
 
   (* FIX: compute `recent` properly using the package-level `initialContexts` *)
   recent = If[ListQ[initialContexts],
@@ -681,7 +676,6 @@ superClearSetOLD[xVar_, short_: True, xVal_: "n/a", pad_: 21, numDigits_: 3] :=
     Print[" === MONITORED SYMBOL (one symbol at a time!) : ", v,      "       before ", xOld, "       after  ",  xVar];
     If[short === True,
       Experimental`ValueFunction[xVar] := Print[" !!! ", v, " : ", #1, " -->> ", #2] &
-     (*Experimental`ValueFunction[xVar] := Print[" !!! ", v, " : ", #1, " -->> ", If[ValueQ[#2]==True,#2," CLEARED "]] &*)
      
       ,
       Experimental`ValueFunction[xVar] :=
@@ -840,9 +834,7 @@ Print[line];
  Print[bannerLine["|",width]];
 If[StringLength@ToString[msg] > 0, Print["***---   ", msg,"   ---***"]];
 Print[ bannerLine["*",width]];
-(* Print[bannerLine["|",width]];*)
   Print[line]; 
-(*  msg*)
 ];
 
 
@@ -1421,22 +1413,6 @@ emptyCellQ[cellObj_CellObject] := Module[{raw, content},
   ]
 ];
 
-(*emptyCellQ[cellObj_CellObject] := Module[{content},
-  content = First @ NotebookRead[cellObj];
-  Or[
-    (* plain-text cells *)
-    content === "",
-    content === "\[Null]",
-    (StringQ[content] && StringTrim[content] === ""),
-    (* box-based cells (most Input / Code cells) *)
-    MatchQ[content, BoxData[""]],
-    MatchQ[content, BoxData[RowBox[{""}]]],
-    MatchQ[content, BoxData[RowBox[{}]]],
-    MatchQ[content, RowBox[{""}]],
-    MatchQ[content, RowBox[{}]]
-  ]
-];
-*)
 deleteAllEmptyCellsInNotebook :=
   NotebookDelete /@ Select[Cells[GeneratedCell -> False], emptyCellQ];
 

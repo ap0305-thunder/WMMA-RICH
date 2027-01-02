@@ -17,6 +17,7 @@ checkNewCreatedSymbols[]
 
 
 (* ::Input::Initialization:: *)
+(* 2026-12-31: old commented code, unused variables and an example that ran at each load deleted; the text before is in the tag v-1.20 *)
 Print["*==================================================================================================*"];
 Print["*||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||*"];
 Print["***--- statDataAnal ---***"];
@@ -51,10 +52,6 @@ End[];(* End Private Context *)
 (**)
 
 
-(* ::Input::Initialization:: *)
-
-
-
 (* ::Subtitle::Initialization:: *)
 (*PROBABILITY AND STATISTICS FUNCTIONS*)
 
@@ -81,8 +78,7 @@ Return[N[result]]
 (* ::Input::Initialization:: *)
 (*https://www.itl.nist.gov/div898/handbook/eda/section3/eda35b.htm*)
 Clear[sampleSkewness];
-sampleSkewness[list_]:=Module[{num,result},
-num=Length[list];
+sampleSkewness[list_]:=Module[{result},
 result=Skewness[list];
 Return[N[result]]
 ];
@@ -106,8 +102,7 @@ Return[N[result]]
 (* ::Input::Initialization:: *)
 (*https://www.itl.nist.gov/div898/handbook/eda/section3/eda35b.htm*)
 Clear[sampleKurtosis];
-sampleKurtosis[list_]:=Module[{num,result},
-num=Length[list];
+sampleKurtosis[list_]:=Module[{result},
 result=Kurtosis[list];
 Return[N[result]]
 ];
@@ -257,42 +252,16 @@ Protect[displayHistoStats];
 
 
 (* ::Input::Initialization:: *)
-data={7.05,2.49,16.09,21.3,19.21,14.88,16.41,0.19,9.71,10.18,8.81,2.93,18.11,22.2,9.79,14.74,4.54,16.76,8.46,24.9};
-Print[TableForm[{hdr,descriptivestatistics[data]},TableAlignments->Center]];
-(**)
 ClearAll[bootstrap];
 bootstrap[data_,numSamples_,func__]:=Module[{ests,qBootstrapResult},
 ests=Table[func[RandomChoice[data,Length[data]]],{numSamples}];
-(*Print[Histogram[ests]];*)
 qBootstrapResult={Mean[ests],StandardDeviation[ests]};
 Return[qBootstrapResult]
 ];
 
 
 (* ::Input::Initialization:: *)
-(* APPLICATION *)
-(* BOOTSTRAP fit parameters *)
-numSim=1000;
-numBoo=100;
-(*Subscript[\[Alpha], 0]=.;Subscript[\[Beta], 0]=.;*)
-Mean[GammaDistribution[Subscript[\[Alpha], 0],Subscript[\[Beta], 0]]]
-Subscript[\[Alpha], 0]=2;
-Subscript[\[Beta], 0]=30;
-Plot[PDF[GammaDistribution[Subscript[\[Alpha], 0],Subscript[\[Beta], 0]],x],{x,0,Quantile[GammaDistribution[Subscript[\[Alpha], 0],Subscript[\[Beta], 0]],0.9]}]
-gdata=BlockRandom[SeedRandom[1];RandomVariate[GammaDistribution[Subscript[\[Alpha], 0],Subscript[\[Beta], 0]],numSim]];
-Histogram[gdata]
-(*FindDistributionParameters[gdata,GammaDistribution[\[Alpha],\[Beta]]];*)
-(*FindDistributionParameters[RandomChoice[gdata,Length[gdata]],GammaDistribution[\[Alpha],\[Beta]]];*)
-params:={\[Alpha],\[Beta]}/.FindDistributionParameters[RandomChoice[gdata,Length[gdata]],GammaDistribution[\[Alpha],\[Beta]]]
-ests=Table[params,{numBoo}]
-Map[Histogram,Transpose[ests]]
-Correlation[ests]//MatrixForm
-
-
-
-(* ::Input::Initialization:: *)
 bigBannerHisto[w__:""]:=Module[{},
-(*Print[" \n\n\n "];*)
 Print["*==================================================================================================*"];
 Print["*||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||*"];
        Print["***\n",w,"\n ***"];
@@ -307,16 +276,15 @@ Print["*VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
 (*==================================================================================================*)
 Clear@statsDisplay;
 statsDisplay[z0_,showOut_:True,nBootstrap_:0,nBins_:100,title_:""]:=Module[
-{num,cm1,cm2,cm3,cm4,z,sigmaMedian,sigmaSkewness,sigmaKurtosis,nf,\[Mu],\[Sigma],sigmaMean,sigmaSigma},
+{num,cm4,z,sigmaMedian,sigmaSkewness,sigmaKurtosis,nf,\[Mu],\[Sigma],sigmaMean,sigmaSigma},
 nf[z_]:=PaddedForm[N[z], {10,6}];
 num=Length[z0];
 If[num<=3,
 Print[" ERROR : only ******* ",num," ******* data: too few for all statistics here"];Return[]
 ];
 z = N[z0];(* Make z Real !!! *)
-\[Mu]=cm1=Mean[z];
-\[Sigma]=cm2=StandardDeviation[z];
-cm3=CentralMoment[z,3];
+\[Mu]=Mean[z];
+\[Sigma]=StandardDeviation[z];
 cm4=CentralMoment[z,4];
 sigmaMean=\[Sigma]/\[Sqrt]num;
 sigmaSigma=\[Sqrt]((1/(4*num*\[Sigma]^2))*(cm4-((num-3)/(num-1))\[Sigma]^4 ));
@@ -370,9 +338,6 @@ Column[{Row[{Grid[{{"Variables",varlist},{"Uncertainties",uncert},{"Function",fu
 (* ::Input::Initialization:: *)
 ClearAll[errorProp];
 errorProp[func_,vars_]:=Module[{derivs=Table[0,{Length[vars]}],funcErrorForm,funcEval,funcErrorEval,rplcVals,rplcErrors},
-(*For[
-ii=1,ii<=Length[vars],ii++,derivs[[ii]]=D[func,vars[[ii,1]]];
-];*)
 Table[
 derivs[[ii]]=D[func,vars[[ii,1]]],{ii,1,Length[vars]}
 ];

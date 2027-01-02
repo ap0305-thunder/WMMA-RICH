@@ -25,6 +25,7 @@
 
 
 (* ::Input::Initialization:: *)
+(* 2026-12-31: old commented code, unused variables and test lines that ran at each load deleted; the text before is in the tag v-1.20 *)
 
 
 
@@ -62,7 +63,6 @@ showContextInfo[]
 (*Once[*)myNotebookInit`loadMyFile["cellStyleDataRules.m"(*,$dirSWRoot*)](*,"Notebook"]*)
 
 (*EXPORT*)
-ceiling::usage="ceiling"
 ceilingTrim::usage="ceilingTrim";
 checkEqualRealNumbers::usage="checkEqualRealNumbers";
 cleanNum::usage="cleanNum";
@@ -70,22 +70,16 @@ cleanText::usage="cleanText";
 debugPrint::usage="debugPrint[expr, ...] prints its arguments when debugPrintEnabledFlag is True; when it is False the arguments are not evaluated.";
 debugPrintD::usage="debugPrintD[expr] evaluates expr and returns its value; when debugPrintEnabledFlag is True it also prints expr = value (as printD).";
 debugPrintEnabledFlag::usage="debugPrintEnabledFlag: True prints the diagnostics of debugPrint and debugPrintD (switch \"print diagnostics\" in the control panel of calculator.nb).";
-decimals::usage="decimals"
-digits::usage="digits"
 dropFirst::usage="dropFirst";
 edge::usage="edge";
 eps::usage="eps";
-epsFact::usage="epsFact"
 epsilonQuantum::usage="epsilonQuantum";
 errorFunction::usage="errorFunction"
-errorFunctionDemo::usage="errorFunctionDemo[]";
 exception::usage="exception";
 exists::usage="exists";
 findNotebooks::usage="findNotebooks[]";
-fmt::usage="fmt"
 insertCol::usage="insertCol";
 insertRow::usage="insertRow";
-lookupVal::usage="lookupVal"
 matrixCore::usage="matrixCore";
 matrixInfo::usage="matrixInfo";
 myNicePrint::usage="myNicePrint";
@@ -149,7 +143,6 @@ takeFirstRow::usage="takeFirstRow";
 taylor::usage="taylor";
 testNumberFormat::usage="testNumberFormat";
 tickFormat::usage="tickFormat";
-toClean::usage="toClean";
 vLookup::usage="vLookup";
 vSum::usage="vSum";
 valPlusMinus::usage="valPlusMinus";
@@ -162,7 +155,6 @@ window::usage="window";
 Begin["`Private`"] 
 (* Begin Private Context *) 
 versionTAG="v.07-05-2026"
-(*ResourceFunction["NotebookOutlineMenu"][EvaluationNotebook[],"Table Of Contents",{"Title","Subtitle","Subsubtitle"}]*)
 (* End Private Context *)
 
 
@@ -198,21 +190,6 @@ Hyperlink[Style["\t\t\t"<>#[[1]],RGBColor@{53/64,51/128,1/256},FontFamily->"Aria
 ]&
 ,headerCells]
 ];
-(*toc=tableOfContents[NotebookFileName[EvaluationNotebook[]]];
-SaveToCell[toc,Short[toc]];
-Print@toc;
-*)
-
-
-(* ::Subsubtitle::Initialization::Closed:: *)
-(*MESSAGES*)
-
-
-(* ::Input::Initialization:: *)
-(*bigBanner["Don't leave the Suggestions Bar enabled
-The predictive interface (Suggestions Bar) is the source of many bugs reported on this site and surely many more that have yet to be reported. 
-I strongly suggest that all new users turn off the Suggestions Bar to avoid unexpected problems such as 
-massive memory usage([1], [2]), peculiar evaluation leaks ([1], [2]), broken assignments, disappearing definitions, and crashes([1], [2])."];*)
 
 
 (* ::Subsubtitle::Initialization::Closed:: *)
@@ -223,104 +200,6 @@ massive memory usage([1], [2]), peculiar evaluation leaks ([1], [2]), broken ass
 (*2026-12-01: the "Start running" lines printed while loading are removed*)
 
 
-(* ::Input::Initialization:: *)
-(*Select[Names["Global`*"],Head@Symbol[#]=!=Symbol&&Head@Symbol[#]=!=Function&]*)
-(*
-Clear[$globalProperties];
-$globalProperties={OwnValues,DownValues,SubValues,UpValues,NValues,FormatValues,Options,DefaultValues,Attributes,Messages};
-ClearAll[getDefinitions];
-SetAttributes[getDefinitions,HoldAllComplete];
-getDefinitions[s_Symbol]:=Flatten@Through[Map[Function[prop,Function[sym,prop[sym],HoldAll]],$globalProperties][Unevaluated[s]]];
-ClearAll[symbolMemoryUsage];
-symbolMemoryUsage[sname_String]:=ToExpression[sname,InputForm,Function[s,ByteCount[getDefinitions[s]],HoldAllComplete]];
-ClearAll[heavySymbols];
-heavySymbols[context_,sizeLim_: 10^6]:=Pick[#,UnitStep[#-sizeLim]&@Map[symbolMemoryUsage,#],1]&@Names[context<>"*"];
-heavySymbols["Global`"]
-*)
-(*CellPrint[TextCell["1\t55\n33\t44", "Text"]]*)
-
-
-(* ::Input::Initialization:: *)
-(*
-ClearAll[removeDeclareContext];
-removeDeclareContext[context_String]:=$NewSymbol::declarativeContexts=StringDelete[$NewSymbol::declarativeContexts,"|"<>context]
-ClearAll[declareContext];
-declareContext[context_String]:=Module[{},$NewSymbol::undeclared="`1``2` was not previously declared.";
-If[ValueQ[$NewSymbol::declarativeContexts]\[Equal]False,$NewSymbol::declarativeContexts=""];
-$NewSymbol::declarativeContexts=StringJoin[$NewSymbol::declarativeContexts,"|",context];
-$NewSymbol:=If[ContainsAny[StringSplit[$NewSymbol::declarativeContexts,"|"],{#2}]&&ContainsNone[Names[#2<>"*"],{#1}],Message[$NewSymbol::undeclared,#2,#1]]&]
-*)
-
-
-(* ::Input::Initialization:: *)
-(*
-(*==================================================================================================*)
-(* ERROR HANDLING *)
-(*==================================================================================================*)
-(* Put the following two lines at the top of every notebook. *)
-messageHandler=If[Last[#],Interrupt[]]&;
-Internal`AddHandler["Message",messageHandler];
-forceFakeBreakForDebug:={warn={1,2};Do[Print[warn[[i]]],{i,1,3}]};
-(*forceFakeBreakForDebug;*)
-(*==================================================================================================*)*)
-
-
-(* ::Input::Initialization:: *)
-(*Off[ParallelMap::subpar]*)
-(*On[General::newsym];*)
-(*$NewSymbol=Print["Name: ",#1," Context: ",#2]&;*)
-(*Print[SystemInformation[]];*)
-(*Print[NotebookInformation[]];*)
-(*Needs["Experimental`"];*)
-(*Experimental`ValueFunction[x]:=Print[" INFO: insCdlDat changed to : ",x];*)
-(*$NewSymbol::undeclared="`1` was not previously declared.";*)
-(*$NewSymbol:=Message[$NewSymbol::undeclared,#1]&*)
-(*Names["*"];*)
-
-
-(* ::Input::Initialization:: *)
-(*Button[" EMERGENCY QUIT KERNEL ",Quit[]]*)
-(*Names["Global`*"]*)
-(* To get rid of error message: "There was insufficient Java heap space for the operation. Try increasing the Java Virtual Machine heap size." *)
-(*
-<<JLink`;
-InstallJava[];
-ReinstallJava[JVMArguments\[Rule]"-Xmx32768m"];
-*)
-
-
-(* ::Subsubtitle::Initialization::Closed:: *)
-(*MATHEMATICA setup*)
-
-
-(* ::Input::Initialization:: *)
-(*==================================================================================================*)
-(* ERROR HANDLING *)
-(*==================================================================================================*)
-(* Put the following two lines at the top of every notebook. *)
-(*
-messageHandler=If[Last[#],Interrupt[]]&;
-Internal`AddHandler["Message",messageHandler];
-forceFakeBreakForDebug:={warn={1,2};Do[Print[warn[[i]]],{i,1,3}]};
-*)
-(*forceFakeBreakForDebug;*)
-(*==================================================================================================*)
-
-
-(* ::Input::Initialization:: *)
-(*Hyperlink["Go To Index",{SelectedNotebook[],"index"}]*)
-
-
-(* ::Input::Initialization:: *)
-(* 
-MAGNIFICATION SLIDER
-SetOptions[EvaluationNotebook[],DockedCells->Cell[BoxData[ToBoxes[
-DynamicModule[{m=1},Panel[Slider[Dynamic[m,SetOptions[EvaluationNotebook[],Magnification->(m=#)]&],{0.5,2.0}],"Magnification"]]]
-],"DockedCell"]
-];
-*)
-
-
 (* ::Subsection::Initialization::Closed:: *)
 (*general tools for variables management*)
 
@@ -329,7 +208,6 @@ DynamicModule[{m=1},Panel[Slider[Dynamic[m,SetOptions[EvaluationNotebook[],Magni
 Unprotect[variableize];
 ClearAll[variableize];
 variableize[text_,prefix_:"id",suffix_:""]:=Module[{},
-(*Symbol[StringJoin[prefix,StringReplace[Capitalize[ToLowerCase[text],"AllWords"],Whitespace\[Rule]""]]]*)
 Symbol[
 StringJoin[
 prefix,
@@ -340,33 +218,6 @@ suffix
 ];
 SetAttributes[variableize,Listable];
 Protect[variableize];
-(*head={"aaa"," bbb ","ccccc"," Ale","PPP"};*)
-(*vars=variableize[head,"","R1"]*)
-
-
-(* ::Subsection::Initialization::Closed:: *)
-(*error propagation formulas*)
-
-
-(* ::Input::Initialization:: *)
-(* introduced bug to fix
-
-
-errorFunction[v_,f_]:=Module[{varlist,funct,varlength,theoretical,uncert},
-
-Manipulate[varlist=ToExpression[variables];
-funct=ToExpression[function];
-errorFunction[variables,function],{variables,"{M,m}"},{function,"g*(M-m)/(M+m)"},LabelStyle->{FontSize->17},AutoAction->False,Initialization:>(errorFunction[v_,f_]:=(varlist=ToExpression[v];
-funct=ToExpression[f];
-varlength=Length[Variables[varlist]];
-theoretical=Sqrt[(Total[Table[(D[funct,Part[varlist,n]]*Subscript[U,Part[varlist,n]])^2,{n,1,varlength}]])];
-Part[theoretical,1];
-varlist;
-uncert=Table[Subscript[U,Part[varlist,n]],{n,1,varlength}];
-uncert=DeleteCases[uncert,Alternatives@@{0}];
-theoretical=Simplify[theoretical];
-Column[{Row[{Grid[{{"Variables",varlist},{"Uncertainties",uncert},{"Function",function},{"Uncertainty Function",theoretical}},Alignment->Left,Spacings->{2,1},Frame->All,ItemStyle->{"Text",FontSize->20},Background->{{LightGray,None}}]}],Row[{Grid[{{"Brian Gennow  March/24/2015"}},Alignment->Left,Spacings->{2,1},ItemStyle->"Text",Background->{{None}}]}]}]))]]
-];*)
 
 
 (* ::Subtitle::Initialization:: *)
@@ -394,18 +245,10 @@ debugPrintD[x_]:=If[TrueQ[debugPrintEnabledFlag],myNotebookInit`printD[x],x];
 
 
 (* ::Input::Initialization:: *)
-(*epsilonQuantum=10^-9;*)
-(*superClearSet[epsilonQuantum];*)
-(*myNumberOfDigits=10;*)
-(*eps=1.0*10^-12;*)
-
-
-(* ::Input::Initialization:: *)
 exception[cnt_, cntMax_, messageText_] :=
   Module[
     {}
     ,
-    (*Print["cnt =",cnt];*)
     If[cnt < cntMax,
       Print[messageText];
       ,
@@ -419,18 +262,11 @@ exception[cnt_, cntMax_, messageText_] :=
 (* ::Input::Initialization:: *)
 checkEqualRealNumbers[x_, y_, epsFact_:10] :=
   If[Abs[x - y] <= epsFact * $MachineEpsilon,
-    (*Print["Equal to within ",epsFact*$MachineEpsilon];*)
     Return["True"]
     ,
     Print[" NOT Equal to within ", epsFact * $MachineEpsilon];
     Return["False"]
   ];
-
-
-(* ::Input::Initialization:: *)
-(* Beware: a lot of output! *)
-
-(*$NewSymbol=Print["Name: ",#1," Context: ",#2]&;*) 
 
 
 (* ::Input::Initialization:: *)
@@ -499,17 +335,6 @@ prn[arg_]:=Print[HoldForm[arg]," = ",arg];
 prn[args___]:=prn[{args}];
 nicePrint[whattooutput__,space_:10,decimals_:3]:= OutputForm[TableForm[Map[PaddedForm[#,{space,decimals},NumberSigns->{"-","+"}]&,whattooutput,{2}],TableSpacing->{1}]];
 
-If[$Notebooks,
-ape=20;
-nut:=20 ape;
-mouse=cat+nut;
-printa1[ape,nut,mouse];
-printa[ape,nut,mouse];
-myNicePrint[ape,nut,mouse];
-myPrint[ape,nut,mouse];
-prn[ape,nut,mouse];
-];
-
 
 (* ::Subsubtitle::Initialization::Closed:: *)
 (*RE-WRITE EXPRESSIONS*)
@@ -536,55 +361,6 @@ new=Symbol/@CharacterRange[63396,63421];
 old=DeleteDuplicates@Cases[out,s_Symbol/;Context[s]==="Compile`",{-1}];
 Extract[out,{1,2},Defer]/.Cases[Flatten[{old,new},{2}],{o_,n_}:>(o:>n)]
 ];
-(*K=a*b*t/((t+f)c*d);
-FullSimplify[K,TransformationFunctions->{(#/. t/(t+f)->p&),Automatic}]*)
-
-
-(* ::Subtitle::Initialization::Closed:: *)
-(*useful tools*)
-
-
-(* ::Subsubtitle::Initialization:: *)
-(*styles*)
-
-
-(* ::Subsubtitle::Initialization::Closed:: *)
-(*RunScheduledTask*)
-
-
-(* ::Input::Initialization:: *)
-(*RunScheduledTask[EmitSound[Sound[SoundNote[]]];NotebookSave[EvaluationNotebook[]],600];*)
-
-
-(* ::Subsubtitle::Initialization::Closed:: *)
-(*MergeAppendNotebooks*)
-
-
-(* ::Text::Initialization:: *)
-(*TO CHECK*)
-
-
-(* ::Input::Initialization:: *)
-(*gatherNotebooks[]:=Module[{nbs=Notebooks[]},nbs=Replace[SortBy[nbs,("WindowTitle"/. NotebookInformation[#])&],{bef___,this:EvaluationNotebook[],after___}:>{bef,after,this}];*)
-(*nbs=Cases[nbs,nb_?unsavedNotebookQ:>nbToCollapsedCell[nb]];*)
-(*NotebookPut@Notebook@nbs*)
-(*];*)
-(**)
-(*$notebooksToIgnore="Messages"|"DocuTools"; (*or whatever palettes you don't want to gather*)*)
-(**)
-(*unsavedNotebookQ[nb_NotebookObject]:=MatchQ[{"ModifiedInMemory","DocumentType","WindowTitle"}/. NotebookInformation[nb],{True,"Notebook",Except[$notebooksToIgnore]}];*)
-(**)
-(*cellTypeRules={("Title"|"Section")->"Subsection","Subsection"->"Subsubsection","Subsubsection"->"Subsubsubsection"};*)
-(**)
-(*downgradeCellTypes=ReplaceAll[Cell[pre___,style:(Alternatives@@Keys[cellTypeRules]),post___]:>Cell[pre,Replace[style,cellTypeRules],post]];*)
-(**)
-(*nbToCollapsedCell[nb_]:=Cell@CellGroupData[{Sequence[Cell["WindowTitle"/. NotebookInformation[nb],"Section"],Sequence@@downgradeCellTypes[First[NotebookGet[nb]]]]},"Closed"];*)
-(**)
-(*closeOtherNotebooks[]:=With[{nbs=Cases[Notebooks[],Except[EvaluationNotebook[]]]},Scan[NotebookClose,nbs]];*)
-(**)
-(*gatherNotebooks[]*)
-(**)
-(*closeOtherNotebooks[]*)
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -593,20 +369,6 @@ FullSimplify[K,TransformationFunctions->{(#/. t/(t+f)->p&),Automatic}]*)
 
 (* ::Input::Initialization:: *)
 taylor[f_,var:{_Symbol..},n_Integer?Positive]:=Module[{expr=Series[f,Sequence@@({#,0,n}&/@var)]//Normal//Expand},Select[expr,Total[Exponent[#,var]]<=n&]]
-
-
-Block[{x,y,z},
-If[$Notebooks,
-
-f1[x_,y_]=Sin[x+y];
-taylor[f1[x,y],{x,y},3];
-(*x-x^3/6+y-(x^2 y)/2-(x y^2)/2-y^3/6*)
-f2[x_,y_,z_]=z*Sin[x+y];
-taylor[f2[x,y,z],{x,y,z},4]
-(*x z-(x^3 z)/6+y z-1/2 x^2 y z-1/2 x y^2 z-(y^3 z)/6*)
-
-]
-]
 
 
 (* ::Input::Initialization:: *)
@@ -666,14 +428,6 @@ testNumberFormat[x_,sp_:8,dg_:3,theExp_:3]:=If[NumericQ[x]==True,
 Return[nfpm[x,sp,dg,theExp]],
 Return[x]
 ];
-Block[{x,y,z},
-If[$Notebooks,
-testNumberFormat[eee];
-testNumberFormat[3.];
-testNumberFormat[0];
-testNumberFormat[-3.];
-testNumberFormat[030.];
-]]
 
 
 (* ::Input::Initialization::"Tags"-><|"PrefixPlus" -> <||>|>:: *)
@@ -681,10 +435,8 @@ Unprotect[nf,nfpm];
 ClearAll[nf,nfpm];
 nf[x_,sp_:8,dg_:3,theExp_:3]:=NumberForm[x,{sp,dg},
 ExponentFunction->(If[-theExp<#1<+theExp,Null,3 Quotient[#1,3]]&),NumberMultiplier->"*"];
-(*nfp: old name, to disappear*)
 nfpm[x_,sp_:8,dg_:3,theExp_:3]:=NumberForm[x,{sp,dg},
 ExponentFunction->(If[-theExp<#1<+theExp,Null,3 Quotient[#1,3]]&),NumberMultiplier->"*",NumberSigns->(If[x!=0,{"-","+"},{" "," "}])];
-(*nfp[x_,sp_:8,dg_:3,theExp_:3]:=nfpm[x,sp,dg,theExp];*)(*deprecated*)
 SetAttributes[{nf,nfpm},Listable];
 Protect[nf,nfpm];
 
@@ -771,14 +523,7 @@ sumCol[mat_,iCol_]:=Module[{},Return[Total[mat[[All,iCol]]]];];
 
 
 (* ::Input::Initialization:: *)
-vLookup[lookupVal_,targetTable_,targetCol_,pickCol_]:=Module[{rowMatch,matchVal,allMatchedValues,numMatches,jdMatchVal,
-jdNumMatch,
-jdAllMatchVal,
-jdRowMatch},
-jdMatchVal=1;
-jdNumMatch=2;
-jdAllMatchVal=3;
-jdRowMatch=4; 
+vLookup[lookupVal_,targetTable_,targetCol_,pickCol_]:=Module[{rowMatch,matchVal,allMatchedValues,numMatches},
 debugPrint[" vLookup returns: { matchVal , numMatches , allMatchedValues , rowMatch } "];
 rowMatch=Flatten[Position[targetTable[[All,targetCol]],n_/;n==lookupVal]];
 If[
@@ -872,8 +617,6 @@ toClean=
 {Whitespace->outChar,PunctuationCharacter->outChar," "->outChar,"\[NonBreakingSpace]"->outChar,"'"->outChar,"-"->outChar,"("->outChar,")"->outChar};
 name=StringTrim[RemoveDiacritics[text]];
 name=StringReplace[name,toClean];
-(* BELOW NOT NEEDED *)
-(* Select[Map[LetterQ,name],#==False&];*)
 test=Extract[name,Position[Map[LetterQ,name],False]];
 If[test=={},debugPrint[" Cleanup OK "],debugPrint[" we have a problem cleaning-up text ",test]];
 Return[name]
@@ -882,32 +625,10 @@ normalizeString[w_]:=cleanText[Capitalize[ToLowerCase[cleanText[w," "]],"AllWord
 
 
 (* ::Subtitle::Initialization::Closed:: *)
-(*MISCELLANEA // TO BE SORTED*)
-
-
-(* ::Input::Initialization:: *)
-If[$Notebooks,
-RefLink[Green,paclet:ref/Green];
-RefLink[Blue,paclet:ref/Blue];
-RefLink[Black,paclet:ref/Black];
-RefLink[White,paclet:ref/White];
-RefLink[Gray,paclet:ref/Gray];
-RefLink[Cyan,paclet:ref/Cyan];
-RefLink[Magenta,paclet:ref/Magenta];
-RefLink[Yellow,paclet:ref/Yellow];
-RefLink[Brown,paclet:ref/Brown];
-RefLink[Orange,paclet:ref/Orange];
-RefLink[Pink,paclet:ref/Pink];
-RefLink[Purple,paclet:ref/Purple]
-];
-
-
-(* ::Subtitle::Initialization::Closed:: *)
 (*BaseNew - latest additions TO DOUBLE CHECK*)
 
 
 (* ::Input::Initialization:: *)
-(*searchForGivenNames[x_]:=Names["*"<>ToString[x]<>"*"];(*to change name....*)*)
 searchForGivenNames[x_]:=Names[ToString[x]];
 
 
@@ -916,37 +637,8 @@ searchForGivenNamesAndPrint=(TableForm@Transpose@{searchForGivenNames[#],ToExpre
 
 
 (* ::Input::Initialization:: *)
-(*searchForGivenNamesAndPrint[base`tag]*)
-(*Names[RegularExpression["(?i)base`.*tag.*"]]*)
-(*Names[RegularExpression["(?i)rich`.*tag.*"]]*)
-
-
-(* ::Input::Initialization:: *)
 searchForGivenNamesRegExp[x_String]:=Names[RegularExpression["(?i).*"<>x<>".*"]]
 searchForGivenNamesAndPrintRegExp=(TableForm@Transpose@{searchForGivenNamesRegExp[#],Evaluate@ToExpression@searchForGivenNamesRegExp[#]})&
-
-
-(* ::Input::Initialization:: *)
-searchForGivenNamesRegExp["base`.*Tag"]
-searchForGivenNamesRegExp["rich`.*Tag"]
-
-
-(* ::Input::Initialization:: *)
-searchForGivenNamesAndPrintRegExp["rich`.*tag"]
-searchForGivenNamesAndPrintRegExp["base`.*tag"]
-
-
-(* ::Input::Initialization:: *)
-searchForGivenNamesAndPrintRegExp["title"]
-searchForGivenNamesAndPrintRegExp["inset"]
-
-
-(* ::Input::Initialization:: *)
-Names[RegularExpression["System`....."]]
-
-
-(* ::Input::Initialization:: *)
-(*EMPTY SO FAR*)
 
 
 (* ::Subtitle::Initialization::Closed:: *)
@@ -964,10 +656,6 @@ Print["*========================================================================
 (* ::Input::Initialization:: *)
 End[] 
 EndPackage[]
-
-
-(* ::Input::Initialization:: *)
-If[$Notebooks,Cells[CellStyle->{"MSG","Message"}]];
 
 
 (* ::Input::Initialization:: *)

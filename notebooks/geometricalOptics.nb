@@ -98,31 +98,7 @@ detector, based on own code.\
    3.9478422609989815`*^9}, {3.9478422993117466`*^9, 3.9478423020171165`*^9}, 
    3.9478427240231647`*^9},
  Background->RGBColor[
-  0.88, 1, 0.88],ExpressionUUID->"2e6a8e08-ac4c-524c-aa40-8b1a44795d56"],
-
-Cell[BoxData[
- RowBox[{"(*", " ", 
-  RowBox[{
-   RowBox[{"NOT", " ", "NEEDED"}], ",", " ", 
-   RowBox[{
-    RowBox[{"a", " ", "priori", "\[IndentingNewLine]", 
-     RowBox[{"SetOptions", "[", 
-      RowBox[{
-       RowBox[{"EvaluationNotebook", "[", "]"}], ",", 
-       RowBox[{
-       "StyleDefinitions", "->", "Global`$RICHProjectStyleDefinitions"}]}], 
-      "]"}]}], ";", "\n", 
-    RowBox[{"Options", "[", 
-     RowBox[{
-      RowBox[{"EvaluationNotebook", "[", "]"}], ",", "StyleDefinitions"}], 
-     "]"}], ";"}]}], "\[IndentingNewLine]", "*)"}]], "Input",
- CellLabel->
-  "9/8/26 17:36:55 \
-In[2]:=",ExpressionUUID->"4130e209-9858-1140-b410-6c45f58bb3a8"],
-
-Cell["must add loading optica", "Text",
- Background->RGBColor[
-  1., 1., 0.6],ExpressionUUID->"6a36e4dc-25c2-2348-ab6b-264fcf18dd96"]
+  0.88, 1, 0.88],ExpressionUUID->"2e6a8e08-ac4c-524c-aa40-8b1a44795d56"]
 }, Closed]],
 
 Cell[CellGroupData[{
@@ -206,7 +182,7 @@ Cell[BoxData[{
      RowBox[{
      "the", " ", "old", " ", "ones", " ", "were", " ", "made", " ", "before", 
       " ", "the", " ", "corrections", " "}]}]}]}], "*)"}], "\n", 
- RowBox[{"(*", 
+ RowBox[{"(*", " ", "2026-12-31: unused variables, old commented code and test cells deleted. The notebook before is the one of the tag v-1.20", " ", "*)"}], "\[IndentingNewLine]", RowBox[{"(*", 
   RowBox[{" ", 
    RowBox[{"printD", ",", " ", 
     RowBox[{
@@ -449,30 +425,6 @@ Cell[BoxData[
   RowBox[{
    RowBox[{
     RowBox[{"Clear", "[", "meridRaySol", "]"}], ";"}], "\n", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"meridRaySol", "[", 
-      RowBox[{"\[Alpha]_", ",", "h_", ",", "f_"}], "]"}], "=", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"-", 
-        RowBox[{"(", 
-         RowBox[{
-          RowBox[{"h", "/", 
-           RowBox[{"(", 
-            RowBox[{
-             RowBox[{"Cos", "[", 
-              RowBox[{"2", "\[Iota]"}], "]"}], "-", 
-             RowBox[{"2", "*", "h", "*", 
-              RowBox[{"Sin", "[", "\[Alpha]", "]"}], 
-              RowBox[{
-               RowBox[{"Cos", "[", "\[Iota]", "]"}], "/", "r"}]}]}], ")"}]}], 
-          "-", 
-          RowBox[{"f", "*", 
-           RowBox[{"Tan", "[", 
-            RowBox[{"\[Alpha]", "+", 
-             RowBox[{"2", "*", "\[Iota]"}]}], "]"}]}]}], ")"}]}], "//", 
-       "TrigExpand"}], "//", "FullSimplify"}]}], "*)"}], "\n", 
    RowBox[{
     RowBox[{"meridRaySol", "[", 
      RowBox[{"\[Alpha]_", ",", " ", "h_", ",", " ", "f_"}], "]"}], " ", "=", 
@@ -609,9 +561,6 @@ Cell[BoxData[
          RowBox[{"{", 
           RowBox[{"h", ",", " ", "0", ",", " ", "ord"}], "}"}]}], "]"}], 
        "]"}]}]}], ";"}], "\n", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"printD", "@", "theSeries"}], ";"}], "*)"}], "\n", 
    RowBox[{
     RowBox[{"Print", "[", 
      RowBox[{"Select", "[", 
@@ -654,9 +603,6 @@ Cell[BoxData[
          RowBox[{"{", 
           RowBox[{"h", ",", " ", "0", ",", " ", "ord"}], "}"}]}], "]"}], 
        "]"}]}]}], ";"}], "\n", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"printD", "@", "theSeries"}], ";"}], "*)"}], "\n", 
    RowBox[{
     RowBox[{"Print", "[", 
      RowBox[{"Select", "[", 
@@ -691,13 +637,10 @@ Cell[BoxData[
    RowBox[{
     RowBox[{"ord", ":", " ", 
      RowBox[{"as", " ", 
-      RowBox[{"above", ".", " ", "absAberr"}]}]}], ",", " ", 
-    RowBox[{"relAberr", ":", " ", "aberration"}], ",", " ", 
+      RowBox[{"above", ".", " ", "absAberr"}]}]}], RowBox[{":", " ", "aberration"}], ",", " ", 
     RowBox[{
     "the", " ", "difference", " ", "from", " ", "the", " ", "paraxial", " ", 
-     "ray"}], ",", " ", 
-    RowBox[{
-    "and", " ", "its", " ", "ratio", " ", "to", " ", "the", " ", "hit"}]}], 
+     "ray"}]}], 
    " ", "*)"}], "\[IndentingNewLine]", 
   RowBox[{
    RowBox[{
@@ -718,19 +661,12 @@ Cell[BoxData[
     RowBox[{
      RowBox[{"valToOrder", " ", "-", " ", "paraxialRay"}], " ", "//", " ", 
      "FullSimplify"}]}], "\n", 
-   RowBox[{
-    RowBox[{"relAberr", " ", "=", " ", 
-     RowBox[{
-      RowBox[{"(", 
-       RowBox[{"absAberr", "/", "valToOrder"}], ")"}], " ", "//", " ", 
-      "FullSimplify"}]}], ";"}], "\n", 
    RowBox[{"MonomialList", "[", 
     RowBox[{"valToOrder", ",", " ", 
      RowBox[{"{", 
       RowBox[{"h", ",", " ", "\[Alpha]"}], "}"}]}], "]"}], "\n", 
-   RowBox[{"derivAbsAberr", " ", "=", " ", 
-    RowBox[{"D", "[", 
-     RowBox[{"absAberr", ",", " ", "h"}], "]"}]}], "\[IndentingNewLine]", 
+   RowBox[{"D", "[", 
+     RowBox[{"absAberr", ",", " ", "h"}], "]"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}]}]}]], "Input",
  CellLabel->"9/8/26 19:42:08 In[592]:=",
  $CellContext`InitializationGroup -> 
@@ -759,19 +695,12 @@ Cell[BoxData[{
   RowBox[{
    RowBox[{"valToOrder", " ", "-", " ", "paraxialRay"}], " ", "//", " ", 
    "FullSimplify"}]}], "\n", 
- RowBox[{
-  RowBox[{"relAberr", " ", "=", " ", 
-   RowBox[{
-    RowBox[{"(", 
-     RowBox[{"absAberr", "/", "valToOrder"}], ")"}], " ", "//", " ", 
-    "FullSimplify"}]}], ";"}], "\n", 
  RowBox[{"MonomialList", "[", 
   RowBox[{"valToOrder", ",", " ", 
    RowBox[{"{", 
     RowBox[{"h", ",", " ", "\[Alpha]"}], "}"}]}], "]"}], "\n", 
- RowBox[{"derivAbsAberr", " ", "=", " ", 
-  RowBox[{"D", "[", 
-   RowBox[{"absAberr", ",", " ", "h"}], "]"}]}]}], "Input",
+ RowBox[{"D", "[", 
+   RowBox[{"absAberr", ",", " ", "h"}], "]"}]}], "Input",
  CellLabel->"9/8/26 19:43:23 In[599]:=",
  $CellContext`InitializationGroup -> 
  True,ExpressionUUID->"7f4e0148-18d5-b545-86d5-9bc5c13f2142"],
@@ -905,8 +834,7 @@ Cell[BoxData[
       RowBox[{"meridRaySol", "[", 
        RowBox[{"\[Alpha]", ",", "h", ",", 
         RowBox[{"r", "/", "2"}]}], "]"}], "-", "paraxialRay"}]}], ";"}], "\n", 
-   RowBox[{"defocus", " ", "=", " ", 
-    RowBox[{"Abs", "[", 
+   RowBox[{"Abs", "[", 
      RowBox[{
       RowBox[{
        RowBox[{"D", "[", 
@@ -916,7 +844,7 @@ Cell[BoxData[
          RowBox[{"radLength", "*", 
           RowBox[{"Tan", "[", "chrExample", "]"}]}], ")"}], "/", 
         RowBox[{"Cos", "[", "\[Alpha]", "]"}]}]}], " ", "/.", " ", "dat"}], 
-     "]"}]}], "\n", 
+     "]"}], "\n", 
    RowBox[{
     RowBox[{
      RowBox[{
@@ -999,12 +927,11 @@ Cell[BoxData[
           RowBox[{"warmMin", ",", " ", "t"}], "]"}], "[", 
          RowBox[{"[", "1", "]"}], "]"}], " ", "==", " ", "0"}], ",", " ", 
        "t"}], "]"}]}], ";"}], "\n", 
-   RowBox[{"hMax", " ", "=", " ", 
-    RowBox[{
+   RowBox[{
      RowBox[{
       RowBox[{"pnt", "[", 
        RowBox[{"warmMin", ",", " ", "t"}], "]"}], "[", 
-      RowBox[{"[", "2", "]"}], "]"}], " ", "/.", " ", "sol"}]}], "\n", 
+      RowBox[{"[", "2", "]"}], "]"}], " ", "/.", " ", "sol"}], "\n", 
    RowBox[{
     RowBox[{"sol", " ", "=", " ", 
      RowBox[{"NSolve", "[", 
@@ -1015,12 +942,11 @@ Cell[BoxData[
           RowBox[{"warmMax", ",", " ", "t"}], "]"}], "[", 
          RowBox[{"[", "1", "]"}], "]"}], " ", "==", " ", "0"}], ",", " ", 
        "t"}], "]"}]}], ";"}], "\n", 
-   RowBox[{"hMin", " ", "=", " ", 
-    RowBox[{
+   RowBox[{
      RowBox[{
       RowBox[{"pnt", "[", 
        RowBox[{"warmMax", ",", " ", "t"}], "]"}], "[", 
-      RowBox[{"[", "2", "]"}], "]"}], " ", "/.", " ", "sol"}]}], "\n", 
+      RowBox[{"[", "2", "]"}], "]"}], " ", "/.", " ", "sol"}], "\n", 
    RowBox[{
     RowBox[{"sol", " ", "=", " ", 
      RowBox[{"NSolve", "[", 
@@ -1246,9 +1172,7 @@ Cell[BoxData[
      "\[Alpha]", ",", "\[Beta]", ",", "b", ",", "h", ",", "t", ",", "s", ",", 
       "f", ",", "r", ",", "\[Theta]", ",", "\[Phi]", ",", "\[CapitalTheta]", ",",
        "\[CapitalPhi]", ",", "\[Gamma]", ",", "\[Eta]", ",", "\[Iota]", ",", 
-      "\[IndentingNewLine]", "pntPCPPho0X", ",", "pntPCPPho0Y", ",", 
-      "pntPCPPho0Z", ",", "\[IndentingNewLine]", "pntPCPTrk0X", ",", 
-      "pntPCPTrk0Y", ",", "pntPCPTrk0Z", ",", "\[IndentingNewLine]", "pq0x", ",",
+      "\[IndentingNewLine]", "pq0x", ",",
        "pq0y", ",", "pq0z", ",", "tq0x", ",", "tq0y", ",", "tq0z", ",", 
       "\[DoubleStruckP]\[DoubleStruckB]", ",", 
       "\[DoubleStruckT]\[DoubleStruckB]", ",", "p0", ",", "t0", ",", 
@@ -1264,16 +1188,6 @@ Cell[BoxData[
    RowBox[{
     RowBox[{"$Assumptions", "=", 
      RowBox[{"{", "\[IndentingNewLine]", 
-      RowBox[{"(*", 
-       RowBox[{
-        RowBox[{"Element", "[", 
-         RowBox[{
-          RowBox[{"(", 
-           RowBox[{"a", "|", "a0", "|", "p0", "|", "u"}], ")"}], ",", 
-          RowBox[{"Vectors", "[", 
-           RowBox[{"3", ",", 
-            TemplateBox[{},
-             "Reals"]}], "]"}]}], "]"}], ","}], "*)"}], "\[IndentingNewLine]", 
       RowBox[{
        RowBox[{"Element", "[", 
         RowBox[{
@@ -1283,11 +1197,7 @@ Cell[BoxData[
            "|", "f", "|", "r", "|", "\[Theta]", "|", "\[Phi]", "|", 
            "\[CapitalTheta]", "|", "\[CapitalPhi]", "|", "\[Gamma]", "|", 
            "\[Eta]", "|", "\[Iota]", "|", "\[IndentingNewLine]", 
-           RowBox[{"(*", 
-            RowBox[{
-            "pntPCPPho0X", "|", "pntPCPPho0Y", "|", "pntPCPPho0Z", "|", 
-             "pntPCPTrk0X", "|", "pntPCPTrk0Y", "|", "pntPCPTrk0Z", "|"}], 
-            "*)"}], "\[IndentingNewLine]", "pq0x", "|", "pq0y", "|", "pq0z", "|",
+           "pq0x", "|", "pq0y", "|", "pq0z", "|",
             "tq0x", "|", "tq0y", "|", "tq0z", "|", 
            "\[DoubleStruckP]\[DoubleStruckB]", "|", 
            "\[DoubleStruckT]\[DoubleStruckB]", "|", "xc", "|", "yc", "|", 
@@ -1494,13 +1404,7 @@ Cell[BoxData[
   RowBox[{"(*", 
    RowBox[{"xc", "=", 
     RowBox[{"0", " ", "only", " ", "should", " ", "be", " ", "ok"}]}], "*)"}],
-   "\[IndentingNewLine]", " ", 
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"xc", "=", "0"}], ";", 
-    RowBox[{"yc", "=", "0"}], ";", 
-    RowBox[{"zc", "=", "0"}], ";"}], "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
   RowBox[{
    RowBox[{
     RowBox[{"xc", "=", "0"}], ";", 
@@ -1508,9 +1412,7 @@ Cell[BoxData[
     RowBox[{"zc", "=", "0"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"a\[Rho]", "=", "1"}], ";"}], 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"az", "=", "1"}], ";"}], "*)"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"Protect", "[", 
      RowBox[{"xc", ",", "yc", ",", "zc", ",", "a\[Rho]", ",", "az"}], "]"}], 
@@ -1542,22 +1444,6 @@ Cell[BoxData[
   RowBox[{"(*", " ", 
    RowBox[{"GENERIC", " ", "RECTILINEAR", " ", "PARTICLE", " ", "TRACK"}], 
    " ", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"dirTheTrk", ":=", 
-     RowBox[{"{", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], 
-        RowBox[{"Cos", "[", "\[CapitalPhi]", "]"}]}], ",", 
-       RowBox[{
-        RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], 
-        RowBox[{"Sin", "[", "\[CapitalPhi]", "]"}]}], ",", 
-       RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}]}], "}"}]}], ";", " ", 
-    RowBox[{"GENERIC", " ", 
-     RowBox[{"TRACK", ":", " ", 
-      RowBox[{"absolute", " ", "angles"}]}]}]}], "*)"}], 
-  "\[IndentingNewLine]", 
   RowBox[{
   "(*", "*************************************************************************************************)"}\
 ], "\[IndentingNewLine]", 
@@ -1603,18 +1489,6 @@ Cell[BoxData[
     RowBox[{
     "initialize", " ", "as", " ", "it", " ", "is", " ", "a", " ", "vector"}], 
     " ", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"pntPCPTrk0X", ":=", 
-     RowBox[{"pntPCPTrk0", "[", 
-      RowBox[{"[", "1", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"pntPCPTrk0Y", ":=", 
-     RowBox[{"pntPCPTrk0", "[", 
-      RowBox[{"[", "2", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"pntPCPTrk0Z", ":=", 
-     RowBox[{"pntPCPTrk0", "[", 
-      RowBox[{"[", "3", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"dirTheTrk", ":=", 
@@ -1710,22 +1584,6 @@ Cell[BoxData[
      RowBox[{
      "parametrize", " ", "to", " ", "use", " ", "the", " ", "minimum", " ", 
       "distance", " ", "point"}]}], " ", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"theTrk0", "[", "timeTrk_", "]"}], "=", 
-      RowBox[{
-       RowBox[{"Expand", "@", 
-        RowBox[{"blob", "[", 
-         RowBox[{"First", "@", 
-          RowBox[{"{", 
-           RowBox[{"(", 
-            RowBox[{
-             RowBox[{"{", 
-              RowBox[{"xc", ",", "yc", ",", "zc"}], "}"}], "+", "pntPCPTrk0", 
-             "+", 
-             RowBox[{"timeTrk", "*", "dirTheTrk"}]}], ")"}], "}"}]}], "]"}]}],
-        "//.", "ruleTrig"}]}], ";"}], "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{
      RowBox[{"theTrk0", "[", "timeTrk_", "]"}], ":=", 
@@ -1783,8 +1641,6 @@ distance[theTrk0[timeTrk],theTrkRaw[timeTrk]]==0 ? \>\"", ",",
        "leave", " ", "possiblity", " ", "for", " ", "track", " ", "to", " ", 
         "start", " ", "at", " ", "time"}]}], ">", "0"}]}], " ", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
-    RowBox[{"partVel", "=", "0.9999999`"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
     RowBox[{"partVel", "=", "1`"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"tqx", "[", "timeTrk_", "]"}], ":=", 
@@ -1838,159 +1694,6 @@ Cell[BoxData[
   "(*", "*************************************************************************************************)"}\
 ], "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{
-    RowBox[{"ruleTrk", "=", 
-     RowBox[{"{", "\[IndentingNewLine]", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"-", "theTrkB2"}], "->", 
-        RowBox[{"-", 
-         SuperscriptBox["\[DoubleStruckT]\[DoubleStruckB]", "2"]}]}], ",", 
-       "\[IndentingNewLine]", 
-       RowBox[{
-        RowBox[{"+", "theTrkB2"}], "->", 
-        RowBox[{"+", 
-         SuperscriptBox["\[DoubleStruckT]\[DoubleStruckB]", "2"]}]}], ",", 
-       RowBox[{
-        RowBox[{"+", 
-         RowBox[{"(", 
-          RowBox[{
-           SuperscriptBox[
-            RowBox[{"(", 
-             RowBox[{
-              RowBox[{
-               RowBox[{"(", 
-                RowBox[{"tq0x", "-", "xc"}], ")"}], 
-               RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}]}], "+", 
-              RowBox[{
-               RowBox[{"(", 
-                RowBox[{
-                 RowBox[{"-", "tq0z"}], "+", "zc"}], ")"}], 
-               RowBox[{"Cos", "[", "\[CapitalPhi]", "]"}], 
-               RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}]}]}], ")"}], "2"], 
-           "+", 
-           RowBox[{
-            SuperscriptBox[
-             RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], "2"], 
-            SuperscriptBox[
-             RowBox[{"(", 
-              RowBox[{
-               RowBox[{
-                RowBox[{"(", 
-                 RowBox[{"tq0y", "-", "yc"}], ")"}], 
-                RowBox[{"Cos", "[", "\[CapitalPhi]", "]"}]}], "+", 
-               RowBox[{
-                RowBox[{"(", 
-                 RowBox[{
-                  RowBox[{"-", "tq0x"}], "+", "xc"}], ")"}], 
-                RowBox[{"Sin", "[", "\[CapitalPhi]", "]"}]}]}], ")"}], "2"]}],
-            "+", 
-           SuperscriptBox[
-            RowBox[{"(", 
-             RowBox[{
-              RowBox[{
-               RowBox[{"(", 
-                RowBox[{"tq0y", "-", "yc"}], ")"}], 
-               RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}]}], "+", 
-              RowBox[{
-               RowBox[{"(", 
-                RowBox[{
-                 RowBox[{"-", "tq0z"}], "+", "zc"}], ")"}], 
-               RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], 
-               RowBox[{"Sin", "[", "\[CapitalPhi]", "]"}]}]}], ")"}], "2"]}], 
-          ")"}]}], "->", 
-        RowBox[{"+", 
-         SuperscriptBox["\[DoubleStruckT]\[DoubleStruckB]", "2"]}]}], ",", 
-       "\[IndentingNewLine]", 
-       RowBox[{
-        RowBox[{"-", 
-         RowBox[{"(", 
-          RowBox[{
-           SuperscriptBox[
-            RowBox[{"(", 
-             RowBox[{
-              RowBox[{
-               RowBox[{"(", 
-                RowBox[{"tq0x", "-", "xc"}], ")"}], 
-               RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}]}], "+", 
-              RowBox[{
-               RowBox[{"(", 
-                RowBox[{
-                 RowBox[{"-", "tq0z"}], "+", "zc"}], ")"}], 
-               RowBox[{"Cos", "[", "\[CapitalPhi]", "]"}], 
-               RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}]}]}], ")"}], "2"], 
-           "+", 
-           RowBox[{
-            SuperscriptBox[
-             RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], "2"], 
-            SuperscriptBox[
-             RowBox[{"(", 
-              RowBox[{
-               RowBox[{
-                RowBox[{"(", 
-                 RowBox[{"tq0y", "-", "yc"}], ")"}], 
-                RowBox[{"Cos", "[", "\[CapitalPhi]", "]"}]}], "+", 
-               RowBox[{
-                RowBox[{"(", 
-                 RowBox[{
-                  RowBox[{"-", "tq0x"}], "+", "xc"}], ")"}], 
-                RowBox[{"Sin", "[", "\[CapitalPhi]", "]"}]}]}], ")"}], "2"]}],
-            "+", 
-           SuperscriptBox[
-            RowBox[{"(", 
-             RowBox[{
-              RowBox[{
-               RowBox[{"(", 
-                RowBox[{"tq0y", "-", "yc"}], ")"}], 
-               RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}]}], "+", 
-              RowBox[{
-               RowBox[{"(", 
-                RowBox[{
-                 RowBox[{"-", "tq0z"}], "+", "zc"}], ")"}], 
-               RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], 
-               RowBox[{"Sin", "[", "\[CapitalPhi]", "]"}]}]}], ")"}], "2"]}], 
-          ")"}]}], "->", 
-        RowBox[{"-", 
-         SuperscriptBox["\[DoubleStruckT]\[DoubleStruckB]", "2"]}]}], ",", 
-       "\[IndentingNewLine]", 
-       RowBox[{
-        RowBox[{
-         RowBox[{
-          RowBox[{"(", 
-           RowBox[{
-            RowBox[{
-             RowBox[{"(", 
-              RowBox[{
-               RowBox[{"-", "tq0y"}], "+", "yc"}], ")"}], " ", 
-             RowBox[{"Cos", "[", "\[CapitalPhi]", "]"}]}], "+", 
-            RowBox[{
-             RowBox[{"(", 
-              RowBox[{"tq0x", "-", "xc"}], ")"}], " ", 
-             RowBox[{"Sin", "[", "\[CapitalPhi]", "]"}]}]}], ")"}], "^", 
-          "2"}], "+", 
-         RowBox[{
-          RowBox[{"(", 
-           RowBox[{
-            RowBox[{
-             RowBox[{"(", 
-              RowBox[{
-               RowBox[{"-", "tq0z"}], "+", "zc"}], ")"}], " ", 
-             RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}]}], "+", 
-            RowBox[{
-             RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], " ", 
-             RowBox[{"(", 
-              RowBox[{
-               RowBox[{
-                RowBox[{"(", 
-                 RowBox[{"tq0x", "-", "xc"}], ")"}], " ", 
-                RowBox[{"Cos", "[", "\[CapitalPhi]", "]"}]}], "+", 
-               RowBox[{
-                RowBox[{"(", 
-                 RowBox[{"tq0y", "-", "yc"}], ")"}], " ", 
-                RowBox[{"Sin", "[", "\[CapitalPhi]", "]"}]}]}], ")"}]}]}], 
-           ")"}], "^", "2"}]}], "->", 
-        SuperscriptBox["\[DoubleStruckT]\[DoubleStruckB]", "2"]}]}], 
-      "\[IndentingNewLine]", "}"}]}], ";"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"ruleVecVIPTrk", "=", 
@@ -2025,17 +1728,9 @@ Cell[BoxData[
    RowBox[{
     RowBox[{"vecVIPTrk0", "//.", "ruleVecVIPTrk"}], "//", "TableForm"}], 
    "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"vecVIPTrk0", "//.", "rulePntPCPTrk"}], "//", "TableForm"}], 
-    "*)"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
    RowBox[{"miniBanner", "[", "\"\<pntPCPTrk0\>\"", "]"}], 
    "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"pntPCPTrk0", "//.", "ruleVecVIPTrk"}], "//", "TableForm"}], 
-    "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"pntPCPTrk0", "//.", "rulePntPCPTrk"}], "//", "TableForm"}], 
    "\[IndentingNewLine]", 
@@ -2066,22 +1761,9 @@ Cell[BoxData[
        RowBox[{"pntPCPTrk0", ",", "pntPCPTrk0"}], "]"}], "//", "blob"}]}], 
     ";"}], "\[IndentingNewLine]", 
    RowBox[{
-    RowBox[{"theTrkB2XY", "=", 
-     RowBox[{
-      SuperscriptBox[
-       RowBox[{"(", "tq0x", ")"}], "2"], "+", 
-      SuperscriptBox[
-       RowBox[{"(", "tq0y", ")"}], "2"]}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
     RowBox[{"Print", "[", 
      RowBox[{"\"\< ==============  theTrkB2 = \\n \>\"", ",", "theTrkB2"}], 
-     "]"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{"blob", "[", 
-     RowBox[{
-      RowBox[{"vecVIPTrk0", "/", 
-       RowBox[{"Sqrt", "[", "theTrkB2", "]"}]}], "//.", "ruleTrk"}], "]"}], 
-    "*)"}], "\[IndentingNewLine]"}]}]], "Input",
+     "]"}], ";"}], "\[IndentingNewLine]"}]}]], "Input",
  CellLabel->"9/8/26 17:43:39 In[117]:=",
  $CellContext`InitializationGroup -> 
  True,ExpressionUUID->"967041db-5474-f04a-a80c-45c81412587b"]
@@ -2131,22 +1813,6 @@ Cell[BoxData[
 ], "\[IndentingNewLine]", 
   RowBox[{"(*", " ", 
    RowBox[{"GENERIC", " ", "PHOTON"}], " ", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"dirThePho", "=", 
-     RowBox[{"{", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"Sin", "[", "\[Theta]", "]"}], 
-        RowBox[{"Cos", "[", "\[Phi]", "]"}]}], ",", 
-       RowBox[{
-        RowBox[{"Sin", "[", "\[Theta]", "]"}], 
-        RowBox[{"Sin", "[", "\[Phi]", "]"}]}], ",", 
-       RowBox[{"Cos", "[", "\[Theta]", "]"}]}], "}"}]}], ";", " ", 
-    RowBox[{"GENERIC", " ", 
-     RowBox[{"PHOTON", ":", " ", 
-      RowBox[{"absolute", " ", "angles"}]}]}]}], "*)"}], 
-  "\[IndentingNewLine]", 
   RowBox[{
   "(*", "*************************************************************************************************)"}\
 ], "\[IndentingNewLine]", 
@@ -2172,18 +1838,6 @@ Cell[BoxData[
     RowBox[{
     "initialize", " ", "as", " ", "it", " ", "is", " ", "a", " ", "vector"}], 
     " ", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"pntPCPPho0X", ":=", 
-     RowBox[{"pntPCPPho0", "[", 
-      RowBox[{"[", "1", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"pntPCPPho0Y", ":=", 
-     RowBox[{"pntPCPPho0", "[", 
-      RowBox[{"[", "2", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"pntPCPPho0Z", ":=", 
-     RowBox[{"pntPCPPho0", "[", 
-      RowBox[{"[", "3", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"dirThePho", "=", 
@@ -2272,22 +1926,6 @@ Cell[BoxData[
      RowBox[{
      "parametrize", " ", "to", " ", "use", " ", "the", " ", "minimum", " ", 
       "distance", " ", "point"}]}], " ", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"thePho0", "[", "timePho_", "]"}], "=", 
-      RowBox[{
-       RowBox[{"Expand", "@", 
-        RowBox[{"blob", "[", 
-         RowBox[{"First", "@", 
-          RowBox[{"{", 
-           RowBox[{"(", 
-            RowBox[{
-             RowBox[{"{", 
-              RowBox[{"xc", ",", "yc", ",", "zc"}], "}"}], "+", "pntPCPPho0", 
-             "+", 
-             RowBox[{"timePho", "*", "dirThePho"}]}], ")"}], "}"}]}], "]"}]}],
-        "//.", "ruleTrig"}]}], ";"}], "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{
      RowBox[{"thePho0", "[", "timePho_", "]"}], ":=", 
@@ -2301,23 +1939,6 @@ Cell[BoxData[
             RowBox[{"xc", ",", "yc", ",", "zc"}], "}"}], "+", "pntPCPPho0", "+", 
            RowBox[{"timePho", "*", "dirThePho"}]}], ")"}], "}"}]}], "]"}], "//.",
        "ruleTrig"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"thePho0", "[", "timePho_", "]"}], ":=", 
-      RowBox[{
-       RowBox[{"blob", "[", 
-        RowBox[{"First", "@", 
-         RowBox[{"{", 
-          RowBox[{"(", 
-           RowBox[{
-            RowBox[{"{", 
-             RowBox[{"xc", ",", "yc", ",", "zc"}], "}"}], "+", "pntPCPPho0", "+", 
-            RowBox[{"timePho", "*", 
-             RowBox[{"{", 
-              RowBox[{"dirThePhoX", ",", "dirThePhoY", ",", "dirThePhoZ"}], 
-              "}"}]}]}], ")"}], "}"}]}], "]"}], "//.", "ruleTrig"}]}], ";"}], 
-    "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"Print", "[", 
      RowBox[{"\"\< ============== thePho0[timePho] = \\n \>\"", ",", 
@@ -2967,13 +2588,6 @@ Cell[BoxData[
        RowBox[{"pntPCPPho0", ",", "pntPCPPho0"}], "]"}], "//", "blob"}]}], 
     ";"}], "\[IndentingNewLine]", 
    RowBox[{
-    RowBox[{"thePhoB2XY", "=", 
-     RowBox[{
-      SuperscriptBox[
-       RowBox[{"(", "pq0x", ")"}], "2"], "+", 
-      SuperscriptBox[
-       RowBox[{"(", "pq0y", ")"}], "2"]}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
     RowBox[{"Print", "[", 
      RowBox[{"\"\< ==============  thePhoB2 = \\n \>\"", ",", 
       RowBox[{"blob", "@", 
@@ -3382,27 +2996,7 @@ Cell[BoxData[
         RowBox[{"pntPCPPho0", ",", 
          RowBox[{"{", 
           RowBox[{"0", ",", "0", ",", "1"}], "}"}]}], "]"}], "//", 
-       "Factor"}]}], "]"}], ";"}], "\n", 
-   RowBox[{"DeleteDuplicates", "@", 
-    RowBox[{"Cases", "[", 
-     RowBox[{"dirTheChr", ",", "s_Symbol", ",", "Infinity"}], "]"}]}], "\n", 
-   RowBox[{"DeleteDuplicates", "@", 
-    RowBox[{"Cases", "[", 
-     RowBox[{"dirTheChr", ",", 
-      RowBox[{"s_Symbol", "/;", 
-       RowBox[{
-        RowBox[{"Context", "[", "s", "]"}], "===", "\"\<Global`\>\""}]}], ",",
-       "Infinity"}], "]"}]}], "\n", 
-   RowBox[{"DeleteDuplicates", "@", 
-    RowBox[{"Cases", "[", 
-     RowBox[{"dirTheChr", ",", 
-      RowBox[{"s_Symbol", "/;", 
-       RowBox[{
-        RowBox[{"!", 
-         RowBox[{"NumericQ", "[", "s", "]"}]}], "&&", 
-        RowBox[{
-         RowBox[{"Context", "[", "s", "]"}], "===", "\"\<Global`\>\""}]}]}], ",",
-       "Infinity"}], "]"}]}]}]}]], "Input",
+       "Factor"}]}], "]"}], ";"}]}]}]], "Input",
  CellLabel->"9/8/26 17:44:04 In[185]:=",
  $CellContext`InitializationGroup -> 
  True,ExpressionUUID->"e4fe8c30-69a3-4e44-82fe-ce666975c2ae"],
@@ -3443,20 +3037,12 @@ Cell[BoxData[
   RowBox[{
   "(*", "*************************************************************************************************)"}\
 ], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"Clear", "[", 
-     RowBox[{
-     "partVel", ",", "timeTrk", ",", "t", ",", "timeChr", ",", "\[Tau]", ",", 
-      "rChrStart", ",", "tq", ",", "theChr00", ",", "theChr0"}], "]"}], ";"}],
-    "*)"}], "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{"emissionTimesList", "=", 
-    RowBox[{"Table", "[", 
+   RowBox[{"Table", "[", 
      RowBox[{"k", ",", 
       RowBox[{"{", 
        RowBox[{"k", ",", "1000", ",", "2000", ",", 
-        RowBox[{"1000", "/", "2"}]}], "}"}]}], "]"}]}], "\[IndentingNewLine]", 
+        RowBox[{"1000", "/", "2"}]}], "}"}]}], "]"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\n", 
    RowBox[{
     RowBox[{"rChrStart", ":=", 
@@ -3468,30 +3054,6 @@ Cell[BoxData[
     RowBox[{
      RowBox[{"emitted", " ", "at", " ", "timeChr"}], "=", "\[Tau]"}], " ", 
     "*)"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"theChr00", "[", 
-       RowBox[{"timeChr_", ",", 
-        RowBox[{"\[Tau]_", ":", "timeChr"}]}], "]"}], ":=", 
-      RowBox[{
-       RowBox[{
-        RowBox[{
-         RowBox[{
-          RowBox[{
-           RowBox[{
-            RowBox[{
-             RowBox[{"UnitStep", "[", 
-              RowBox[{"timeChr", "-", "\[Tau]"}], "]"}], "*", 
-             RowBox[{"thePhoRaw", "[", 
-              RowBox[{"timeChr", "-", "\[Tau]"}], "]"}]}], "/.", 
-            RowBox[{"pq0x", "->", 
-             RowBox[{"tqx", "[", "\[Tau]", "]"}]}]}], "/.", 
-           RowBox[{"pq0y", "->", 
-            RowBox[{"tqy", "[", "\[Tau]", "]"}]}]}], "/.", 
-          RowBox[{"pq0z", "->", 
-           RowBox[{"tqz", "[", "\[Tau]", "]"}]}]}], "/.", "toChrRule"}], "/.",
-         "ruleTrig"}], "//", "Simplify"}]}], ";"}], "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"theChr00", "[", 
      RowBox[{"timeChr_", ",", 
@@ -3533,21 +3095,7 @@ Cell[BoxData[
      RowBox[{"theChr0", "[", "timeChr_", "]"}], ":=", 
      RowBox[{"theChr00", "[", 
       RowBox[{"timeChr", ",", "0"}], "]"}]}], 
-    RowBox[{"(*", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"/.", 
-        RowBox[{"tq0x", "->", 
-         RowBox[{"BCOPnt", "[", 
-          RowBox[{"[", "1", "]"}], "]"}]}]}], "/.", 
-       RowBox[{"tq0y", "->", 
-        RowBox[{"BCOPnt", "[", 
-         RowBox[{"[", "2", "]"}], "]"}]}]}], "/.", 
-      RowBox[{"tq0z", "->", 
-       RowBox[{"BCOPnt", "[", 
-        RowBox[{"[", "3", "]"}], "]"}]}]}], 
-     RowBox[{"(*", 
-      RowBox[{"=", "BCOPnt"}], "*)"}], "*)"}], ";"}], "\[IndentingNewLine]", 
+    ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"Print", "[", 
      RowBox[{"\"\<   theChr0[timeChr]         \>\"", ",", 
@@ -3573,9 +3121,8 @@ Cell[BoxData[{
  RowBox[{"yComp", "=", 
   RowBox[{"vec", "[", 
    RowBox[{"[", "2", "]"}], "]"}]}], "\n", 
- RowBox[{"zComp", "=", 
-  RowBox[{"vec", "[", 
-   RowBox[{"[", "3", "]"}], "]"}]}]}], "Input",
+ RowBox[{"vec", "[", 
+   RowBox[{"[", "3", "]"}], "]"}]}], "Input",
  CellLabel->
   "9/8/26 17:44:15 \
 In[218]:=",ExpressionUUID->"6591eb90-a4a5-1d48-a581-8d4f461e9428"],
@@ -3589,83 +3136,7 @@ Cell[BoxData[
    RowBox[{"tq0x", "->", "0"}]}], "//", "FullSimplify"}]], "Input",
  CellLabel->
   "9/8/26 17:44:15 \
-In[223]:=",ExpressionUUID->"1ab6ae24-3fbd-2f4c-8cfd-9d05387cf3dd"],
-
-Cell[BoxData[
- SqrtBox[
-  RowBox[{
-   RowBox[{
-    SuperscriptBox[
-     RowBox[{"Cos", "[", "\[Eta]", "]"}], "2"], " ", 
-    SuperscriptBox[
-     RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], "2"], " ", 
-    SuperscriptBox[
-     RowBox[{"Sin", "[", "\[Gamma]", "]"}], "2"]}], "+", 
-   RowBox[{
-    SuperscriptBox[
-     RowBox[{"Sin", "[", "\[Gamma]", "]"}], "2"], " ", 
-    SuperscriptBox[
-     RowBox[{"Sin", "[", "\[Eta]", "]"}], "2"]}], "-", 
-   RowBox[{"2", " ", 
-    RowBox[{"Cos", "[", "\[Gamma]", "]"}], " ", 
-    RowBox[{"Cos", "[", "\[Eta]", "]"}], " ", 
-    RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], " ", 
-    RowBox[{"Sin", "[", "\[Gamma]", "]"}], " ", 
-    RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}]}], "+", 
-   RowBox[{
-    SuperscriptBox[
-     RowBox[{"Cos", "[", "\[Gamma]", "]"}], "2"], " ", 
-    SuperscriptBox[
-     RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], "2"]}]}]]], "Input",
- CellLabel->
-  "9/8/26 17:44:17 \
-In[224]:=",ExpressionUUID->"fdcd5ea5-d9df-1844-b928-5a66d879ad6c"],
-
-Cell[BoxData[
- RowBox[{"(*", 
-  RowBox[{"Reduce", "[", 
-   RowBox[{
-    RowBox[{"{", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"xxx", "-", "xComp"}], "==", "0"}], ",", 
-      RowBox[{
-       RowBox[{"yyy", "-", "yComp"}], "==", "0"}]}], "}"}], ",", "\[Eta]"}], 
-   "]"}], "*)"}]], "Input",
- CellLabel->
-  "9/8/26 17:44:17 \
-In[225]:=",ExpressionUUID->"c95e4ac9-ce12-104b-8f2a-dfc0383f6afd"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{
-   RowBox[{
-    SuperscriptBox[
-     RowBox[{"Cos", "[", "\[Eta]", "]"}], "2"], " ", 
-    SuperscriptBox[
-     RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], "2"], " ", 
-    SuperscriptBox[
-     RowBox[{"Sin", "[", "\[Gamma]", "]"}], "2"]}], "+", 
-   RowBox[{
-    SuperscriptBox[
-     RowBox[{"Sin", "[", "\[Gamma]", "]"}], "2"], " ", 
-    SuperscriptBox[
-     RowBox[{"Sin", "[", "\[Eta]", "]"}], "2"]}], "-", 
-   RowBox[{"2", " ", 
-    RowBox[{"Cos", "[", "\[Gamma]", "]"}], " ", 
-    RowBox[{"Cos", "[", "\[Eta]", "]"}], " ", 
-    RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], " ", 
-    RowBox[{"Sin", "[", "\[Gamma]", "]"}], " ", 
-    RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}]}], "+", 
-   RowBox[{
-    SuperscriptBox[
-     RowBox[{"Cos", "[", "\[Gamma]", "]"}], "2"], " ", 
-    SuperscriptBox[
-     RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], "2"]}]}], "//", 
-  "FullSimplify"}]], "Input",
- CellLabel->
-  "9/8/26 17:44:17 \
-In[226]:=",ExpressionUUID->"35594d13-8989-3348-bb7e-bb6c214814a2"]
+In[223]:=",ExpressionUUID->"1ab6ae24-3fbd-2f4c-8cfd-9d05387cf3dd"]
 }, Closed]],
 
 Cell[CellGroupData[{
@@ -3814,18 +3285,7 @@ Cell[BoxData[
     RowBox[{"Print", "[", 
      RowBox[{"\"\< n2 = \>\"", ",", "n2"}], "]"}], ";"}], 
    "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{"standardize", "=", 
-     RowBox[{"rot2", ".", "rot1"}]}], "*)"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"n2", "=", 
-      RowBox[{"Assuming", "[", 
-       RowBox[{"$Assumptions", ",", 
-        RowBox[{"Simplify", "@", 
-         RowBox[{"standardize", "[", "dirThePho", "]"}]}]}], "]"}]}], ";"}], 
-    "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"pntPCPPho2", "=", 
      RowBox[{"Assuming", "[", 
@@ -3922,14 +3382,6 @@ Cell[BoxData[
     RowBox[{"Print", "[", 
      RowBox[{"\"\< n3 = \>\"", ",", "n3"}], "]"}], ";"}], 
    "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"Print", "[", 
-      RowBox[{"\"\<  ====== rot3 \\n \>\"", ",", 
-       RowBox[{"Column", "[", 
-        RowBox[{
-         RowBox[{"TransformationMatrix", "[", "rot3", "]"}], ",", "Center"}], 
-        "]"}]}], "]"}], ";"}], "*)"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"pntPCPPho3", "=", 
@@ -4047,19 +3499,16 @@ Cell[BoxData[
   "(*", "*************************************************************************************************)"}\
 ], "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{"rot1", ";"}], "\[IndentingNewLine]", 
    RowBox[{"invRot1", "=", 
     RowBox[{
      RowBox[{
       RowBox[{"InverseFunction", "[", "rot1", "]"}], "/.", "ruleTrig"}], "//",
       "FullSimplify"}]}], "\[IndentingNewLine]", 
-   RowBox[{"rot2", ";"}], "\[IndentingNewLine]", 
    RowBox[{"invRot2", "=", 
     RowBox[{
      RowBox[{
       RowBox[{"InverseFunction", "[", "rot2", "]"}], "/.", "ruleTrig"}], "//",
       "FullSimplify"}]}], "\[IndentingNewLine]", 
-   RowBox[{"rot3", ";"}], "\[IndentingNewLine]", 
    RowBox[{"invRot3", "=", 
     RowBox[{
      RowBox[{
@@ -4080,14 +3529,6 @@ Cell[BoxData[
   RowBox[{
   "(*", "*************************************************************************************************)"}\
 ], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"Inactivate", "[", 
-     RowBox[{"{", 
-      RowBox[{
-      "wPntPCPPho", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ", ",", 
-       "wVecVIPPhoX", ",", "wVecVIPPhoY", ",", "wVecVIPPhoZ"}], "}"}], "]"}], 
-    ";"}], "*)"}], "\[IndentingNewLine]", 
   RowBox[{
    RowBox[{
     RowBox[{"invRot", "=", 
@@ -4096,9 +3537,7 @@ Cell[BoxData[
        RowBox[{
         RowBox[{"invRot1", ".", "invRot2", ".", "invRot3"}], "//.", 
         "ruleTrig"}], "//.", "rulePhoB2"}], 
-      RowBox[{"(*", 
-       RowBox[{
-        RowBox[{"//.", "ruleVecVIPPho"}], "//.", "rulePntPCPPho"}], "*)"}], "//",
+      "//",
        "FullSimplify"}]}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"Print", "[", 
@@ -4204,15 +3643,7 @@ columns!!! \>\"", "]"}], ";"}], "\[IndentingNewLine]",
      RowBox[{"wVecVIPPhoY", "/.", "ruleExpandVecVIPPho"}], "]"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"printD", "[", 
-     RowBox[{"wVecVIPPhoZ", "/.", "ruleExpandVecVIPPho"}], "]"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"Clear", "[", 
-      RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ"}], "]"}], 
-     ";", "\[IndentingNewLine]", 
-     RowBox[{"Clear", "[", 
-      RowBox[{"wVecVIPPhoX", ",", "wVecVIPPhoY", ",", "wVecVIPPhoZ"}], "]"}], 
-     ";"}], "*)"}]}]}]], "Input",
+     RowBox[{"wVecVIPPhoZ", "/.", "ruleExpandVecVIPPho"}], "]"}], ";"}]}]}]], "Input",
  NumberMarks->False,
  CellLabel->"9/8/26 17:44:24 In[264]:=",
  $CellContext`InitializationGroup -> 
@@ -5204,22 +4635,6 @@ Cell[BoxData[
     RowBox[{"simplify", "/", "optimize"}], " ", "expression"}], " ", "*)"}], 
   "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{
-    RowBox[{"rulePntPCPPhoZToSphericalFull", "=", 
-     RowBox[{"{", "\[IndentingNewLine]", 
-      RowBox[{
-       RowBox[{"wPntPCPPhoZ", "->", "theWPntPCPPhoZ"}], ",", 
-       "\[IndentingNewLine]", 
-       RowBox[{"wPntPCPPhoX", "->", 
-        RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", "*", 
-         RowBox[{"Sin", "[", "\[Alpha]\[Theta]", "]"}], "*", 
-         RowBox[{"Cos", "[", "\[Alpha]\[Phi]", "]"}]}]}], ",", 
-       "\[IndentingNewLine]", 
-       RowBox[{"wPntPCPPhoY", "->", 
-        RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", "*", 
-         RowBox[{"Sin", "[", "\[Alpha]\[Theta]", "]"}], "*", 
-         RowBox[{"Sin", "[", "\[Alpha]\[Phi]", "]"}]}]}]}], 
-      "\[IndentingNewLine]", "}"}]}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"rulePntPCPPhoZToSphericalXY", "=", 
      RowBox[{"{", "\[IndentingNewLine]", 
@@ -6369,71 +5784,13 @@ Cell[BoxData[
  RowBox[{
   RowBox[{"(*", " ", 
    RowBox[{
-    RowBox[{
-     RowBox[{
-      RowBox[{"thisBCO", " ", 
-       RowBox[{"{", 
-        RowBox[{"x", ",", "y", ",", "z"}], "}"}], " ", 
-       RowBox[{"(", "mm", ")"}]}], ":", " ", 
-      RowBox[{
-      "start", " ", "of", " ", "the", " ", "tracks", " ", "of", " ", "2022", " ",
-        "in", " ", "the", " ", "frame", " ", "of", " ", "the", " ", 
-       "notebook"}]}], ";", " ", "theRadius"}], ",", " ", 
-    RowBox[{
-     RowBox[{"theFocal", " ", 
-      RowBox[{"(", "mm", ")"}]}], ":", " ", 
-     RowBox[{
-     "radius", " ", "and", " ", "focal", " ", "length", " ", "of", " ", "the",
-       " ", "mirror"}]}]}], " ", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", " ", 
-   RowBox[{
-    RowBox[{"the", " ", "variables", " ", "rho"}], ",", " ", "chi", ",", " ", 
-    RowBox[{"zeta", " ", "with", " ", 
-     RowBox[{"the", ":", " ", 
+    "rho", ",", " ", "chi", ",", " ", 
+    RowBox[{"zeta", RowBox[{":", " ", 
       RowBox[{
       "the", " ", "start", " ", "of", " ", "the", " ", "photon", " ", "in", " ",
         "cylindrical", " ", "coordinates"}]}]}]}], " ", "*)"}], 
   "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{
-    RowBox[{"thisBCO", "=", 
-     RowBox[{"{", 
-      RowBox[{"0.0", ",", 
-       RowBox[{"-", "110.4"}], ",", 
-       RowBox[{"+", "1757.3"}]}], "}"}]}], ";"}], " ", "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"theFocal", ":=", 
-     RowBox[{"theRadius", "/", "2"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"theRadius", "=", 
-     RowBox[{"N", "[", "rExample", "]"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"the\[Rho]", "=", 
-      RowBox[{"Sqrt", "[", 
-       RowBox[{
-        SuperscriptBox[
-         RowBox[{"(", 
-          RowBox[{"thisBCO", "[", 
-           RowBox[{"[", "1", "]"}], "]"}], ")"}], "2"], "+", 
-        SuperscriptBox[
-         RowBox[{"(", 
-          RowBox[{"thisBCO", "[", 
-           RowBox[{"[", "2", "]"}], "]"}], ")"}], "2"]}], "]"}]}], ";"}], 
-    "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"the\[Rho]", "=", "\[Rho]"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"the\[Chi]", "=", 
-     RowBox[{
-      RowBox[{"-", "Pi"}], "/", "2"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"Clear", "[", "the\[Chi]", "]"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"the\[Zeta]", "=", 
-      RowBox[{"thisBCO", "[", 
-       RowBox[{"[", "3", "]"}], "]"}]}], ";"}], "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"Clear", "[", "the\[Zeta]", "]"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
@@ -6758,9 +6115,7 @@ Cell[BoxData[{
  RowBox[{"TableForm", "[", 
   RowBox[{
    RowBox[{"thePho0", "[", "time", "]"}], 
-   RowBox[{"(*", 
-    RowBox[{"/.", 
-     RowBox[{"pq0z", "->", "0"}]}], "*)"}], "//", "FullSimplify"}], "]"}], "\n", 
+   "//", "FullSimplify"}], "]"}], "\n", 
  RowBox[{
   RowBox[{"Solve", "[", 
    RowBox[{
@@ -6778,15 +6133,11 @@ Cell[BoxData[{
  RowBox[{"printD", "@", "t0Z0"}], "\n", 
  RowBox[{
   RowBox[{"thePho0", "[", "t0Z0", "]"}], 
-  RowBox[{"(*", 
-   RowBox[{"/.", 
-    RowBox[{"pq0z", "->", "0"}]}], "*)"}], "//", "FullSimplify"}], "\n", 
+  "//", "FullSimplify"}], "\n", 
  RowBox[{
   RowBox[{"thePho0", "[", 
    RowBox[{"time", "+", "t0Z0"}], "]"}], 
-  RowBox[{"(*", 
-   RowBox[{"/.", 
-    RowBox[{"pq0z", "->", "0"}]}], "*)"}], "//", "FullSimplify"}], "\[IndentingNewLine]", 
+  "//", "FullSimplify"}], "\[IndentingNewLine]", 
  RowBox[{"printD", "@", "t0Z0"}], "\n", 
  RowBox[{
   RowBox[{"printD", "[", 
@@ -6955,9 +6306,6 @@ Cell[BoxData[
  RowBox[{"\[IndentingNewLine]", 
   RowBox[{"pntPCPPho0", "\n", "vecVIPPho0", "\[IndentingNewLine]", 
    RowBox[{"zero", "=", 
-    RowBox[{"pq0", "/.", 
-     RowBox[{"pq0z", "->", "0"}]}]}], "\[IndentingNewLine]", 
-   RowBox[{"zero", "=", 
     RowBox[{"{", 
      RowBox[{"pq0x", ",", "pq0y", ",", "0"}], "}"}]}], "\n", 
    RowBox[{
@@ -7085,19 +6433,6 @@ Cell[BoxData[
        RowBox[{"pntPCPPho0", "-", "pq0"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"printD", "@", "distancePCPPQ0"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", " ", 
-    RowBox[{"split", " ", "trajectory", " ", 
-     RowBox[{"first", "/", "after"}], " ", 
-     RowBox[{"pq0", "/", "PCP"}]}], " ", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"afterStartPhoRaw", "[", "time_", "]"}], "=", 
-    RowBox[{"(", 
-     RowBox[{
-      RowBox[{"thePhoRaw", "[", "time", "]"}], "-", "pq0"}], ")"}]}], "\[IndentingNewLine]", 
-   RowBox[{"Simplify", "[", 
-    RowBox[{
-     RowBox[{"afterStartPhoRaw", "[", "timePCPPhoRaw", "]"}], "+", "pq0", "-",
-      "pntPCPPho0"}], "]"}], "\[IndentingNewLine]", 
    RowBox[{"(*", " ", 
     RowBox[{"split", " ", "trajectory", " ", 
      RowBox[{"first", "/", "after"}], " ", 
@@ -7390,14 +6725,12 @@ Cell[BoxData[
          RowBox[{
           RowBox[{"Cos", "[", "\[Phi]", "]"}], " ", "PPP"}]}], ",", "f"}], 
        "}"}], "]"}], "//", "FullSimplify"}]}], "\n", "\[IndentingNewLine]", 
-   "rulePhiPntPQ0PhoXY", "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"thisBCO", "=", 
      RowBox[{"{", 
       RowBox[{"0.0", ",", 
        RowBox[{"-", "110.4"}], ",", 
        RowBox[{"+", "1757.3"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"pntPCPPho0", ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"thisTestPho", "[", "t_", "]"}], "=", 
     RowBox[{"thisBCO", "+", 
@@ -7529,14 +6862,6 @@ Cell[BoxData[
                 RowBox[{"SYMMETRY", "!!"}], "!!"}], "!!"}], "!!"}], "!!"}], 
             "!!"}], "!!"}], "!!"}], "!!"}], "!!"}], "!!"}], "!"}]}]}], " ", 
    "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"Clear", "[", 
-     RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ"}], "]"}], ";",
-     "\[IndentingNewLine]", 
-    RowBox[{"Clear", "[", 
-     RowBox[{"wVecVIPPhoX", ",", "wVecVIPPhoY", ",", "wVecVIPPhoZ"}], "]"}], 
-    ";"}], "*)"}], "\[IndentingNewLine]", 
   RowBox[{"the\[DoubleStruckP]\[DoubleStruckB]2", "=", 
    RowBox[{
     RowBox[{
@@ -7597,14 +6922,7 @@ Cell[BoxData[{
        RowBox[{"[", "2", "]"}], "]"}], "2"]}], "//", "Simplify"}]}], ";"}], "\[IndentingNewLine]", 
  RowBox[{"Numerator", "[", "hitDistSq", "]"}], "\[IndentingNewLine]", 
  RowBox[{"rewrite", "[", "%", "]"}], "\[IndentingNewLine]", 
- RowBox[{"Denominator", "[", "hitDistSq", "]"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"(*", 
-   RowBox[{"Collect", "[", 
-    RowBox[{"%", ",", 
-     RowBox[{"{", 
-      RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY"}], "}"}]}], "]"}], 
-   "*)"}]}]}], "Input",
+ RowBox[{"Denominator", "[", "hitDistSq", "]"}]}], "Input",
  Background->GrayLevel[0.94],
  CellLabel->"9/8/26 18:31:44 In[529]:=",
  $CellContext`InitializationGroup -> 
@@ -7612,13 +6930,6 @@ Cell[BoxData[{
 
 Cell[BoxData[
  RowBox[{
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ"}], "}"}], 
-     "=", "pntPCPPho0"}], ";"}], "*)"}], "\[IndentingNewLine]", 
-  RowBox[{
    RowBox[{
     RowBox[{"resResult", "=", "result"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
@@ -7645,53 +6956,11 @@ result = \\n \>\"", ",",
          RowBox[{"[", "2", "]"}], "]"}]}], "/.", "ruleASqBSq"}], ",", 
       RowBox[{"{", 
        RowBox[{"pq0x", ",", "pq0y", ",", "pq0z", ",", "r"}], "}"}]}], "]"}], 
-    "]"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"Clear", "[", 
-      RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ"}], "]"}], 
-     ";"}], "*)"}]}]}]], "Input",
+    "]"}]}]], "Input",
  Background->GrayLevel[0.94],
  CellLabel->"9/8/26 18:31:59 In[533]:=",
  $CellContext`InitializationGroup -> 
  True,ExpressionUUID->"d99b3108-a3a7-3241-bf38-94722e37323f"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{"(*", " ", 
-   RowBox[{"LONG", " ", "CALC"}], " ", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ"}], "}"}], 
-     "=", "pntPCPPho0"}], ";", "\[IndentingNewLine]", 
-    RowBox[{"rulepq0Zperp", "=", 
-     RowBox[{"{", 
-      RowBox[{
-       RowBox[{"pq0x", "->", 
-        RowBox[{"pq0Zperp", " ", 
-         RowBox[{"Cos", "[", "\[Alpha]", "]"}]}]}], ",", 
-       RowBox[{"pq0y", "->", 
-        RowBox[{"pq0Zperp", " ", 
-         RowBox[{"Sin", "[", "\[Alpha]", "]"}]}]}]}], "}"}]}], ";", 
-    "\[IndentingNewLine]", 
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{"result", "/.", "ruleASqBSq"}], "/.", 
-       RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", "->", 
-        RowBox[{"Sqrt", "@", "thePhoB2"}]}]}], "/.", "rulepq0Zperp"}], "//", 
-     "Simplify"}], ";", "\[IndentingNewLine]", 
-    RowBox[{"Variables", "[", "%", "]"}], ";", "\[IndentingNewLine]", 
-    RowBox[{"Clear", "[", 
-     RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ"}], "]"}], 
-    ";"}], "\[IndentingNewLine]", "*)"}]}]], "Input",
- CellChangeTimes->{3.922029132279548*^9, 3.9220291906971607`*^9},
- Background->GrayLevel[0.94],
- CellLabel->"9/8/26 18:31:59 In[537]:=",
- $CellContext`InitializationGroup -> 
- True,ExpressionUUID->"e42ad7c7-a495-6f40-9ad6-b71ccd4a0e4b"],
 
 Cell[BoxData[
  RowBox[{
@@ -7705,8 +6974,6 @@ Cell[BoxData[
   "(*", "*************************************************************************************************)"}\
 ], "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{
-    RowBox[{"scale", "=", "1"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"scale", "=", "3650"}], ";"}], "\[IndentingNewLine]", 
    RowBox[{
@@ -8122,29 +7389,6 @@ Cell[BoxData[{
  True,ExpressionUUID->"020cd6c9-c1e1-d843-a511-cc1cd3364b81"],
 
 Cell[BoxData[
- RowBox[{"\[IndentingNewLine]", 
-  RowBox[{
-   RowBox[{
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{
-        RowBox[{
-         RowBox[{"resResResultR", "[", 
-          RowBox[{"pq0x", ",", "pq0y"}], "]"}], "/.", 
-         RowBox[{"r", "->", "scale"}]}], "/.", 
-        RowBox[{"pq0x", "->", "0"}]}], "/.", 
-       RowBox[{"pq0y", "->", "0"}]}], "/.", 
-      RowBox[{"\[Theta]", "->", 
-       RowBox[{"28", "Degree"}]}]}], "/.", 
-     RowBox[{"\[Phi]", "->", "0"}]}], "//", "N"}], 
-   "\[IndentingNewLine]"}]}]], "Input",
- Background->GrayLevel[0.94],
- CellLabel->"9/8/26 19:25:03 In[559]:=",
- $CellContext`InitializationGroup -> 
- True,ExpressionUUID->"2f80bb32-9bb0-e54e-8b49-62defb5b593a"],
-
-Cell[BoxData[
  RowBox[{"Plot", "[", 
   RowBox[{
    RowBox[{"Evaluate", "[", 
@@ -8275,15 +7519,6 @@ Cell[BoxData[
 
 Cell[BoxData[
  RowBox[{
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"Clear", "[", 
-     RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ"}], "]"}], ";",
-     "\[IndentingNewLine]", 
-    RowBox[{"Clear", "[", 
-     RowBox[{"wVecVIPPhoX", ",", "wVecVIPPhoY", ",", "wVecVIPPhoZ"}], "]"}], 
-    ";"}], "*)"}], "\[IndentingNewLine]", 
-  RowBox[{
    RowBox[{
     RowBox[{
      RowBox[{"{", 
@@ -8309,7 +7544,7 @@ Cell[BoxData[
          SuperscriptBox["pq0x", "2"], "+", 
          SuperscriptBox["pq0y", "2"]}], ")"}], " ", "to", " ", "within", " ", 
        RowBox[{
-        RowBox[{"\[Phi]", " ", "!!"}], "!"}]}], " ", "*)"}]}]}]}]}]], "Input",
+        RowBox[{"\[Phi]", " ", "!!"}], "!"}]}], " ", "*)"}]}]}]}]], "Input",
  Background->GrayLevel[0.94],
  CellLabel->"9/7/26 12:18:01 In[617]:=",
  $CellContext`InitializationGroup -> 
@@ -8424,23 +7659,7 @@ Cell[BoxData[
        SuperscriptBox["pq0x", "2"], "+", 
        SuperscriptBox["pq0y", "2"]}], ")"}], " ", "to", " ", "within", " ", 
      RowBox[{
-      RowBox[{"\[Phi]", " ", "!!"}], "!"}]}], " ", " ", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{"blob", "[", 
-     RowBox[{
-      RowBox[{"\[Rho]2", "/.", 
-       RowBox[{"pq0x", "->", 
-        RowBox[{"Cos", "[", "\[Alpha]", "]"}]}]}], "/.", 
-      RowBox[{"pq0y", "->", 
-       RowBox[{"Sin", "[", "\[Alpha]", "]"}]}]}], "]"}], "*)"}], 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{
-     "thanks", " ", "to", " ", "rotational", " ", "invariance", " ", "set", " ",
-       "pq0x"}], "->", 
-     RowBox[{"0", " ", "to", " ", "within", " ", 
-      RowBox[{
-       RowBox[{"\[Phi]", " ", "!!"}], "!"}]}]}], " ", "*)"}]}]}]], "Input",
+      RowBox[{"\[Phi]", " ", "!!"}], "!"}]}], " ", " ", "*)"}]}]}]], "Input",
  Background->GrayLevel[0.94],
  CellLabel->"9/7/26 12:18:48 In[625]:=",
  $CellContext`InitializationGroup -> 
@@ -8452,24 +7671,7 @@ Cell[BoxData[{
    RowBox[{
     RowBox[{"{", 
      RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ"}], "}"}], "=",
-     "pntPCPPho0"}], ";"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{"blob", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"\[Rho]2", "/.", 
-       RowBox[{"pq0x", "->", "0"}]}], "/.", 
-      RowBox[{"pq0y", "->", "\[DoubleStruckP]\[DoubleStruckB]"}]}], "/.", 
-     RowBox[{"pq0z", "->", "zE"}]}], "]"}], 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{
-     "thanks", " ", "to", " ", "rotational", " ", "invariance", " ", "set", " ",
-       "pq0x"}], "->", 
-     RowBox[{"0", " ", "to", " ", "within", " ", 
-      RowBox[{
-       RowBox[{"\[Phi]", " ", "!!"}], "!"}]}]}], "*)"}], "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{
+     "pntPCPPho0"}], ";"}], "\[IndentingNewLine]"}], RowBox[{
   RowBox[{
    RowBox[{
     RowBox[{
@@ -8675,44 +7877,6 @@ Cell[BoxData[
     "derivative", " ", "are", " ", "not", " ", "calculated", " ", "at", " ", 
     "point"}], " ", "*)"}], "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{
-    RowBox[{"startDevelop", "=", 
-     RowBox[{"{", 
-      RowBox[{
-       RowBox[{"x", "->", "0"}], ",", 
-       RowBox[{"y", "->", "0"}], ",", 
-       RowBox[{"\[Theta]", "->", "0"}]}], "}"}]}], ";"}], 
-   "\[IndentingNewLine]", 
-   RowBox[{"(*", "\[IndentingNewLine]", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"D", "[", 
-       RowBox[{
-        RowBox[{"theResult", "[", 
-         RowBox[{
-          RowBox[{"k", "*", 
-           RowBox[{"r", "/", "2"}]}], ",", "x", ",", "y", ",", "z", ",", "r", 
-          ",", "\[Theta]", ",", "\[Phi]"}], "]"}], ",", "\[Theta]"}], "]"}], "/.",
-       "startDevelop"}], ";", "\[IndentingNewLine]", 
-     RowBox[{
-      RowBox[{"D", "[", 
-       RowBox[{
-        RowBox[{"theResult", "[", 
-         RowBox[{
-          RowBox[{"k", "*", 
-           RowBox[{"r", "/", "2"}]}], ",", "x", ",", "y", ",", "z", ",", "r", 
-          ",", "\[Theta]", ",", "\[Phi]"}], "]"}], ",", "x"}], "]"}], "/.", 
-      "startDevelop"}], ";", "\[IndentingNewLine]", 
-     RowBox[{
-      RowBox[{"D", "[", 
-       RowBox[{
-        RowBox[{"theResult", "[", 
-         RowBox[{
-          RowBox[{"k", "*", 
-           RowBox[{"r", "/", "2"}]}], ",", "x", ",", "y", ",", "z", ",", "r", 
-          ",", "\[Theta]", ",", "\[Phi]"}], "]"}], ",", "y"}], "]"}], "/.", 
-      "startDevelop"}], ";"}], "\[IndentingNewLine]", "*)"}], 
-   "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"series1", "=", 
@@ -9185,49 +8349,6 @@ Cell[BoxData[{
 
 Cell[BoxData[
  RowBox[{
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"rrr", "[", 
-     RowBox[{
-     "wPntPCPPhoX_", ",", "wPntPCPPhoY_", ",", "wPntPCPPhoZ_", ",", 
-      "\[Theta]_", ",", "\[Phi]_"}], "]"}], "=", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"Collect", "[", 
-       RowBox[{"result", ",", 
-        RowBox[{"{", 
-         RowBox[{"wPntPCPPhoX", ",", "wPntPCPPhoY"}], "}"}]}], "]"}], "/.", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"(", 
-         RowBox[{"r", "-", "\[DoubleStruckP]\[DoubleStruckB]"}], ")"}], 
-        RowBox[{"(", 
-         RowBox[{"r", "+", "\[DoubleStruckP]\[DoubleStruckB]"}], ")"}]}], "->", 
-       RowBox[{
-        SuperscriptBox["r", "2"], "-", 
-        SuperscriptBox["\[DoubleStruckP]\[DoubleStruckB]", "2"]}]}]}], "/.", 
-     RowBox[{
-      SuperscriptBox["\[DoubleStruckP]\[DoubleStruckB]", "2"], "->", 
-      RowBox[{
-       SuperscriptBox["wPntPCPPhoX", "2"], "+", 
-       SuperscriptBox["wPntPCPPhoY", "2"], "+", 
-       SuperscriptBox["wPntPCPPhoZ", "2"]}]}]}]}], "*)"}], 
-  "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{"Series", "[", 
-    RowBox[{
-     RowBox[{"rrr", "[", 
-      RowBox[{
-      "wPntPCPPhoX", ",", "wPntPCPPhoY", ",", "wPntPCPPhoZ", ",", "\[Theta]", 
-       ",", "\[Phi]"}], "]"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"wPntPCPPhoX", ",", "0", ",", "2"}], "}"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"wPntPCPPhoY", ",", "H", ",", "2"}], "}"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"wPntPCPPhoZ", ",", "D", ",", "2"}], "}"}]}], "]"}], "*)"}], 
-  "\n", 
-  RowBox[{
    RowBox[{"rBCO", "=", 
     RowBox[{"{", 
      RowBox[{"0", ",", "hBCO", ",", "dBCO"}], "}"}]}], "\[IndentingNewLine]", 
@@ -9237,36 +8358,7 @@ Cell[BoxData[
       RowBox[{
        RowBox[{"{", 
         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", "rBCO", ",", 
-       "dirThePho"}], "]"}]}]}], "\n", 
-   RowBox[{"(*", "\n", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"TensorExpand", "[", 
-       RowBox[{"Dot", "[", 
-        RowBox[{
-         RowBox[{"calcVectImpaPar", "[", 
-          RowBox[{"pole", ",", "strt", ",", "dir"}], "]"}], ",", 
-         RowBox[{"calcVectImpaPar", "[", 
-          RowBox[{"pole", ",", "strt", ",", "dir"}], "]"}]}], "]"}], "]"}], "//",
-       "FullSimplify"}], ";", "\[IndentingNewLine]", 
-     RowBox[{
-      RowBox[{"TensorExpand", "[", 
-       RowBox[{"Dot", "[", 
-        RowBox[{
-         RowBox[{"calcPeriCentPnt", "[", 
-          RowBox[{"pole", ",", "strt", ",", "dir"}], "]"}], ",", 
-         RowBox[{"calcPeriCentPnt", "[", 
-          RowBox[{"pole", ",", "strt", ",", "dir"}], "]"}]}], "]"}], "]"}], "//",
-       "FullSimplify"}], ";", "\[IndentingNewLine]", 
-     RowBox[{
-      RowBox[{"TensorExpand", "[", 
-       RowBox[{"Dot", "[", 
-        RowBox[{
-         RowBox[{"calcPeriCentPnt", "[", 
-          RowBox[{"pole", ",", "strt", ",", "dir"}], "]"}], ",", 
-         RowBox[{"calcVectImpaPar", "[", 
-          RowBox[{"pole", ",", "strt", ",", "dir"}], "]"}]}], "]"}], "]"}], "//",
-       "FullSimplify"}], ";"}], "\[IndentingNewLine]", "*)"}]}]}]], "Input",
+       "dirThePho"}], "]"}]}]}]}]], "Input",
  Background->GrayLevel[0.94],
  CellLabel->"9/7/26 12:53:40 In[694]:=",
  $CellContext`InitializationGroup -> 
@@ -9423,24 +8515,7 @@ Cell[BoxData[
  Background->GrayLevel[0.94],
  CellLabel->"9/7/26 12:55:08 In[707]:=",
  $CellContext`InitializationGroup -> 
- True,ExpressionUUID->"cd0585a8-d8d7-7d46-8a7d-69ba02d4f1f9"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{
-  "(*", "*************************************************************************************************)"}\
-], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"bigBanner", "[", "\"\< killStop \>\"", "]"}], ";", 
-    "\[IndentingNewLine]", "killStop", ";"}], "*)"}], "\[IndentingNewLine]", 
-  RowBox[{
-  "(*", "*************************************************************************************************)"}\
-]}]], "Input",
- Background->GrayLevel[0.94],
- CellLabel->"9/7/26 12:55:12 In[708]:=",
- $CellContext`InitializationGroup -> 
- True,ExpressionUUID->"ff5cb5ea-da43-4b45-97d1-aa316833ae27"]
+ True,ExpressionUUID->"cd0585a8-d8d7-7d46-8a7d-69ba02d4f1f9"]
 }, Closed]]
 }, Closed]],
 
@@ -9484,12 +8559,6 @@ In[715]:=",ExpressionUUID->"9e1ee592-d1c2-bc40-9d97-b2bb88c6b6f3"],
 
 Cell[BoxData[
  RowBox[{
-  RowBox[{"(*", 
-   RowBox[{"SetOptions", "[", 
-    RowBox[{"$FrontEndSession", ",", 
-     RowBox[{"\"\<DynamicUpdating\>\"", "->", "False"}]}], "]"}], "*)"}], 
-  "\[IndentingNewLine]", 
-  RowBox[{
    RowBox[{
     RowBox[{"SetOptions", "[", 
      RowBox[{"Graphics", ",", 
@@ -9513,7 +8582,7 @@ Cell[BoxData[
    RowBox[{
     RowBox[{"SetOptions", "[", 
      RowBox[{"Plot", ",", 
-      RowBox[{"Ticks", "->", "Automatic"}]}], "]"}], ";"}]}]}]], "Input",
+      RowBox[{"Ticks", "->", "Automatic"}]}], "]"}], ";"}]}]], "Input",
  Background->GrayLevel[0.94],
  CellLabel->
   "9/7/26 13:14:59 \
@@ -9680,22 +8749,7 @@ Cell[BoxData[{
   RowBox[{"{", "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"r", "/.", "theRICH1"}], ",", "\[IndentingNewLine]", 
-    RowBox[{"(*", "\[IndentingNewLine]", 
-     RowBox[{
-      RowBox[{"pq0x", ":=", 
-       RowBox[{"kx", " ", "r"}]}], ",", "\[IndentingNewLine]", 
-      RowBox[{"pq0y", ":=", 
-       RowBox[{"ky", " ", "r"}]}], ",", "\[IndentingNewLine]", 
-      RowBox[{"pq0z", ":=", 
-       RowBox[{"kz", " ", "r"}]}], ",", "\[IndentingNewLine]", 
-      RowBox[{"focalLength", ":=", 
-       RowBox[{"kf", " ", "r"}]}], ",", "\[IndentingNewLine]", 
-      RowBox[{"kx", "=", "0.05`"}], ",", "\[IndentingNewLine]", 
-      RowBox[{"ky", "=", 
-       RowBox[{"-", "0.1`"}]}], ",", "\[IndentingNewLine]", 
-      RowBox[{"kz", "=", "0.4`"}], ",", "\[IndentingNewLine]", 
-      RowBox[{"kf", "=", "0.45`"}], ","}], "\[IndentingNewLine]", "*)"}], 
-    "\[IndentingNewLine]", "pntBCO1", ",", "\[IndentingNewLine]", "pntIni1", ",",
+    "pntBCO1", ",", "\[IndentingNewLine]", "pntIni1", ",",
      "\[IndentingNewLine]", "pntEnd1", ",", "\[IndentingNewLine]", "pntBCO3", 
     ",", "\[IndentingNewLine]", "pntIni3", ",", "\[IndentingNewLine]", 
     "pntEnd3", ",", "\[IndentingNewLine]", "thetaZeroOffsetDegree", ",", 
@@ -10037,67 +9091,6 @@ Cell[BoxData[{
 In[749]:=",ExpressionUUID->"3efd3a61-bffd-6c45-b407-fa0fb97578ba"],
 
 Cell[BoxData[
- RowBox[{
-  RowBox[{"(*", " ", 
-   RowBox[{"\[CapitalTheta]", "->", 
-    RowBox[{"0", " ", "Degree", " ", "is", " ", "broken"}]}], " ", "*)"}], 
-  "\[IndentingNewLine]", 
-  RowBox[{
-   RowBox[{
-    RowBox[{"chrDirTest", "[", "w_", "]"}], "=", 
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{
-        RowBox[{
-         RowBox[{"ReleaseHold", "@", 
-          RowBox[{"theChr0", "[", "w", "]"}]}], "/.", 
-         RowBox[{"\[Gamma]", "->", "0.00"}]}], "/.", 
-        RowBox[{"\[CapitalPhi]", "->", 
-         RowBox[{"\[Pi]", "/", "2"}]}]}], "/.", 
-       RowBox[{"\[CapitalTheta]", "->", 
-        RowBox[{"0.1", "Degree"}]}]}], "/.", 
-      RowBox[{"\[Tau]", "->", "1000"}]}], "//", "FullSimplify"}]}], "\[IndentingNewLine]", 
-   RowBox[{"chrDirTest", "[", 
-    RowBox[{"-", "10"}], "]"}], "\[IndentingNewLine]", 
-   RowBox[{"chrDirTest", "[", "999", "]"}]}]}]], "Input",
- Background->GrayLevel[0.94],
- CellLabel->
-  "9/7/26 13:15:00 \
-In[762]:=",ExpressionUUID->"ade3b04d-b569-574f-9488-624feef0f2b4"],
-
-Cell[BoxData[{
- RowBox[{"Simplify", "[", 
-  RowBox[{
-   RowBox[{"ReleaseHold", "@", 
-    RowBox[{"theChr00", "[", "0", "]"}]}], ",", 
-   RowBox[{"\[Tau]", ">", "0"}]}], "]"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"Simplify", "[", 
-   RowBox[{
-    RowBox[{"ReleaseHold", "@", 
-     RowBox[{"theChr00", "[", 
-      RowBox[{"\[Tau]", "-", "7"}], "]"}]}], ",", 
-    RowBox[{"\[Tau]", ">", "0"}]}], "]"}], 
-  RowBox[{"(*", " ", "ok", " ", "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"Simplify", "[", 
-   RowBox[{
-    RowBox[{"ReleaseHold", "@", 
-     RowBox[{"theChr00", "[", "\[Tau]", "]"}]}], ",", 
-    RowBox[{"\[Tau]", ">", "0"}]}], "]"}], "==", "rChrStart"}], "\[IndentingNewLine]", 
- RowBox[{"Simplify", "[", 
-  RowBox[{
-   RowBox[{"ReleaseHold", "@", 
-    RowBox[{"theChr00", "[", 
-     RowBox[{"\[Tau]", "+", "7"}], "]"}]}], ",", 
-   RowBox[{"\[Tau]", ">", "0"}]}], "]"}]}], "Input",
- Background->GrayLevel[0.94],
- CellLabel->
-  "9/7/26 13:15:04 \
-In[765]:=",ExpressionUUID->"cab4a781-22d2-b444-9619-a3927c51752c"],
-
-Cell[BoxData[
  RowBox[{"\[IndentingNewLine]", 
   RowBox[{
    RowBox[{"pwe", "=", 
@@ -10124,20 +9117,7 @@ Cell[BoxData[
      RowBox[{
       RowBox[{"Flatten", "[", "pew1", "]"}], "[", 
       RowBox[{"[", "3", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"func", "=", "funcZ"}], "\n", 
-   RowBox[{"(*", "\[IndentingNewLine]", 
-    RowBox[{
-     RowBox[{"Simplify", "[", 
-      RowBox[{
-       RowBox[{"Reduce", "[", 
-        RowBox[{
-         RowBox[{"func", "==", "\[Xi]"}], ",", "w"}], "]"}], ",", 
-       RowBox[{
-        RowBox[{
-         RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], "!=", "0"}], "&&", 
-        RowBox[{"partVel", ">", "0"}]}]}], "]"}], "\[IndentingNewLine]", 
-     RowBox[{"Solve", "[", 
-      RowBox[{"%", ",", "w"}], "]"}]}], "\[IndentingNewLine]", "*)"}], "\n", 
+   "funcZ", "\n", 
    RowBox[{"wSolZ\[Xi]", " ", "=", 
     RowBox[{
      RowBox[{"(", 
@@ -10152,36 +9132,7 @@ Cell[BoxData[
     RowBox[{
      RowBox[{"{", 
       RowBox[{"funcX", ",", "funcY", ",", "funcZ"}], "}"}], "/.", 
-     RowBox[{"w", "->", "wSolZ\[Xi]"}]}], "//", "Simplify"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", "\[IndentingNewLine]", 
-    RowBox[{
-     RowBox[{"Reduce", "[", 
-      RowBox[{
-       RowBox[{"func", "==", "\[Xi]"}], ",", "w"}], "]"}], "\n", 
-     RowBox[{"Simplify", "[", 
-      RowBox[{
-       RowBox[{"Reduce", "[", 
-        RowBox[{
-         RowBox[{"func", "==", "\[Xi]"}], ",", "w"}], "]"}], ",", 
-       RowBox[{
-        RowBox[{"partVel", "\[NotEqual]", "0"}], " ", "&&", 
-        RowBox[{
-         RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], "\[NotEqual]", 
-         "0"}]}]}], "]"}], "\[IndentingNewLine]", 
-     RowBox[{"Solve", "[", 
-      RowBox[{"%", ",", "w"}], "]"}], "\n", 
-     RowBox[{"Solve", "[", 
-      RowBox[{
-       RowBox[{
-        RowBox[{
-         RowBox[{"partVel", " ", "w"}], "+", 
-         RowBox[{"tq0z", " ", 
-          RowBox[{"Sec", "[", "\[CapitalTheta]", "]"}]}]}], "\[Equal]", 
-        RowBox[{"\[Xi]", " ", 
-         RowBox[{"Sec", "[", "\[CapitalTheta]", "]"}]}]}], ",", 
-       RowBox[{"{", "w", "}"}], ",", 
-       TemplateBox[{},
-        "Reals"]}], "]"}]}], "\[IndentingNewLine]", "*)"}]}]}]], "Input",
+     RowBox[{"w", "->", "wSolZ\[Xi]"}]}], "//", "Simplify"}]}]}]], "Input",
  Background->GrayLevel[0.94],
  CellLabel->
   "9/7/26 13:15:16 \
@@ -10748,47 +9699,7 @@ Cell[BoxData[
           RowBox[{"{", 
            RowBox[{"0.001", ",", "1"}], "}"}]}], "}"}]}]}], 
       "\[IndentingNewLine]", 
-      RowBox[{"(*", 
-       RowBox[{
-        RowBox[{"Ticks", "->", 
-         RowBox[{"{", 
-          RowBox[{
-           RowBox[{"Table", "[", 
-            RowBox[{
-             RowBox[{"k", "*", "\[Pi]"}], ",", 
-             RowBox[{"{", 
-              RowBox[{"k", ",", 
-               RowBox[{
-                RowBox[{"1", "/", "2"}], "-", 
-                RowBox[{"3", "*", 
-                 RowBox[{"1", "/", "12"}]}]}], ",", 
-               RowBox[{
-                RowBox[{"1", "/", "2"}], "+", 
-                RowBox[{"3", "*", 
-                 RowBox[{"1", "/", "12"}]}]}], ",", 
-               RowBox[{"1", "/", "12"}]}], "}"}]}], "]"}], ",", "Automatic"}],
-           "}"}]}], ","}], "*)"}], "\[IndentingNewLine]", 
-      RowBox[{"(*", 
-       RowBox[{
-        RowBox[{"Ticks", "->", 
-         RowBox[{"{", 
-          RowBox[{
-           RowBox[{"\[Pi]", "/", "4"}], ",", 
-           RowBox[{"\[Pi]", "/", "3"}], ",", 
-           RowBox[{
-            RowBox[{"(", 
-             RowBox[{"5", "\[Pi]"}], ")"}], "/", "12"}], ",", 
-           RowBox[{"\[Pi]", "/", "2"}], ",", 
-           RowBox[{
-            RowBox[{"(", 
-             RowBox[{"7", "\[Pi]"}], ")"}], "/", "12"}], ",", 
-           RowBox[{
-            RowBox[{"(", 
-             RowBox[{"2", "\[Pi]"}], ")"}], "/", "3"}], ",", 
-           RowBox[{
-            RowBox[{"(", 
-             RowBox[{"3", "\[Pi]"}], ")"}], "/", "4"}]}], "}"}]}], ","}], 
-       "*)"}], "]"}], "\[IndentingNewLine]", "]"}], ";"}], 
+      "]"}], "\[IndentingNewLine]", "]"}], ";"}], 
    "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
@@ -10988,7 +9899,7 @@ Cell[BoxData[
      "and", " ", "they", " ", "count", " ", "also", " ", "the", " ", "shift", 
       " ", "along", " ", "the", " ", 
       RowBox[{"ring", ".", " ", "Kept"}], " ", "for", " ", "comparison", 
-      " "}]}]}], "*)"}], "\n", 
+      " "}]}]}], "*)"}], "\[IndentingNewLine]", RowBox[{"(*", " ", "2026-12-31: the columns dthetaHlfAve1 and dthetaHlfMax1, always 0, are deleted", " ", "*)"}], "\n", 
   RowBox[{"(*", 
    RowBox[{" ", 
     RowBox[{
@@ -11254,11 +10165,10 @@ Cell[BoxData[
          "etaNow", ",", "tauNow", ",", "hitMid", ",", "dHitdGam", ",", 
          "dHitdEta", ",", "det", ",", "shift", ",", "dTheta", ",", 
          "dThetaList", ",", "\[IndentingNewLine]", "\[Delta]\[Theta]HlfAve", ",",
-          "\[Delta]\[Theta]HlfMax", ",", "\[Delta]\[Theta]HlfAve1", ",", 
-         "\[Delta]\[Theta]HlfMax1", ",", "\[IndentingNewLine]", "\[Tau]Med", ",",
+          "\[Delta]\[Theta]HlfMax", ",", "\[IndentingNewLine]", "\[Tau]Med", ",",
           "distanceBetweenRings", ",", "aveX", ",", "aveY", ",", 
          "\[IndentingNewLine]", "xyDistTwoChrSampledAngAll", ",", 
-         "numSamplesInEta", ",", "etaSample", ",", "numTestTrack", ",", 
+         "numSamplesInEta", ",", "numTestTrack", ",", 
          "xyDistTwoChrSampledAng", ",", "\[IndentingNewLine]", 
          RowBox[{"(*", 
           RowBox[{"medDist", ","}], "*)"}], "pl1", ",", "pl2", ",", "pl3", ",",
@@ -11306,13 +10216,7 @@ Cell[BoxData[
          RowBox[{
           RowBox[{
            RowBox[{"Clear", "[", "\[Gamma]", "]"}], ";", 
-           RowBox[{"(*", 
-            RowBox[{
-             RowBox[{"Clear", "[", 
-              RowBox[{
-              "\[CapitalTheta]", ",", "\[CapitalPhi]", ",", 
-               "\[ScriptCapitalH]", ",", "\[ScriptCapitalA]"}], "]"}], ";"}], 
-            "*)"}], "\[IndentingNewLine]", 
+           "\[IndentingNewLine]", 
            RowBox[{"chrDat", "=", 
             RowBox[{"{", 
              RowBox[{"\[Gamma]", "->", 
@@ -11350,66 +10254,10 @@ Cell[BoxData[
            RowBox[{"numTestTrack", "=", 
             RowBox[{"Length", "@", "allAnglePairsTP"}]}], ";", 
            "\[IndentingNewLine]", 
-           RowBox[{"(*", 
-            RowBox[{
-             RowBox[{"numTestTrack", "=", "3"}], ";"}], "*)"}], 
-           "\[IndentingNewLine]", 
            RowBox[{"Do", "[", "\[IndentingNewLine]", 
             RowBox[{"(*", 
              RowBox[{"Do", "["}], "*)"}], "\[IndentingNewLine]", 
             RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-            RowBox[{"(*", "\[IndentingNewLine]", 
-             RowBox[{
-              RowBox[{"printD", "@", "i\[CapitalTheta]"}], ";", 
-              "\[IndentingNewLine]", 
-              RowBox[{"printD", "@", "i\[CapitalPhi]"}], ";", 
-              "\[IndentingNewLine]", 
-              RowBox[{"(*", " ", "track", " ", "*)"}], "\[IndentingNewLine]", 
-              RowBox[{"(*", " ", 
-               RowBox[{
-                RowBox[{
-                 RowBox[{"WRONG", " ", "\[CapitalTheta]"}], "=", 
-                 RowBox[{
-                  RowBox[{"allAnglePairsTP", "[", 
-                   RowBox[{"[", "i\[CapitalTheta]", "]"}], "]"}], "[", 
-                  RowBox[{"[", "1", "]"}], "]"}]}], ";", 
-                RowBox[{"\[CapitalPhi]", "=", 
-                 RowBox[{
-                  RowBox[{"allAnglePairsTP", "[", 
-                   RowBox[{"[", "i\[CapitalPhi]", "]"}], "]"}], "[", 
-                  RowBox[{"[", "2", "]"}], "]"}]}], ";"}], " ", "*)"}], 
-              "\[IndentingNewLine]", 
-              RowBox[{"(*", 
-               RowBox[{
-                RowBox[{"\[ScriptCapitalH]", "=", 
-                 RowBox[{"\[CapitalTheta]", "+", "thetaZeroOffset"}]}], ";"}], 
-               RowBox[{"(*", " ", 
-                RowBox[{"!", 
-                 RowBox[{
-                  RowBox[{"@", "#$"}], "%", " ", "not", " ", "really", " ", 
-                  "correct", 
-                  RowBox[{"??", 
-                   RowBox[{"??", " ", 
-                    RowBox[{"CHECK", " ", "CHECK", " ", "CHECK"}]}]}]}]}], 
-                " ", "*)"}], "*)"}], "\[IndentingNewLine]", 
-              RowBox[{"(*", 
-               RowBox[{
-                RowBox[{"\[ScriptCapitalA]", "=", "\[CapitalPhi]"}], ";"}], 
-               RowBox[{"(*", " ", 
-                RowBox[{"!", 
-                 RowBox[{
-                  RowBox[{"@", "#$"}], "%", " ", 
-                  RowBox[{
-                   RowBox[{"check", "!!"}], "!"}]}]}], " ", "*)"}], "*)"}], 
-              "\[IndentingNewLine]", 
-              RowBox[{"\[ScriptCapitalH]", "=", 
-               RowBox[{"\[ScriptCapitalH]List0", "[", 
-                RowBox[{"[", "i\[CapitalTheta]", "]"}], "]"}]}], ";", 
-              "\[IndentingNewLine]", 
-              RowBox[{"\[ScriptCapitalA]", "=", 
-               RowBox[{"\[ScriptCapitalA]List0", "[", 
-                RowBox[{"[", "i\[CapitalPhi]", "]"}], "]"}]}], ";"}], 
-             "\[IndentingNewLine]", "*)"}], "\[IndentingNewLine]", 
             RowBox[{
              RowBox[{
               RowBox[{
@@ -11425,18 +10273,6 @@ Cell[BoxData[
                RowBox[{"allAnglePairsHA", "[", 
                 RowBox[{"[", "idxTestTrack", "]"}], "]"}]}], ";", 
               "\[IndentingNewLine]", 
-              RowBox[{"(*", 
-               RowBox[{"allAnglePairsTP", "=", 
-                RowBox[{"Map", "[", 
-                 RowBox[{
-                  RowBox[{
-                   RowBox[{"toTP", "[", 
-                    RowBox[{
-                    RowBox[{"#", "[", 
-                    RowBox[{"[", "1", "]"}], "]"}], ",", 
-                    RowBox[{"#", "[", 
-                    RowBox[{"[", "2", "]"}], "]"}]}], "]"}], "&"}], ",", 
-                  "allAnglePairsHA"}]}]}], "*)"}], "\[IndentingNewLine]", 
               RowBox[{"Print", "[", 
                RowBox[{"\"\< \[ScriptCapitalH] = \>\"", ",", 
                 RowBox[{"NumberForm", "[", 
@@ -11695,10 +10531,7 @@ Cell[BoxData[
                     RowBox[{"+", "yBox"}]}], "}"}], ",", 
                     RowBox[{"{", 
                     RowBox[{"zFigMin", ",", "zFigMax"}], "}"}]}], "}"}]}], 
-                    RowBox[{"(*", 
-                    RowBox[{
-                    RowBox[{"AxesOrigin", "->", "TrkStartPnt"}], ","}], 
-                    "*)"}], ",", 
+                    ",", 
                     RowBox[{"AxesOrigin", "->", 
                     RowBox[{"{", 
                     RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], ",", 
@@ -11735,10 +10568,7 @@ Cell[BoxData[
                     RowBox[{"+", "yBox"}]}], "}"}], ",", 
                     RowBox[{"{", 
                     RowBox[{"zFigMin", ",", "zFigMax"}], "}"}]}], "}"}]}], 
-                    RowBox[{"(*", 
-                    RowBox[{
-                    RowBox[{"AxesOrigin", "->", "TrkStartPnt"}], ","}], 
-                    "*)"}], ",", 
+                    ",", 
                     RowBox[{"AxesOrigin", "->", 
                     RowBox[{"{", 
                     RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], ",", 
@@ -11952,72 +10782,6 @@ Cell[BoxData[
                    "here", " ", "each", " ", "ring", " ", "was", " ", "saved",
                      " ", "up", " ", "to", " ", "3", " ", "times", " "}]}]}], 
                  "*)"}], "\[IndentingNewLine]", 
-                RowBox[{"(*", 
-                 RowBox[{
-                  RowBox[{"AppendTo", "[", 
-                   RowBox[{"allTheRingImages", ",", 
-                    RowBox[{"{", "\[IndentingNewLine]", 
-                    RowBox[{
-                    RowBox[{"Graphics", "[", 
-                    RowBox[{"Style", "[", 
-                    RowBox[{
-                    RowBox[{"Point", "[", 
-                    RowBox[{
-                    RowBox[{"{", 
-                    RowBox[{
-                    RowBox[{"ringImage", "[", 
-                    RowBox[{"[", "1", "]"}], "]"}], ",", 
-                    RowBox[{"ringImage", "[", 
-                    RowBox[{"[", "2", "]"}], "]"}]}], "}"}], "/.", 
-                    RowBox[{"\[Eta]", "->", "0"}]}], "]"}], ",", 
-                    RowBox[{"PointSize", "[", "2.0", "]"}], ",", "Orange"}], 
-                    "]"}], "]"}], ",", "\[IndentingNewLine]", 
-                    RowBox[{"Graphics", "[", 
-                    RowBox[{"Style", "[", 
-                    RowBox[{
-                    RowBox[{"Point", "[", 
-                    RowBox[{
-                    RowBox[{"{", 
-                    RowBox[{
-                    RowBox[{"ringImage", "[", 
-                    RowBox[{"[", "1", "]"}], "]"}], ",", 
-                    RowBox[{"ringImage", "[", 
-                    RowBox[{"[", "2", "]"}], "]"}]}], "}"}], "/.", 
-                    RowBox[{"\[Eta]", "->", 
-                    RowBox[{"Pi", "/", "4"}]}]}], "]"}], ",", 
-                    RowBox[{"PointSize", "[", "1.5", "]"}], ",", "Orange"}], 
-                    "]"}], "]"}], ",", 
-                    RowBox[{"Graphics", "[", 
-                    RowBox[{"Style", "[", 
-                    RowBox[{
-                    RowBox[{"Point", "[", 
-                    RowBox[{
-                    RowBox[{"{", 
-                    RowBox[{
-                    RowBox[{"ringImage", "[", 
-                    RowBox[{"[", "1", "]"}], "]"}], ",", 
-                    RowBox[{"ringImage", "[", 
-                    RowBox[{"[", "2", "]"}], "]"}]}], "}"}], "/.", 
-                    RowBox[{"\[Eta]", "->", 
-                    RowBox[{"Pi", "/", "2"}]}]}], "]"}], ",", 
-                    RowBox[{"PointSize", "[", "1.0", "]"}], ",", "Orange"}], 
-                    "]"}], "]"}], ",", "\[IndentingNewLine]", 
-                    RowBox[{"Graphics", "[", 
-                    RowBox[{"Style", "[", 
-                    RowBox[{
-                    RowBox[{"Point", "[", 
-                    RowBox[{
-                    RowBox[{"{", 
-                    RowBox[{
-                    RowBox[{"ringImage", "[", 
-                    RowBox[{"[", "1", "]"}], "]"}], ",", 
-                    RowBox[{"ringImage", "[", 
-                    RowBox[{"[", "2", "]"}], "]"}]}], "}"}], "/.", 
-                    RowBox[{"\[Eta]", "->", 
-                    RowBox[{"Pi", "/", "1"}]}]}], "]"}], ",", 
-                    RowBox[{"PointSize", "[", "1.0", "]"}], ",", "Yellow"}], 
-                    "]"}], "]"}]}], "\[IndentingNewLine]", "}"}]}], "]"}], 
-                  ";"}], "*)"}], "\[IndentingNewLine]", 
                 RowBox[{"(*", "*)"}], "\[IndentingNewLine]", ",", 
                 RowBox[{"{", 
                  RowBox[{"idxEmsPnt", ",", "1", ",", 
@@ -12034,31 +10798,6 @@ Cell[BoxData[
                 "to", " ", "have", " ", "the", " ", "image", " ", "of", " ", 
                  "all", " ", "emissin", " ", "point", " ", "rings"}]}], " ", 
                "*)"}], "\[IndentingNewLine]", 
-              RowBox[{"(*", 
-               RowBox[{
-                RowBox[{" ", 
-                 RowBox[{"show", " ", "at", " ", "the", " ", "end", "\[IndentingNewLine]", 
-                  RowBox[{"bigBanner", "[", 
-                   RowBox[{
-                    
-                    RowBox[{"\"\<Print@Show[allTheRingImages,PlotRange->All,\
-Frame\[Rule]True,GridLines->Automatic,\>", 
-                    RowBox[{"(*", 
-                    RowBox[{
-                    RowBox[{"AxesOrigin", "->", 
-                    RowBox[{"{", 
-                    RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], ","}], "*)"}],
-                     "ImageSize"}], "->", "Medium"}], 
-                   "]"}], "\"\<];\n\
-Print@Show[allTheRingImages,PlotRange->All,Frame\[Rule]True,GridLines->\
-Automatic,\>", 
-                  RowBox[{"(*", 
-                   RowBox[{
-                    RowBox[{"AxesOrigin", "->", 
-                    RowBox[{"{", 
-                    RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], ","}], "*)"}], 
-                  RowBox[{"ImageSize", "->", "Medium"}]}], "]"}], ";"}], "\n",
-                "*)"}], "\[IndentingNewLine]", 
               RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
               RowBox[{"ringPlotCoordListAtFixedAzimuth", "=", 
                RowBox[{
@@ -12311,11 +11050,6 @@ Automatic,\>",
                     RowBox[{"ringImageFrs", "[", 
                     RowBox[{"[", "2", "]"}], "]"}]}], ")"}], "2"]}], "]"}]}], 
               ";", "\[IndentingNewLine]", 
-              RowBox[{"(*", 
-               RowBox[{
-                RowBox[{"Print", "[", 
-                 RowBox[{"ringImageDistanceLstFrs", "[", "\[Eta]", "]"}], 
-                 "]"}], ";"}], "*)"}], "\[IndentingNewLine]", 
               RowBox[{"Print", "[", 
                RowBox[{"pl3", "=", 
                 RowBox[{"Plot", "[", 
@@ -12377,22 +11111,6 @@ Automatic,\>",
                     RowBox[{"Green", ",", 
                     RowBox[{"Thickness", "[", "0.02", "]"}]}], "}"}]}], 
                     "}"}]}], ",", "\[IndentingNewLine]", 
-                  RowBox[{"(*", 
-                   RowBox[{
-                    RowBox[{"PlotRange", "->", 
-                    RowBox[{"{", 
-                    RowBox[{
-                    RowBox[{"-", "1"}], ",", 
-                    RowBox[{"+", "2"}]}], "}"}]}], ","}], "*)"}], 
-                  "\[IndentingNewLine]", 
-                  RowBox[{"(*", 
-                   RowBox[{
-                    RowBox[{"PlotRange", "->", 
-                    RowBox[{"{", 
-                    RowBox[{
-                    RowBox[{"-", "3"}], ",", 
-                    RowBox[{"+", "6"}]}], "}"}]}], ","}], "*)"}], 
-                  "\[IndentingNewLine]", 
                   RowBox[{"PlotRange", "->", "theDeltaPlotRange"}], ",", 
                   "\[IndentingNewLine]", 
                   RowBox[{"GridLines", "->", "Automatic"}], ",", 
@@ -12466,22 +11184,9 @@ Automatic,\>",
                     RowBox[{"{", 
                     RowBox[{"\[Eta]", ",", "0", ",", 
                     RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
-                    RowBox[{"(*", 
-                    RowBox[{
-                    RowBox[{"Method", "\[Rule]", 
-                    RowBox[{"{", 
-                    RowBox[{"\"\<GlobalAdaptive\>\"", ",", 
-                    RowBox[{"\"\<MaxErrorIncreases\>\"", "\[Rule]", "10000"}],
-                     ",", 
-                    RowBox[{
-                    "Method", "\[Rule]", "\"\<GaussKronrodRule\>\""}]}], 
-                    "}"}]}], ","}], "*)"}], 
                     RowBox[{"MaxRecursion", "\[Rule]", "20"}]}], 
                     "\[IndentingNewLine]", 
-                    RowBox[{"(*", 
-                    RowBox[{",", 
-                    RowBox[{"WorkingPrecision", "->", "30"}]}], "*)"}], 
-                    "\[IndentingNewLine]", "]"}]}], "/", 
+                    "]"}]}], "/", 
                     RowBox[{"(", 
                     RowBox[{"2", "\[Pi]"}], ")"}]}]}], ",", 
                   RowBox[{"{", 
@@ -12504,22 +11209,9 @@ Automatic,\>",
                     RowBox[{"{", 
                     RowBox[{"\[Eta]", ",", "0", ",", 
                     RowBox[{"2", "\[Pi]"}]}], "}"}], ",", 
-                    RowBox[{"(*", 
-                    RowBox[{
-                    RowBox[{"Method", "\[Rule]", 
-                    RowBox[{"{", 
-                    RowBox[{"\"\<GlobalAdaptive\>\"", ",", 
-                    RowBox[{"\"\<MaxErrorIncreases\>\"", "\[Rule]", "10000"}],
-                     ",", 
-                    RowBox[{
-                    "Method", "\[Rule]", "\"\<GaussKronrodRule\>\""}]}], 
-                    "}"}]}], ","}], "*)"}], 
                     RowBox[{"MaxRecursion", "\[Rule]", "20"}]}], 
                     "\[IndentingNewLine]", 
-                    RowBox[{"(*", 
-                    RowBox[{",", 
-                    RowBox[{"WorkingPrecision", "->", "30"}]}], "*)"}], 
-                    "\[IndentingNewLine]", "]"}]}], "/", 
+                    "]"}]}], "/", 
                     RowBox[{"(", 
                     RowBox[{"2", "\[Pi]"}], ")"}]}]}], ",", 
                   RowBox[{"{", 
@@ -12538,9 +11230,6 @@ Automatic,\>",
                     RowBox[{"{", 
                     RowBox[{"\[Eta]", ",", "0", ",", 
                     RowBox[{"2", "\[Pi]"}]}], "}"}]}], 
-                    RowBox[{"(*", 
-                    RowBox[{",", 
-                    RowBox[{"WorkingPrecision", "->", "30"}]}], "*)"}], 
                     "]"}]}], "/", 
                     RowBox[{"(", 
                     RowBox[{"2", "\[Pi]"}], ")"}]}]}], ",", 
@@ -12607,74 +11296,6 @@ Automatic,\>",
               RowBox[{"Print", "[", 
                RowBox[{"\"\< max \>\"", ",", "max"}], "]"}], ";", 
               "\[IndentingNewLine]", 
-              RowBox[{"(*", "\[IndentingNewLine]", 
-               StyleBox[
-                RowBox[{
-                 RowBox[{
-                  RowBox[{"\[Delta]\[Theta]HlfMax", "=", 
-                   RowBox[{
-                    RowBox[{
-                    RowBox[{"(", 
-                    RowBox[{
-                    RowBox[{"max", "[", 
-                    RowBox[{"[", "1", "]"}], "]"}], "/", "2"}], ")"}], "/", 
-                    RowBox[{"(", 
-                    RowBox[{"r", "-", "focalLength"}], ")"}]}], "//.", 
-                    "theRICH1"}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{
-                  RowBox[{"\[Delta]\[Theta]HlfAve", "=", 
-                   RowBox[{
-                    RowBox[{
-                    RowBox[{"(", 
-                    RowBox[{"ave", "/", "2"}], ")"}], "/", 
-                    RowBox[{"(", 
-                    RowBox[{"r", "-", "focalLength"}], ")"}]}], "//.", 
-                    "theRICH1"}]}], ";"}]}],
-                Background->RGBColor[1, 1, 0]], 
-               StyleBox["\[IndentingNewLine]",
-                Background->RGBColor[1, 1, 0]], "*)"}], 
-              StyleBox["\[IndentingNewLine]",
-               Background->RGBColor[1, 1, 0]], 
-              RowBox[{"(*", "\[IndentingNewLine]", 
-               StyleBox[
-                RowBox[{
-                 RowBox[{
-                  RowBox[{"\[Delta]\[Theta]HlfMax1", "=", 
-                   RowBox[{
-                    RowBox[{
-                    RowBox[{"(", 
-                    RowBox[{
-                    RowBox[{"max", "[", 
-                    RowBox[{"[", "1", "]"}], "]"}], "/", "2"}], ")"}], "/", 
-                    RowBox[{"(", "focalLength", ")"}]}], "//.", 
-                    "theRICH1"}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{
-                  RowBox[{"\[Delta]\[Theta]HlfAve1", "=", 
-                   RowBox[{
-                    RowBox[{
-                    RowBox[{"(", 
-                    RowBox[{"ave", "/", "2"}], ")"}], "/", 
-                    RowBox[{"(", "focalLength", ")"}]}], "//.", 
-                    "theRICH1"}]}], ";"}]}],
-                Background->RGBColor[1, 1, 0]], 
-               StyleBox["\[IndentingNewLine]",
-                Background->RGBColor[1, 1, 0]], "*)"}], 
-              StyleBox["\[IndentingNewLine]",
-               Background->RGBColor[1, 1, 0]], 
-              StyleBox[
-               RowBox[{"\[Delta]\[Theta]HlfMax1", "=", "0"}],
-               Background->RGBColor[1, 1, 0]], 
-              StyleBox[";",
-               Background->RGBColor[1, 1, 0]], 
-              StyleBox["\[IndentingNewLine]",
-               Background->RGBColor[1, 1, 0]], 
-              StyleBox[
-               RowBox[{"\[Delta]\[Theta]HlfAve1", "=", "0"}],
-               Background->RGBColor[1, 1, 0]], 
-              StyleBox[";",
-               Background->RGBColor[1, 1, 0]], 
-              StyleBox["\[IndentingNewLine]",
-               Background->RGBColor[1, 1, 0]], 
               StyleBox[
                RowBox[{"\[Delta]\[Theta]HlfMax", "=", 
                 RowBox[{
@@ -13159,11 +11780,6 @@ Automatic,\>",
               RowBox[{"AppendTo", "[", 
                RowBox[{"referenceResults", ",", 
                 RowBox[{"{", "\[IndentingNewLine]", 
-                 RowBox[{"(*", 
-                  RowBox[{
-                   RowBox[{"Chop", "@", "\[ScriptCapitalH]"}], ",", 
-                   RowBox[{"Chop", "@", "\[ScriptCapitalA]"}], ","}], "*)"}], 
-                 "\[IndentingNewLine]", 
                  RowBox[{
                   RowBox[{"Chop", "[", 
                    RowBox[{
@@ -13179,8 +11795,6 @@ Automatic,\>",
                    "max", ",", "min", ",", "\[IndentingNewLine]", 
                   RowBox[{"1000", "*", "\[Delta]\[Theta]HlfAve"}], ",", 
                   RowBox[{"1000", "*", "\[Delta]\[Theta]HlfMax"}], ",", 
-                  RowBox[{"1000", "*", "\[Delta]\[Theta]HlfAve1"}], ",", 
-                  RowBox[{"1000", "*", "\[Delta]\[Theta]HlfMax1"}], ",", 
                   "\[IndentingNewLine]", "oneMmToMRadsApprox", ",", 
                   "theChrPhoEmsTimSeq", ",", 
                   RowBox[{"\[Gamma]", "/.", "chrDat"}], ",", 
@@ -13192,11 +11806,6 @@ Automatic,\>",
               RowBox[{"Print", "[", 
                RowBox[{"\"\<  referenceResults  \>\"", ",", 
                 RowBox[{"{", "\[IndentingNewLine]", 
-                 RowBox[{"(*", 
-                  RowBox[{
-                   RowBox[{"Chop", "@", "\[ScriptCapitalH]"}], ",", 
-                   RowBox[{"Chop", "@", "\[ScriptCapitalA]"}], ","}], "*)"}], 
-                 "\[IndentingNewLine]", 
                  RowBox[{
                   RowBox[{"Chop", "[", 
                    RowBox[{
@@ -13212,8 +11821,6 @@ Automatic,\>",
                    "max", ",", "min", ",", "\[IndentingNewLine]", 
                   RowBox[{"1000", "*", "\[Delta]\[Theta]HlfAve"}], ",", 
                   RowBox[{"1000", "*", "\[Delta]\[Theta]HlfMax"}], ",", 
-                  RowBox[{"1000", "*", "\[Delta]\[Theta]HlfAve1"}], ",", 
-                  RowBox[{"1000", "*", "\[Delta]\[Theta]HlfMax1"}], ",", 
                   "\[IndentingNewLine]", "oneMmToMRadsApprox", ",", 
                   "theChrPhoEmsTimSeq", ",", 
                   RowBox[{"\[Gamma]", "/.", "chrDat"}], ",", 
@@ -13324,18 +11931,6 @@ Automatic,\>",
                RowBox[{"allAnglePairsHA", "[", 
                 RowBox[{"[", "idxTestTrack", "]"}], "]"}]}], ";", 
               "\[IndentingNewLine]", 
-              RowBox[{"(*", 
-               RowBox[{"allAnglePairsTP", "=", 
-                RowBox[{"Map", "[", 
-                 RowBox[{
-                  RowBox[{
-                   RowBox[{"toTP", "[", 
-                    RowBox[{
-                    RowBox[{"#", "[", 
-                    RowBox[{"[", "1", "]"}], "]"}], ",", 
-                    RowBox[{"#", "[", 
-                    RowBox[{"[", "2", "]"}], "]"}]}], "]"}], "&"}], ",", 
-                  "allAnglePairsHA"}]}]}], "*)"}], "\[IndentingNewLine]", 
               RowBox[{"Print", "[", 
                RowBox[{"\"\< \[ScriptCapitalH] = \>\"", ",", 
                 RowBox[{"NumberForm", "[", 
@@ -13441,34 +12036,11 @@ Automatic,\>",
                     "<>", "\"\<-distanceBetweenTheTwoRingsAtDifferentTheta\>\"\
 ", "<>", "\"\<.pdf\>\""}], "]"}], ",", "pl4", ",", "\"\<PDF\>\""}], "]"}]}], 
                "]"}], ";", "\[IndentingNewLine]", 
-              RowBox[{"etaSample", "=", 
-               RowBox[{"Table", "[", 
-                RowBox[{"k", ",", 
-                 RowBox[{"{", 
-                  RowBox[{"k", ",", "0", ",", 
-                   RowBox[{
-                    RowBox[{"2", "\[Pi]"}], "-", "eps"}], ",", 
-                   RowBox[{"\[Pi]", "/", "6"}]}], "}"}]}], "]"}]}], ";", 
-              "\[IndentingNewLine]", 
               RowBox[{
               "Print", 
                "[", "\"\< mean distance at fixed \[Eta] among the two chr \
 angles (mm) =    ....            \>\"", "]"}]}], "\[IndentingNewLine]", 
-             RowBox[{"(*", 
-              RowBox[{",", 
-               RowBox[{"NumberForm", "[", 
-                RowBox[{
-                 RowBox[{"Mean", "[", 
-                  RowBox[{"Map", "[", 
-                   RowBox[{
-                    RowBox[{
-                    RowBox[{"Evaluate", "@", 
-                    RowBox[{"distanceBetweenRings", "[", 
-                    RowBox[{"idxTestTrack", ",", "#"}], "]"}]}], "&"}], ",", 
-                    "etaSample"}], "]"}], "]"}], ",", 
-                 RowBox[{"{", 
-                  RowBox[{"7", ",", "3"}], "}"}]}], "]"}]}], "*)"}], 
-             "\[IndentingNewLine]", ",", 
+             ",", 
              RowBox[{"{", 
               RowBox[{"idxTestTrack", ",", "1", ",", "numTestTrack"}], 
               "}"}]}], "\[IndentingNewLine]", "]"}], ";", 
@@ -13528,21 +12100,8 @@ angles (mm) =    ....            \>\"", "]"}]}], "\[IndentingNewLine]",
            RowBox[{"PlotRange", "->", "All"}], ",", 
            RowBox[{"Frame", "\[Rule]", "True"}], ",", 
            RowBox[{"GridLines", "->", "Automatic"}], ",", 
-           RowBox[{"(*", 
-            RowBox[{
-             RowBox[{"AxesOrigin", "->", 
-              RowBox[{"{", 
-               RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], ","}], "*)"}], 
            RowBox[{"ImageSize", "->", "Full"}]}], "]"}]}], ";", 
         "\[IndentingNewLine]", 
-        RowBox[{"(*", 
-         RowBox[{
-          RowBox[{"Print", "@", 
-           RowBox[{"PlotExplorer", "[", 
-            RowBox[{"Show", "[", 
-             RowBox[{"allTheRingImages", ",", 
-              RowBox[{"PlotRange", "->", "All"}]}], "]"}], "]"}]}], ";"}], 
-         "*)"}], "\[IndentingNewLine]", 
         RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
         RowBox[{"Print", "[", 
          RowBox[{"\"\< theChrPhoEmsTimSeq = \>\"", ",", 
@@ -13584,8 +12143,7 @@ angles (mm) =    ....            \>\"", "]"}]}], "\[IndentingNewLine]",
            ",", "\"\<max\>\"", ",", "\"\<\[Eta]Max\>\"", ",", "\"\<min\>\"", 
            ",", "\"\<\[Eta]Min\>\"", ",", "\"\<\[Delta]\[Theta]HlfAve\>\"", 
            ",", "\"\<\[Delta]\[Theta]HlfMax\>\"", 
-           ",", "\"\<\[Delta]\[Theta]HlfAve1\>\"", 
-           ",", "\"\<\[Delta]\[Theta]HlfMax1\>\"", ",", "\"\<mm ~> mrads\>\"",
+           ",", "\"\<mm ~> mrads\>\"",
             ",", "\"\<emsDstX\>\"", ",", "\"\<emsDstY\>\"", 
            ",", "\"\<emsDstZ\>\"", 
            ",", "\"\<\!\(\*SubscriptBox[\(\[Theta]\), \(C\)]\)\>\"", 
@@ -13720,7 +12278,7 @@ angles (mm) =    ....            \>\"", "]"}]}], "\[IndentingNewLine]",
 -->> results \>\"", "]"}], ";", "\[IndentingNewLine]", 
        RowBox[{"Print", "[", 
         RowBox[{"\"\< oneMradToMm=medDist -->> \>\"", ",", 
-         RowBox[{"oneMradToMm", "=", "medDist"}], 
+         "medDist", 
          ",", "\"\< (mm/mrad) <<-- range here\>\""}], "]"}], ";", 
        "\[IndentingNewLine]", 
        RowBox[{"Print", "[", 
@@ -13805,40 +12363,7 @@ Cell["\<\
 Assume uniform distribution between \[Eta]Min and \[Eta]Max == >> stdErr\
 \[Theta]=(((\[Eta]Max+\[Eta]Min)/2)/Sqrt[12])*mmToMrad
 (\[Eta]Max+\[Eta]Min)/2 <--> \[Eta]Ave\
-\>", "Text",ExpressionUUID->"d79dd962-a1a0-7740-a827-5624ab0e4a84"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"(*", " ", 
-   RowBox[{
-    RowBox[{
-    "the", " ", "width", " ", "of", " ", "a", " ", "pixel", " ", "divided", " ",
-      "by", " ", 
-     RowBox[{"Sqrt", "[", "12", "]"}], " ", "is", " ", "its", " ", 
-     RowBox[{"rms", ".", " ", "The"}], " ", "numbers", " ", "are", " ", "not",
-      " ", "explained", " ", "in", " ", "the", " ", "notebook"}], ";", " ", 
-    RowBox[{
-    "the", " ", "results", " ", "are", " ", "not", " ", "used", " ", 
-     "elsewhere", " ", 
-     RowBox[{"(", 
-      RowBox[{
-       RowBox[{"2026", "-", "12", "-", "26"}], ":", " ", 
-       RowBox[{"the", " ", "name", " ", "rms", " ", "is", " ", "removed"}]}], 
-      ")"}]}]}], " ", "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{"1.023", "/", 
-  RowBox[{"Sqrt", "[", "12", "]"}]}], "\[IndentingNewLine]", 
- RowBox[{"0.387", "*", 
-  RowBox[{"1.023", "/", 
-   RowBox[{"Sqrt", "[", "12", "]"}]}]}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"0.741", "/", 
-   RowBox[{"Sqrt", "[", "12", "]"}]}], "/", "2"}]}], "Input",
- CellLabel->
-  "9/7/26 13:17:29 \
-In[831]:=",ExpressionUUID->"0fa9e538-5728-c34f-afc3-72e77f322233"],
-
-Cell["stop necessary calculations", \
-"Text",ExpressionUUID->"3c934327-86c7-c245-b7ea-bc778db96bc2"]
+\>", "Text",ExpressionUUID->"d79dd962-a1a0-7740-a827-5624ab0e4a84"]
 }, Closed]]
 }, Closed]],
 
@@ -14710,27 +13235,7 @@ Trials: series of the result, photons parallel to the axis, plots\
  FontFamily->"Calibri",ExpressionUUID->"12fbff08-75f6-0142-826e-b3b83f9d51c1"],
 
 Cell[BoxData[
- RowBox[{
-  RowBox[{"(*", 
-   RowBox[{
-    RowBox[{"grids", "[", 
-     RowBox[{"min_", ",", "max_", ",", 
-      RowBox[{"step_", ":", "1"}]}], "]"}], ":=", 
-    RowBox[{"Table", "[", 
-     RowBox[{
-      RowBox[{"If", "[", 
-       RowBox[{
-        RowBox[{"EvenQ", "[", "i", "]"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"i", ",", "Red"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"i", ",", "Blue"}], "}"}]}], "]"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"i", ",", 
-        RowBox[{"Ceiling", "[", "min", "]"}], ",", 
-        RowBox[{"Floor", "[", "max", "]"}], ",", "step"}], "}"}]}], "]"}]}], 
-   "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"Print", "[", 
+ RowBox[{"Print", "[", 
    RowBox[{"Show", "[", 
     RowBox[{"allTheRingImages", ",", "\[IndentingNewLine]", 
      RowBox[{"PlotRange", "->", "All"}], ",", "\[IndentingNewLine]", 
@@ -14745,13 +13250,7 @@ Cell[BoxData[
         RowBox[{"grids", "[", 
          RowBox[{"0", ",", "400", ",", "5"}], "]"}]}], "}"}]}], ",", 
      "\[IndentingNewLine]", 
-     RowBox[{"(*", 
-      RowBox[{
-       RowBox[{"AxesOrigin", "->", 
-        RowBox[{"{", 
-         RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], ","}], "*)"}], 
-     "\[IndentingNewLine]", 
-     RowBox[{"ImageSize", "->", "Large"}]}], "]"}], "]"}]}]], "Input",
+     RowBox[{"ImageSize", "->", "Large"}]}], "]"}], "]"}]], "Input",
  CellChangeTimes->{3.922029138501477*^9},
  CellLabel->
   "9/7/26 13:17:29 \
@@ -14979,79 +13478,6 @@ Cell[BoxData[{
   "9/7/26 13:55:40 \
 In[854]:=",ExpressionUUID->"8c5c14a6-db87-be4d-960f-3afae785c01c"],
 
-Cell[BoxData[
- RowBox[{"(*", "\[IndentingNewLine]", 
-  RowBox[{
-   RowBox[{"With", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"n", "=", "3"}], "}"}], ",", "\[IndentingNewLine]", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"f", "[", 
-        RowBox[{"pq0x_", ",", "pq0y_", ",", "\[Theta]_"}], "]"}], "=", 
-       RowBox[{
-        RowBox[{
-         RowBox[{"{", 
-          RowBox[{
-           RowBox[{"result", "[", 
-            RowBox[{"[", "1", "]"}], "]"}], ",", 
-           RowBox[{"result", "[", 
-            RowBox[{"[", "2", "]"}], "]"}]}], "}"}], "/.", 
-         RowBox[{
-          SuperscriptBox["\[DoubleStruckP]\[DoubleStruckB]", "2"], "->", " ", 
-          "thePhoB2"}]}], "/.", 
-        RowBox[{"\[Theta]", "->", 
-         RowBox[{"\[Theta]", "+", "\[Theta]0"}]}]}]}], ";", 
-      "\[IndentingNewLine]", 
-      RowBox[{
-       RowBox[{"fTaylor", "[", 
-        RowBox[{"pq0x_", ",", "pq0y_", ",", "\[Theta]_"}], "]"}], "=", 
-       RowBox[{
-        RowBox[{
-         RowBox[{"Normal", "[", 
-          RowBox[{"Series", "[", 
-           RowBox[{
-            RowBox[{"Apply", "[", 
-             RowBox[{"f", ",", 
-              RowBox[{
-               RowBox[{"{", 
-                RowBox[{"pq0x", ",", "pq0y", ",", "\[Theta]"}], "}"}], " ", 
-               "t"}]}], "]"}], ",", 
-            RowBox[{"{", 
-             RowBox[{"t", ",", "0", ",", "n"}], "}"}]}], "]"}], "]"}], "/.", 
-         " ", 
-         RowBox[{"t", "->", "1"}]}], "//", "FullSimplify"}]}], ";", 
-      "\[IndentingNewLine]", 
-      RowBox[{
-       RowBox[{"{", 
-        RowBox[{"theX", ",", "theY"}], "}"}], "=", 
-       RowBox[{"fTaylor", "[", 
-        RowBox[{"pq0x", ",", "pq0y", ",", "\[Theta]"}], "]"}]}], ";"}]}], 
-    "\[IndentingNewLine]", "]"}], ";", "\[IndentingNewLine]", 
-   RowBox[{"Print", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{"{", 
-        RowBox[{"theX", ",", "theY"}], "}"}], "/.", "ruleParaxFocus"}], "//", 
-      "FullSimplify"}], "//", "TableForm"}], "]"}], ";", 
-   "\[IndentingNewLine]", 
-   RowBox[{"Print", "[", 
-    RowBox[{"Variables", "[", "%", "]"}], "]"}], ";", "\[IndentingNewLine]", 
-   RowBox[{"Print", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{
-        RowBox[{"{", 
-         RowBox[{"theX", ",", "theY"}], "}"}], "/.", "ruleParaxFocus"}], "/.", 
-       RowBox[{"pq0z", "->", "\[Zeta]"}]}], "//", "FullSimplify"}], "//", 
-     "TableForm"}], "]"}], ";"}], "\[IndentingNewLine]", "*)"}]], "Input",
- CellLabel->
-  "9/7/26 14:25:27 \
-In[857]:=",ExpressionUUID->"80c4b14b-ae51-144f-bf69-a37913da3e59"],
-
 Cell[BoxData[{"dirThePho", "\[IndentingNewLine]", 
  RowBox[{"unit", "=", 
   RowBox[{"Normalize", "[", 
@@ -15066,15 +13492,12 @@ Cell[BoxData[{"dirThePho", "\[IndentingNewLine]",
       RowBox[{"dirZ", ">", "0"}], ",", 
       RowBox[{"dirX", "\[Element]", "Reals"}], ",", 
       RowBox[{"dirY", "\[Element]", "Reals"}]}], "}"}]}]}], "]"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"{", 
-   RowBox[{"theta", ",", "phi"}], "}"}], "=", 
-  RowBox[{"{", 
+ RowBox[{"{", 
    RowBox[{
     RowBox[{"%", "[", 
      RowBox[{"[", "2", "]"}], "]"}], ",", 
     RowBox[{"%", "[", 
-     RowBox[{"[", "3", "]"}], "]"}]}], "}"}]}], "\[IndentingNewLine]", 
+     RowBox[{"[", "3", "]"}], "]"}]}], "}"}], "\[IndentingNewLine]", 
  RowBox[{"FullSimplify", "[", 
   RowBox[{
    RowBox[{
@@ -15206,30 +13629,6 @@ Cell[BoxData[
   RowBox[{
    RowBox[{
     RowBox[{"ord", "=", "1"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", "\[IndentingNewLine]", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"Series", "[", 
-       RowBox[{
-        RowBox[{"Sqrt", "@", "\[DoubleStruckP]\[DoubleStruckB]2"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0x", ",", "0", ",", "ord"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0z", ",", "f", ",", "ord"}], "}"}]}], "]"}], "//", 
-      "Normal"}], ";", "\[IndentingNewLine]", 
-     RowBox[{"\[DoubleStruckP]\[DoubleStruckB]FirstA", "=", 
-      RowBox[{"FullSimplify", "[", 
-       RowBox[{"%", ",", 
-        RowBox[{"Assumptions", "->", 
-         RowBox[{"{", 
-          RowBox[{
-           RowBox[{"pq0z", ">", "0"}], ",", 
-           RowBox[{"f", ">", "0"}]}], "}"}]}]}], "]"}]}]}], 
-    RowBox[{"(*", " ", 
-     RowBox[{"order", " ", ">=", " ", 
-      RowBox[{"1", " ", "!"}]}], " ", "*)"}], "\[IndentingNewLine]", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{
      RowBox[{"taylor", "[", 
@@ -15270,31 +13669,6 @@ Cell[BoxData[
   RowBox[{
    RowBox[{
     RowBox[{"ord", "=", "2"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", "\[IndentingNewLine]", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"Series", "[", 
-       RowBox[{
-        RowBox[{"Sqrt", "@", "\[DoubleStruckP]\[DoubleStruckB]2"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0x", ",", "0", ",", "ord"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0z", ",", "f", ",", "ord"}], "}"}]}], "]"}], "//", 
-      "Normal"}], ";", "\[IndentingNewLine]", 
-     RowBox[{"\[DoubleStruckP]\[DoubleStruckB]SecndA", "=", 
-      RowBox[{"FullSimplify", "[", 
-       RowBox[{"%", ",", 
-        RowBox[{"Assumptions", "->", 
-         RowBox[{"{", 
-          RowBox[{
-           RowBox[{"pq0z", ">", "0"}], ",", 
-           RowBox[{"f", ">", "0"}]}], "}"}]}]}], "]"}]}]}], 
-    RowBox[{"(*", " ", 
-     RowBox[{"order", " ", ">=", " ", 
-      RowBox[{"2", " ", "!"}]}], " ", "*)"}], "\[IndentingNewLine]", "*)"}], 
-   "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{
      RowBox[{"taylor", "[", 
@@ -15335,30 +13709,6 @@ Cell[BoxData[
   RowBox[{
    RowBox[{
     RowBox[{"ord", "=", "3"}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", "\[IndentingNewLine]", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"Series", "[", 
-       RowBox[{
-        RowBox[{"Sqrt", "@", "\[DoubleStruckP]\[DoubleStruckB]2"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0x", ",", "0", ",", "ord"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0z", ",", "f", ",", "ord"}], "}"}]}], "]"}], "//", 
-      "Normal"}], ";", "\[IndentingNewLine]", 
-     RowBox[{"\[DoubleStruckP]\[DoubleStruckB]ThirdA", "=", 
-      RowBox[{"FullSimplify", "[", 
-       RowBox[{"%", ",", 
-        RowBox[{"Assumptions", "->", 
-         RowBox[{"{", 
-          RowBox[{
-           RowBox[{"pq0z", ">", "0"}], ",", 
-           RowBox[{"f", ">", "0"}]}], "}"}]}]}], "]"}]}]}], 
-    RowBox[{"(*", " ", 
-     RowBox[{"order", " ", ">=", " ", 
-      RowBox[{"3", " ", "!"}]}], " ", "*)"}], "\[IndentingNewLine]", "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{
      RowBox[{"taylor", "[", 
@@ -15476,68 +13826,6 @@ Cell[BoxData[
  CellLabel->
   "9/7/26 14:26:15 \
 In[881]:=",ExpressionUUID->"c102ebca-b38b-e74a-81d1-9267ee9e0b76"],
-
-Cell[BoxData[
- RowBox[{"(*", 
-  RowBox[{
-   RowBox[{"ord", "=", "1"}], ";", "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"{", 
-     RowBox[{"theX", ",", "theY"}], "}"}], "=", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"Series", "[", 
-       RowBox[{
-        RowBox[{
-         RowBox[{
-          RowBox[{
-           RowBox[{"result", "[", 
-            RowBox[{"[", 
-             RowBox[{"1", ";;", "2"}], "]"}], "]"}], "/.", 
-           RowBox[{
-            SuperscriptBox["\[DoubleStruckP]\[DoubleStruckB]", "2"], "->", 
-            "thePhoB2"}]}], "/.", 
-          RowBox[{"pq0z", "->", "f"}]}], "/.", "ruleParaxFocus"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0x", ",", "0", ",", "ord"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"\[Theta]", ",", "0.5", ",", "ord"}], "}"}]}], "]"}], "//", 
-      "Normal"}], "//", "FullSimplify"}]}], ";"}], 
-  "*)"}]], "Input",ExpressionUUID->"6f9af19a-b3d7-3e4d-8651-d4caa6818beb"],
-
-Cell[BoxData[
- RowBox[{"(*", 
-  RowBox[{
-   RowBox[{"ord", "=", "1"}], ";", "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"{", 
-     RowBox[{"theX", ",", "theY"}], "}"}], "=", 
-    RowBox[{
-     RowBox[{"Series", "[", 
-      RowBox[{
-       RowBox[{
-        RowBox[{
-         RowBox[{
-          RowBox[{
-           RowBox[{"result", "[", 
-            RowBox[{"[", 
-             RowBox[{"1", ";;", "2"}], "]"}], "]"}], "/.", 
-           RowBox[{"\[Theta]", "->", 
-            RowBox[{"\[Theta]", "+", "\[Theta]0"}]}]}], "/.", 
-          RowBox[{
-           SuperscriptBox["\[DoubleStruckP]\[DoubleStruckB]", "2"], "->", 
-           "thePhoB2"}]}], "/.", 
-         RowBox[{"pq0z", "->", "f"}]}], "/.", "ruleParaxFocus"}], ",", 
-       RowBox[{"{", 
-        RowBox[{"pq0x", ",", "0", ",", "ord"}], "}"}], ",", 
-       RowBox[{"{", 
-        RowBox[{"pq0y", ",", "0", ",", "ord"}], "}"}], ",", 
-       RowBox[{"{", 
-        RowBox[{"\[Theta]", ",", "\[Theta]0", ",", "ord"}], "}"}]}], "]"}], "//",
-      "Normal"}]}]}], 
-  "*)"}]], "Input",ExpressionUUID->"84dba01f-86bc-894a-a8a7-8fcb7fcacbed"],
 
 Cell[BoxData[{
  RowBox[{
@@ -15738,29 +14026,6 @@ In[905]:=",ExpressionUUID->"74fd0f41-cea9-6d4b-9486-ec6d1b300147"],
 
 Cell[BoxData[
  RowBox[{
-  RowBox[{"(*", " ", 
-   RowBox[{
-    RowBox[{
-    "Should", " ", "develop", " ", "also", " ", 
-     "\[DoubleStruckP]\[DoubleStruckB]", " ", "inside", " ", "result"}], " ", 
-    "..."}], " ", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", " ", "LONG", " ", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{"\[DoubleStruckP]\[DoubleStruckB]save", "=", 
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", "/.", 
-        RowBox[{"\[DoubleStruckP]\[DoubleStruckB]", "->", 
-         RowBox[{"Sqrt", "[", "calcPhoB2", "]"}]}]}], "//.", "toChrRule"}], 
-      RowBox[{"(*", 
-       RowBox[{"/.", 
-        RowBox[{"pq0z", "->", "\[Zeta]"}]}], "*)"}], "/.", "ruleTrig"}], "//",
-      "FullSimplify"}]}], 
-   "*)"}]}]], "Input",ExpressionUUID->"dfb70625-6163-7e4e-aad2-d40659ac0108"],
-
-Cell[BoxData[
- RowBox[{
   RowBox[{"(*", 
    RowBox[{" ", 
     RowBox[{
@@ -15779,8 +14044,7 @@ Cell[BoxData[
     "Should", " ", "develop", " ", "also", " ", 
      "\[DoubleStruckP]\[DoubleStruckB]", " ", "inside", " ", "result"}], " ", 
     "..."}], " ", "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"\[DoubleStruckP]\[DoubleStruckB]save", "=", 
-   RowBox[{
+  RowBox[{
     RowBox[{
      RowBox[{
       RowBox[{
@@ -15794,7 +14058,7 @@ Cell[BoxData[
      " ", 
      RowBox[{"\[Eta]", "->", 
       RowBox[{"\[Alpha]", "+", "\[CapitalPhi]"}]}]}], "//", 
-    "Simplify"}]}]}]], "Input",
+    "Simplify"}]}]], "Input",
  CellLabel->
   "9/7/26 15:05:35 \
 In[906]:=",ExpressionUUID->"64124c0a-92f5-c745-84f2-4c8318f6e61d"],
@@ -17120,52 +15384,7 @@ Cell[BoxData[{
      RowBox[{"-", "1"}], "}"}]}], "]"}], "]"}]}], "Input",
  CellLabel->
   "5/30/23 20:33:32 \
-In[592]:=",ExpressionUUID->"50ed334d-c2a9-9548-806a-2158f45f05ea"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{
-   RowBox[{
-    RowBox[{
-     SuperscriptBox[
-      RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], "2"], " ", 
-     SuperscriptBox[
-      RowBox[{"Cos", "[", 
-       RowBox[{"\[Delta]", "+", "\[CapitalPhi]"}], "]"}], "2"], " ", 
-     SuperscriptBox[
-      RowBox[{"Sin", "[", "\[Gamma]", "]"}], "2"]}], "-", 
-    RowBox[{"2", " ", 
-     RowBox[{"Cos", "[", "\[Gamma]", "]"}], " ", 
-     RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}], " ", 
-     RowBox[{"Cos", "[", 
-      RowBox[{"\[Delta]", "+", "\[CapitalPhi]"}], "]"}], " ", 
-     RowBox[{"Sin", "[", "\[Gamma]", "]"}], " ", 
-     RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}]}], "+", 
-    RowBox[{
-     SuperscriptBox[
-      RowBox[{"Cos", "[", "\[Gamma]", "]"}], "2"], " ", 
-     SuperscriptBox[
-      RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}], "2"]}], "+", 
-    SuperscriptBox[
-     RowBox[{"(", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"Cos", "[", "\[Gamma]", "]"}], " ", 
-        RowBox[{"Cos", "[", "\[CapitalTheta]", "]"}]}], "+", 
-       RowBox[{
-        RowBox[{"Cos", "[", 
-         RowBox[{"\[Delta]", "+", "\[CapitalPhi]"}], "]"}], " ", 
-        RowBox[{"Sin", "[", "\[Gamma]", "]"}], " ", 
-        RowBox[{"Sin", "[", "\[CapitalTheta]", "]"}]}]}], ")"}], "2"], "+", 
-    RowBox[{
-     SuperscriptBox[
-      RowBox[{"Sin", "[", "\[Gamma]", "]"}], "2"], " ", 
-     SuperscriptBox[
-      RowBox[{"Sin", "[", 
-       RowBox[{"\[Delta]", "+", "\[CapitalPhi]"}], "]"}], "2"]}]}], "/.", 
-   "ruleTrig"}], "//", 
-  "FullSimplify"}]], \
-"Input",ExpressionUUID->"cf88fdc2-ec1b-c248-82af-8fba36161651"]
+In[592]:=",ExpressionUUID->"50ed334d-c2a9-9548-806a-2158f45f05ea"]
 }, Closed]]
 }, Closed]],
 
@@ -17374,39 +15593,6 @@ Cell[BoxData[
           SuperscriptBox[
            RowBox[{"Sin", "[", "x_", "]"}], "2"]}]}], ":>", "y"}]}], "}"}]}], 
     ";"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"\[Alpha]", "=", "0"}], ";"}], "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"\[Beta]", ":=", 
-     RowBox[{"(", 
-      RowBox[{
-       RowBox[{"\[Pi]", "/", "2"}], "+", "\[Alpha]"}], ")"}]}], ";"}], 
-   "\[IndentingNewLine]", 
-   RowBox[{"(*", " ", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"2026", "-", "12", "-", "26"}], ":", " ", "angInc", ":", " ", 
-      RowBox[{"angle", " ", "of", " ", 
-       RowBox[{"incidence", ".", " ", "It"}], " ", "was", " ", "called", " ", 
-       "gamma"}]}], ",", " ", 
-     RowBox[{
-     "that", " ", "in", " ", "all", " ", "the", " ", "notebook", " ", "is", " ",
-       "the", " ", "angle", " ", "of", " ", "the", " ", "photon", " ", "with",
-       " ", "respect", " ", "to", " ", "the", " ", "track"}]}], " ", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"angInc", ":=", 
-     RowBox[{"+", 
-      RowBox[{"ArcCos", "@", 
-       RowBox[{"Abs", "[", 
-        RowBox[{"Dot", "[", 
-         RowBox[{"dirNormal", ",", "dirTheRay"}], "]"}], "]"}]}]}]}], ";"}], 
-   RowBox[{"(*", " ", 
-    RowBox[{
-     RowBox[{"dont", " ", "use", " ", "0"}], ",", 
-     RowBox[{"1", " ", "for", " ", "dirNormal", " ", "dirTheRay"}]}], " ", 
-    "*)"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}]}]}]], "Input",
  CellLabel->
   "4/27/24 21:35:27 \
@@ -17743,15 +15929,6 @@ Cell[BoxData[
   RowBox[{
    RowBox[{"Clear", "[", 
     RowBox[{"x", ",", "y", ",", "z"}], "]"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"shapeEq", ":=", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"fpx", "*", "x"}], "+", 
-        RowBox[{"fpy", "*", "y"}], "+", 
-        RowBox[{"fpz", "*", "z"}], "-", "fpp"}], "/.", 
-       RowBox[{"\[Epsilon]", "->", "0"}]}]}], ";"}], "*)"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"shapeEq", ":=", 
      RowBox[{
@@ -17775,10 +15952,6 @@ Cell[BoxData[
       RowBox[{"Cos", "[", "\[Epsilon]", "]"}]}]}], ";"}], 
    "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-   RowBox[{"(*", 
-    RowBox[{"fpVec", "=", 
-     RowBox[{"{", 
-      RowBox[{"fpx", ",", "fpy", ",", "fpz"}], "}"}]}], "*)"}], "\[IndentingNewLine]", 
    RowBox[{"fpVec", "=", 
     RowBox[{"{", 
      RowBox[{
@@ -17833,16 +16006,7 @@ Cell[BoxData[{
        RowBox[{"Sin", "[", "\[Alpha]", "]"}]}], ",", 
       RowBox[{"+", 
        RowBox[{"Cos", "[", "\[Alpha]", "]"}]}]}], "}"}]}], ";"}], 
-  "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{"p0", "+", 
-    RowBox[{"t", "*", "dirTheRay"}]}], "*)"}], "\[IndentingNewLine]", 
-  RowBox[{"(*", 
-   RowBox[{"First", "@", 
-    RowBox[{"{", 
-     RowBox[{"p0", "+", 
-      RowBox[{"t", "*", "dirTheRay"}]}], "}"}]}], "*)"}]}], "\[IndentingNewLine]", 
- RowBox[{
+  "\[IndentingNewLine]"}], RowBox[{
   RowBox[{
    RowBox[{"theRay0", "[", "t_", "]"}], "=", 
    RowBox[{"blob", "[", 
@@ -17874,14 +16038,7 @@ Cell[BoxData[{
        "]"}]}]}]}], "]"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{"Print", "[", 
   RowBox[{"\"\< ============== vb = \>\"", ",", "vb"}], "]"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"Assuming", "[", 
-    RowBox[{"$Assumptions", ",", 
-     RowBox[{"Simplify", "@", 
-      RowBox[{"Norm", "[", "vb", "]"}]}]}], "]"}], ";"}], 
-  "\[IndentingNewLine]", 
-  RowBox[{"(*", "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{"Assuming", "[", 
    RowBox[{"$Assumptions", ",", 
@@ -17912,16 +16069,6 @@ Cell[BoxData[{
   RowBox[{"Print", "[", 
    RowBox[{"\"\< ============== thePeriAxis = \>\"", ",", "thePeriAxis"}], 
    "]"}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"Assuming", "[", 
-   RowBox[{"$Assumptions", ",", 
-    RowBox[{"Simplify", "@", 
-     RowBox[{"Norm", "[", "theB", "]"}]}]}], "]"}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"Assuming", "[", 
-   RowBox[{"$Assumptions", ",", 
-    RowBox[{"Simplify", "@", 
-     RowBox[{"Norm", "[", "thePeriAxis", "]"}]}]}], "]"}], ";"}], "\[IndentingNewLine]", 
  RowBox[{
   RowBox[{"(*", "*)"}]}]}], "Input",
  CellLabel->
@@ -18291,7 +16438,6 @@ Cell[BoxData[
     RowBox[{"starting", " ", "from", " ", "the", " ", "calcPeriCentPnt"}]}], 
    " ", "*)"}], "\[IndentingNewLine]", 
   RowBox[{
-   RowBox[{"thePeriAxis", ";"}], "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{
      RowBox[{"theRay1", "[", "s_", "]"}], "=", 
@@ -18303,27 +16449,6 @@ Cell[BoxData[
          RowBox[{"s", "*", "dirTheRay"}]}], "}"}]}], "]"}]}], ";"}], 
    "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}], "\n", 
-   RowBox[{"(*", 
-    RowBox[{
-     RowBox[{"rule", "=", 
-      RowBox[{"Simplify", "[", 
-       RowBox[{"Dot", "[", 
-        RowBox[{
-         RowBox[{
-          RowBox[{"theRay0", "[", "t", "]"}], "-", 
-          RowBox[{"theRay1", "[", "s", "]"}]}], ",", "dirTheRay"}], "]"}], 
-       "]"}]}], ";"}], "*)"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{"theRay1", "[", "s", "]"}], "-", 
-       RowBox[{"theRay0", "[", "t", "]"}]}], "/.", 
-      RowBox[{"s", "->", 
-       RowBox[{"t", "+", 
-        RowBox[{"h", " ", 
-         RowBox[{"Sin", "[", "\[Alpha]", "]"}]}]}]}]}], "//", "Simplify"}], 
-    ";"}], "\[IndentingNewLine]", 
    RowBox[{"(*", "*)"}]}]}]], "Input",
  CellLabel->
   "4/27/24 21:35:33 \

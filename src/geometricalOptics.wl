@@ -23,6 +23,7 @@ geometricalOptics`Private`versionTAG = "v.16-01-2025";
 
 (* ::Input::Initialization:: *)
 BeginPackage["geometricalOptics`",{"rich`","base`","statDataAnal`"}]
+(* 2026-12-31: old commented code deleted; the text before is in the tag v-1.20 *)
 (**)
 Print[" loading geometricalOptics "]
 
@@ -48,6 +49,9 @@ $Assumptions={(a|b|c|\[Alpha]|\[Alpha]1|\[Alpha]2|\[Nu]|p0|x0|xp|rc|p1|p2|n|u|n0
 
 
 (* ::Input::Initialization:: *)
+(* 2026-12-31: the examples of vector algebra, here and in the next cells, are now comments: they were calculated at each load and nobody saw
+   the results. The functions among them are still defined. To see an example, copy it into a notebook, with the $Assumptions of the cell above *)
+(*
 TensorExpand[(b\[Cross]c) . a,Assumptions->a\[Element]Vectors[3,Reals]]
 (a\[Cross]b) . c//TensorExpand
 a\[Cross](b\[Cross]c)//TensorExpand
@@ -65,6 +69,7 @@ TensorExpand[2(pV1 . qV1)(pV3 . pV2)+(pV1 . pV2)^2+3(pV1 . pV1)^2,Assumptions->(
 TensorExpand[Dot[a,k(b)],Assumptions->k\[Element]Reals]
 TensorExpand[Dot[a,(y . u)b],Assumptions->k\[Element]Reals]
 TensorExpand[Dot[a,perpComp[a,n]]]/.n->UnitVector[3,2]
+*)
 
 
 (* ::Input::Initialization:: *)
@@ -81,7 +86,7 @@ nv={D[func[x,y,z],x],D[func[x,y,z],y],D[func[x,y,z],z]}/.{x->x1,y->y1,z->z1};
 nv=nv/Sqrt[nv . nv];
 Return[Assuming[r>0,Simplify@nv]]
 ]
-normalVector[fn,110,0,6]/.r->10//FullSimplify//N
+(* example: normalVector[fn,110,0,6]/.r->10//FullSimplify//N *)
 
 
 (* ::Input::Initialization:: *)
@@ -112,13 +117,11 @@ Return[result]
 Clear[refract];
 refract[\[Alpha]_,\[Nu]_,k_]:=Module[{\[Alpha]1,sinT},
 (* k:= n2/n1 *)
-(*sinT=Sqrt@Dot[perpComp[\[Alpha],\[Nu]],perpComp[\[Alpha],\[Nu]]];*)
 sinT=module[perpComp[\[Alpha],\[Nu]]];
-(*Print[sinT];*)
 \[Alpha]1=(perpComp[\[Alpha],\[Nu]]/k)+\[Nu]*Sqrt[1-(sinT/k)^2]*Dot[\[Alpha],\[Nu]]/Abs[Dot[\[Alpha],\[Nu]]];
 Return[\[Alpha]1]
 ];
-refract[\[Alpha],+\[Nu],k]-refract[\[Alpha],-\[Nu],k]//TensorExpand
+(* example: refract[\[Alpha],+\[Nu],k]-refract[\[Alpha],-\[Nu],k]//TensorExpand *)
 (**)
 
 
@@ -127,14 +130,18 @@ refract[\[Alpha],+\[Nu],k]-refract[\[Alpha],-\[Nu],k]//TensorExpand
 (* 2026-12-29: t is local. It was the public t: with a value for t in the kernel nothing was expanded, and a t in expr was expanded and set to 1 *)
 taylorSeries[expr_,vars_,start_,order_Integer]:=Module[{t},Normal[Series[expr/. Thread[vars->t*(vars-start)+start],{t,0,order}]]/. t->1]
 (**)
+(*
 Normal[Series[f[(x-x0) t+x0,(y-y0) t+y0],{t,0,2}]]/. t->1
 (**)
 ser=Series[f[x,y],{x,x0,2},{y,y0,2}];
 Normal[ser]/.Derivative[m__][f][args__]/;Plus[m]>2:>0
+*)
 (**)
 multiTaylor[f_,{vars_?VectorQ,pt_?VectorQ,n_Integer?NonNegative}]:=Sum[Nest[(vars-pt) . #&,(D[f,{vars,var}]/. Thread[vars->pt]),var]/var!,{var,0,n},Method->"Procedural"]
+(*
 multiTaylor[f[x,y],{{x,y},{0,0},2}]
 f[0,0]+y*Derivative[0,1][f][0,0]+x*Derivative[1,0][f][0,0]+(y*(y*Derivative[0,2][f][0,0]+x*Derivative[1,1][f][0,0])+x*(y*Derivative[1,1][f][0,0]+x*Derivative[2,0][f][0,0]))/2
+*)
 
 
 (* ::Input::Initialization:: *)
@@ -150,19 +157,23 @@ FullSimplify[Dot[\[Nu]a1\[Cross]\[Nu]a2,\[Nu]b1\[Cross]\[Nu]b2]/(Norm[\[Nu]a1\[C
 
 
 (* ::Input::Initialization:: *)
+(*
 TensorExpand[Dot[perpComp[u,n],perpComp[u,n]],Assumptions->(u|n)\[Element]Vectors[d]]
 TensorExpand[Dot[paraComp[u,n],paraComp[u,n]],Assumptions->(u|n)\[Element]Vectors[d]]
 TensorReduce[Dot[paraComp[u,n],perpComp[u,n]],Assumptions->(u|n)\[Element]Vectors[d]]
 TensorReduce[u-paraComp[u,n]-perpComp[u,n],Assumptions->(u|n)\[Element]Vectors[d]]
+*)
 
 
 (* ::Input::Initialization:: *)
 (* Beware: geodetic circles!!! *)
 (* Spherical trigonometry // 3 common-origin unit vectors in space <==> angle between vectors is NOT the same as angle between planes containing vectors *)
 (* Plane trigonometry// 3 common-origin unit vectors in plane <==> angle between vectors is ALL the story *)
+(*
 rule={a . b->Cos[\[Gamma]],b . c->Cos[\[Alpha]],a . c->Cos[\[Beta]],a . a->1,b . b->1,c . c->1};
 eq=FullSimplify[Cos[A]-TensorExpand[(a\[Cross]b) . (a\[Cross]c) /(Sqrt[(a\[Cross]b) . (a\[Cross]b)]Sqrt[(a\[Cross]c) . (a\[Cross]c)])]//.rule,Assumptions->{Sin[\[Beta]]>=0, Sin[\[Gamma]]>=0}]
 Solve[eq==0,Cos[\[Alpha]]]//Expand
+*)
 
 
 (* ::Input::Initialization:: *)
@@ -173,12 +184,12 @@ sol1=s/.sol[[1]];
 sol2=s/.sol[[2]];
 Return[Normal[{sol1,sol2}]]
 ];
-solSecDeg[a,b,c]
+(* example: solSecDeg[a,b,c] *)
 
 
 (* ::Input::Initialization:: *)
 grids[min_,max_,step_:1]:=Table[If[EvenQ[i],{i,Red},{i,Blue}],{i,Ceiling[min],Floor[max],step}];
-Graphics[{Circle[{0,0},30]},Frame->True,GridLines->grids]
+(* example: Graphics[{Circle[{0,0},30]},Frame->True,GridLines->grids] *)
 
 
 (* ::Input::Initialization:: *)
@@ -186,56 +197,52 @@ Graphics[{Circle[{0,0},30]},Frame->True,GridLines->grids]
 
 
 (* ::Input::Initialization:: *)
+(*
 1/2 (-(-2 rc . u+2 u . p0)+Sqrt[(-2 rc . u+2 u . p0)^2- 4 (p0 . p0-2 rc . p0+rc . rc-r^2)])//FullSimplify
 Dot[u,rc-p0]+Sqrt[  (rc . u-u . p0)^2     -(rc-p0)^2   +r^2  ]
 -p0 . p0+2 rc . p0-rc . rc+(rc . u-u . p0)^2//TensorExpand//FullSimplify
 solSecDeg[1,(-2 rc . u+2 u . p0),p0 . p0-2 rc . p0+rc . rc]
+*)
 
 
 (* ::Input::Initialization:: *)
+(*
 TensorReduce[cosAngleLinePlane[u,n],Assumptions->(u|n)\[Element]Vectors[d,Reals]]
+*)
 
 
 (* ::Input::Initialization:: *)
+(*
 EulerMatrix[{\[Alpha],\[Beta],\[Gamma]}]/.{Cos[x_]:>Subscript[c, x],Sin[x_]:>Subscript[s, x]}//MatrixForm
 (* the 3D rotation matrix formed by rotating by \[Alpha] around the initial z axis, then by \[Beta] around the initial y axis, and then by \[Gamma] around the initial x axis *)
 RollPitchYawMatrix[{\[Alpha],\[Beta],\[Gamma]}]/.{Cos[x_]:>Subscript[c, x],Sin[x_]:>Subscript[s, x]}//MatrixForm
 tra=TranslationTransform[{x0,y0,z0}]
 rot=RotationTransform[\[Theta], {{1,1, 1},{1,-2,1}}]
+*)
 
 
 (* ::Input::Initialization:: *)
 (* Rodrigues // unused so far *)
+(*
 rotMat=TransformationMatrix[rot][[1;;3,1;;3]]
 MatrixForm[rotMat]
 Tr[rotMat]//FullSimplify
 ArcCos[(Tr[rotMat]-1)/2]
+*)
 
 
 (* ::Input::Initialization::"Tags"-><|"NoVariables" -> <|"Module" -> <||>|>|>:: *)
-(*(*Block[{sol,x,x0,u,t,n,n0},*)
-x[t_]:=x0+t*u;
-sol=Solve[TensorExpand[Dot[n,(x[t]-n0)]]==0,{t},Reals];
-thePoint:=TensorExpand[x[t]/.sol[[1]]];
-theTime:=t/.sol[[1]];
-Print[" { theTime , thePoint } = {",theTime,",{",thePoint,"}}"]
-Clear[sol];
-(*];*)
-intersectLineToPlane[n_,n0_,x0_,u_]:=Module[{},Return[{(n.n0-n.x0)/n.u,x0+(u n.n0)/n.u-(u n.x0)/n.u}]];
-intersectLineToPlane[n,n0,x0,u]
-*)
-(*Block[{sol,x,start,velo,t,norm,pnt0},*)
 Clear[x,pnt0,norm,velo,start,intersectLineToPlane];
 $Assumptions={(start|velo|norm|pnt0)\[Element]Vectors[3,Reals],(k|t|t1|t2)\[Element]Reals};
 x[w_]:=start+w*velo;
+(*
 sol=Solve[TensorExpand[Dot[norm,(x[w]-pnt0)]]==0,w,Reals];
 thePoint:=TensorExpand[x[w]/.sol[[1]]];
 theTime:=w/.sol[[1]];
 Print[" { theTime , thePoint } = {",theTime,",{",thePoint,"}}"];
-(*intersectLineToPlane[norm_,pnt0_,start_,velo_]:=Module[{},Return[{(norm.pnt0-norm.start)/norm.velo,start+(velo norm.pnt0)/norm.velo-(velo norm.start)/norm.velo}]];*)
+*)
 intersectLineToPlane[norm_,pnt0_,start_,velo_]:={(norm . pnt0-norm . start)/norm . velo,start+(velo norm . pnt0)/norm . velo-(velo norm . start)/norm . velo}
-(*];*)
-intersectLineToPlane[norm,pnt0,start,velo]
+(* example: intersectLineToPlane[norm,pnt0,start,velo] *)
 
 
 (* ::Input::Initialization:: *)
@@ -758,43 +765,30 @@ center=Flatten@{centerSpheMirr,0};
 
 
 (* ::Input::Initialization:: *)
-(* !@#$% HERE big problems with def/redef variables sca/vec .... u, v, w....*)
-(*
-plt=Show[Graphics3D[Line[{{0,3,0},{1,1,0}}]]];
-rt=ReflectionTransform[{1,0,0}];
-rt[{x,y,z}];
-rtPlt=MapAt[GeometricTransformation[#,rt]&,plt,{1}];
-Show[plt,rtPlt,AspectRatio->Automatic,Axes\[Rule]True];
-rt=ReflectionTransform[{u,v,w}]//Simplify[#,{Element[{u,v,w},Reals],u^2+v^2+w^2\[Equal]1}]&;
-plt=Show[Graphics3D[Line[{{0,0,0},{0,1000,0}}]]];
-rt=ReflectionTransform[{Cos[tiltPlanMirr],Sin[tiltPlanMirr],0},{zPlanMirr,xPlanMirr,0}];
-rt[{x,y,z}];
-rtPlt=MapAt[GeometricTransformation[#,rt]&,plt,{1}];
-Show[Graphics3D[Point[{zPlanMirr,xPlanMirr,0}]],plt,rtPlt,AspectRatio->Automatic,Axes\[Rule]True]
-*)
-
-
-(* ::Input::Initialization:: *)
 theRotation[angle_,axis_?VectorQ,vector_?VectorQ]:=Module[{result,unitVector},
 unitVector=Normalize[axis];
 result=vector+Sin[angle]Cross[unitVector,vector]+(1-Cos[angle])Cross[unitVector,Cross[unitVector,vector]];
 Return[result]
 ];
-Series[theRotation[#,{0,0,1},{vx,vy,vz}],{a,0,1}]&
+(* example: Series[theRotation[#,{0,0,1},{vx,vy,vz}],{a,0,1}]& *)
 
 
 (* ::Input::Initialization:: *)
+(*
 First@{b*{Cos[\[Beta]],Sin[\[Beta]]}+t*{Sin[\[Beta]],-Cos[\[Beta]]}}/.\[Beta]->(\[Pi]/2+\[Alpha])
 Coefficient[%,t,1]
 Coefficient[%%,t,0]
+*)
 
 
 (* ::Input::Initialization:: *)
+(*
 dirTheRay:={0,+Sin[\[Alpha]],+Cos[\[Alpha]]};
 rot=RotationTransform[\[Theta],{-1,0,0}]
 dirTheRay
 rot[dirTheRay]
 Simplify@rot[dirTheRay]/.\[Theta]->-\[Alpha]
+*)
 
 
 (* ::Section::Initialization::Closed:: *)
@@ -886,21 +880,18 @@ $Assumptions=geometricalOptics`Private`assumptionsBefore;
 Begin["`Private`"] (* Begin Private Context *)
 
 End[]; (* End Private Context *)
+(*
 $Context
 $ContextPath
+*)
 
 
 (* ::Input::Initialization:: *)
 (**)
-(*NotebookDelete[Cells[nb,CellStyle\[Rule]{"Output"}]];*)
-(**)
 If[!TrueQ[Global`$RICHProjectManagedLoad],NotebookDelete[Cells[nb,GeneratedCell->True]]];
-(**)
-(*FrontEndExecute[FrontEndToken["DeleteGeneratedCells"]]*)
 (**)
 If[!TrueQ[Global`$RICHProjectManagedLoad],FrontEndExecute[FrontEndToken[nb,"SelectAll"]]];
 If[!TrueQ[Global`$RICHProjectManagedLoad],FrontEndTokenExecute["SelectionCloseAllGroups"]];
-(*FrontEndTokenExecute["SelectionOpenAllGroups"]*)
 (**)
 
 
