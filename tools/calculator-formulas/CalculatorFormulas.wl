@@ -352,23 +352,25 @@ thresholdMomentumScan[model_, mass_, targetSignificance_: 5] := Module[{data},
    experimentTags list (cell 219), where only the five $activeExperimentTags are not commented out
    and the two LAPPD tags are marked BROKEN. darkCountRateRef in 1/(mm^2 ns): 100 Hz/mm^2 = 10^-7,
    100 kHz/mm^2 = 10^-4. Extra keys "sensor" and "occupancyCase" (L: maximum, H: average
-   reference occupancy) are not used by experimentModel. *)
+   reference occupancy) are not used by experimentModel.
+   2027-01-02: chromatic error of RICH1 with MaPMT 0.678 mrad, the value computed by calcRICHYield that calculator.nb
+   uses now; before, 0.69, typed by hand. Also R2L-upg1: 0.273, computed, instead of the typed 0.27. *)
 $allExperiments = <|
   "R1L-upg1" -> <|"refractiveIndex" -> 1.0013103, "focalLength" -> 1825., "focalLengthRef" -> 1825.,  (* active *)
      "pixelSize" -> 3., "pixelSizeRef" -> 3., "bandHalfWidthFactor" -> 2.5,
-     "singlePhotonSigmas" -> {0.69, 0.22, 0.47} 10^-3, "photonsPerRing" -> 38.5,
+     "singlePhotonSigmas" -> {0.678, 0.22, 0.47} 10^-3, "photonsPerRing" -> 38.5,
      "luminosityFactor" -> 1, "apparentOccupancyRef" -> 0.30, "darkCountFactor" -> 1,
      "darkCountRateRef" -> 10^-7, "timingRejectionFactor" -> 1, "timeGate" -> 25.,
      "sensor" -> "MAPMT22s", "occupancyCase" -> "L"|>,
   "R1H-upg1" -> <|"refractiveIndex" -> 1.0013103, "focalLength" -> 1825., "focalLengthRef" -> 1825.,  (* active *)
      "pixelSize" -> 3., "pixelSizeRef" -> 3., "bandHalfWidthFactor" -> 2.5,
-     "singlePhotonSigmas" -> {0.69, 0.36, 0.47} 10^-3, "photonsPerRing" -> 38.5,
+     "singlePhotonSigmas" -> {0.678, 0.36, 0.47} 10^-3, "photonsPerRing" -> 38.5,
      "luminosityFactor" -> 1, "apparentOccupancyRef" -> 0.06, "darkCountFactor" -> 1,
      "darkCountRateRef" -> 10^-7, "timingRejectionFactor" -> 1, "timeGate" -> 25.,
      "sensor" -> "MAPMT22s", "occupancyCase" -> "H"|>,
   "R2L-upg1" -> <|"refractiveIndex" -> 1.0004468, "focalLength" -> 4300., "focalLengthRef" -> 4300.,  (* active *)
      "pixelSize" -> 3., "pixelSizeRef" -> 3., "bandHalfWidthFactor" -> 2.5,
-     "singlePhotonSigmas" -> {0.27, 0.18, 0.2} 10^-3, "photonsPerRing" -> 26.3,
+     "singlePhotonSigmas" -> {0.273, 0.18, 0.2} 10^-3, "photonsPerRing" -> 26.3,
      "luminosityFactor" -> 1, "apparentOccupancyRef" -> 0.10, "darkCountFactor" -> 1,
      "darkCountRateRef" -> 10^-7, "timingRejectionFactor" -> 1, "timeGate" -> 25.,
      "sensor" -> "MAPMT22s", "occupancyCase" -> "L"|>,
@@ -488,19 +490,19 @@ $allExperiments = <|
      "sensor" -> "MPPCHPK", "occupancyCase" -> "H"|>,
   "R1H-upg2-mapmt" -> <|"refractiveIndex" -> 1.0013103, "focalLength" -> 1825., "focalLengthRef" -> 1825.,
      "pixelSize" -> 3., "pixelSizeRef" -> 3., "bandHalfWidthFactor" -> 2.5,
-     "singlePhotonSigmas" -> {0.69, 0.15, 0.47453} 10^-3, "photonsPerRing" -> 38.5,
+     "singlePhotonSigmas" -> {0.678, 0.15, 0.47453} 10^-3, "photonsPerRing" -> 38.5,
      "luminosityFactor" -> 5., "apparentOccupancyRef" -> 0.06, "darkCountFactor" -> 1,
      "darkCountRateRef" -> 10^-7, "timingRejectionFactor" -> 5, "timeGate" -> 6.25,
      "sensor" -> "MAPMT22s", "occupancyCase" -> "H"|>,
   "R1H-upg2-mapmt-noTime" -> <|"refractiveIndex" -> 1.0013103, "focalLength" -> 1825., "focalLengthRef" -> 1825.,
      "pixelSize" -> 3., "pixelSizeRef" -> 3., "bandHalfWidthFactor" -> 2.5,
-     "singlePhotonSigmas" -> {0.69, 0.15, 0.47453} 10^-3, "photonsPerRing" -> 38.5,
+     "singlePhotonSigmas" -> {0.678, 0.15, 0.47453} 10^-3, "photonsPerRing" -> 38.5,
      "luminosityFactor" -> 5., "apparentOccupancyRef" -> 0.06, "darkCountFactor" -> 1,
      "darkCountRateRef" -> 10^-7, "timingRejectionFactor" -> 1, "timeGate" -> 6.25,
      "sensor" -> "MAPMT22s", "occupancyCase" -> "H"|>,
   "R1H-upg2-mapmt-hLumi" -> <|"refractiveIndex" -> 1.0013103, "focalLength" -> 1825., "focalLengthRef" -> 1825.,
      "pixelSize" -> 3., "pixelSizeRef" -> 3., "bandHalfWidthFactor" -> 2.5,
-     "singlePhotonSigmas" -> {0.69, 0.15, 0.47453} 10^-3, "photonsPerRing" -> 38.5,
+     "singlePhotonSigmas" -> {0.678, 0.15, 0.47453} 10^-3, "photonsPerRing" -> 38.5,
      "luminosityFactor" -> 7.5, "apparentOccupancyRef" -> 0.06, "darkCountFactor" -> 1,
      "darkCountRateRef" -> 10^-7, "timingRejectionFactor" -> 5, "timeGate" -> 6.25,
      "sensor" -> "MAPMT22s", "occupancyCase" -> "H"|>,

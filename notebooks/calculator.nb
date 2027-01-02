@@ -2600,24 +2600,17 @@ marked TO CHECK, nor the configurations not computed: see the table below)\""\
                           ",", " ", "yieldTagR2MAPMTl"}], "]"}], ";"}], "\n", 
                     RowBox[{RowBox[{"linkYieldChromatic", "[", RowBox[
                          {"sigmaSnglPhAsymptUpg1R1L", ",", " ", 
-                          "yieldTagR1MAPMT", ",", " ", "True"}], "]"}], 
-                      ";"}], RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[
-                          {"TO", " ", "CHECK", " ", "2026"}], "-", "11", "-", 
-                          "28"}], ":", " ", RowBox[{"typed", " ", "0.69"}]}], 
-                        ",", " ", RowBox[{RowBox[{RowBox[{"calcRICHYield", 
-                          " ", "gives", " ", "about", " ", "0.61"}], "-", 
-                          "0.65"}], ";", " ", RowBox[{"probably", " ", "an", 
-                          " ", "old", " ", "copy", " ", RowBox[{"(", RowBox[
-                          {"docs", "/", RowBox[{"TODO", ".", "md"}]}], 
-                          ")"}]}]}]}], "*)"}], "\n", RowBox[{RowBox[
-                       {"linkYieldChromatic", "[", RowBox[
-                         {"sigmaSnglPhAsymptUpg1R1H", ",", " ", 
-                          "yieldTagR1MAPMT", ",", " ", "True"}], "]"}], 
-                      ";"}], RowBox[{"(*", RowBox[{"TO", " ", RowBox[
-                         {"CHECK", ":", " ", RowBox[{"as", " ", 
-                          "above"}]}]}], "*)"}], "\n", RowBox[
+                          "yieldTagR1MAPMT"}], "]"}], ";"}], RowBox[
+                     {"(*", RowBox[{"2027-01-02:", " ", "linked", " ", "to", 
+                        " ", "calcRICHYield,", " ", "0.67-0.68;", " ", 
+                        "before,", " ", "the", " ", "typed", " ", "0.69", 
+                        " ", "was", " ", "kept"}], "*)"}], "\n", RowBox[
                      {RowBox[{"linkYieldChromatic", "[", RowBox[
-                         {"sigmaSnglPhAsymptUpg1R2L", ",", " ", 
+                         {"sigmaSnglPhAsymptUpg1R1H", ",", " ", 
+                          "yieldTagR1MAPMT"}], "]"}], ";"}], RowBox[
+                     {"(*", RowBox[{"2027-01-02:", " ", "as", " ", "above"}], 
+                      "*)"}], "\n", RowBox[{RowBox[{"linkYieldChromatic", 
+                        "[", RowBox[{"sigmaSnglPhAsymptUpg1R2L", ",", " ", 
                           "yieldTagR2MAPMT"}], "]"}], ";"}], "\n", 
                     RowBox[{RowBox[{"linkYieldChromatic", "[", RowBox[
                          {"sigmaSnglPhAsymptUpg1R2H", ",", " ", 
@@ -2667,15 +2660,11 @@ marked TO CHECK, nor the configurations not computed: see the table below)\""\
                           "yieldTagR1MPPC"}], "]"}], ";"}], "\n", RowBox[
                      {RowBox[{"linkYieldChromatic", "[", RowBox[
                          {"sigmaSnglPhAsymptUpg2R1Hmapmt", ",", " ", 
-                          "yieldTagR1MAPMT", ",", " ", "True"}], "]"}], 
-                      ";"}], RowBox[{"(*", RowBox[{RowBox[{RowBox[{RowBox[
-                          {"TO", " ", "CHECK", " ", "2026"}], "-", "11", "-", 
-                          "28"}], ":", " ", RowBox[{"typed", " ", "0.69"}]}], 
-                        ",", " ", RowBox[{"as", " ", "for", " ", "upgrade", 
-                          " ", "1"}]}], "*)"}], "\n", RowBox[{RowBox[
-                       {"linkYieldChromatic", "[", RowBox[
-                         {"sigmaSnglPhAsymptUpg2R1Hlappd", ",", " ", 
-                          "yieldTagR1LAPPD"}], "]"}], ";"}], "\n", 
+                          "yieldTagR1MAPMT"}], "]"}], ";"}], RowBox[
+                     {"(*", RowBox[{"2027-01-02:", " ", "as", " ", "above"}], 
+                      "*)"}], "\n", RowBox[{RowBox[{"linkYieldChromatic", 
+                        "[", RowBox[{"sigmaSnglPhAsymptUpg2R1Hlappd", ",", 
+                          " ", "yieldTagR1LAPPD"}], "]"}], ";"}], "\n", 
                     RowBox[{"(*", RowBox[{RowBox[{"upgrade", " ", "2"}], ",", 
                         " ", "RICH2"}], "*)"}], "\n", RowBox[{RowBox[
                        {"linkYieldPhotons", "[", RowBox[{"numPhoUpg2R2", ",", 
