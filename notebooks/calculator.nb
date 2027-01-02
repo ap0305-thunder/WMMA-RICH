@@ -1256,27 +1256,59 @@ doCalcAllRadiatorsSummary[allResultsALADDIN]\n  ];", "Input",
                           ")"}], "2"], ")"}]}]}], ",", "0.001"}], "]"}]}], 
                           ";"}]}]}]], "Input", ExpressionUUID -> 
                       "1d53f107-af85-384c-8e91-fd7b3893dbf8"], Cell[
-                     BoxData[{RowBox[{RowBox[
-                          {"pixelGeometricalAcceptanceSize", "=", RowBox[
-                          {"Table", "[", RowBox[{"k", ",", RowBox[{"{", 
-                          RowBox[{"k", ",", "1", ",", "3.2", ",", "0.1"}], 
-                          "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
-                       RowBox[{"pixelGeometricalAcceptanceRelativeToDefaultPe\
-naltyFactor", "=", "\[IndentingNewLine]", RowBox[{RowBox[{"(", RowBox[
-                          {RowBox[{RowBox[{"calcPixRelGeomAccept", "[", 
-                          RowBox[{"8", ",", "#", ",", RowBox[{"#", "+", 
-                          "0.2"}], ",", "0.1", ",", "0.5"}], "]"}], "&"}], 
-                          "@", "pixelGeometricalAcceptanceSize"}], ")"}], 
-                          "/", RowBox[{"calcPixRelGeomAccept", "[", RowBox[
-                          {"8", ",", "2", ",", RowBox[{"2", "+", "0.2"}], 
-                          ",", "0.1", ",", "0.5"}], "]"}]}]}], 
-                       "\[IndentingNewLine]", RowBox[
-                        {"pixelGeometricalAcceptanceRelativeToDefault", "=", 
-                         RowBox[{"AssociationThread", "[", RowBox[
-                          {"pixelGeometricalAcceptanceSize", ",", "pixelGeome\
-tricalAcceptanceRelativeToDefaultPenaltyFactor"}], "]"}]}]}], "Input", 
-                     ExpressionUUID -> 
-                      "59ff46ec-15e7-c946-868c-eb731a601fdb"]}, Open]]}, 
+                     BoxData[{RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[
+                          {"2027", "-", "01", "-", "02"}], ":", " ", RowBox[
+                          {"fill", " ", "factor", " ", "of", " ", "an", " ", 
+                          "MPPC", " ", "pixel", " ", "relative", " ", "to", 
+                          " ", "the", " ", "pixel", " ", "of", " ", "2.0", 
+                          " ", "mm"}]}], ",", " ", RowBox[{"from", " ", 
+                          "the", " ", "formula"}], ",", " ", RowBox[
+                          {RowBox[{"for", " ", "any", " ", "pixel", " ", 
+                          "size", " ", RowBox[{"(", "mm", ")"}]}], ";", " ", 
+                          "before"}], ",", " ", RowBox[{"a", " ", "table", 
+                          " ", "from", " ", "1.0", " ", "to", " ", "3.2", 
+                          " ", "mm", " ", "where", " ", "1.4"}], ",", " ", 
+                          "1.9", ",", " ", RowBox[{"2.3", " ", "and", " ", 
+                          "2.8", " ", "were", " ", "not", " ", RowBox[
+                          {"found", ".", " ", "Module"}], " ", "of", " ", 
+                          "8", "x8", " ", RowBox[{"pixels", ":", " ", RowBox[
+                          {"0.2", " ", "mm", " ", "between", " ", "two", " ", 
+                          "pixels"}]}]}], ",", " ", RowBox[{"0.1", " ", "mm", 
+                          " ", "more", " ", "at", " ", "each", " ", "edge"}], 
+                          ",", " ", RowBox[{"0.5", " ", "mm", " ", "between", 
+                          " ", "two", " ", "modules"}]}], "*)"}], "\n", 
+                         RowBox[{RowBox[{"ClearAll", "[", 
+                          "pixelGeometricalAcceptanceRelativeToDefault", 
+                          "]"}], ";"}]}], "\n", RowBox[{RowBox[{RowBox[
+                          {"pixelGeometricalAcceptanceRelativeToDefault", 
+                          "[", "pixSize_", "]"}], " ", ":=", " ", RowBox[
+                          {RowBox[{"calcPixRelGeomAccept", "[", RowBox[{"8", 
+                          ",", " ", "pixSize", ",", " ", RowBox[{"pixSize", 
+                          " ", "+", " ", "0.2"}], ",", " ", "0.1", ",", " ", 
+                          "0.5"}], "]"}], "/", RowBox[
+                          {"calcPixRelGeomAccept", "[", RowBox[{"8", ",", 
+                          " ", "2", ",", " ", RowBox[{"2", " ", "+", " ", 
+                          "0.2"}], ",", " ", "0.1", ",", " ", "0.5"}], 
+                          "]"}]}]}], ";"}]}], "Input", ExpressionUUID -> 
+                      "59ff46ec-15e7-c946-868c-eb731a601fdb"], Cell[
+                     BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"2027", 
+                          "-", "01", "-", "02"}], ":", " ", RowBox[{"the", 
+                          " ", "fill", " ", "factor", " ", "for", " ", "the", 
+                          " ", "pixel", " ", "sizes", " ", "from", " ", "1", 
+                          " ", "to", " ", "3.2", " ", "mm"}]}], "*)"}], "\n", 
+                        RowBox[{"TableForm", "[", RowBox[{RowBox[{"Table", 
+                          "[", RowBox[{RowBox[{"{", RowBox[{"pixSize", ",", 
+                          " ", RowBox[{
+                          "pixelGeometricalAcceptanceRelativeToDefault", "[", 
+                          "pixSize", "]"}]}], "}"}], ",", " ", RowBox[{"{", 
+                          RowBox[{"pixSize", ",", " ", "1.", ",", " ", "3.2", 
+                          ",", " ", "0.1"}], "}"}]}], "]"}], ",", " ", 
+                          RowBox[{"TableHeadings", " ", "->", " ", RowBox[
+                          {"{", RowBox[{"None", ",", " ", RowBox[{"{", RowBox[
+                          {"\"pixel size (mm)\"", ",", " ", 
+                          "\"relative fill factor\""}], "}"}]}], "}"}]}]}], 
+                          "]"}]}]], "Input", ExpressionUUID -> 
+                      "4303c622-ec01-4052-879d-ab81e8e11e8a"]}, Open]]}, 
                 Open]], Cell[CellGroupData[{Cell["fiducialAreaOfTheRing", 
                   "Subsection", ExpressionUUID -> 
                    "ec8620d4-30dc-c64a-b259-a84bfb4ffe46"], Cell[BoxData[
@@ -2040,53 +2072,53 @@ angular precision and number of photons", "Section", ExpressionUUID ->
                   {RowBox[{RowBox[{"numPhoUpg2R1Lf141p13", ":=", RowBox[
                         {"numPhoUpg2R1Lf141", "*", RowBox[
                           {"pixelGeometricalAcceptanceRelativeToDefault", 
-                          "[", "1.3", "]"}]}]}], ";"}], RowBox[{"(*", 
-                     RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], 
-                     "*)"}]}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{RowBox[{"numPhoUpg2R1Lf158", ":=", 
+                          "[", "pixSizMPPCHPKp13", "]"}]}]}], ";"}], 
+                   RowBox[{"(*", RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", 
+                       "SIPM"}], "*)"}]}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{RowBox[{"numPhoUpg2R1Lf158", ":=", 
                        "numPhoUpg2R1"}], ";"}], RowBox[{"(*", RowBox[
                       {RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], 
                      "*)"}]}], "\[IndentingNewLine]", RowBox[
                   {RowBox[{RowBox[{"numPhoUpg2R1Lf158p13", ":=", RowBox[
                         {"numPhoUpg2R1Lf158", "*", RowBox[
                           {"pixelGeometricalAcceptanceRelativeToDefault", 
-                          "[", "1.3", "]"}]}]}], ";"}], RowBox[{"(*", 
-                     RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], 
-                     "*)"}]}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{RowBox[{"numPhoUpg2R1Lf173", ":=", 
+                          "[", "pixSizMPPCHPKp13", "]"}]}]}], ";"}], 
+                   RowBox[{"(*", RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", 
+                       "SIPM"}], "*)"}]}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{RowBox[{"numPhoUpg2R1Lf173", ":=", 
                        "numPhoUpg2R1"}], ";"}], RowBox[{"(*", RowBox[
                       {RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], 
                      "*)"}]}], "\[IndentingNewLine]", RowBox[
                   {RowBox[{RowBox[{"numPhoUpg2R1Lf173p13", ":=", RowBox[
                         {"numPhoUpg2R1Lf173", "*", RowBox[
                           {"pixelGeometricalAcceptanceRelativeToDefault", 
-                          "[", "1.3", "]"}]}]}], ";"}], RowBox[{"(*", 
-                     RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], 
-                     "*)"}]}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{RowBox[{"numPhoUpg2R1Lf200", ":=", 
+                          "[", "pixSizMPPCHPKp13", "]"}]}]}], ";"}], 
+                   RowBox[{"(*", RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", 
+                       "SIPM"}], "*)"}]}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{RowBox[{"numPhoUpg2R1Lf200", ":=", 
                        "numPhoUpg2R1"}], ";"}], RowBox[{"(*", RowBox[
                       {RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], 
                      "*)"}]}], "\[IndentingNewLine]", RowBox[
                   {RowBox[{RowBox[{"numPhoUpg2R1Lf200p13", ":=", RowBox[
                         {"numPhoUpg2R1Lf200", "*", RowBox[
                           {"pixelGeometricalAcceptanceRelativeToDefault", 
-                          "[", "1.3", "]"}]}]}], ";"}], RowBox[{"(*", 
-                     RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], 
+                          "[", "pixSizMPPCHPKp13", "]"}]}]}], ";"}], 
+                   RowBox[{"(*", RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", 
+                       "SIPM"}], "*)"}]}], "\[IndentingNewLine]", 
+                 RowBox[{RowBox[{RowBox[{"numPhoUpg2R1H", ":=", 
+                       "numPhoUpg2R1"}], ";"}], RowBox[{"(*", RowBox[
+                      {RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], 
                      "*)"}]}], "\[IndentingNewLine]", RowBox[
-                  {RowBox[{RowBox[{"numPhoUpg2R1H", ":=", "numPhoUpg2R1"}], 
-                     ";"}], RowBox[{"(*", RowBox[{RowBox[{"SPAD", "/", 
-                         "MPPC"}], "/", "SIPM"}], "*)"}]}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
-                      {"numPhoUpg2R1Hp30", ":=", RowBox[{"numPhoUpg2R1", "*", 
-                         RowBox[{
-                          "pixelGeometricalAcceptanceRelativeToDefault", "[", 
-                          "3.0", "]"}]}]}], ";"}], RowBox[{"(*", RowBox[
-                      {RowBox[{"SPAD", "/", "MPPC"}], "/", "SIPM"}], "*)"}], 
-                   RowBox[{"(*", RowBox[{"different", " ", RowBox[{"geom", 
-                         ".", " ", "accept", ".", " ", "for"}], " ", 
-                       "different", " ", RowBox[{"pixel", ":", " ", RowBox[
-                          {"does", " ", "it", " ", "enters", " ", RowBox[
-                          {"where", "?"}]}]}]}], "*)"}]}], 
+                  {RowBox[{RowBox[{"numPhoUpg2R1Hp30", ":=", RowBox[
+                        {"numPhoUpg2R1", "*", RowBox[
+                          {"pixelGeometricalAcceptanceRelativeToDefault", 
+                          "[", "pixSizMPPCHPKp30", "]"}]}]}], ";"}], 
+                   RowBox[{"(*", RowBox[{RowBox[{"SPAD", "/", "MPPC"}], "/", 
+                       "SIPM"}], "*)"}], RowBox[{"(*", RowBox[{"different", 
+                       " ", RowBox[{"geom", ".", " ", "accept", ".", " ", 
+                         "for"}], " ", "different", " ", RowBox[{"pixel", 
+                         ":", " ", RowBox[{"does", " ", "it", " ", "enters", 
+                          " ", RowBox[{"where", "?"}]}]}]}], "*)"}]}], 
                  "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
                       {"numPhoUpg2R1Hmapmt", "=", "38.5"}], ";"}], 
                    RowBox[{"(*", "MAPMT22", "*)"}], RowBox[{"(*", "TBC", 
@@ -2320,9 +2352,9 @@ angular precision and number of photons", "Section", ExpressionUUID ->
                  "\[IndentingNewLine]", RowBox[{RowBox[{"numPhoUpg2R2Hp30", 
                      ":=", RowBox[{"numPhoUpg2R2H", "*", RowBox[
                         {"pixelGeometricalAcceptanceRelativeToDefault", "[", 
-                         "3.0", "]"}]}]}], ";"}], "\[IndentingNewLine]", 
-                 RowBox[{RowBox[{"numPhoUpg2R2Lf141", ":=", 
-                     "numPhoUpg2R2L"}], ";"}], "\[IndentingNewLine]", 
+                         "pixSizMPPCHPKp30", "]"}]}]}], ";"}], 
+                 "\[IndentingNewLine]", RowBox[{RowBox[{"numPhoUpg2R2Lf141", 
+                     ":=", "numPhoUpg2R2L"}], ";"}], "\[IndentingNewLine]", 
                  RowBox[{RowBox[{"numPhoUpg2R2Lf122", ":=", 
                      "numPhoUpg2R2L"}], ";"}], "\[IndentingNewLine]", 
                  RowBox[{RowBox[{RowBox[{"numPhoUpg2R2Lmapmt", "=", "26.3"}], 
@@ -4762,11 +4794,10 @@ Using/setting the global variables defining the RICH \"", "]"}], ";"}]}],
                           "\"MPPCHPK\""}], ",", RowBox[{
                           "rescalePixGeomAccept", "=", RowBox[
                           {"pixelGeometricalAcceptanceRelativeToDefault", 
-                          "[", RowBox[{"Round", "[", RowBox[{RowBox[{"1.0", 
-                          "*", RowBox[{"QuantityMagnitude", "@", 
-                          "thePixLinSiz"}]}], ",", "0.1"}], "]"}], "]"}]}]}], 
-                          "]"}], ";", "\[IndentingNewLine]", RowBox[{"If", 
-                          "[", RowBox[{RowBox[{"sensor", "==", 
+                          "[", RowBox[{"1.0", "*", RowBox[{
+                          "QuantityMagnitude", "@", "thePixLinSiz"}]}], 
+                          "]"}]}]}], "]"}], ";", "\[IndentingNewLine]", 
+                          RowBox[{"If", "[", RowBox[{RowBox[{"sensor", "==", 
                           "\"SIPMFBK\""}], ",", RowBox[{
                           "rescalePixGeomAccept", "=", RowBox[{"-", 
                           "1"}]}]}], "]"}], ";", "\[IndentingNewLine]", 
@@ -5566,11 +5597,11 @@ entExperiment[\"sigmaSnglPhAsympt\"],\"Radians\"]];\nsigmaTotSnglPhEvolutionW\
 ithGamma[\[Gamma]_]:=sumInQuadr[MapAt[chromaEvolutionWithGammaRatio[\[Gamma]]\
 *#&,chromaSigmaVector[],1]];\nsigmaTotSnglPhEvolutionWithGammaRatio[\[Gamma]_\
 ]:=sigmaTotSnglPhEvolutionWithGamma[\[Gamma]]/sigmaTotSnglPhEvolutionWithGamm\
-a[9999];", "Input", PageWidth :> Infinity, NumberMarks -> False, 
-               ExpressionUUID -> "f8827765-fa08-4244-8cff-6d73cde0c783"], 
-              Cell["(*2027-01-01: the fit saved by CHROMATICA for an \
-experiment, from the files chroma-evolution-fit-*.wl of the output folder; \
-None if there is no saved \
+a[gammaMax];(*2027-01-02: was [9999]; now as chromaEvolutionWithGammaRatio*)"\
+, "Input", PageWidth :> Infinity, NumberMarks -> False, ExpressionUUID -> 
+                "f8827765-fa08-4244-8cff-6d73cde0c783"], Cell["(*2027-01-01: \
+the fit saved by CHROMATICA for an experiment, from the files \
+chroma-evolution-fit-*.wl of the output folder; None if there is no saved \
 fit*)\nClearAll[savedChromaFit];\nsavedChromaFit[tag_String]:=Module[{files,f\
 its,sameSensor},\nfiles=FileNames[\"chroma-evolution-fit-*.wl\",DirectoryName\
 [RICHOutputPath[\"chroma-evolution-fit\"]]];\nfiles=SortBy[files,AbsoluteTime\
@@ -5800,9 +5831,11 @@ extraction!!!\"", "\[IndentingNewLine]", "]"}], ";"}]], "Input",
                           "for", " ", "comparing", " ", RowBox[
                           {"expressions", "."}]}]}], "*)"}], 
                           "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
-                          RowBox[{"SetPrecision", "[", RowBox[{"x", ",", 
-                          "5"}], "]"}], RowBox[{"(*", RowBox[{"cut", " ", 
-                          "figures", " ", "for", " ", "printout"}], "*)"}], 
+                          "x", RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2027", 
+                          "-", "01", "-", "02"}], ":", " ", RowBox[{"was", 
+                          " ", RowBox[{"SetPrecision", "[", RowBox[{"x", ",", 
+                          "5"}], "]"}]}]}], ";", " ", RowBox[{"now", " ", 
+                          "finalResult", " ", "rounds"}]}], "*)"}], 
                           "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
                           RowBox[{RowBox[{"Head", "[", "x", "]"}], "===", 
                           "NumberForm"}], RowBox[{"(*", RowBox[{RowBox[
@@ -5817,6 +5850,83 @@ extraction!!!\"", "\[IndentingNewLine]", "]"}], ";"}]], "Input",
                           "x"}], "\[IndentingNewLine]", "]"}]}], ";"}], 
                       "\n"}], "\[IndentingNewLine]"}], "Input", 
                   ExpressionUUID -> "10ab73cd-a542-0c42-a419-e951962a6234"], 
+                 Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"2027", 
+                          "-", "01", "-", "02"}], ":", " ", RowBox[
+                          {"results", " ", "close", " ", "to", " ", "1", " ", 
+                          RowBox[{"(", RowBox[{"refractive", " ", "indices", 
+                          " ", "and", " ", "velocities"}], ")"}]}], ":", " ", 
+                         RowBox[{RowBox[{"the", " ", "digits", " ", "that", 
+                          " ", "count", " ", "are", " ", "those", " ", "of", 
+                          " ", "n"}], "-", "1"}]}], "*)"}], "\n", RowBox[
+                      {RowBox[{"closeToOneNames", " ", "=", " ", RowBox[
+                          {"{", RowBox[{"\"radRefractiveIndex\"", ",", " ", 
+                          "\"refrIndex[\[Lambda]1]\"", ",", " ", 
+                          "\"refrIndex[wavLenMean0]\"", ",", " ", 
+                          "\"refrIndex[wavLenMedian0]\"", ",", " ", 
+                          "\"refrIndex[\[Lambda]2]\"", ",", " ", 
+                          "\"refrIndex[wavLenMedian]\"", ",", " ", 
+                          "\"meanNRefrPhs\"", ",", " ", "\"meanNRefrGrp\"", 
+                          ",", " ", "\"velPhaseAtMeanWavLen\"", ",", " ", 
+                          "\"velGroupAtMeanWavLen\""}], "}"}]}], ";"}]}]], 
+                  "Input", ExpressionUUID -> 
+                   "9b5fcf23-c884-4e41-a29f-390619827501"], Cell[BoxData[
+                   {RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2027", 
+                          "-", "01", "-", "02"}], ":", " ", RowBox[{"one", 
+                          " ", "value", " ", "of", " ", "the", " ", "final", 
+                          " ", "results"}]}], ",", " ", RowBox[{"ready", " ", 
+                          "to", " ", "be", " ", "printed", " ", "or", " ", 
+                          RowBox[{"saved", ":", " ", RowBox[{"without", " ", 
+                          "its", " ", "unit"}]}]}], ",", " ", RowBox[
+                          {RowBox[{"and", " ", "rounded", " ", "with", " ", 
+                          "roundFinal", " ", RowBox[{"(", RowBox[{"base", 
+                          ".", "wl"}], ")"}], " ", "to", " ", "5", " ", 
+                          "significant", " ", RowBox[{"digits", ".", " ", 
+                          "The"}], " ", "results", " ", "close", " ", "to", 
+                          " ", "1", " ", "have", " ", "7", " ", "decimals"}], 
+                          ";", " ", RowBox[{"n", "-", RowBox[{"1", " ", "in", 
+                          " ", "ppm", " ", "is", " ", "already", " ", 
+                          "rounded", " ", "by", " ", RowBox[
+                          {"doSetExperiment", ".", " ", "Never"}], " ", 
+                          "used", " ", "inside", " ", "a", " ", 
+                          "calculation"}]}]}]}], "*)"}], "\n", RowBox[
+                       {RowBox[{"ClearAll", "[", "finalResult", "]"}], 
+                        ";"}]}], "\n", RowBox[{RowBox[{RowBox[{"finalResult", 
+                          "[", RowBox[{"name_", ",", " ", "value_"}], "]"}], 
+                        " ", ":=", " ", RowBox[{"Which", "[", RowBox[
+                          {RowBox[{"MemberQ", "[", RowBox[{"closeToOneNames", 
+                          ",", " ", "name"}], "]"}], ",", " ", RowBox[
+                          {"roundFinal", "[", RowBox[{RowBox[
+                          {"cleanHeadForOutput", "[", "value", "]"}], ",", 
+                          " ", RowBox[{"10", "^", RowBox[{"-", "7"}]}]}], 
+                          "]"}], ",", " ", RowBox[{"name", " ", "===", " ", 
+                          "\"[radRefractiveIndex-1]*10^6\""}], ",", " ", 
+                          RowBox[{"cleanHeadForOutput", "[", "value", "]"}], 
+                          ",", " ", "True", ",", " ", RowBox[{"roundFinal", 
+                          "[", RowBox[{"cleanHeadForOutput", "[", "value", 
+                          "]"}], "]"}]}], "]"}]}], ";"}]}], "Input", 
+                  ExpressionUUID -> "63571ef2-b2fa-48d2-8c10-ce06200ef2a5"], 
+                 Cell[BoxData[{RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                          {RowBox[{"2027", "-", "01", "-", "02"}], ":", " ", 
+                          RowBox[{"the", " ", "same", " ", "for", " ", "a", 
+                          " ", "whole", " ", "table", " ", "of", " ", 
+                          "final", " ", "results"}]}], ",", " ", RowBox[
+                          {"with", " ", "rows", " ", RowBox[{"{", RowBox[
+                          {"name", ",", " ", "value", ",", " ", "value", ",", 
+                          " ", "..."}], "}"}]}]}], "*)"}], "\n", RowBox[
+                       {RowBox[{"ClearAll", "[", "finalResultsTable", "]"}], 
+                        ";"}]}], "\n", RowBox[{RowBox[{RowBox[
+                         {"finalResultsTable", "[", "table_", "]"}], " ", 
+                        ":=", " ", RowBox[{"Map", "[", RowBox[{RowBox[
+                          {"Function", "[", RowBox[{"row", ",", " ", RowBox[
+                          {"Prepend", "[", RowBox[{RowBox[{"Map", "[", RowBox[
+                          {RowBox[{"Function", "[", RowBox[{"value", ",", 
+                          " ", RowBox[{"finalResult", "[", RowBox[{RowBox[
+                          {"First", "[", "row", "]"}], ",", " ", "value"}], 
+                          "]"}]}], "]"}], ",", " ", RowBox[{"Rest", "[", 
+                          "row", "]"}]}], "]"}], ",", " ", RowBox[{"First", 
+                          "[", "row", "]"}]}], "]"}]}], "]"}], ",", " ", 
+                          "table"}], "]"}]}], ";"}]}], "Input", 
+                  ExpressionUUID -> "87c4aa9b-ff99-40a7-b9f5-2ff3b19405c0"], 
                  Cell[BoxData[{RowBox[{RowBox[{"ClearAll", "[", RowBox[
                          {"showSelectedOutputEntries0", ",", 
                           "showSelectedOutputEntries", ",", 
@@ -5850,8 +5960,9 @@ extraction!!!\"", "\[IndentingNewLine]", "]"}], ";"}]], "Input",
                           "&"}], ",", RowBox[{"list", "/.", 
                           "allResultsAssociation"}]}], "]"}]}]}], ";", 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          RowBox[{"Print", "@", RowBox[{"TableForm", "[", 
-                          RowBox[{RowBox[{"Transpose", "[", "x", "]"}], ",", 
+                          RowBox[{"Print", "@", RowBox[{"NumberForm", "[", 
+                          RowBox[{RowBox[{"TableForm", "[", RowBox[{RowBox[
+                          {"Transpose", "[", "x", "]"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"TableSpacing", 
                           "->", RowBox[{"{", RowBox[{"1", ",", "1"}], 
                           "}"}]}], ",", "\[IndentingNewLine]", RowBox[
@@ -5861,8 +5972,8 @@ extraction!!!\"", "\[IndentingNewLine]", "]"}], ";"}]], "Input",
                           {RowBox[{RowBox[{"Rotate", "[", RowBox[{"#", ",", 
                           RowBox[{"Pi", "/", "2"}]}], "]"}], "&"}], "/@", 
                           "experimentNames"}]}], "}"}]}]}], 
-                          "\[IndentingNewLine]", "]"}]}]}]}], 
-                          "\[IndentingNewLine]", "]"}]}], ";"}], 
+                          "\[IndentingNewLine]", "]"}], ",", "8"}], 
+                          "]"}]}]}]}], "\[IndentingNewLine]", "]"}]}], ";"}], 
                     "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
                          {"showSelectedOutputEntriesByColumn", "[", "list_", 
                           "]"}], ":=", RowBox[{"Module", "[", RowBox[
@@ -5876,8 +5987,9 @@ extraction!!!\"", "\[IndentingNewLine]", "]"}], ";"}]], "Input",
                           "[", "#", "]"}], "]"}], "&"}], ",", RowBox[{"list", 
                           "/.", "allResultsAssociation"}]}], "]"}]}], ";", 
                           "\[IndentingNewLine]", "\[IndentingNewLine]", 
-                          RowBox[{"Print", "@", RowBox[{"TableForm", "[", 
-                          RowBox[{RowBox[{"Transpose", "[", "x", "]"}], ",", 
+                          RowBox[{"Print", "@", RowBox[{"NumberForm", "[", 
+                          RowBox[{RowBox[{"TableForm", "[", RowBox[{RowBox[
+                          {"Transpose", "[", "x", "]"}], ",", 
                           "\[IndentingNewLine]", RowBox[{"TableSpacing", 
                           "->", RowBox[{"{", RowBox[{"1", ",", "1"}], 
                           "}"}]}], ",", "\[IndentingNewLine]", RowBox[
@@ -5887,20 +5999,32 @@ extraction!!!\"", "\[IndentingNewLine]", "]"}], ";"}]], "Input",
                           RowBox[{RowBox[{RowBox[{"Rotate", "[", RowBox[{"#", 
                           ",", RowBox[{"Pi", "/", "2"}]}], "]"}], "&"}], 
                           "/@", "list"}]}], "}"}]}]}], "\[IndentingNewLine]", 
-                          "]"}]}]}]}], "\[IndentingNewLine]", "]"}]}], ";"}], 
+                          "]"}], ",", "8"}], "]"}]}]}]}], 
+                          "\[IndentingNewLine]", "]"}]}], ";"}], 
                     "\[IndentingNewLine]"}], "Input", ExpressionUUID -> 
                    "cc5615d3-2378-4349-b4ce-474f501c9ce3"], Cell[BoxData[
-                   {RowBox[{RowBox[{"ClearAll", "[", 
-                        "allOutputExtraStripped", "]"}], ";"}], 
-                    "\[IndentingNewLine]", RowBox[{RowBox[{RowBox[
-                         {"allOutputExtraStripped", "[", RowBox[{"x_", ",", 
-                          RowBox[{"dg_", ":", "2"}], ",", RowBox[{"sp_", ":", 
-                          "6"}]}], "]"}], ":=", RowBox[{RowBox[{RowBox[
-                          {"nf", "[", RowBox[{"#", ",", "sp", ",", "dg"}], 
-                          "]"}], "&"}], "/@", RowBox[{"cleanHeadForOutput", 
-                          "/@", RowBox[{"allOutput", "[", RowBox[{"[", RowBox[
-                          {"x", ",", RowBox[{"2", ";;"}]}], "]"}], 
-                          "]"}]}]}]}], ";"}]}], "Input", ExpressionUUID -> 
+                   {RowBox[{RowBox[{"(*", RowBox[{RowBox[{"the", " ", 
+                          "results", " ", "of", " ", "row", " ", "x", " ", 
+                          "of", " ", "allOutput"}], ",", " ", RowBox[
+                          {RowBox[{"as", " ", "they", " ", "are", " ", 
+                          "printed", " ", "and", " ", "saved"}], ";", " ", 
+                          RowBox[{RowBox[{"2027", "-", "01", "-", "02"}], 
+                          ":", " ", RowBox[{"rounded", " ", "with", " ", 
+                          "finalResult", " ", RowBox[{"(", RowBox[{RowBox[
+                          {"before", ":", " ", "nf"}], ",", " ", RowBox[{"2", 
+                          " ", "decimals"}]}], ")"}]}]}]}]}], "*)"}], "\n", 
+                      RowBox[{RowBox[{"ClearAll", "[", 
+                          "allOutputExtraStripped", "]"}], ";"}]}], "\n", 
+                    RowBox[{RowBox[{RowBox[{"allOutputExtraStripped", "[", 
+                          "x_", "]"}], " ", ":=", " ", RowBox[{"Map", "[", 
+                          RowBox[{RowBox[{"Function", "[", RowBox[{"value", 
+                          ",", " ", RowBox[{"finalResult", "[", RowBox[
+                          {RowBox[{"allOutput", "[", RowBox[{"[", RowBox[
+                          {"x", ",", " ", "1"}], "]"}], "]"}], ",", " ", 
+                          "value"}], "]"}]}], "]"}], ",", " ", RowBox[
+                          {"allOutput", "[", RowBox[{"[", RowBox[{"x", ",", 
+                          " ", RowBox[{"2", " ", ";;"}]}], "]"}], "]"}]}], 
+                          "]"}]}], ";"}]}], "Input", ExpressionUUID -> 
                    "a45d151f-501c-6645-99bc-9502fd0ed62e"], Cell[BoxData[
                    {RowBox[{RowBox[{"Clear", "[", RowBox[
                          {"whichExperimentRICH", ",", 
@@ -7279,8 +7403,10 @@ ficance}],1],\nFlatten[Join[{theTempTag,dropFirst@resultsDoSetExperiment,drop\
 First@resultsDoCalcExperiment,dropFirst@rowSignificance}],1]\n}];\n\nindex=Ra\
 nge[Length[output0]];\noutputA=Transpose@Prepend[Transpose@output0,Table[k,{k\
 ,1,Length@output0}]];\ndebugPrint@TableForm[dropFirst/@outputA[[index]]];\nou\
-tputB=TableForm[output0,TableAlignments->Center];\ndebugPrint@outputB;\nIf[re\
-cordResults,(*avoid duplicate columns when called again by \
+tputB=NumberForm[TableForm[finalResultsTable[output0],TableAlignments->Center\
+],8];(*2027-01-02: rounded (finalResult); allExperimentResultsData keeps all \
+the digits*)\ndebugPrint@outputB;\nIf[recordResults,(*avoid duplicate columns \
+when called again by \
 doAllSignificancePlots*)\nallExperimentResultsHeader=DeleteDuplicates@AppendT\
 o[allExperimentResultsHeader,First@Take[Transpose[outputA[[index]]],{2}]];\na\
 llExperimentResultsData=AppendTo[allExperimentResultsData,First@Drop[Transpos\
@@ -7435,17 +7561,30 @@ Fit,experimentTags]]]", "Input", PageWidth :> Infinity, NumberMarks -> False,
                        RowBox[{"Join", "[", RowBox[
                           {"allExperimentResultsHeader", ",", 
                           "allExperimentResultsData"}], "]"}], "]"}]}], 
-                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
-                    {"allOutput2", "=", RowBox[{"Transpose", "[", RowBox[
-                        {"Prepend", "[", RowBox[{RowBox[{"Transpose", "@", 
-                          "allOutput"}], ",", RowBox[{"1000", "+", RowBox[
-                          {"Range", "[", RowBox[{"Length", "[", "allOutput", 
-                          "]"}], "]"}]}]}], "]"}], "]"}]}], ";"}], "\n", 
-                 RowBox[{RowBox[{"Print", "@", RowBox[{"TableForm", "[", 
-                       RowBox[{RowBox[{"cleanHeadForOutput", "@", 
-                          "allOutput2"}], ",", RowBox[{"TableAlignments", 
-                          "->", "Center"}]}], "]"}]}], ";"}]}], "Input", 
-               CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
+                   ";"}], "\n", RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                        {RowBox[{"2027", "-", "01", "-", "02"}], ":", " ", 
+                         RowBox[{"the", " ", "final", " ", "results"}]}], 
+                       ",", " ", RowBox[{RowBox[{RowBox[{"rounded", " ", 
+                          RowBox[{"(", RowBox[{"5", " ", "significant", " ", 
+                          "digits"}], ")"}]}], ":", " ", RowBox[{"this", " ", 
+                          "table", " ", "is", " ", "printed", " ", "and", 
+                          " ", "saved"}]}], ";", " ", RowBox[{"allOutput", 
+                          " ", "keeps", " ", "all", " ", "the", " ", 
+                          "digits"}]}]}], "*)"}], "\n", RowBox[
+                    {RowBox[{"allOutputFinal", " ", "=", " ", RowBox[
+                        {"finalResultsTable", "[", "allOutput", "]"}]}], 
+                     ";"}]}], "\[IndentingNewLine]", RowBox[
+                  {RowBox[{"allOutput2", "=", RowBox[{"Transpose", "[", 
+                       RowBox[{"Prepend", "[", RowBox[{RowBox[{"Transpose", 
+                          "@", "allOutputFinal"}], ",", RowBox[{"1000", "+", 
+                          RowBox[{"Range", "[", RowBox[{"Length", "[", 
+                          "allOutput", "]"}], "]"}]}]}], "]"}], "]"}]}], 
+                   ";"}], "\n", RowBox[{RowBox[{"Print", "@", RowBox[
+                      {"NumberForm", "[", RowBox[{RowBox[{"TableForm", "[", 
+                          RowBox[{"allOutput2", ",", RowBox[
+                          {"TableAlignments", "->", "Center"}]}], "]"}], ",", 
+                         "8"}], "]"}]}], ";"}]}], "Input", CellTags -> 
+                {"i:3", "i:4"}, ExpressionUUID -> 
                 "5157726d-7756-2144-8361-c2019868ff07"]}, Open]], 
            Cell[CellGroupData[{Cell["Summary results", "Section", 
                ExpressionUUID -> "8e861a5b-4fd8-ad49-b0e8-85a0d4ce5084"], 
@@ -7468,20 +7607,16 @@ Fit,experimentTags]]]", "Input", PageWidth :> Infinity, NumberMarks -> False,
                           {"Global`RICHOutputPath", "[", 
                           "\"allExperimentsResults-\"", "]"}], "<>", 
                           "thisTimeStamp", "<>", "\".tex\""}], ",", 
-                          "\[IndentingNewLine]", RowBox[{"TableForm", "[", 
-                          RowBox[{"Transpose", "[", RowBox[{"Join", "[", 
-                          RowBox[{"allExperimentResultsHeader", ",", 
-                          "allExperimentResultsData"}], "]"}], "]"}], 
-                          "]"}]}], "]"}], ";"}], "\n"}]}]], "Input", 
-               CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
-                "60121f47-0fd5-a946-bb92-bfd6d91ada9d"], Cell[BoxData[
-                RowBox[{"\[IndentingNewLine]", RowBox[{RowBox[
-                     {RowBox[{"texOutput", "=", RowBox[{"TeXForm", "@", 
-                          RowBox[{"TableForm", "[", RowBox[{"Transpose", "[", 
-                          RowBox[{"Join", "[", RowBox[{
-                          "allExperimentResultsHeader", ",", 
-                          "allExperimentResultsData"}], "]"}], "]"}], 
-                          "]"}]}]}], ";"}], "\[IndentingNewLine]", 
+                          "\[IndentingNewLine]", RowBox[{"NumberForm", "[", 
+                          RowBox[{RowBox[{"TableForm", "[", "allOutputFinal", 
+                          "]"}], ",", "8"}], "]"}]}], "]"}], ";"}], 
+                    "\n"}]}]], "Input", CellTags -> {"i:3", "i:4"}, 
+               ExpressionUUID -> "60121f47-0fd5-a946-bb92-bfd6d91ada9d"], 
+              Cell[BoxData[RowBox[{"\[IndentingNewLine]", RowBox[
+                   {RowBox[{RowBox[{"texOutput", "=", RowBox[{"TeXForm", "@", 
+                          RowBox[{"NumberForm", "[", RowBox[{RowBox[
+                          {"TableForm", "[", "allOutputFinal", "]"}], ",", 
+                          "8"}], "]"}]}]}], ";"}], "\[IndentingNewLine]", 
                     RowBox[{RowBox[{"Export", "[", RowBox[{RowBox[{RowBox[
                           {"Global`RICHOutputPath", "[", 
                           "\"allExperimentsResults-\"", "]"}], "<>", 
@@ -7504,39 +7639,31 @@ Fit,experimentTags]]]", "Input", PageWidth :> Infinity, NumberMarks -> False,
                         " ", "thisTimeStamp"}], "]"}]}]}]], "Input", 
                CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
                 "604a6ac2-4bb1-6d4d-a5db-3d67393f8118"], Cell[BoxData[
-                RowBox[{RowBox[{"(*", "*)"}], "\[IndentingNewLine]", 
-                  RowBox[{RowBox[{"Export", "[", RowBox[{RowBox[
-                         {"\"allOutputFull-\"", "<>", "thisTimeStamp", "<>", 
-                          "\".xlsx\""}], ",", "\[IndentingNewLine]", 
-                        RowBox[{"Transpose", "[", RowBox[{"Prepend", "[", 
-                          "\[IndentingNewLine]", RowBox[{RowBox[{"Transpose", 
-                          "[", RowBox[{"Prepend", "[", "\[IndentingNewLine]", 
-                          RowBox[{RowBox[{"Map", "[", RowBox[{
-                          "cleanHeadForOutput", ",", "\[IndentingNewLine]", 
-                          RowBox[{"allOutput", "\[LeftDoubleBracket]", RowBox[
-                          {RowBox[{"2", ";;", "All"}], ",", RowBox[{"2", 
-                          ";;", "All"}]}], "\[RightDoubleBracket]"}], 
-                          "\[IndentingNewLine]", ",", RowBox[{"{", "2", 
-                          "}"}]}], "]"}], "\[IndentingNewLine]", ",", RowBox[
-                          {"Transpose", "@", "experimentNames"}]}], 
-                          "\[IndentingNewLine]", "]"}], "]"}], ",", RowBox[
-                          {"allExperimentResultsHeader", "[", RowBox[{"[", 
-                          "1", "]"}], "]"}]}], "\[IndentingNewLine]", "]"}], 
-                          "]"}], ",", "\[IndentingNewLine]", "\"XLSX\""}], 
-                      "\[IndentingNewLine]", "]"}], ";"}]}]], "Input", 
-               CellTags -> {"i:3", "i:4"}, ExpressionUUID -> 
-                "479388fc-608d-ef46-8506-5f595a5e43e0"]}, Open]], 
-           Cell[CellGroupData[{Cell["short summary results", "Section", 
-               ExpressionUUID -> "7b0becc0-af07-894d-90a3-6eacf2f07b93"], 
-              Cell[BoxData[{RowBox[{RowBox[{"Clear", "[", 
-                     "experimentSummary", "]"}], ";"}], 
-                 "\[IndentingNewLine]", RowBox[{RowBox[{"experimentSummary", 
-                     "=", RowBox[{"{", "\[IndentingNewLine]", RowBox[
-                        {"(*", RowBox[{RowBox[{"===", "==="}], "=", 
-                          "generation"}], "*)"}], "\[IndentingNewLine]", 
-                       RowBox[{"\"scaleFactLumi\"", ",", 
-                         "\[IndentingNewLine]", "\"scaleFactDNI\"", ",", 
-                         "\[IndentingNewLine]", 
+                RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2027", "-", 
+                          "01", "-", "02"}], ":", " ", RowBox[{"written", 
+                          " ", "in", " ", "the", " ", "output", " ", 
+                          "folder", " ", RowBox[{"(", RowBox[{"before", ",", 
+                          " ", RowBox[{"in", " ", "the", " ", "current", " ", 
+                          "folder"}]}], ")"}]}]}], ",", " ", RowBox[{"from", 
+                        " ", "the", " ", "rounded", " ", "table"}]}], "*)"}], 
+                  "\n", RowBox[{RowBox[{"Export", "[", RowBox[{RowBox[
+                         {RowBox[{"Global`RICHOutputPath", "[", 
+                          "\"allOutputFull-\"", "]"}], " ", "<>", " ", 
+                          "thisTimeStamp", " ", "<>", " ", "\".xlsx\""}], 
+                        ",", " ", "allOutputFinal", ",", " ", "\"XLSX\""}], 
+                      "]"}], ";"}]}]], "Input", CellTags -> {"i:3", "i:4"}, 
+               ExpressionUUID -> "479388fc-608d-ef46-8506-5f595a5e43e0"]}, 
+             Open]], Cell[CellGroupData[{Cell["short summary results", 
+               "Section", ExpressionUUID -> 
+                "7b0becc0-af07-894d-90a3-6eacf2f07b93"], Cell[BoxData[
+                {RowBox[{RowBox[{"Clear", "[", "experimentSummary", "]"}], 
+                   ";"}], "\[IndentingNewLine]", RowBox[{RowBox[
+                    {"experimentSummary", "=", RowBox[{"{", 
+                       "\[IndentingNewLine]", RowBox[{"(*", RowBox[
+                          {RowBox[{"===", "==="}], "=", "generation"}], 
+                         "*)"}], "\[IndentingNewLine]", RowBox[
+                        {"\"scaleFactLumi\"", ",", "\[IndentingNewLine]", 
+                         "\"scaleFactDNI\"", ",", "\[IndentingNewLine]", 
                          "\"[radRefractiveIndex-1]*10^6\"", ",", 
                          "\[IndentingNewLine]", "\"thetaChrAsympt(mrad)\"", 
                          ",", "\[IndentingNewLine]", RowBox[{"(*", RowBox[
@@ -9478,7 +9605,7 @@ analytic calculations, now after this section, are not needed*)", "Input",
                        "\[Gamma]_", "]"}], ":=", RowBox[{RowBox[
                         {"sigmaTotSnglPhEvolutionWithGamma", "[", "\[Gamma]", 
                          "]"}], "/", RowBox[
-                        {"sigmaTotSnglPhEvolutionWithGamma", "[", "9999", 
+                        {"sigmaTotSnglPhEvolutionWithGamma", "[", "gammaMax", 
                          "]"}]}]}], ";"}], "\[IndentingNewLine]", 
                  RowBox[{RowBox[{"pl1", "=", RowBox[{"Plot", "[", RowBox[
                         {RowBox[{"{", RowBox[{"1000", "*", RowBox[

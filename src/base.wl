@@ -125,6 +125,7 @@ reorderSymbols::usage="reorderSymbols";
 rewrite::usage="rewrite";
 rll::usage="rll";
 roundDigits::usage="roundDigits";
+roundFinal::usage="roundFinal[x] rounds a final result to 5 significant digits; roundFinal[x,step] rounds it to a multiple of step (0.1 for mm, 0.01 for the Cherenkov angles in mrad). Lists: element by element; a Quantity keeps its unit; integers, text and symbols are not changed. Only for what is printed or saved at the end, never inside a calculation.";
 searchForGivenNames::usage="searchForGivenNames";
 searchForGivenNamesAndPrint::usage="searchForGivenNamesAndPrint";
 searchForGivenNamesRegExp::usage="searchForGivenNamesRegExp";
@@ -412,6 +413,24 @@ roundDigits[z_,d_:0.001]:=MapAt[Round[#,d]&,z,Position[NumericQ[#]&/@z,True]];
 
 
 (* ::Input::Initialization::"Tags"-><|"PrefixPlus" -> <||>|>:: *)
+(* ::Input::Initialization:: *)
+(* 2027-01-02: roundFinal, the only rounding of the final results (printed or saved). NEVER use it inside a calculation.
+   roundFinal[x]        5 significant digits:  183.69936 -> 183.7,  0.0123456 -> 0.012346,  5.*^-7 -> 5.*^-7
+   roundFinal[x,step]   multiple of step:      roundFinal[1825.04,0.1] -> 1825.,  roundFinal[51.2345,0.01] -> 51.23
+   The step is an exact number (1/10, not 0.1) and N comes only at the end: Round[29.9,0.1] gives 29.900000000000002, this gives 29.9.
+   Do not use it for the refractive indices (1.0013103 would become 1.0013) and for the constants. *)
+ClearAll[roundFinal];
+roundFinal[x_List,step_:Automatic]:=Map[roundFinal[#,step]&,x];
+roundFinal[x_Quantity,step_:Automatic]:=Quantity[roundFinal[QuantityMagnitude[x],step],QuantityUnit[x]];
+roundFinal[x_,step_:Automatic]:=Module[{exactStep},
+(* integers, text, symbols, complex numbers and zero stay as they are *)
+If[IntegerQ[x]||!NumericQ[x]||Head[N[x]]=!=Real||x==0,Return[x]];
+(* Floor[Log10[Abs[x]]] is the power of ten of the first digit: 183.7 -> 2; the fifth digit is 4 places after it *)
+exactStep=If[step===Automatic,10^(Floor[Log10[Abs[N[x]]]]-4),Rationalize[step]];
+N[Round[x,exactStep]]
+];
+
+
 numFormat[x_,n_:10,theExp_:10]:=NumberForm[x,{n,3},
 ExponentFunction->(If[-theExp<#<+theExp,Null,#]&),NumberSigns->(If[TrueQ[x!=0],{"-","+"},{"",""}])];
 SetAttributes[numFormat,Listable];

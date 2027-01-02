@@ -191,7 +191,7 @@ Since 2026-11-28 `useChromaticRatioOne=False`, so `doCalcSignificance` uses the 
 
 $$c(\gamma)=b+\frac{a}{\beta(\gamma)-c_0},\qquad
 \sigma_{1}(\gamma)=\sqrt{\Big(\frac{c(\gamma)}{c(\gamma_{\max})}\sigma_{\rm chr}\Big)^2+\sigma_{\rm foc}^2+\sigma_{\rm pix}^2},\qquad
-r(\gamma)=\frac{\sigma_1(\gamma)}{\sigma_1(\gamma=9999)} .$$
+r(\gamma)=\frac{\sigma_1(\gamma)}{\sigma_1(\gamma_{\max})} .$$
 
 The band then widens with $r$ ($A\propto r$, so $T\propto r$), while the fraction of signal photons inside it stays $\mathrm{erf}(k/\sqrt2)$ (observation 1, fixed).
 

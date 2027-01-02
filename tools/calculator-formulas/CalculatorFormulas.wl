@@ -80,7 +80,7 @@ thresholdMomentumFromSineRatio::usage = "thresholdMomentumFromSineRatio[mass, re
 
 (* 7.1 chromatic option *)
 singlePhotonResolutionAtGamma::usage = "singlePhotonResolutionAtGamma[lorentzGamma, {chromaticSigma, focusingSigma, pixelSigma}, chromaticTermRatio]: single-photon resolution with the chromatic term scaled by chromaticTermRatio[gamma]. Eq. (7.1).";
-chromaticResolutionRatio::usage = "chromaticResolutionRatio[lorentzGamma, singlePhotonSigmas, chromaticTermRatio]: r(gamma) = sigma1(gamma)/sigma1(9999). Eq. (7.1).";
+chromaticResolutionRatio::usage = "chromaticResolutionRatio[lorentzGamma, singlePhotonSigmas, chromaticTermRatio, maxLorentzGamma:9999999.]: r(gamma) = sigma1(gamma)/sigma1(maxLorentzGamma). Eq. (7.1).";
 
 (* 7.2 low momentum: magnetic field and multiple scattering (not in calculator.nb) *)
 magneticBendingAngle::usage = "magneticBendingAngle[fieldPerpendicularTesla, radiatorLengthMeters, momentum]: track bending angle (rad) over the radiator. Eq. (7.2).";
@@ -262,9 +262,10 @@ singlePhotonResolutionAtGamma[lorentzGamma_, {chromaticSigma_, focusingSigma_, p
   Sqrt[(chromaticTermRatio[lorentzGamma] chromaticSigma)^2 + focusingSigma^2 +
     pixelSigma^2];
 (* Eq. (7.1) *)
-chromaticResolutionRatio[lorentzGamma_, singlePhotonSigmas_List, chromaticTermRatio_] :=
+(* 2027-01-02: normalised at gammaMax of the calculator (before, at gamma = 9999), as calculator.nb *)
+chromaticResolutionRatio[lorentzGamma_, singlePhotonSigmas_List, chromaticTermRatio_, maxLorentzGamma_: 9999999.] :=
   singlePhotonResolutionAtGamma[lorentzGamma, singlePhotonSigmas, chromaticTermRatio]/
-   singlePhotonResolutionAtGamma[9999, singlePhotonSigmas, chromaticTermRatio];
+   singlePhotonResolutionAtGamma[maxLorentzGamma, singlePhotonSigmas, chromaticTermRatio];
 
 (* ---------- 7.2 low momentum: magnetic field and multiple scattering ---------- *)
 (* Eq. (7.2) *)
