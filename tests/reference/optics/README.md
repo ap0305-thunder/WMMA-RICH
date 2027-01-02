@@ -22,7 +22,8 @@ Each run evaluates every cell before the OPTICS OPTIMIZATION title, with the run
 
 The table above is the first version; the history at the end says what changed since. Current baselines
 (2026-12-29, `notebooks/optics.nb` MD5 `40a1b68d2bdece68119473f95be77c1d`, 17 emission points along each gun track; the two LHCb22Upg1 files are
-of 2026-12-31, `b4451cd9b10df677a86955892ed4a9a5`, the two LHCb35Upg2Split files of 2027-01-02, `d8033f1a4945562fa1440645801165d9`):
+of 2026-12-31, `b4451cd9b10df677a86955892ed4a9a5`, the two LHCb35Upg2Split files of 2027-01-02, RICH2 `d8033f1a4945562fa1440645801165d9`, RICH1
+`755f7fa722835689777d76a8b0a79933`):
 
 | Configuration | Run | Gun tracks (with hits) | Focal-surface hits | Back-tracing: photons, time |
 |---|---|---|---|---|
@@ -30,7 +31,7 @@ of 2026-12-31, `b4451cd9b10df677a86955892ed4a9a5`, the two LHCb35Upg2Split files
 | LHCb-RICH2, LHCb22Upg1, Ale | completed | 14 (12) | 2448 | 2448, 427 s |
 | LHCb-RICH1, LHCb35Upg2FTDR, Ale | completed | 8 (8) | 965 | 965, 43 s |
 | LHCb-RICH2, LHCb35Upg2FTDR, Ale | completed (one known message, see the history) | 14 (14) | 1992 | 1992, 112 s |
-| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1258 | 1258, 64 s |
+| LHCb-RICH1, LHCb35Upg2Split, Ale | completed | 8 (8) | 1269 | 1269, 8 s |
 | LHCb-RICH2, LHCb35Upg2Split, Ale | completed | 14 (14) | 2496 | 2496, 177 s |
 
 Files: `<configuration>.wxf` is the `results.wxf` of the run (run options, optics file, geometry, calcRICHYield
@@ -278,3 +279,12 @@ History:
   - Hits 1226 -> 1258: the tracks at {248, 0} and {248, 149} mrad have all their light, 192 photons each (176 before). The other tracks have the same photons.
   - Focusing error, mean (mrad): 0.125 -> 0.126; {248, 0} 0.144 -> 0.151, {248, 149} 0.179 -> 0.176, the others as before. Run options, calcRICHYield and source
     identical.
+- 2027-01-02, evening: the split RICH1 baseline regenerated (`notebooks/optics.nb` MD5 `755f7fa722835689777d76a8b0a79933`, `src/` of commit `7bfc693` with the
+  new `src/optics-def-LHCb35Upg2Split-rich1.wl`); the other five are kept. 8 min, peak 1.1 GB. The back-tracing is now compiled: 8 s (64 s before).
+  - New geometry (docs/TODO.md, Done): the spherical mirrors at larger z (PRI-MIR-L 2030 -> 2120, PRI-MIR-H 2100 -> 2130), the flat mirrors turned by 2.5 deg,
+    the PDAs at the new focus.
+  - Hits 1258 -> 1269: 6, 2 and 2 more on L and 0, 1 and 0 more on H for the tracks at thetaTrnsvrs 124 mrad; the other tracks have the same photons. Every gun
+    track has the same number of photons, so the gain of the longer path in the gas (about 13 % on L, 6 % on H) is not seen here.
+  - Focusing error, mean (mrad): 0.126 -> 0.133. On L as before or smaller. On H larger near the border ({124, 0} 0.219 -> 0.294, {124, 149} 0.165 -> 0.233) and
+    smaller at the large angles ({248, 149} 0.176 -> 0.160, {248, 298} 0.303 -> 0.266). Run options, calcRICHYield and source identical.
+  - Back-tracing with the wrong mirror: closer to the true angle than the right one for 2 photons of 1269 (none before).

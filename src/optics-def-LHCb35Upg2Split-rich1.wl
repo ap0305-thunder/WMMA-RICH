@@ -64,37 +64,43 @@ shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,ti
    some more for the single photon error.
    TAKE CARE, two different angles:
      155 mrad = 100 + 55   is the DIRECTION of the outermost photon, which starts from its emission point and not from the origin;
-     130 mrad              is the POSITION of the edge of PRI-MIR-L seen from the origin: x 265 at z 2023.
+     130 mrad              is the POSITION of the edge of PRI-MIR-L seen from the origin: x 277 at z 2113.
    To compare them, follow the photon in mm:
-     the track of 100 mrad crosses SEC-MIR-L at                      z 1112, x 112   (the light emitted before is lost on the back of the flat mirror)
-     the photon emitted there goes 912 mm in z at 155 mrad:                  x + 142
-     it arrives on PRI-MIR-L at                                      z 2024, x 254   (125 mrad from the origin)
-     edge of PRI-MIR-L                                               z 2023, x 265   (130 mrad from the origin)
-   So the photon is 11 mm inside the edge: the rule is satisfied, up to tracks of about 105 mrad. Also a photon emitted at the entrance of the
-   gas (z 985) would arrive on L, at x 261.
+     the track of 100 mrad crosses SEC-MIR-L at                      z 1096, x 110   (the light emitted before is lost on the back of the flat mirror)
+     the photon emitted there goes 1017 mm in z at 155 mrad:                 x + 159
+     it arrives on PRI-MIR-L at                                      z 2113, x 269   (127 mrad from the origin)
+     edge of PRI-MIR-L                                               z 2113, x 277   (130 mrad from the origin)
+   So the photon is 8 mm inside the edge: the rule is satisfied, up to tracks of about 103 mrad. Also a photon emitted at the entrance of the
+   gas (z 985) would arrive on L, at x 275.
    If the flat mirror, the primary mirror or the gas entrance move, calculate these numbers again.
    NO SHADOWING OF THE PRIMARY MIRRORS (owner, 2027-01-02): the upper edge of L must be in front of the lower edge of H (in front: nearer to the
    origin, smaller z). Tracks and photons go outwards: those that pass just above the edge of L then find H behind it. With H in front, either H
    makes a shadow on L (if they overlap) or some light passes between the two and is lost (if they do not).
-   Here it is so: the edge of L is at z 2023, and H at the same x is at z 2123, 100 mm behind.
-   ALIGNED TO SPLIT RICH2 (owner, 2027-01-02). Mirror surfaces, tilts, radii and the planes of all the components are the same as before; only sizes change:
-     PRI-MIR-H  starts 25 mm before the end of L (overlapPriMirLH, below); before, 265 mm of it were hidden behind L, without light. Same far end;
-     SEC-MIR-L  100 mm less on the outer side, where no light arrives; its outer edge was at z 953, before the start of the gas (985), now at z 997;
-     PDA-H      16 mm more on the lower side and 28 mm on the upper one, PDA-L 8 mm more on the upper side: some light passed beside them. Not more
-                than this: with a longer lower side of PDA-H some L light arrives on it, and with a longer upper side of PDA-L some H light.
-   SEC-MIR-H stays as it is: some H light passes below its inner edge, but there the L light passes on its way from SEC-MIR-L to PDA-L, and a longer
-   SEC-MIR-H would stop more L light than the H light it gains. So some light of the tracks from 110 to 150 mrad is still lost (Optica: 9 photons of 48 at 115 mrad, 11 to 13 at 150);
-   to gain it the two beams must be separated, with other tilts. *)
-sizeTrnsvrsPriMirL=265.;
-sizeTrnsvrsPriMirH=459.;(* 2027-01-02: was 700, from x = 0; the far end is where it was *)
+   Here it is so: the edge of L is at z 2113, and H at the same x is at z 2153, 41 mm behind (the thickness and the support of L must fit there).
+   SPHERICAL MIRRORS AT LARGER z (owner, 2027-01-02), for a longer path of the track in the radiator. In the lines below the value before this change is
+   in a comment after the new one: var=newVal(*oldVal*);
+     PRI-MIR-L  90 mm farther, longer (265 -> 277 mm) to keep the border at 130 mrad;
+     PRI-MIR-H  30 mm farther, same tilt: its farthest point is at z 2157, 88 mm before the end of the gas (2245), as in the 2022 and FTDR optics;
+     SEC-MIR-L, SEC-MIR-H  turned by 2.5 deg, to separate better the light of L and H; both after the start of the gas (985);
+     PDA-L, PDA-H  at the new focus. No photon crosses both planes: Optica would give the hit to the first one of the list, not to the nearest.
+   The radii and tilts of the spherical mirrors are as before. EFFECT: useful path of the track of 100 mrad 1024 mm (was 919), of 200 mrad 1128 mm (1088);
+   about 13 % more light on L and 6 % more on H; light lost near the border, tracks from 112 to 150 mrad, 4 to 12 % (was 10 to 22 %). Focusing errors: on L
+   the same average, 0.05 mrad; on H the same average, 0.24 mrad, but larger near the border (track of 124 mrad: 0.29 mrad, was 0.22) and smaller at the large
+   angles ({248, 298} mrad: 0.27, was 0.30).
+   To check: the 88 mm behind PRI-MIR-H and the 41 mm between L and H, with the mechanics.
+   SIZES, as since 2027-01-02 (aligned to split RICH2): PRI-MIR-H starts 25 mm before the end of L (overlapPriMirLH, below). The flat mirrors and the PDAs
+   are as long as the light needs. Not longer: a longer inner side of SEC-MIR-H stops more L light than the H light it gains, and with a longer lower side
+   of PDA-H, or upper side of PDA-L, some light crosses both planes. *)
+sizeTrnsvrsPriMirL=277.(*265.*);
+sizeTrnsvrsPriMirH=457.(*459.*);
 (**)
-sizeTrnsvrsSecMirL=400.;(* 2027-01-02: was 500 *)
-sizeTrnsvrsSecMirH=400.;
+sizeTrnsvrsSecMirL=405.(*400.*);
+sizeTrnsvrsSecMirH=402.(*400.*);
 (**)
 (*sizeTrnsvrsTerMir=500;*)
 (**)
-sizeTrnsvrsScreenL=528.;(* 2027-01-02: was 520 *)
-sizeTrnsvrsScreenH=364.;(* 2027-01-02: was 320 *)
+sizeTrnsvrsScreenL=511.(*528.*);
+sizeTrnsvrsScreenH=379.(*364.*);
 sizeTrnsvrsScreenT=450.;
 (**)
 (*=========================================================================*)
@@ -126,16 +132,16 @@ tiltPriMirL:=tiltPriMirLDegree Degree; (* to radian *)
 tiltPriMirHDegree=-7.0;
 tiltPriMirH:=tiltPriMirHDegree Degree;(* to radian *)
 (**)
-tiltSecMirLDegree=26.;
+tiltSecMirLDegree=23.5(*26.*);
 tiltSecMirL:=tiltSecMirLDegree Degree;(* to radian *)
-tiltSecMirHDegree=23.;
+tiltSecMirHDegree=20.5(*23.*);
 tiltSecMirH:=tiltSecMirHDegree Degree;(* to radian *)
 (**)
 tiltTerMirDegree=385.;
 tiltTerMir:=tiltTerMirDegree Degree; (* to radian *)
 (**)
-tiltScreenL=50. Degree;
-tiltScreenH=58. Degree;
+tiltScreenL=47.5 Degree(*50. Degree*);
+tiltScreenH=52.5 Degree(*58. Degree*);
 (**)
 tiltScreenTDegree=125.;
 tiltScreenT:=tiltScreenTDegree Degree;
@@ -146,24 +152,24 @@ tiltScreenT:=tiltScreenTDegree Degree;
 (* ABSCISSA AND ORDINATE positions in physical axes,stored as z,x,y*)
 (*=========================================================================*)
 (**)
-zPriMirL=2030.;
+zPriMirL=2120.(*2030.*);
 xPriMirL=0.;
 
-zPriMirH=2100.;
+zPriMirH=2130.(*2100.*);
 xPriMirH=0.;
-zSecMirL=1084.9;(* 2027-01-02: was 1063; moved along its own plane with the new size, the inner edge is where it was *)
-xSecMirL=166.1;(* 2027-01-02: was 211 *)
-zSecMirH=1060.;
-xSecMirH=668.;
+zSecMirL=1069.3(*1084.9*);
+xSecMirL=172.(*166.1*);
+zSecMirH=1057.4(*1060.*);
+xSecMirH=672.1(*668.*);
 
 
 (**)
 
-zScreenL0=2115.9;(* 2027-01-02: was 2119; moved along its own plane with the new size, the lower edge is where it was *)
-xScreenL0=1429.6;(* 2027-01-02: was 1427 *)
+zScreenL0=2123.6(*2115.9*);
+xScreenL0=1299.(*1429.6*);
 yScreenL0=0;
-zScreenH0=1453.9;(* 2027-01-02: was 1459; moved along its own plane with the new size *)
-xScreenH0=1296.2;(* 2027-01-02: was 1293 *)
+zScreenH0=1497.4(*1453.9*);
+xScreenH0=1243.8(*1296.2*);
 yScreenH0=0;
 
 (**)
@@ -312,7 +318,7 @@ Print[Plot3D[ellipse3D[a2,b2,c2,radiusPriMirH,rt,r3,zc0H,xc0H,yc0H],
 {rt,-bigBox/10.,+bigBox/10.},{r3,-bigBox/10.,+bigBox/10.},AspectRatio->Automatic,Axes->True,AxesLabel->Automatic]];
 (**)
 (* 2027-01-02: PRI-MIR-H starts overlapPriMirLH before the end of PRI-MIR-L (in x), behind it, as in split RICH2; the explanation is in
-   optics-def-LHCb35Upg2Split-rich2.wl. startPriMirH: local transverse coordinate of PRI-MIR-H where it starts, about 240.8 mm (x 240 mm).
+   optics-def-LHCb35Upg2Split-rich2.wl. startPriMirH: local transverse coordinate of PRI-MIR-H where it starts, about 252.8 mm (x 252 mm).
    To set the start by hand, replace the FindRoot line with startPriMirH = <value in mm>; *)
 priMirPointZX[zVert_,xVert_,tilt_,rad_,rtLoc_]:=Module[{sag=rad-Sqrt[rad^2-rtLoc^2]},
 {zVert-sag*Cos[tilt]-rtLoc*Sin[tilt],xVert-sag*Sin[tilt]+rtLoc*Cos[tilt]}];
