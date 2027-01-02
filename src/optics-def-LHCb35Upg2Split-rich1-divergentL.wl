@@ -65,9 +65,11 @@ shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,ti
    NO SHADOWING OF THE PRIMARY MIRRORS (owner, 2027-01-02): the upper edge of L must be in front of the lower edge of H (in front: nearer to the
    origin, smaller z). Tracks and photons go outwards: those that pass just above the edge of L then find H behind it. With H in front, either H
    makes a shadow on L (if they overlap) or some light passes between the two and is lost (if they do not).
-   Here it is so: the edge of L is at z 2020, and H at the same x is at z 2123, about 100 mm behind. *)
+   Here it is so: the edge of L is at z 2020, and H at the same x is at z 2123, about 100 mm behind.
+   2027-01-02 (owner): PRI-MIR-H starts 25 mm before the end of L (overlapPriMirLH, below), as in optics-def-LHCb35Upg2Split-rich1.wl; before, it
+   started at the beam line, and 265 mm of it were hidden behind L. Same far end, same surface. The other sizes are as before. *)
 sizeTrnsvrsPriMirL=265.;
-sizeTrnsvrsPriMirH=700.;
+sizeTrnsvrsPriMirH=459.;(* 2027-01-02: was 700, from x = 0; the far end is where it was *)
 (**)
 sizeTrnsvrsSecMirL=500.;
 sizeTrnsvrsSecMirH=400.;
@@ -293,14 +295,24 @@ LabelPositions->{{0.,0.,0.}}],
 Print[Plot3D[ellipse3D[a2,b2,c2,radiusPriMirH,rt,r3,zc0H,xc0H,yc0H],
 {rt,-bigBox/10.,+bigBox/10.},{r3,-bigBox/10.,+bigBox/10.},AspectRatio->Automatic,Axes->True,AxesLabel->Automatic]];
 (**)
+(* 2027-01-02: PRI-MIR-H starts overlapPriMirLH before the end of PRI-MIR-L (in x), behind it, as in split RICH2; the explanation is in
+   optics-def-LHCb35Upg2Split-rich2.wl. startPriMirH: local transverse coordinate of PRI-MIR-H where it starts, about 240.8 mm (x 240 mm).
+   To set the start by hand, replace the FindRoot line with startPriMirH = <value in mm>; *)
+priMirPointZX[zVert_,xVert_,tilt_,rad_,rtLoc_]:=Module[{sag=rad-Sqrt[rad^2-rtLoc^2]},
+{zVert-sag*Cos[tilt]-rtLoc*Sin[tilt],xVert-sag*Sin[tilt]+rtLoc*Cos[tilt]}];
+overlapPriMirLH=25.;(* mm in x; the sag of H at the ends of the mirror takes about 11 mm of it *)
+xEndPriMirL=priMirPointZX[zPriMirL,xPriMirL,tiltPriMirL,radiusPriMirL,sizeTrnsvrsPriMirL][[2]];
+startPriMirH=rtH/.FindRoot[priMirPointZX[zPriMirH,xPriMirH,tiltPriMirH,radiusPriMirH,rtH][[2]]==xEndPriMirL-overlapPriMirLH,{rtH,sizeTrnsvrsPriMirL}];
+Print["PRI-MIR-L ends at x ",xEndPriMirL," mm; PRI-MIR-H starts ",overlapPriMirLH," mm before, behind it; H local start ",startPriMirH," mm, end ",startPriMirH+sizeTrnsvrsPriMirH," mm"];
+(**)
 (*BE CAREFUL NOT TO HAVE DUPLICATE POINTS IN THE APERTURE!!!*)
 (*OPTICA joins the first and last point of the aperture*)
 If[fullBackMirror==True,
-apertPriMirH:={
-{0.,-sizeThrdDimPriMirH},
-{+sizeTrnsvrsPriMirH,-sizeThrdDimPriMirH},
-{+sizeTrnsvrsPriMirH,+sizeThrdDimPriMirH},
-{0.,+sizeThrdDimPriMirH}
+apertPriMirH:={(* 2027-01-02: from startPriMirH, was from 0. *)
+{startPriMirH,-sizeThrdDimPriMirH},
+{startPriMirH+sizeTrnsvrsPriMirH,-sizeThrdDimPriMirH},
+{startPriMirH+sizeTrnsvrsPriMirH,+sizeThrdDimPriMirH},
+{startPriMirH,+sizeThrdDimPriMirH}
 },
 (*xPriMirH=0*)
 apertPriMirH:={
