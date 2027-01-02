@@ -1083,7 +1083,32 @@ split\"", "]"}], ";"}], "\n", "\[IndentingNewLine]", StyleBox[RowBox[
                           "}"}]}], ";"}], "\[IndentingNewLine]", RowBox[
                      {"(*", "*)"}]}]}]], "Input", Evaluatable -> True, 
                CellLabel -> "In[251]:=", ExpressionUUID -> 
-                "b8da3c7e-c150-42c2-85fc-12a01be30d6d"], Cell[BoxData[
+                "b8da3c7e-c150-42c2-85fc-12a01be30d6d"], Cell["REFERENCE: \
+numbers of the 2016 design reports (Engineering Design Review) for the 2022 \
+detector, optics LHCb22Upg1. 2027-01-02 (owner). All of them are WRITTEN in \
+the reports, on the drawing or in the text; none is measured on a drawing. \
+Lengths in mm, angles in rad. They are design values, not a survey of the \
+detector.\nRICH1: LHCb-PUB-2016-014, Fig. 4 (PDF page 8); transverse = LHCb \
+y.\n- start of the gas: z 985, end 2245. Used: the same (zBoxMin, \
+zBoxMax).\n- primary mirror: radius 3650, centre of curvature z -1493.28601, \
+y 932.89711; edges z 2035.482, y 0 and z 2145.001, y 640.706. Used: the \
+same.\n- flat mirror: edges z 1323.30699, y 337.89575 and z 1099.242, y \
+1191.994; length 883, tilt 0.25656. Used: the same.\n- photodetector plane: \
+centre z 1641.417, y 1407.716, tilt 0.561996. Used: the same. Size 621.5 x \
+1230.4; used: larger on purpose, room for Upgrade 2.\nRICH2: \
+LHCb-PUB-2016-015, Fig. 3 (PDF page 7); transverse = LHCb x.\n- start of the \
+gas: z 9450, the start of the vessel; its end is at 11900. Used: 9450 \
+(zBoxMin) and 11705 (zBoxMax), the far edge of the primary mirror.\n- primary \
+mirror: radius 8600, on the z axis at z 11245 with a tilt of 0.39 there, far \
+edge z 11705. Used: the same.\n- flat mirror: near edge (to the beam) x 1234, \
+far edge z 9578, tilt 0.185, its line meets the z axis at z 10111. Used: the \
+same.\n- photodetector plane: centre z 10760.5, x 3891.5, tilt 1.065, size \
+682. Used: z 10761, x 3892 (0.5 mm of rounding), same tilt and size.\nThe \
+values of the mirrors and planes used are in \
+src/optics-def-LHCb22Upg1-rich1.wl and -rich2.wl. The distance of the quartz \
+window from the photodetector plane is NOT written in the reports: see \
+docs/TODO.md, item 45.", "Text", ExpressionUUID -> 
+                "f016dc2a-1a92-4fd3-853c-8b46747f1e1d"], Cell[BoxData[
                 RowBox[{RowBox[{"(*", RowBox[{RowBox[{RowBox[{"2026", "-", 
                           "12", "-", "24"}], ":", " ", RowBox[{"the", " ", 
                           "technical", " ", "prints", " ", "of", " ", "this", 
@@ -1267,33 +1292,34 @@ split\"", "]"}], ";"}], "\n", "\[IndentingNewLine]", StyleBox[RowBox[
                           {RowBox[{RowBox[{"2026", "-", "12", "-", RowBox[
                           {"22", " ", RowBox[{"(", "owner", ")"}]}]}], ":", 
                           " ", RowBox[{"the", " ", "RICH2", " ", "gas", " ", 
-                          "box", " ", "is", " ", "9578", " ", "to", " ", 
-                          "11705", " ", "mm"}]}], ";", " ", RowBox[{"it", 
-                          " ", "was", " ", "9450", " ", "to", " ", "11900", 
-                          " ", "here"}]}], ",", " ", RowBox[{"while", " ", 
-                          "the", " ", "optics", " ", "definition", " ", 
-                          "files", " ", "of", " ", "Upgrade", " ", "I", " ", 
-                          "and", " ", "FTDR", " ", "already", " ", "set", 
-                          " ", "9578", " ", "to", " ", "11705", " ", RowBox[
-                          {"(", RowBox[{RowBox[{"too", " ", "late", " ", 
-                          "for", " ", "myBoundary"}], ",", " ", RowBox[
-                          {"built", " ", "below"}]}], ")"}]}], ",", " ", 
-                          RowBox[{"so", " ", "the", " ", "drawings", " ", 
-                          "and", " ", "the", " ", "traced", " ", "box", " ", 
-                          "did", " ", "not", " ", RowBox[{"agree", "."}], 
-                          RowBox[{" ", "In"}], " ", "the", " ", "FTDR", " ", 
-                          "optics", " ", "the", " ", "flat", " ", "mirror", 
-                          " ", RowBox[{"(", RowBox[{"from", " ", "z", " ", 
-                          "9562"}], ")"}], " ", "and", " ", "the", " ", 
-                          "PDA", " ", RowBox[{"(", RowBox[{"to", " ", "z", 
-                          " ", "11792"}], ")"}], " ", "stick", " ", "out", 
-                          " ", "of", " ", "this", " ", "box"}]}], "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", " ", "OK", 
-                          " ", "*)"}], RowBox[{"zMax", "=", "11705.0"}], ";", 
-                          RowBox[{"(*", " ", RowBox[{"extreme", " ", 
-                          "mirror", " ", "edges"}], " ", "*)"}], 
-                          "\[IndentingNewLine]", RowBox[{"(*", " ", "OK", 
-                          " ", "*)"}], RowBox[{
+                          "box", " ", "was", " ", "9578", " ", "to", " ", 
+                          "11705", " ", "mm", " ", 
+                          "(since 2026-12-29 it starts at 9450)"}]}], ";", 
+                          " ", RowBox[{"it", " ", "was", " ", "9450", " ", 
+                          "to", " ", "11900", " ", "here"}]}], ",", " ", 
+                          RowBox[{"while", " ", "the", " ", "optics", " ", 
+                          "definition", " ", "files", " ", "of", " ", 
+                          "Upgrade", " ", "I", " ", "and", " ", "FTDR", " ", 
+                          "already", " ", "set", " ", "9578", " ", "to", " ", 
+                          "11705", " ", RowBox[{"(", RowBox[{RowBox[{"too", 
+                          " ", "late", " ", "for", " ", "myBoundary"}], ",", 
+                          " ", RowBox[{"built", " ", "below"}]}], ")"}]}], 
+                          ",", " ", RowBox[{"so", " ", "the", " ", 
+                          "drawings", " ", "and", " ", "the", " ", "traced", 
+                          " ", "box", " ", "did", " ", "not", " ", RowBox[
+                          {"agree", "."}], RowBox[{" ", "In"}], " ", "the", 
+                          " ", "FTDR", " ", "optics", " ", "the", " ", 
+                          "flat", " ", "mirror", " ", RowBox[{"(", RowBox[
+                          {"from", " ", "z", " ", "9562"}], ")"}], " ", 
+                          "and", " ", "the", " ", "PDA", " ", RowBox[{"(", 
+                          RowBox[{"to", " ", "z", " ", "11792"}], ")"}], " ", 
+                          "stick", " ", "out", " ", "of", " ", "this", " ", 
+                          "box"}]}], "*)"}], "\[IndentingNewLine]", RowBox[
+                          {"(*", " ", "OK", " ", "*)"}], RowBox[{"zMax", "=", 
+                          "11705.0"}], ";", RowBox[{"(*", " ", RowBox[
+                          {"extreme", " ", "mirror", " ", "edges"}], " ", 
+                          "*)"}], "\[IndentingNewLine]", RowBox[{"(*", " ", 
+                          "OK", " ", "*)"}], RowBox[{
                           "zFrstCentralEdgePrimaryMirror", "=", "11220.0"}], 
                           ";", RowBox[{"(*", " ", RowBox[{"first", " ", 
                           "edge", " ", "primary", " ", "mirror"}], " ", 
