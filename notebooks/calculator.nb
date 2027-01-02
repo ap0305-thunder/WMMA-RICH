@@ -27289,7 +27289,10 @@ FOR RICH 2 - Approx for Cherenkov angle\"" :> NotebookFind[
      "richYieldCacheMode" -> "Refresh", "richYieldParallel" -> True, 
      "yieldInputsLinked" -> True, "pMinTargetSignificance" -> 3, 
      "useChromaticRatioOne" -> False, "experimentTags" -> 
-      {"R2H-upg2-lappd", "R1H-upg2-lappd"}, "viewTag" -> 
+      {"R1L-upg1", "R1H-upg1", "R2L-upg1", "R2H-upg1",
+       "R1L-upg2", "R1L-upg2-f141", "R1L-upg2-f158", "R1H-upg2",
+       "R1H-upg2-p30", "R1H-upg2-mapmt", "R2L-upg2", "R2L-upg2-mapmt",
+       "R2H-upg2", "R2H-upg2-p30", "R2H-upg2-lappd", "R1H-upg2-lappd"}, "viewTag" -> 
       "R1L-upg2-f141-p13-DNI05", "viewOpen" -> False, 
      "stopAfterSetup" -> True, "open: background and noise references" -> 
       False, "open: resolution: focusing term and band" -> False, 
