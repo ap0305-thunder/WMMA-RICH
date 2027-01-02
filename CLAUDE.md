@@ -77,7 +77,7 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   `paraxialOpticsRun` are for the useful path (`radiatorPathParts`).
 - The calculator's main code (`doCalcAllExperiment`, `doSetExperiment`, `doCalcExperiment`,
   `doCalcSignificance`, `experimentTable`, ...) is in the CALCULATOR BODY of `notebooks/calculator.nb`,
-  in `` Global` ``, not in `src/`. Ignore its "UNFINISHED - WORK IN PROGRESS" section.
+  in `` Global` ``, not in `src/`. Ignore its last section, "work - unfinished - to ignore".
 - `calcRICHYield[rad, λ1, λ2, iRICH, sensor, length, nSamples, debug, nQuantiles]` returns the result vector named by
   `detectorResultsNames`, but it also sets globals (`wavLenMean`, ...) and fills `allDetectorResults`.
   It samples randomly (`SeedRandom` for reproducible runs) and takes about 65 s, or 25–40 s with
@@ -154,6 +154,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
 - Remote: GitHub `ap0305-thunder/WMMA-RICH`, branch `main`. The repo is inside OneDrive (owner's choice
   for now): never copy the folder into itself, and keep scratch output out of the project folder.
 - Commit only when asked; one commit per logical change.
+- Tags: `v-1.20` (v, hyphen, number), annotated (owner, 2026-12-31). The older tags have other forms and stay.
 
 ## Open items
 - `docs/TODO.md` is the list of open items.
