@@ -58,7 +58,7 @@ shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,ti
 (*=========================================================================*)
 (* SIZE TRNSVRS DIM *)
 (*=========================================================================*)
-(* 2027-01-02 (owner): WHERE THE BORDER BETWEEN L AND H IS. It is the far edge of PRI-MIR-L: PRI-MIR-H starts at x = 0, behind L.
+(* 2027-01-02 (owner): WHERE THE BORDER BETWEEN L AND H IS. It is the far edge of PRI-MIR-L: PRI-MIR-H starts 25 mm before it, behind L.
    RULE: all the photons of the tracks in the acceptance of RICH2 must fall on PRI-MIR-L. In the vertical plane, where RICH1 is split (the tilt
    plane), the acceptance of RICH2 is 100 mrad; the 120 mrad are in the horizontal one. Radius of the ring: 55 mrad, that is about 51 mrad and
    some more for the single photon error.
@@ -76,17 +76,25 @@ shiftAlongTilt[{z_,x_,y_},d_,az_,tilt_]:=N[{z,x,y}+d*tiltVectorFromAzimuth[az,ti
    NO SHADOWING OF THE PRIMARY MIRRORS (owner, 2027-01-02): the upper edge of L must be in front of the lower edge of H (in front: nearer to the
    origin, smaller z). Tracks and photons go outwards: those that pass just above the edge of L then find H behind it. With H in front, either H
    makes a shadow on L (if they overlap) or some light passes between the two and is lost (if they do not).
-   Here it is so: the edge of L is at z 2023, and H at the same x is at z 2123, 100 mm behind. *)
+   Here it is so: the edge of L is at z 2023, and H at the same x is at z 2123, 100 mm behind.
+   ALIGNED TO SPLIT RICH2 (owner, 2027-01-02). Mirror surfaces, tilts, radii and the planes of all the components are the same as before; only sizes change:
+     PRI-MIR-H  starts 25 mm before the end of L (overlapPriMirLH, below); before, 265 mm of it were hidden behind L, without light. Same far end;
+     SEC-MIR-L  100 mm less on the outer side, where no light arrives; its outer edge was at z 953, before the start of the gas (985), now at z 997;
+     PDA-H      16 mm more on the lower side and 28 mm on the upper one, PDA-L 8 mm more on the upper side: some light passed beside them. Not more
+                than this: with a longer lower side of PDA-H some L light arrives on it, and with a longer upper side of PDA-L some H light.
+   SEC-MIR-H stays as it is: some H light passes below its inner edge, but there the L light passes on its way from SEC-MIR-L to PDA-L, and a longer
+   SEC-MIR-H would stop more L light than the H light it gains. So some light of the tracks from 110 to 150 mrad is still lost (Optica: 9 photons of 48 at 115 mrad, 11 to 13 at 150);
+   to gain it the two beams must be separated, with other tilts. *)
 sizeTrnsvrsPriMirL=265.;
-sizeTrnsvrsPriMirH=700.;
+sizeTrnsvrsPriMirH=459.;(* 2027-01-02: was 700, from x = 0; the far end is where it was *)
 (**)
-sizeTrnsvrsSecMirL=500.;
+sizeTrnsvrsSecMirL=400.;(* 2027-01-02: was 500 *)
 sizeTrnsvrsSecMirH=400.;
 (**)
 (*sizeTrnsvrsTerMir=500;*)
 (**)
-sizeTrnsvrsScreenL=520.;
-sizeTrnsvrsScreenH=320.;
+sizeTrnsvrsScreenL=528.;(* 2027-01-02: was 520 *)
+sizeTrnsvrsScreenH=364.;(* 2027-01-02: was 320 *)
 sizeTrnsvrsScreenT=450.;
 (**)
 (*=========================================================================*)
@@ -143,19 +151,19 @@ xPriMirL=0.;
 
 zPriMirH=2100.;
 xPriMirH=0.;
-zSecMirL=1063.;
-xSecMirL=211.;
+zSecMirL=1084.9;(* 2027-01-02: was 1063; moved along its own plane with the new size, the inner edge is where it was *)
+xSecMirL=166.1;(* 2027-01-02: was 211 *)
 zSecMirH=1060.;
 xSecMirH=668.;
 
 
 (**)
 
-zScreenL0=2119.;
-xScreenL0=1427.;
+zScreenL0=2115.9;(* 2027-01-02: was 2119; moved along its own plane with the new size, the lower edge is where it was *)
+xScreenL0=1429.6;(* 2027-01-02: was 1427 *)
 yScreenL0=0;
-zScreenH0=1459.;
-xScreenH0=1293.;
+zScreenH0=1453.9;(* 2027-01-02: was 1459; moved along its own plane with the new size *)
+xScreenH0=1296.2;(* 2027-01-02: was 1293 *)
 yScreenH0=0;
 
 (**)
@@ -303,14 +311,24 @@ LabelPositions->{{0.,0.,0.}}],
 Print[Plot3D[ellipse3D[a2,b2,c2,radiusPriMirH,rt,r3,zc0H,xc0H,yc0H],
 {rt,-bigBox/10.,+bigBox/10.},{r3,-bigBox/10.,+bigBox/10.},AspectRatio->Automatic,Axes->True,AxesLabel->Automatic]];
 (**)
+(* 2027-01-02: PRI-MIR-H starts overlapPriMirLH before the end of PRI-MIR-L (in x), behind it, as in split RICH2; the explanation is in
+   optics-def-LHCb35Upg2Split-rich2.wl. startPriMirH: local transverse coordinate of PRI-MIR-H where it starts, about 240.8 mm (x 240 mm).
+   To set the start by hand, replace the FindRoot line with startPriMirH = <value in mm>; *)
+priMirPointZX[zVert_,xVert_,tilt_,rad_,rtLoc_]:=Module[{sag=rad-Sqrt[rad^2-rtLoc^2]},
+{zVert-sag*Cos[tilt]-rtLoc*Sin[tilt],xVert-sag*Sin[tilt]+rtLoc*Cos[tilt]}];
+overlapPriMirLH=25.;(* mm in x; the sag of H at the ends of the mirror takes about 11 mm of it *)
+xEndPriMirL=priMirPointZX[zPriMirL,xPriMirL,tiltPriMirL,radiusPriMirL,sizeTrnsvrsPriMirL][[2]];
+startPriMirH=rtH/.FindRoot[priMirPointZX[zPriMirH,xPriMirH,tiltPriMirH,radiusPriMirH,rtH][[2]]==xEndPriMirL-overlapPriMirLH,{rtH,sizeTrnsvrsPriMirL}];
+Print["PRI-MIR-L ends at x ",xEndPriMirL," mm; PRI-MIR-H starts ",overlapPriMirLH," mm before, behind it; H local start ",startPriMirH," mm, end ",startPriMirH+sizeTrnsvrsPriMirH," mm"];
+(**)
 (*BE CAREFUL NOT TO HAVE DUPLICATE POINTS IN THE APERTURE!!!*)
 (*OPTICA joins the first and last point of the aperture*)
 If[fullBackMirror==True,
-apertPriMirH:={
-{0.,-sizeThrdDimPriMirH},
-{+sizeTrnsvrsPriMirH,-sizeThrdDimPriMirH},
-{+sizeTrnsvrsPriMirH,+sizeThrdDimPriMirH},
-{0.,+sizeThrdDimPriMirH}
+apertPriMirH:={(* 2027-01-02: from startPriMirH, was from 0. *)
+{startPriMirH,-sizeThrdDimPriMirH},
+{startPriMirH+sizeTrnsvrsPriMirH,-sizeThrdDimPriMirH},
+{startPriMirH+sizeTrnsvrsPriMirH,+sizeThrdDimPriMirH},
+{startPriMirH,+sizeThrdDimPriMirH}
 },
 (*xPriMirH=0*)
 apertPriMirH:={
