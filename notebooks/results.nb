@@ -1,0 +1,219 @@
+Notebook[{Cell["RICH project notebook: results. Role: interactive-top-level. \
+Runtime source: src/readResults.wl. Keep this cell, the SETUP title and the \
+bootstrap cell as the first three cells of the notebook, in this order \
+(checked by validation/CheckUniversalBootstrap.wls); put any other text after \
+the bootstrap cell.", "Text", Background -> RGBColor[1., 1., 0.6], 
+   CellTags -> "RICHNotebookHeader", ExpressionUUID -> 
+    "e1951da4-f6ed-4852-928a-e7e2ab4b8a87"], 
+  Cell[CellGroupData[{Cell["---... SETUP", "Title", InitializationCell -> 
+       False, Background -> RGBColor[0.88, 1, 0.88], 
+      CellTags -> "RICHNotebookSetup", ExpressionUUID -> 
+       "ee3535f1-d7a2-4b8f-b5e4-334e8d4b3b06"], 
+     Cell[BoxData[RowBox[{"Module", "[", 
+         RowBox[{RowBox[{"{", RowBox[{"notebook", ",", "notebookDirectory", 
+               ",", "projectCase", ",", "loader", ",", "loadResult"}], "}"}], 
+           ",", RowBox[{RowBox[{"notebook", "=", RowBox[
+                {"EvaluationNotebook", "[", "]"}]}], ";", 
+             RowBox[{"projectCase", "=", RowBox[{"CurrentValue", "[", 
+                 RowBox[{"notebook", ",", RowBox[{"{", RowBox[
+                      {"TaggingRules", ",", "\"RICHProjectCase\""}], "}"}]}], 
+                 "]"}]}], ";", RowBox[{"notebookDirectory", "=", RowBox[
+                {"Quiet", "[", RowBox[{"Check", "[", RowBox[{RowBox[
+                      {"NotebookDirectory", "[", "notebook", "]"}], ",", 
+                     "$Failed"}], "]"}], "]"}]}], ";", 
+             RowBox[{"If", "[", RowBox[{RowBox[{"!", RowBox[{"StringQ", "[", 
+                     "notebookDirectory", "]"}]}], ",", RowBox[
+                  {RowBox[{"Print", "[", RowBox[{"\"RICH bootstrap failed: \
+save the notebook inside the project's \"", ",", 
+                       "\"notebooks directory before evaluating \
+initialization cells.\""}], "]"}], ";", RowBox[{"Return", "[", "$Failed", 
+                     "]"}]}]}], "]"}], ";", RowBox[{"loader", "=", RowBox[
+                {"FileNameJoin", "[", RowBox[{"{", RowBox[{RowBox[
+                      {"ParentDirectory", "[", "notebookDirectory", "]"}], 
+                     ",", "\"src\"", ",", "\"LoadProject.wl\""}], "}"}], 
+                 "]"}]}], ";", RowBox[{"If", "[", RowBox[
+                {RowBox[{"!", RowBox[{"FileExistsQ", "[", "loader", "]"}]}], 
+                 ",", RowBox[{RowBox[{"Print", "[", RowBox[
+                      {"\"RICH bootstrap failed: project loader not found at \
+\"", ",", "loader"}], "]"}], ";", RowBox[{"Return", "[", "$Failed", 
+                     "]"}]}]}], "]"}], ";", RowBox[{"loadResult", "=", RowBox[
+                {"Block", "[", RowBox[{RowBox[{"{", RowBox[
+                      {"$RICHProjectSkipAutoLoad", "=", "True"}], "}"}], ",", 
+                   RowBox[{"Check", "[", RowBox[{RowBox[{"Get", "[", 
+                         "loader", "]"}], ",", "$Failed"}], "]"}]}], "]"}]}], 
+             ";", RowBox[{"If", "[", RowBox[{RowBox[{"loadResult", "===", 
+                   "$Failed"}], ",", RowBox[{"Return", "[", "$Failed", 
+                   "]"}]}], "]"}], ";", RowBox[{"RICHNotebookBootstrap", "[", 
+               "projectCase", "]"}]}]}], "]"}]], "Input", 
+      InitializationCell -> True, CellTags -> "RICHUniversalBootstrap", 
+      ExpressionUUID -> "bacc3e75-911d-4657-a7be-5a302c7f8395"], 
+     Cell["SETUP loads src/readResults.wl: the functions that read the files \
+saved by the three main notebooks. Their descriptions are at the top of that \
+file. Nothing is calculated again and no file is written.", "Text", 
+      ExpressionUUID -> "288d9ee7-8bb7-49a8-85a3-f9ee47e60732"]}, Open]], 
+  Cell[CellGroupData[{Cell["---... RESULTS OF THE THREE MAIN NOTEBOOKS", 
+      "Title", ExpressionUUID -> "5d07a43e-1148-459e-9716-46674178ed51"], 
+     Cell["Run SETUP, then evaluate the cells from top to bottom (a few \
+seconds). Each table uses the newest files, so after a new run of optics.nb, \
+calculator.nb or geometricalOptics.nb it is enough to evaluate the cells \
+again. Focusing errors are in mrad, for a single photon; lengths are in mm.", 
+      "Text", ExpressionUUID -> "413592aa-7525-49d5-97f5-01d5e770aaf9"], 
+     Cell[CellGroupData[{Cell["FOLDERS", "Section", ExpressionUUID -> 
+          "64e3202a-0f86-47ff-aeb3-0951c7a46136"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"folder", " ", "where", 
+                " ", "the", " ", "three", " ", "notebooks", " ", "save", " ", 
+                "their", " ", "results"}], "*)"}], "\n", 
+            RowBox[{"outputFolder", " ", "=", " ", RowBox[{"RICHPathSetting", 
+                "[", "\"OutputDirectory\"", "]"}]}]}]], "Input", 
+         ExpressionUUID -> "6cd0ed16-5b6c-4a18-a15a-3921bde6f2e1"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[
+                 {RowBox[{"folder", " ", "of", " ", "the", " ", "reference", 
+                    " ", "runs", " ", "of", " ", RowBox[{"optics", ".", 
+                      "nb"}]}], ";", " ", RowBox[{"it", " ", "exists", " ", 
+                    "only", " ", "in", " ", "the", " ", "main", " ", 
+                    "project", " ", "folder"}]}], ",", " ", RowBox[
+                 {"next", " ", "to", " ", "the", " ", "test", " ", 
+                  "environment"}]}], "*)"}], "\n", RowBox[{"referenceFolder", 
+              " ", "=", " ", RowBox[{"FileNameJoin", "[", RowBox[
+                 {"{", RowBox[{RowBox[{"ParentDirectory", "[", 
+                      "$RICHProjectRoot", "]"}], ",", " ", 
+                    "\"WolframMMAProjectRICH\"", ",", " ", "\"tests\"", ",", 
+                    " ", "\"reference\"", ",", " ", "\"optics\""}], "}"}], 
+                "]"}]}]}]], "Input", ExpressionUUID -> 
+          "fba53267-6328-46a2-b071-e6bc612bf048"]}, Open]], 
+     Cell[CellGroupData[{Cell["FOCUSING ERRORS: OPTICS AND CALCULATOR", 
+         "Section", ExpressionUUID -> 
+          "b66d7192-5743-41a3-b845-9bbe4fc3cae0"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"all", " ", "the", " ", 
+                "optics", " ", "runs", " ", "saved", " ", "in", " ", "the", 
+                " ", "two", " ", "folders"}], "*)"}], "\n", 
+            RowBox[{RowBox[{"opticsRuns", " ", "=", " ", RowBox[
+                 {"readOpticsRuns", "[", RowBox[{"{", RowBox[{"outputFolder", 
+                      ",", " ", "referenceFolder"}], "}"}], "]"}]}], 
+              ";"}]}]], "Input", ExpressionUUID -> 
+          "ffca63ca-f447-4743-bf66-f2e7fc1f78e3"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"the", " ", "newest", " ", 
+                "run", " ", "of", " ", "each", " ", "RICH", " ", "and", " ", 
+                "optics"}], "*)"}], "\n", RowBox[{RowBox[{"newestRuns", " ", 
+                "=", " ", RowBox[{"newestOpticsRuns", "[", "opticsRuns", 
+                  "]"}]}], ";"}]}]], "Input", ExpressionUUID -> 
+          "a4863375-1896-400c-a479-78bc768bd315"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"input", " ", "data", " ", 
+                "of", " ", "the", " ", "newest", " ", "calculator", " ", 
+                "run"}], "*)"}], "\n", RowBox[{RowBox[{"calculatorInputs", 
+                " ", "=", " ", RowBox[{"readCalculatorInputs", "[", 
+                  "outputFolder", "]"}]}], ";"}]}]], "Input", 
+         ExpressionUUID -> "76d5d424-474e-4148-8946-49a222bfc9df"], 
+        Cell["Which input of the calculator goes with which optics. Each \
+line: {input of the calculator, RICH, optics, part of the optics}. The part \
+is \"L\", \"H\" or \"all\". In the split optics L and H are the two primary \
+mirrors; in the others they are the tracks below and above 100 mrad in the \
+tilt plane. This choice is made by hand: change it here. The last columns of \
+the table compare the focal lengths: if they are far apart, the two do not \
+describe the same optics.", "Text", ExpressionUUID -> 
+          "582faf7c-d435-4363-987f-87d67322f5e9"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"which", " ", "input", 
+                " ", "of", " ", "the", " ", "calculator", " ", "goes", " ", 
+                "with", " ", "which", " ", "optics"}], "*)"}], "\n", 
+            RowBox[{RowBox[{"pairs", " ", "=", " ", RowBox[{"{", "\n", 
+                  RowBox[{RowBox[{"{", RowBox[{"\"sigmaFocUpg1R1L\"", ",", 
+                        " ", "1", ",", " ", "\"LHCb22Upg1\"", ",", " ", 
+                        "\"L\""}], "}"}], ",", "\n", RowBox[{"{", RowBox[
+                       {"\"sigmaFocUpg1R1H\"", ",", " ", "1", ",", " ", 
+                        "\"LHCb22Upg1\"", ",", " ", "\"all\""}], "}"}], ",", 
+                    "\n", RowBox[{"{", RowBox[{"\"sigmaFocUpg1R2L\"", ",", 
+                        " ", "2", ",", " ", "\"LHCb22Upg1\"", ",", " ", 
+                        "\"L\""}], "}"}], ",", "\n", RowBox[{"{", RowBox[
+                       {"\"sigmaFocUpg1R2H\"", ",", " ", "2", ",", " ", 
+                        "\"LHCb22Upg1\"", ",", " ", "\"all\""}], "}"}], ",", 
+                    "\n", RowBox[{"{", RowBox[{"\"sigmaFocUpg2R1L\"", ",", 
+                        " ", "1", ",", " ", "\"LHCb35Upg2FTDR\"", ",", " ", 
+                        "\"L\""}], "}"}], ",", "\n", RowBox[{"{", RowBox[
+                       {"\"sigmaFocUpg2R1H\"", ",", " ", "1", ",", " ", 
+                        "\"LHCb35Upg2FTDR\"", ",", " ", "\"H\""}], "}"}], 
+                    ",", "\n", RowBox[{"{", RowBox[
+                       {"\"sigmaFocUpg2R1Lf141\"", ",", " ", "1", ",", " ", 
+                        "\"LHCb35Upg2Split\"", ",", " ", "\"L\""}], "}"}], 
+                    ",", "\n", RowBox[{"{", RowBox[{"\"sigmaFocUpg2R1H\"", 
+                        ",", " ", "1", ",", " ", "\"LHCb35Upg2Split\"", ",", 
+                        " ", "\"H\""}], "}"}], ",", "\n", RowBox[{"{", 
+                      RowBox[{"\"sigmaFocUpg2R2L\"", ",", " ", "2", ",", " ", 
+                        "\"LHCb35Upg2FTDR\"", ",", " ", "\"L\""}], "}"}], 
+                    ",", "\n", RowBox[{"{", RowBox[{"\"sigmaFocUpg2R2H\"", 
+                        ",", " ", "2", ",", " ", "\"LHCb35Upg2FTDR\"", ",", 
+                        " ", "\"H\""}], "}"}], ",", "\n", RowBox[{"{", 
+                      RowBox[{"\"sigmaFocUpg2R2Lf122\"", ",", " ", "2", ",", 
+                        " ", "\"LHCb35Upg2Split\"", ",", " ", "\"L\""}], 
+                      "}"}], ",", "\n", RowBox[{"{", RowBox[
+                       {"\"sigmaFocUpg2R2H\"", ",", " ", "2", ",", " ", 
+                        "\"LHCb35Upg2Split\"", ",", " ", "\"H\""}], "}"}]}], 
+                  "}"}]}], ";"}]}]], "Input", ExpressionUUID -> 
+          "0c954634-30dd-4ba6-991a-c2522980d500"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"the", " ", 
+                  "focusing", " ", "errors", " ", "of", " ", "optics", " ", 
+                  "next", " ", "to", " ", "those", " ", "of", " ", "the", 
+                  " ", "calculator"}], ";", " ", RowBox[{"difference", " ", 
+                  "=", " ", RowBox[{"optics", " ", "-", " ", 
+                    "calculator"}]}]}], "*)"}], "\n", 
+            RowBox[{"focusingErrorsComparison", "[", RowBox[{"newestRuns", 
+                ",", " ", "calculatorInputs", ",", " ", "pairs"}], "]"}]}]], 
+         "Input", ExpressionUUID -> "f4b5ff8b-0f64-4c35-bdcd-57184a9db45e"], 
+        Cell["A value of optics is the average over the tracks of the run, \
+which are evenly spaced in angle: it is not weighted with the real \
+distribution of the tracks. A \"-\" means that the run has no track in that \
+part. The gun type manyTracks of optics.nb gives the best averages.", "Text", 
+         ExpressionUUID -> "a98e2339-45cf-4774-b9c5-169e4bbb1f45"]}, Open]], 
+     Cell[CellGroupData[{Cell["FOCUSING ERRORS OF THE OPTICS RUNS", 
+         "Section", ExpressionUUID -> 
+          "18ad1919-8e3d-4eb9-954c-1e4e57fa3170"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{"the", " ", "newest", " ", 
+                "run", " ", "of", " ", "each", " ", "RICH", " ", "and", " ", 
+                "optics"}], "*)"}], "\n", RowBox[{"focusingErrorsTable", "[", 
+              "newestRuns", "]"}]}]], "Input", ExpressionUUID -> 
+          "8de6655f-d5a1-4b01-96ec-70b3f7b3eee3"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"all", " ", "the", 
+                  " ", "runs"}], ",", " ", RowBox[{RowBox[{"from", " ", 
+                    "the", " ", "oldest", " ", "to", " ", "the", " ", 
+                    "newest"}], ";", " ", RowBox[{"the", " ", "old", " ", 
+                    "ones", " ", "were", " ", "made", " ", "with", " ", 
+                    "other", " ", "geometries"}]}]}], "*)"}], "\n", 
+            RowBox[{"focusingErrorsTable", "[", "opticsRuns", "]"}]}]], 
+         "Input", ExpressionUUID -> "be25c209-a534-4f40-b711-6724143bedc0"]}, 
+       Open]], Cell[CellGroupData[{Cell["RESULTS OF THE CALCULATOR", 
+         "Section", ExpressionUUID -> 
+          "98802e8e-5b21-4c1a-b4f1-cd89d2ace2c4"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"results", " ", 
+                  "of", " ", "the", " ", "newest", " ", "calculator", " ", 
+                  "run"}], ",", " ", RowBox[{RowBox[{"one", " ", "column", 
+                    " ", "for", " ", "each", " ", "experiment"}], ";", " ", 
+                  RowBox[{"at", " ", "most", " ", "5", " ", "significant", 
+                    " ", "digits"}]}]}], "*)"}], "\n", 
+            RowBox[{"readCalculatorResults", "[", "outputFolder", "]"}]}]], 
+         "Input", ExpressionUUID -> "ee54418c-681e-4a52-8aec-6d81df4c85d4"]}, 
+       Open]], Cell[CellGroupData[{Cell["RESULTS OF GEOMETRICAL OPTICS", 
+         "Section", ExpressionUUID -> 
+          "c5563d11-81ae-43b4-8c0e-95bbe9418734"], 
+        Cell[BoxData[RowBox[{RowBox[{"(*", RowBox[{RowBox[{"focusing", " ", 
+                  "errors", " ", "calculated", " ", "by", " ", RowBox[
+                   {"geometricalOptics", ".", RowBox[{"nb", ":", " ", 
+                      RowBox[{"average", " ", "and", " ", "maximum", " ", 
+                        "over", " ", "the", " ", "ring"}]}]}]}], ",", " ", 
+                RowBox[{"for", " ", "each", " ", "track"}]}], "*)"}], "\n", 
+            RowBox[{"readGeometricalOpticsResults", "[", "outputFolder", 
+              "]"}]}]], "Input", ExpressionUUID -> 
+          "fd6f5292-1029-4a64-85bf-bd3ec2bb4d16"]}, Open]]}, Open]]}, 
+ AutoGeneratedPackage -> None, InitializationCellEvaluation -> False, 
+ InitializationCellWarning -> False, CellGrouping -> Automatic, 
+ WindowSize -> {Scaled[3/4], Scaled[1.]}, 
+ WindowMargins -> {{0, Automatic}, {Automatic, 0}}, 
+ PrivateNotebookOptions -> {"FileOutlineCache" -> False, 
+   "SafeFileOpen" -> "IgnoreCache"}, OutputSizeLimit -> 1000000, 
+ DynamicUpdating -> True, ShowCellLabel -> False, 
+ AutoMultiplicationSymbol -> True, Magnification -> 3/4, 
+ Background -> RGBColor[0.88, 1, 0.88], FrontEndVersion -> 
+  "15.0 for Microsoft Windows (64-bit) (July 2, 2026)", 
+ StyleDefinitions -> FrontEnd`FileName[{ParentDirectory}, "myStyle.nb"], 
+ WindowTitle -> " ------- results", TaggingRules -> 
+  <|"RICHProjectCase" -> "results", "RICHNotebookRole" -> 
+    "interactive-top-level", "RICHSourceFile" -> "src\\readResults.wl"|>, 
+ ExpressionUUID -> "817f7d4e-408f-47bd-ba8a-34bb3f31ac1c"]

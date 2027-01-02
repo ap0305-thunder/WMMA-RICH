@@ -236,14 +236,14 @@ If[
       StringRiffle[unterminatedContextClosures, ", "]
   ]
 ];
-(* 2026-11-30: arc.nb added (interactive, case "arc") *)
+(* 2026-11-30: arc.nb added (interactive, case "arc"); 2027-01-02: results.nb (interactive, case "results") *)
 notebookCases = {
-  "calculator", "optics", "geometricalOptics", "arc",
+  "calculator", "optics", "geometricalOptics", "arc", "results",
   "cellStyleDataRules", "base", "statDataAnal", "physicsGeneral",
   "inputDataForRICH", "RICH"
 };
 expectedNotebookRoles = Join[
-  ConstantArray["interactive-top-level", 4],
+  ConstantArray["interactive-top-level", 5],
   ConstantArray["package-bootstrap", 6]
 ];
 paths = FileNameJoin[{root, "notebooks", # <> ".nb"}] & /@ notebookCases;
@@ -274,7 +274,7 @@ If[
 ];
 (* 2026-11-30: the runtime source of arc.nb is ARCBarrel.wl (no generated src/arc.wl) *)
 notebookSourceFile[case_String] := FileNameJoin[{"src",
-  Lookup[<|"arc" -> "ARCBarrel.wl"|>, case, case <> ".wl"]}];
+  Lookup[<|"arc" -> "ARCBarrel.wl", "results" -> "readResults.wl"|>, case, case <> ".wl"]}];
 If[
   notebookTag[#, "RICHSourceFile"] & /@ expressions =!=
     (notebookSourceFile /@ notebookCases),

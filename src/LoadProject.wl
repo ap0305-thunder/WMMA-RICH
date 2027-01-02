@@ -295,6 +295,10 @@ $RICHProjectComponents = <|
   "arc" -> {
     "ARCBarrel.wl"
   },
+  (* 2027-01-02: results.nb, which reads the results saved by the three main notebooks *)
+  "results" -> {
+    "myNotebookInit.wl", "cellStyleDataRules.wl", "base.wl", "readResults.wl"
+  },
   (* 2026-12-16: RICH simulation packages (docs/SIMULATION_PLAN.md), after the RICH chain *)
   (* 2026-12-17: core, experiment registry, the empty packages of the later phases and the event loop
      (docs/SIMULATION_DESIGN.md); each one after the packages its BeginPackage needs *)
@@ -309,7 +313,7 @@ $RICHProjectComponents = <|
 |>;
 
 richDockedCellCases = {
-  "calculator", "optics", "geometricalOptics"
+  "calculator", "optics", "geometricalOptics", "results"
 };
 
 $RICHNotebookDefaultSettings = {

@@ -30,7 +30,7 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
 - `LoadRICHCase[case]` loads the ordered file list of that case from `$RICHProjectComponents`.
   The package chain is myNotebookInit → base → statDataAnal / physicsGeneral → inputDataForRICH → rich
   (`RICH.wl`), then per case: calculatorPanel + calculator; optics + detectors + runControlPanel;
-  geometricalOptics; arc (ARCBarrel); sim (the `RICHSim*.wl` packages: the simulation of `docs/SIMULATION_PLAN.md`).
+  geometricalOptics; arc (ARCBarrel); results (`readResults.wl`: reads the files saved by the three main notebooks); sim (the `RICHSim*.wl` packages: the simulation of `docs/SIMULATION_PLAN.md`).
   The dependencies are also declared in each `BeginPackage`: keep both lists in step.
 - In a plain kernel (`wolframscript`):
   ```wolfram
@@ -71,6 +71,9 @@ PID-performance calculator. Owner: Alessandro Petrolini (LHCb RICH, INFN/Univers
   The source adds k nm to the wavelength of the k-th emission point, as a label: never select photons by wavelength.
 - `thetaPhiFromHit[hit, fracOfTrackPath, {thetaTrnsvrs, thetaThrdDim}]` (`src/thetaPhiFromHit.wl`, loaded last; its own section at the end of SINGLE HIGH MOMENTUM TRACK PERFORMANCE): the easy
   way from a hit to {thetaC, phiC}, with the optics and the fit (`raysFit`) of the run; options `"Method"` (matrices or exact quartic), `"Matrices"` (`"Fit"` or `"Track"`), `"Mirror"`.
+- `notebooks/results.nb` (2027-01-02) reads the saved results of `optics.nb`, `calculator.nb` and `geometricalOptics.nb`, with the functions of `src/readResults.wl`:
+  tables of the newest runs, and the focusing errors of optics next to those typed in the calculator. It calculates and writes nothing. If one of the
+  three notebooks changes the name or the format of a saved file, `readResults.wl` must follow.
 - Path lengths of an `optics.nb` run: `pathLengthsOptics.wl` (`` Global` ``), loaded last; two sections at the end of OPTICS ANALYSIS: `radiatorPathRun` (useful path of
   each track: from the flat mirror, or from the gas entrance if the track does not cross it) and `timingPathRun` (particle path from the origin + photon path to the
   focal surface; geometric mm, no refractive index). The emission-point (focusing) errors of `doEvalOpticsPerformance`, the back-tracing ("uniform") and
@@ -141,6 +144,7 @@ wolframscript -file tests\RunTests.wls -quick   # without the calcRICHYield test
 - `ParaxialTests.wlt` (also in `-quick`): the paraxial matrix (displaced rays, and `paraxialRays...`) against the exact formulas of a tilted spherical mirror; no Optica.
 - `PathLengthTests.wlt` (also in `-quick`): the parts of `pathLengthsOptics.wl` that need no Optica.
 - `ThetaPhiFromHitTests.wlt` (also in `-quick`): `thetaPhiFromHit` on an optics made in the test, with known angles; no Optica.
+- `ReadResultsTests.wlt` (also in `-quick`): the functions of `readResults.wl` on small files written in the test.
 - `GeometricalOpticsTests.wlt` (also in `-quick`): the formulas of `geometricalOptics.wl` (hit after the mirror, paraxial matrix,
   emission-point error, `bestScreen`, flat mirror, quartz window) against traces written in the test and numerical derivatives; no Optica.
 - `tests/reference/optics/`: headless `optics.nb` baselines, run apart (`validation/RunOpticsCheck.ps1`, about
