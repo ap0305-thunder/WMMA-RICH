@@ -1,4 +1,4 @@
-% optics.tex -- 2026-12-26; 2026-12-29: results with the gas from z = 985 mm (RICH1) and 9450 mm (RICH2)
+% optics.tex -- 2026-12-26; 2026-12-29: results with the gas from z = 985 mm (RICH1) and 9450 mm (RICH2); 2027-01-02: split RICH1 and RICH2 with their new geometries
 % The optics of the RICH detectors: one document in place of geometrical-optics-formulas, paraxial-report, PARAXIAL_MATRIX.md,
 % two_mirror_tilted_ray_matrix, BACKTRACING.md and GEOMETRICAL_OPTICS_REVIEW.md. The figures are drawn here, no other file is needed.
 % Compile: latexmk -pdf optics.tex
@@ -767,7 +767,7 @@ $\theta_T$ goes only up to the third power, because a mirror of the split optics
 elements: against $\theta_T$, the curve of each $\theta_3$ was shifted from its points by the same amount everywhere.
 
 For the six optics (2026-12-27) $B$ agrees with the displaced rays within 2.1~mm/rad (0.1\,\%: the ring is not paraxial). On the 36 to 40 tracks of \code{manyTracks}
-(2026-12-29; RICH1 2022: 2026-12-31) the largest error of the fit on the hit of the track is 2.6~mm with order 2, 0.2~mm with order 3 and less than 0.1~mm with order 4; on $B$, in RICH1, it is
+(2026-12-29; RICH1 2022: 2026-12-31; split optics: 2027-01-02) the largest error of the fit on the hit of the track is 2.6~mm with order 2, 0.2~mm with order 3 and less than 0.1~mm with order 4; on $B$, in RICH1, it is
 2.6, 0.31 and 0.20~mm/rad. In RICH2 $B$ stays within 0.2~mm/rad with order 3 and 4. With order 4 the largest differences are at the tracks with incomplete rings, whose own
 matrices are less precise: without them it is 0.01~mm/rad in RICH1 2022 and in RICH2 2022. In RICH1 2022 they are the five tracks at $\theta_T=240$~mrad, which lose 3 of their 60 photons on
 the back of the flat mirror, and the track $\{30,280\}$~mrad, with 59.
@@ -828,23 +828,23 @@ Optics & mirror & Photons & RMS & max & RMS & max & RMS & max & RMS & max \\
 \midrule
 RICH1 2022 & M & 2384 & 0.17 & 0.32 & 0.04 & 0.12 & 0.02 & 0.05 & 0.02 & 0.05 \\
 RICH1 FTDR & M & 1440 & 0.14 & 0.28 & 0.03 & 0.10 & 0.01 & 0.02 & $<$0.01 & $<$0.01 \\
-RICH1 split & H & 911 & 0.12 & 0.23 & 0.02 & 0.11 & 0.01 & 0.07 & 0.01 & 0.02 \\
+RICH1 split & H & 913 & 0.12 & 0.23 & 0.02 & 0.11 & 0.01 & 0.07 & 0.01 & 0.02 \\
  & L & 902 & 0.06 & 0.12 & 0.01 & 0.05 & $<$0.01 & 0.03 & $<$0.01 & 0.01 \\
 \addlinespace
 RICH2 2022 & M & 2153 & 0.07 & 0.18 & 0.01 & 0.02 & 0.01 & 0.03 & 0.01 & 0.02 \\
 RICH2 FTDR & M & 1596 & 0.05 & 0.11 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 \\
-RICH2 split & H & 1086 & 0.08 & 0.20 & $<$0.01 & 0.04 & $<$0.01 & 0.03 & $<$0.01 & 0.01 \\
- & L & 704 & 0.04 & 0.08 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 \\
+RICH2 split & H & 1140 & 0.08 & 0.17 & $<$0.01 & 0.01 & $<$0.01 & 0.01 & $<$0.01 & 0.01 \\
+ & L & 812 & 0.04 & 0.08 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 \\
 \bottomrule
 \end{tabular}
-\caption{$\gamma$ from the hit with the matrix, minus $\gamma$ from the quartic (mrad), for all the photons of a run with the gun type \code{manyTracks} (2026-12-29; RICH1 2022: 2026-12-31); the middle of the
+\caption{$\gamma$ from the hit with the matrix, minus $\gamma$ from the quartic (mrad), for all the photons of a run with the gun type \code{manyTracks} (2026-12-29; RICH1 2022: 2026-12-31; split optics: 2027-01-02); the middle of the
 track is assumed in both. ``Fit'': the matrices come from the fit over the tracks. ``No fit'': from the photons of the track itself; there the few photons on the mirror
 where their track does not arrive are left out.}
 \label{tab:invert}
 \end{table}
 
-With order 4 the fit over the tracks adds little to the error of the matrices themselves. In the split optics the largest differences are at the boundary between L and H, where
-the fit is extrapolated. Order 2 is not enough: the RMS is up to 0.46~mrad in RICH1; with the 8 tracks of the run of 2026-12-29 in RICH1 FTDR the hit of the
+With order 4 the fit over the tracks adds little to the error of the matrices themselves. In split RICH1 the largest differences are at the boundary between L and H, where
+the fit is extrapolated; in split RICH2 (2027-01-02) no track of the run has light on both mirrors, and the fit is never extrapolated. Order 2 is not enough: the RMS is up to 0.46~mrad in RICH1; with the 8 tracks of the run of 2026-12-29 in RICH1 FTDR the hit of the
 track is wrong by up to 2.5~mm, and the RMS is 0.74~mrad: there choose more tracks (\code{manyTracks}). With \code{Automatic}, \code{paraxialRaysFit} takes for each mirror
 the largest order, 4, 3 or 2, that its tracks allow. The spread from the unknown emission point does not change.
 
@@ -1178,7 +1178,7 @@ $\phi_e$ is \code{fracOfTrackPath}, 0.5 in \code{optics.nb}. Not $\phi_e=1$: the
 \emph{emission-point matrix} has the error on $\gamma$ for each true fraction (rows) and each assumed one (columns), at a fixed azimuth.
 
 \paragraph{Split optics.} The primary mirror (L or H) of a photon is not known: \code{quarticBackTraceSplit} solves for both and keeps both. The wrong mirror gives an angle far from
-the expected one: median 45~mrad away in RICH1, 33 in RICH2 (2026-12-29); it was never closer to the true angle than the right one, for 1226 photons in RICH1 and 2366 in RICH2
+the expected one: median 43~mrad away in RICH1 and 34 in RICH2 (2027-01-02); it was never closer to the true angle than the right one, for 1258 photons in RICH1 and 2496 in RICH2
 (with an earlier geometry of RICH1, 1 photon of 465).
 \limitsof{For two points anywhere in the sphere (Alhazen's problem) there can be three roots between 0 and $\Omega$, or the true one can be outside: among 1489 random pairs this
 happened 353 and 78 times. The code then takes the first root it finds; it returns their number, which must be 1. A curved secondary or tertiary mirror: the method does not apply, and \code{backTraceOpticsRun} returns \code{Missing["CurvedMirror"]}. Photons that enter the window through its
@@ -1301,11 +1301,11 @@ RICH1 2022 & 834 & 0.02 & 0.05 & $<$0.01 & 0.32 \\
 RICH2 2022 & 832 & 0.01 & 0.01 & $<$0.01 & 0.18 \\
 RICH1 FTDR & 504 & 0.01 & 0.02 & $<$0.01 & 0.27 \\
 RICH2 FTDR & 608 & $<$0.01 & $<$0.01 & $<$0.01 & 0.10 \\
-RICH1 split & 627 & 0.01 & 0.07 & $<$0.01 & 0.23 \\
-RICH2 split & 667 & $<$0.01 & 0.03 & $<$0.01 & 0.19 \\
+RICH1 split & 629 & 0.01 & 0.07 & $<$0.01 & 0.23 \\
+RICH2 split & 706 & $<$0.01 & 0.01 & $<$0.01 & 0.17 \\
 \bottomrule
 \end{tabular}
-\caption{\code{thetaPhiFromHit}: difference of $\theta_C$ from \code{"Exact"} (mrad), 14 tracks of each run with \code{manyTracks}. In the split optics the largest values of the
+\caption{\code{thetaPhiFromHit}: difference of $\theta_C$ from \code{"Exact"} (mrad), 14 tracks of each run with \code{manyTracks} (split optics: 2027-01-02). In split RICH1 the largest values of the
 default are for tracks outside the angles of the fit of that mirror.}
 \label{tab:easy}
 \end{table}
@@ -1434,7 +1434,7 @@ RICH1 FTDR  & 124, 0   & M & $-40,\ -4$      & 0.08 & 0.08 & 0.666 & 0.09\\
 \bottomrule
 \end{tabular}
 \caption{The matrix from traced rays (section~\ref{sec:numeric}) against the full ray trace of \code{doEvalOpticsPerformance}: $\sigma_\gamma$ (mrad), real optics with the window (2022).
-Runs of 2026-12-29, RICH1 2022 of 2026-12-31. Both are for uniform emission along the useful path of the track. ``Useful part'': the useful path divided by the path in the gas.}
+Runs of 2026-12-29, RICH1 2022 of 2026-12-31, split RICH1 of 2027-01-02. Both are for uniform emission along the useful path of the track. ``Useful part'': the useful path divided by the path in the gas.}
 \label{tab:fulltrace}
 \end{table}
 
@@ -1466,18 +1466,19 @@ RICH1 2022 & 1157 & $7\cdot10^{-13}$ & 0.73 & 0.56 & 0.49 & 0.91 \\
 RICH2 2022 & 2448 & $5\cdot10^{-13}$ (*) & 0.27 & 0.20 & 0.22 & 0.33 \\
 RICH1 FTDR & 965 & $3\cdot10^{-13}$ & 0.18 & 0.09 & 0.46 & 0.47 \\
 RICH2 FTDR & 1992 & $2\cdot10^{-13}$ & 0.04 & 0.03 & 0.18 & 0.18 \\
-RICH1 split & 1226 & $6\cdot10^{-13}$ & 0.20 & 0.10 & 0.43 & 0.46 \\
-RICH2 split & 2366 & $3\cdot10^{-13}$ & 0.11 & 0.08 & 0.20 & 0.23 \\
+RICH1 split & 1258 & $4\cdot10^{-13}$ & 0.20 & 0.10 & 0.44 & 0.47 \\
+RICH2 split & 2496 & $4\cdot10^{-13}$ & 0.09 & 0.08 & 0.20 & 0.22 \\
 \bottomrule
 \end{tabular}
-\caption{Back-tracing of the photons of \code{optics.nb} (gun source, 17 emission points along each track, runs of 2026-12-29, 2022 optics of 2026-12-31): errors on $\gamma$ in mrad. The emission point is
+\caption{Back-tracing of the photons of \code{optics.nb} (gun source, 17 emission points along each track, runs of 2026-12-29, 2022 optics of 2026-12-31, split optics of 2027-01-02): errors on $\gamma$ in mrad. The emission point is
 assumed in the middle of the path in the gas. ``sd'': of all the photons on the screen. ``uniform'': for uniform emission along the useful path, median of the tracks.
 (*) Without 5 photons that enter the window through its side.}
 \label{tab:back}
 \end{table}
 
 \noindent
-The ``uniform'' error agrees with the focusing error of \code{doEvalOpticsPerformance} track by track within 5\,\%. Time, with three runs at the same time: 40 to 50~ms per photon, 160 to 250~ms through the window (3 rounds).
+The ``uniform'' error agrees with the focusing error of \code{doEvalOpticsPerformance} track by track within 5\,\%. In split RICH2 the two halves are very different (2027-01-02):
+0.006 to 0.012~mrad for the tracks on L, whose photodetector plane is at the focus, and 0.08 to 0.11~mrad for those on H. Time, with three runs at the same time: 40 to 50~ms per photon, 160 to 250~ms through the window (3 rounds).
 
 \subsection{Checks}
 \label{sec:checks}
