@@ -15,6 +15,9 @@
    2026-12-01: the buttons "Make the panel values the defaults" and "Reset switches to the defaults" moved under
    the Run button; the panel title shows the version of this file (panelVersion).
    2026-12-01: switch "print diagnostics" (debugPrintEnabledFlag of base.wl).
+   2027-01-02 (owner): the buttons Minimize and Close, as in the optics panel. Minimize: the window shrinks to one line (title, Expand,
+   Stop, Close); Expand shows the panel again. Close: closes the window; "Open control panel" (in the summary printed by the CONTROL PANEL
+   cell) or evaluating that cell opens it again. The panel is an ordinary window, independent of the notebook, with its own place in the taskbar.
 
    Workflow in calculator.nb:
     1. SETUP (the universal bootstrap cell) loads the packages; for the calculator case the bootstrap then opens
@@ -675,8 +678,9 @@ runBodyAction = HoldComplete[
           SelectionMove[First[cpCells], All, CellGroup]; SelectionEvaluate[calcPanelButtonNB]]]]]];
 
 (*shown in the panel title: tells which version of this file built the panel*)
-panelVersion = "2026-12-01 18:00";
-(*the panel template: calcPanelNB / calcPanelButtonNB stand for the notebook the panel acts on*)
+panelVersion = "2027-01-02 15:00";
+(*the panel template: calcPanelNB / calcPanelButtonNB stand for the notebook the panel acts on, calcPanelWindowButtons for the buttons
+  Minimize and Close at the end of the title line (2027-01-02, only in the window)*)
 panelTemplate[] := (With[{
     groups = $RICHCalculatorTagGroups,
     allTags = $RICHCalculatorAllTags,
@@ -747,7 +751,7 @@ panelTemplate[] := (With[{
         Dynamic[TrueQ[CurrentValue[calcPanelNB, {TaggingRules, "RICHCalculatorOptions", openKey}]],
           (CurrentValue[calcPanelNB, {TaggingRules, "RICHCalculatorOptions", openKey}] = #) &]]];
     Panel[Column[{
-      Row[{Style["RICH calculator control", Bold, 14], Style["   panel version " <> panelVersion, Gray, 9]}],
+      Row[{Style["RICH calculator control", Bold, 14], Style["   panel version " <> panelVersion, Gray, 9], "          ", calcPanelWindowButtons}],
       Row[{
         Button[Style["  Run CALCULATOR BODY  ", Bold, White], runAction, Method -> "Queued", Background -> selBg, ImageSize -> All],
         "   ",
@@ -782,7 +786,9 @@ panelTemplate[] := (With[{
         {"yield inputs", Row[{cpCheck["yieldInputsLinked", "linked to calcRICHYield (yieldInputsLinked)"], cpCellNote["yieldInputsLinked"]}],
           Style["N, \[Sigma]_chr and n; TO CHECK overrides keep the typed value", Gray]},
         {"chromatic model", Row[{cpSetter["useChromaticRatioOne", {False -> "saved fit of each experiment", True -> "ratio = 1 (\[Gamma] \[Rule] \[Infinity])"}], cpCellNote["useChromaticRatioOne"]}],
-          Style["useChromaticRatioOne; RICH2 without a saved fit: ratio = 1", Gray](*2027-01-02: the switch of RICH2 is removed, see setChromaFit in calculator.nb*)},
+          (*2027-01-02 (owner): no note here on the experiments without a saved fit: the run makes the fit of every chosen experiment
+            (makeAllChromaFits) and prints, for each one, which fit it uses (setChromaFit in calculator.nb)*)
+          Style["useChromaticRatioOne", Gray]},
         {"target significance", Row[{cpSetter["pMinTargetSignificance", {3, 5}], "   ", InputField[cpCtl["pMinTargetSignificance"], Number, FieldSize -> 5],
             cpCellNote["pMinTargetSignificance"]}],
           Style["pMinTargetSignificance (pMin thresholds, table and plots)", Gray]},
@@ -824,21 +830,40 @@ panelTemplate[] := (With[{
 
 panelTitle[nb_] := "RICH calculator control - " <> Quiet@Check[FileNameTake[NotebookFileName[nb]], "notebook"];
 
-RICHCalculatorOpenPanel[nb_NotebookObject, rebuild_ : True] := Module[{title = panelTitle[nb], open, tmpl},
+(*2027-01-02 (owner): what the window shows, as in the optics panel: the panel, or one line when it is minimized. The window remembers it
+  in its own TaggingRules ("RICHCalculatorPanelMinimized"). Inside the window, ButtonNotebook[] and EvaluationNotebook[] are the window
+  itself, not the notebook the panel acts on*)
+windowPanel[nb_NotebookObject] := With[{
+    full = Pane[ReleaseHold[panelTemplate[] /. {HoldPattern[calcPanelNB] -> nb, HoldPattern[calcPanelButtonNB] -> nb,
+        HoldPattern[calcPanelWindowButtons] -> Row[{
+          Button["Minimize", CurrentValue[ButtonNotebook[], {TaggingRules, "RICHCalculatorPanelMinimized"}] = True, ImageSize -> All],
+          " ",
+          Button["Close", NotebookClose[ButtonNotebook[]], ImageSize -> All]}]}],
+      ImageSize -> {All, UpTo[820]}, Scrollbars -> {False, Automatic}, AppearanceElements -> None],
+    bar = Panel[Row[{Style["RICH calculator control", Bold, 12], "     ",
+      Button["Expand", CurrentValue[ButtonNotebook[], {TaggingRules, "RICHCalculatorPanelMinimized"}] = False, ImageSize -> All],
+      " ",
+      Button["Stop", FrontEndExecute[FrontEndToken["EvaluatorAbort"]], Evaluator -> None, ImageSize -> All],
+      " ",
+      Button["Close", NotebookClose[ButtonNotebook[]], ImageSize -> All]}]]},
+  Dynamic[If[TrueQ[CurrentValue[EvaluationNotebook[], {TaggingRules, "RICHCalculatorPanelMinimized"}]], bar, full]]
+];
+
+RICHCalculatorOpenPanel[nb_NotebookObject, rebuild_ : True] := Module[{title = panelTitle[nb], open},
   If[$FrontEnd === Null, Return[$Failed]];
   open = Select[Notebooks[], Quiet[CurrentValue[#, WindowTitle]] === title &];
   If[open =!= {} && ! TrueQ[rebuild], SetSelectedNotebook[First[open]]; Return[First[open]]];
   Scan[NotebookClose, open];
   RICHCalculatorReadDefaults[nb];(*2026-12-01: the defaults are read from the cells*)
   initializePanelOptions[nb];
-  tmpl = panelTemplate[];
-  With[{target = nb},
-    CreatePalette[Pane[ReleaseHold[tmpl /. {HoldPattern[calcPanelNB] -> target, HoldPattern[calcPanelButtonNB] -> target}],
-        ImageSize -> {All, UpTo[820]}, Scrollbars -> {False, Automatic}, AppearanceElements -> None],
-      WindowTitle -> title, Saveable -> False, WindowMargins -> {{Automatic, 20}, {Automatic, 60}},
-      (*2026-12-01: a palette does not take the keyboard by default (WindowClickSelect -> False), so its input fields
-        could not be typed into; WindowFloating -> False: the panel no longer stays in front of the notebook*)
-      WindowClickSelect -> True, WindowFloating -> False]]
+  CreatePalette[windowPanel[nb],
+    WindowTitle -> title, Saveable -> False, WindowMargins -> {{Automatic, 20}, {Automatic, 60}},
+    (*2027-01-02 (owner): an ordinary window, independent of the notebook: each of the two comes to the front with a click or from the taskbar
+      (Alt+Tab). Before it was a palette, that Windows does not show there. The mark RICHControlPanel tells the Edit panel of the toolbar
+      (editorNotebook, myNotebookInit.wl) that this window is not a notebook to edit*)
+    WindowFrame -> "Normal", WindowFrameElements -> {"CloseBox", "MinimizeBox"}, WindowFloating -> False, WindowClickSelect -> True,
+    "ClosingSaveDialog" -> False,(*no question "save changes?" when it is closed with the X of the window*)
+    TaggingRules -> <|"RICHControlPanel" -> True|>]
 ];
 RICHCalculatorOpenPanel[_, ___] := $Failed;
 
@@ -847,7 +872,8 @@ RICHCalculatorControlPanel[] := With[{tmpl = panelTemplate[]},
   If[$FrontEnd =!= Null, With[{cpNb = Quiet @ Check[EvaluationNotebook[], None]},
     RICHCalculatorReadDefaults[cpNb]; initializePanelOptions[cpNb]]];
   Column[{
-    ReleaseHold[tmpl /. {HoldPattern[calcPanelNB] :> EvaluationNotebook[], HoldPattern[calcPanelButtonNB] :> ButtonNotebook[]}],
+    ReleaseHold[tmpl /. {HoldPattern[calcPanelNB] :> EvaluationNotebook[], HoldPattern[calcPanelButtonNB] :> ButtonNotebook[],
+      HoldPattern[calcPanelWindowButtons] -> ""}],
     Button["Float: open this panel in its own window",
       If[Length[DownValues[RICHCalculatorPanel`RICHCalculatorOpenPanel]] > 0, RICHCalculatorPanel`RICHCalculatorOpenPanel[ButtonNotebook[], True],
         MessageDialog["evaluate SETUP first"]], Method -> "Queued"]}, Spacings -> 0.8]];

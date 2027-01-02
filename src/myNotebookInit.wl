@@ -1850,10 +1850,13 @@ editorFindCells[list_List, style_String, prop_String, text_String] := Module[{ce
 (* 2026-12-25: the notebook to search: the input notebook. After typing in the panel this could be the panel itself, or none: *)
 (* 2026-12-29: then it is the last notebook used before the panel (Notebooks[] lists the last used first; it was the notebook *)
 (* searched before, which is wrong with two notebooks open), or the old one if there is none *)
+(* 2027-01-02: the run control panels of optics and calculator are ordinary windows now, no longer palettes: they have the mark *)
+(* RICHControlPanel in their TaggingRules, and they are skipped too *)
+editorSkipQ[window_] := CurrentValue[window, WindowFrame] === "Palette" || TrueQ[CurrentValue[window, {TaggingRules, "RICHControlPanel"}]];
 editorNotebook[old_] := Module[{new = InputNotebook[]},
-  If[Head[new] =!= NotebookObject || CurrentValue[new, WindowFrame] === "Palette",
+  If[Head[new] =!= NotebookObject || editorSkipQ[new],
     SelectFirst[Notebooks[],
-      CurrentValue[#, WindowFrame] =!= "Palette" && CurrentValue[#, Visible] =!= False && # =!= MessagesNotebook[] &, old],
+      ! editorSkipQ[#] && CurrentValue[#, Visible] =!= False && # =!= MessagesNotebook[] &, old],
     new]
 ];
 

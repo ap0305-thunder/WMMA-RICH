@@ -10,18 +10,21 @@
    2026-12-17: the panel opens in its own floating window by default, as the calculator panel does
    (src/calculatorPanel.wl), with the buttons Minimize and Close; the cell under the Title RUN CONTROL PANEL
    stops the evaluation there.
+   2027-01-02 (owner): Apply options, Run and Stop in the first line of the panel, the two Export buttons at the bottom right;
+   the line "notebook" taken out; the panel is an ordinary window, no longer always in front of the notebooks.
 
    Workflow in optics.nb:
     1. SETUP (the universal bootstrap cell) loads the packages; for the optics case the bootstrap then opens
-       the panel in its own floating window (RICHRunOpenPanel, called by LoadProject.wl).
+       the panel in its own window (RICHRunOpenPanel, called by LoadProject.wl).
     2. The cell under the Title "RUN CONTROL PANEL" evaluates RICHRunControlPanel[]: it brings the panel
        window to the front (it opens it when it is closed), prints a short summary with the buttons
        Open run panel, Run and Stop, and stops the evaluation there (Evaluate Notebook stops at this cell).
     3. Choose the run in the panel window, then press Run. Repeat as needed.
    The panel window:
-    - stays in front of the notebooks (floating palette); it is not saved with the notebook
+    - is an ordinary window, independent of the notebooks: click it, or choose it in the taskbar, to have it in front (2027-01-02;
+      before, a palette always in front); it is not saved with the notebook
     - its input fields take the keyboard when clicked (WindowClickSelect -> True; before 2026-12-17 the
-      fields numQuantiles and addTag of the floating palette could not be typed into)
+      fields numQuantiles and addTag could not be typed into)
     - Minimize: the window shrinks to one line (title, Expand, Stop, Close); Expand shows the panel again
     - Close: closes the window; "Open run panel" (in the summary printed by the RUN CONTROL PANEL cell) or
       evaluating that cell opens it again
@@ -51,8 +54,8 @@
 
 BeginPackage["RICHRunPanel`", {"RICHDetectors`"}];
 
-RICHRunControlPanel::usage = "RICHRunControlPanel[] (cell under the Title RUN CONTROL PANEL of optics.nb) opens the RICH optics run control panel in its own floating window, or brings it to the front, prints a short summary with the buttons Open run panel, Run and Stop, and stops the evaluation there. RICHRunControlPanel[\"Inline\"] returns the panel inside the notebook, with the Float button. The panel is built from the detector list $RICHDetectors.";
-RICHRunOpenPanel::usage = "RICHRunOpenPanel[notebook, rebuild:True] opens the run control panel of the notebook in its own floating window, with the buttons Minimize and Close; with rebuild False a panel window already open is only brought to the front.";
+RICHRunControlPanel::usage = "RICHRunControlPanel[] (cell under the Title RUN CONTROL PANEL of optics.nb) opens the RICH optics run control panel in its own window, or brings it to the front, prints a short summary with the buttons Open run panel, Run and Stop, and stops the evaluation there. RICHRunControlPanel[\"Inline\"] returns the panel inside the notebook, with the Float button. The panel is built from the detector list $RICHDetectors.";
+RICHRunOpenPanel::usage = "RICHRunOpenPanel[notebook, rebuild:True] opens the run control panel of the notebook in its own window, with the buttons Minimize and Close; with rebuild False a panel window already open is only brought to the front.";
 RICHRunPanelMigrateOptions::usage = "RICHRunPanelMigrateOptions[nb] adds the detector (whichDetector) to the panel values saved before 2026-11-13, which only had iRICH, and the names of 2026-12-23 (opticsType, whichSource, sourceType) to those saved before.";
 
 Begin["`Private`"];
@@ -100,7 +103,7 @@ panelTemplate[] := With[{
     selBg = RGBColor[0.10, 0.33, 0.72], offBg = GrayLevel[0.95], offFg = GrayLevel[0.35], naFg = GrayLevel[0.72]},
   Module[{rpTmpl},
     (*panel template: richRunPanelNB / richRunPanelButtonNB stand for the notebook the panel acts on,
-      richRunPanelHeader for its title line (2026-12-17: in the window, with the buttons Minimize and Close)*)
+      richRunPanelWindowButtons for the buttons Minimize and Close at the end of the first line (only in the window)*)
     rpTmpl = Hold[Module[{rpCtl, rpSetter, rpCheck},
       rpCtl[k_] := Dynamic[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", k}]];
       (*choice buttons: the selected one is dark blue with bold white text, the others light grey*)
@@ -113,10 +116,41 @@ panelTemplate[] := With[{
       rpCheck[k_, lbl_String] := Row[{Checkbox[rpCtl[k]], Dynamic[Style[" " <> lbl,
         If[TrueQ[CurrentValue[richRunPanelNB, {TaggingRules, "RICHRunOptions", k}]], Directive[Bold, selBg], GrayLevel[0.6]]]]}];
       Panel[Column[{
-        richRunPanelHeader,
+        (*2027-01-02 (owner): first line: title, Apply options, Run, Stop (they were at the bottom), and in the window Minimize and Close.
+          The line "notebook" is taken out: the name of the notebook is in the title of the window*)
+        Row[{
+          Style["RICH optics run control", Bold, 14],
+          "      ",
+          Button["Apply options",
+            Module[{rpNb = richRunPanelButtonNB, rpCells},
+              Which[FreeQ[Notebooks[], rpNb], MessageDialog["the notebook of this panel is not open"],
+                (*2026-12-28 (owner): not both traces in the same run*)
+                TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
+                  TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]], MessageDialog["propagate system and turbo trace are both ticked: untick one of them"],
+                True,
+                (*2026-12-30: CellStyle -> "Input": the printed cells below have the same tag*)
+                rpCells = Cells[rpNb, CellTags -> "RICHDefineRunOptions", CellStyle -> "Input"];
+                If[rpCells === {}, MessageDialog["no cell with the cell tag RICHDefineRunOptions"],
+                  Do[SelectionMove[rpC, All, Cell]; SelectionEvaluate[rpNb], {rpC, rpCells}]]]],
+            Method -> "Queued"],
+          "   ",
+          Button[Style["  Run  ", Bold],
+            Module[{rpNb = richRunPanelButtonNB, rpCells},
+              Which[FreeQ[Notebooks[], rpNb], MessageDialog["the notebook of this panel is not open"],
+                (*2026-12-28 (owner): not both traces in the same run*)
+                TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
+                  TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]], MessageDialog["propagate system and turbo trace are both ticked: untick one of them"],
+                True,
+                rpCells = Cells[rpNb, CellTags -> "RICHRunChapter"];
+                If[rpCells === {}, MessageDialog["no Title cell with the cell tag RICHRunChapter"],
+                  Do[SelectionMove[rpC, All, CellGroup]; SelectionEvaluate[rpNb], {rpC, rpCells}]]]],
+            Method -> "Queued"],
+          "   ",
+          Button["Stop", FrontEndExecute[FrontEndToken["EvaluatorAbort"]], Evaluator -> None],
+          "      ",
+          richRunPanelWindowButtons
+        }],
         Grid[{
-          {"notebook", Dynamic[With[{rpF = Quiet@Check[FileNameTake[NotebookFileName[richRunPanelNB]], $Failed]},
-            If[StringQ[rpF], Style[rpF, "Program"], Style["notebook not open", Red]]]]},
           {"use panel values", Row[{rpCheck["usePanel", "in use"], Style["   (untick: *** DEFINE RUN OPTIONS uses the values written in its cell)", Gray]}]},
           (*detector: choosing a detector also picks its first optics/version when the current ones do not exist for it*)
           {"detector", Row[Map[Function[k, With[{lbl = reg[k]["Label"], inUse = TrueQ[reg[k]["InUse"]], opt = reg[k]["Optics"]},
@@ -215,49 +249,27 @@ panelTemplate[] := With[{
               True,
                 Style["at " <> Lookup[rpA, "time", "?"] <> ": " <> Lookup[rpA, "text", "?"], Bold, Darker[Green]]]]]}
         }, Alignment -> {Left, Center}, Spacings -> {2, 0.7}],
-        Row[{
-          Button["Apply options",
-            Module[{rpNb = richRunPanelButtonNB, rpCells},
-              Which[FreeQ[Notebooks[], rpNb], MessageDialog["the notebook of this panel is not open"],
-                (*2026-12-28 (owner): not both traces in the same run*)
-                TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
-                  TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]], MessageDialog["propagate system and turbo trace are both ticked: untick one of them"],
-                True,
-                (*2026-12-30: CellStyle -> "Input": the printed cells below have the same tag*)
-                rpCells = Cells[rpNb, CellTags -> "RICHDefineRunOptions", CellStyle -> "Input"];
-                If[rpCells === {}, MessageDialog["no cell with the cell tag RICHDefineRunOptions"],
-                  Do[SelectionMove[rpC, All, Cell]; SelectionEvaluate[rpNb], {rpC, rpCells}]]]],
-            Method -> "Queued"],
-          "   ",
-          Button[Style["  Run  ", Bold],
-            Module[{rpNb = richRunPanelButtonNB, rpCells},
-              Which[FreeQ[Notebooks[], rpNb], MessageDialog["the notebook of this panel is not open"],
-                (*2026-12-28 (owner): not both traces in the same run*)
-                TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "propagateSystemYes"}]] &&
-                  TrueQ[CurrentValue[rpNb, {TaggingRules, "RICHRunOptions", "turboTraceYes"}]], MessageDialog["propagate system and turbo trace are both ticked: untick one of them"],
-                True,
-                rpCells = Cells[rpNb, CellTags -> "RICHRunChapter"];
-                If[rpCells === {}, MessageDialog["no Title cell with the cell tag RICHRunChapter"],
-                  Do[SelectionMove[rpC, All, CellGroup]; SelectionEvaluate[rpNb], {rpC, rpCells}]]]],
-            Method -> "Queued"],
-          "   ",
-          Button["Stop", FrontEndExecute[FrontEndToken["EvaluatorAbort"]], Evaluator -> None],
-          "      ",
-          Button["Export drawing",
-            If[Length[DownValues[Global`exportRunDrawings]] == 0,
-              MessageDialog["exportRunDrawings[] is not defined yet: Run first (it is defined in OPTICS ANALYSIS > RAY-TRACING > optics geometry printout/export)"],
-              Global`exportRunDrawings[]],
-            Method -> "Queued"],
-          "   ",
-          Button["Export summary",
-            If[Length[DownValues[Global`exportRunSummary]] == 0,
-              MessageDialog["exportRunSummary[] is not defined yet: Run first (it is defined in OPTICAL SYSTEM DESIGN > SYSTEM DEFINITION > summary data export)"],
-              Global`exportRunSummary[]],
-            Method -> "Queued"]
-        }],
-        Style["The choices are kept in the notebook: save it (Ctrl+S) to find them again the next time", Gray, 10],
-        Style["Run = evaluate the chapters OPTICAL SYSTEM DESIGN and OPTICS ANALYSIS (Title cells tagged RICHRunChapter); the SETUP cell must have been evaluated", Gray, 10],
-        Style["detectors, optics, versions and files: src/detectors.wl (rebuild this panel after changing it)", Gray, 10]
+        (*2027-01-02 (owner): the grey notes on the left, the two Export buttons at the bottom right*)
+        Grid[{{
+          Column[Style[#, Gray, 10] & /@ {
+            "The choices are kept in the notebook: save it (Ctrl+S) to find them again the next time",
+            "Run = evaluate the chapters OPTICAL SYSTEM DESIGN and OPTICS ANALYSIS",
+            "(Title cells tagged RICHRunChapter); the SETUP cell must have been evaluated",
+            "detectors, optics, versions and files: src/detectors.wl (rebuild this panel after changing it)"}, Spacings -> 0.5],
+          Row[{
+            Button["Export drawing",
+              If[Length[DownValues[Global`exportRunDrawings]] == 0,
+                MessageDialog["exportRunDrawings[] is not defined yet: Run first (it is defined in OPTICS ANALYSIS > RAY-TRACING > optics geometry printout/export)"],
+                Global`exportRunDrawings[]],
+              Method -> "Queued"],
+            "   ",
+            Button["Export summary",
+              If[Length[DownValues[Global`exportRunSummary]] == 0,
+                MessageDialog["exportRunSummary[] is not defined yet: Run first (it is defined in OPTICAL SYSTEM DESIGN > SYSTEM DEFINITION > summary data export)"],
+                Global`exportRunSummary[]],
+              Method -> "Queued"]
+          }]
+        }}, Alignment -> {{Left, Right}, Bottom}, Spacings -> {3, 0}]
       }, Spacings -> 1.2]]]];
     rpTmpl
   ]
@@ -267,9 +279,9 @@ panelTemplate[] := With[{
 makePanel[] := With[{rpT = panelTemplate[]},
   Column[{
     ReleaseHold[rpT /. {HoldPattern[richRunPanelNB] :> EvaluationNotebook[], HoldPattern[richRunPanelButtonNB] :> ButtonNotebook[],
-      HoldPattern[richRunPanelHeader] -> Style["RICH optics run control", Bold, 14]}],
+      HoldPattern[richRunPanelWindowButtons] -> ""}],
     (*2026-12-17: Float opens the panel window of RICHRunOpenPanel*)
-    Button["Float: open this panel in its own floating window",
+    Button["Float: open this panel in its own window",
       If[Length[DownValues[RICHRunPanel`RICHRunOpenPanel]] > 0, RICHRunPanel`RICHRunOpenPanel[ButtonNotebook[], True],
         MessageDialog["The packages are not loaded in this kernel: evaluate SETUP first."]],
       Method -> "Queued"]
@@ -283,7 +295,7 @@ panelTitle[nb_] := "RICH optics run control - " <> Quiet@Check[FileNameTake[Note
    window, ButtonNotebook[] and EvaluationNotebook[] are the window itself, not the notebook the panel acts on. *)
 windowPanel[nb_NotebookObject] := With[{
     full = ReleaseHold[panelTemplate[] /. {HoldPattern[richRunPanelNB] -> nb, HoldPattern[richRunPanelButtonNB] -> nb,
-      HoldPattern[richRunPanelHeader] -> Row[{Style["RICH optics run control", Bold, 14], "          ",
+      HoldPattern[richRunPanelWindowButtons] -> Row[{
         Button["Minimize", CurrentValue[ButtonNotebook[], {TaggingRules, "RICHRunPanelMinimized"}] = True, ImageSize -> All],
         " ",
         Button["Close", NotebookClose[ButtonNotebook[]], ImageSize -> All]}]}],
@@ -304,9 +316,12 @@ RICHRunOpenPanel[nb_NotebookObject, rebuild_ : True] := Module[{title = panelTit
   RICHRunPanelMigrateOptions[nb];
   CreatePalette[windowPanel[nb],
     WindowTitle -> title, Saveable -> False, WindowMargins -> {{Automatic, 20}, {Automatic, 60}},
-    (*a palette does not take the keyboard by default (WindowClickSelect -> False): the input fields could not be
-      typed into; WindowFloating -> True: the window stays in front of the notebooks*)
-    WindowClickSelect -> True, WindowFloating -> True]
+    (*2027-01-02 (owner): an ordinary window, independent of the notebook: each of the two comes to the front with a click or from the taskbar
+      (Alt+Tab). Before it was a palette, that Windows does not show there. The mark RICHControlPanel tells the Edit panel of the toolbar
+      (editorNotebook, myNotebookInit.wl) that this window is not a notebook to edit*)
+    WindowFrame -> "Normal", WindowFrameElements -> {"CloseBox", "MinimizeBox"}, WindowFloating -> False, WindowClickSelect -> True,
+    "ClosingSaveDialog" -> False,(*no question "save changes?" when it is closed with the X of the window*)
+    TaggingRules -> <|"RICHControlPanel" -> True|>]
 ];
 RICHRunOpenPanel[_, ___] := $Failed;
 

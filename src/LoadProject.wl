@@ -521,7 +521,7 @@ RICHNotebookBootstrap[case_String] := Module[{loaded},
     ]
   ];
 
-  (* 2026-11-29: calculator.nb opens its control panel in a floating window after
+  (* 2026-11-29: calculator.nb opens its control panel in its own window after
      SETUP (src/calculatorPanel.wl); the cell under the Title CONTROL PANEL then
      stops Evaluate Notebook there. *)
   If[
@@ -532,7 +532,7 @@ RICHNotebookBootstrap[case_String] := Module[{loaded},
       Null
     ]
   ];
-  (* 2026-12-17: optics.nb opens its run control panel in a floating window after SETUP
+  (* 2026-12-17: optics.nb opens its run control panel in its own window after SETUP
      (src/runControlPanel.wl); the cell under the Title RUN CONTROL PANEL then stops
      Evaluate Notebook there. *)
   If[
